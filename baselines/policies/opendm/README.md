@@ -2,7 +2,7 @@
 
 **Contributor:** XPolicyLab Team | **Paper:** DM0.5 technical report | **arXiv:** TBD | **Original code:** [Dexmal OpenDM](https://gitlab.dexmal.com/robotics/opendm)
 
-The legacy evaluation adapter runs `mm-robodojo` with the XPolicyLab WebSocket policy server. The legacy checkpoint supports RoboDojo simulation only: Dual ARX5 (`arx_x5`), joint control, and absolute actions. The pinned upstream OpenDM source is vendored under `opendm/`; see [opendm/UPSTREAM.md](opendm/UPSTREAM.md).
+The legacy evaluation adapter runs `mm-robodojo` with the XPolicyLab WebSocket policy server. The legacy checkpoint supports RoboDojo simulation only: Dual ARX5 (`arx_x5`), joint control, and absolute actions. The pinned upstream OpenDM source is vendored under `opendm/`; see [`baselines/UPSTREAM_MANIFEST.json`](../../UPSTREAM_MANIFEST.json).
 
 Shared conventions — argument meanings, checkpoint naming, split-machine deployment, `EVAL_ENV_TYPE` — are documented in the [XPolicyLab README](../../README.md). Official results: [RoboDojo LeaderBoard](https://robodojo-benchmark.com/LeaderBoard).
 

@@ -386,7 +386,7 @@ assert "WsModelClient" in ns
             fake_pxr.Usd = SimpleNamespace()
 
             env._default_histogram_enabled = True
-            with patch.dict(os.environ, {"ROBOEXAM_LAYOUT_PATH": "", "SINGLE_LAYOUT": ""}), patch.dict(sys.modules, {
+            with patch.dict(os.environ, {"ROBOQUIZ_LAYOUT_PATH": "", "ROBOEXAM_LAYOUT_PATH": "", "SINGLE_LAYOUT": ""}), patch.dict(sys.modules, {
                 "carb": fake_carb,
                 "omni": fake_omni,
                 "omni.usd": fake_omni_usd,
@@ -401,3 +401,54 @@ assert "WsModelClient" in ns
                 env.reset(seed=[0])
                 self.assertEqual(cfg.camera.cam_head.camera.ori, [30.0, 0.0, 0.0])
                 self.assertEqual(events[3], ("sync", [0], [30.0, 0.0, 0.0]))
+
+    def test_seed_manager_resolves_eval_scenes_and_splits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = Path(tmp)
+            assets = troot / "Assets"
+            (assets / "Eval_Layout/RoboDojo/arx_x5/0").mkdir(parents=True)
+            scenes = troot / "eval_scenes"
+            for split, eps in (("id", [2, 0, 1]), ("ood/visual", [0]), ("ood/behavioral", [1])):
+                for ep in eps:
+                    d = scenes / "find_category_outlier" / split / f"episode_{ep}"
+                    d.mkdir(parents=True)
+                    (d / "layout.json").write_text(json.dumps({"split": split, "ep": ep}))
+
+            fake_gc = ModuleType("env.global_configs")
+            fake_gc.ASSETS_PATH = str(assets)
+            fake_gc.BENCHMARK = "RoboDojo"
+            fake_gc.ROOT_DIR = str(troot / "simulator")
+            fake_load = ModuleType("utils.load_file")
+            fake_load.load_json = lambda p: json.loads(Path(p).read_text())
+
+            with patch.dict(sys.modules, {
+                "env": ModuleType("env"),
+                "env.global_configs": fake_gc,
+                "utils": ModuleType("utils"),
+                "utils.load_file": fake_load,
+            }), patch.dict(os.environ, {
+                "ROBOQUIZ_EVAL_SCENES_DIR": str(scenes),
+                "ROBOQUIZ_EVAL_SPLIT": "all",
+                "ROBOQUIZ_LAYOUT_PATH": "",
+                "ROBOEXAM_LAYOUT_PATH": "",
+                "SINGLE_LAYOUT": "",
+            }):
+                spec = importlib.util.spec_from_file_location(
+                    "test_seed_manager_mod", SIM_ROOT / "env/seed_manager/seed_manager.py"
+                )
+                sm_mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(sm_mod)
+                sm = sm_mod.SeedManager({"num_envs": 1, "task_name": "find_category_outlier", "config_name": "arx_x5", "seed": 0})
+                sm.init_eval()
+                self.assertEqual(len(sm.seed_info), 5)
+                loaded = [json.loads(Path(sm.seed_info[i]["scene_layout"]).read_text()) for i in range(5)]
+                self.assertEqual(
+                    loaded,
+                    [
+                        {"split": "id", "ep": 0},
+                        {"split": "id", "ep": 1},
+                        {"split": "id", "ep": 2},
+                        {"split": "ood/visual", "ep": 0},
+                        {"split": "ood/behavioral", "ep": 1},
+                    ],
+                )

@@ -42,7 +42,7 @@ class ImitateSortingSequenceCommon:
 
     def _resolve_support_traj_path(self, env_idx: int) -> str:
         """Resolve per-case auxiliary demonstration pickle with SHA-256 check when bound."""
-        override_traj = os.environ.get("ROBOEXAM_AUX_TRAJ_PATH")
+        override_traj = os.environ.get("ROBOQUIZ_AUX_TRAJ_PATH") or os.environ.get("ROBOEXAM_AUX_TRAJ_PATH")
         if override_traj and self.num_envs == 1:
             if not os.path.isfile(override_traj):
                 raise FileNotFoundError(f"ROBOEXAM_AUX_TRAJ_PATH does not exist: {override_traj}")

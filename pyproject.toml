@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "roboexam"
+name = "roboquiz"
 version = "0.1.0"
-description = "RoboExam: A Shared-Task Benchmark for Robotic Components and Systems"
+description = "RoboQuiz (RoboExam): A Shared-Task Benchmark for Robotic Components and Systems"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -17,6 +17,5 @@ dependencies = [
 test = ["pytest>=7.0"]
 
 # Component projects own their own packaging and runtime dependencies.
-# The root distribution installs shared requirements for the source checkout.
 [tool.setuptools]
 packages = []

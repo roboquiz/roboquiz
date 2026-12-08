@@ -5,7 +5,7 @@ program per RoboDojo task name, no language model called at evaluation time. Eva
 configurations at their native episode counts, eval seed 0 (2,100 episodes), one official `robodojo.sh eval` process per
 task name, RoboDojo `main` `cb2a37d`, default RGB-only observation. Seed 0 was also the seed the programs were developed
 on; the same programs on eval seed 2, never used in development, give Avg SR 80.73 / Avg Score 85.36. The submitted
-agent's summary on the same seed is [`robodojo_summary_rgb.md`](robodojo_summary_rgb.md).
+agent's summary on the same seed is [`robodojo_summary_rgb.md`](../../evaluation/robodojo_summary_rgb.md).
 
 ## Overview (by capability dimension)
 

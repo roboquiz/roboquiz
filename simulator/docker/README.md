@@ -27,9 +27,9 @@ flowchart LR
 On a machine with an NVIDIA GPU (driver ≥ 570):
 
 ```bash
-sudo bash docker/install_docker_nvidia.sh   # one-time: Docker + NVIDIA Container Toolkit
+sudo sudo bash simulator/docker/install_docker_nvidia.sh   # one-time: Docker + NVIDIA Container Toolkit
 newgrp docker                               # (or log out/in) so docker works without sudo
-bash docker/smoke_docker.sh run             # build the image, run a demo eval, assert PASS
+bash simulator/docker/smoke_docker.sh run             # build the image, run a demo eval, assert PASS
 ```
 
 The last command prints a per-phase `PASS/FAIL` table and writes a result file.
@@ -55,7 +55,7 @@ The bundled installer sets up Docker Engine, the NVIDIA Container Toolkit, the
 `nvidia` runtime, and adds you to the `docker` group:
 
 ```bash
-sudo bash docker/install_docker_nvidia.sh
+sudo sudo bash simulator/docker/install_docker_nvidia.sh
 newgrp docker      # or log out and back in
 ```
 
@@ -77,7 +77,7 @@ You should see your GPU listed. If not, see [Troubleshooting](#6-troubleshooting
 From the repository root:
 
 ```bash
-docker build -t robodojo:cuda12.8 .
+docker build -f simulator/Dockerfile -t roboquiz-sim:cuda12.8 .
 ```
 
 - The **first build takes ~1 hour** (it downloads Isaac Sim and compiles CuRobo's
@@ -95,7 +95,7 @@ docker build -t robodojo:cuda12.8 .
 The fastest way to confirm the whole loop works is the bundled end-to-end check:
 
 ```bash
-bash docker/smoke_docker.sh run
+bash simulator/docker/smoke_docker.sh run
 ```
 
 It runs, in order: GPU-in-container → image build → start the bundled `demo_policy`
@@ -110,7 +110,7 @@ checks the reward, and writes a valid result:
 { "success_rate": 0.0, "eval_time": 1, "score": 0.0, "details": { "0": { "success": false } } }
 ```
 
-Watch progress live from a second terminal with `bash docker/smoke_docker.sh monitor`.
+Watch progress live from a second terminal with `bash simulator/docker/smoke_docker.sh monitor`.
 
 > **Note:** `smoke_docker.sh` launches the demo server **on the host** using the
 > native `RoboDojo` conda env (from `scripts/install.sh`). If you don't have the
@@ -125,7 +125,7 @@ container connects over WebSocket (`protocol: ws`, same as `deploy.yml`).
 
 **5.1 — Start your policy server** (outside the container). Bind it to `0.0.0.0`
 (all interfaces), not `127.0.0.1`, so a container can reach it. See
-[XPolicyLab](../XPolicyLab/README.md) for policy servers.
+[XPolicyLab](../../baselines/README.md) for policy servers.
 
 **5.2 — Run the eval** in the container, pointing `--policy-host`/`--policy-port`
 at your server:
@@ -140,7 +140,7 @@ docker run --rm -it \
   -v "$HOME/.local/share/ov:/root/.local/share/ov" \
   -v "$HOME/.cache/ov:/root/.cache/ov" \
   robodojo:cuda12.8 \
-  bash scripts/robodojo.sh client \
+  bash simulator/scripts/eval_policy.sh \
     --task stack_bowls \
     --policy-name GR00T_N17 \
     --policy-host 127.0.0.1 --policy-port 9999 \
@@ -179,7 +179,7 @@ handshake and prints guidance if the server is unreachable.
 ## 6. Troubleshooting
 
 **GPU not visible (`nvidia-smi` fails in a container).** The NVIDIA Container
-Toolkit isn't active. Re-run `sudo bash docker/install_docker_nvidia.sh`, then
+Toolkit isn't active. Re-run `sudo sudo bash simulator/docker/install_docker_nvidia.sh`, then
 `sudo systemctl restart docker`.
 
 **"Cannot reach the policy server."** Make sure the server binds `0.0.0.0`, and

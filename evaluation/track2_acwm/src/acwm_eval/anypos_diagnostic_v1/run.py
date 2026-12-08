@@ -42,7 +42,7 @@ def infer(path,output):
   sys.path.insert(0,base["anypos_upstream"]["path"])
   from idm.idm import IDM
   torch.manual_seed(2027)
-  net=IDM(model_name="dino",dinov2_name=os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base"),freeze_dinov2=False,output_dim=18)
+  net=IDM(model_name="dino",dinov2_name=(os.environ.get("ROBOQUIZ_DINOV2_DIR") or os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base")),freeze_dinov2=False,output_dim=18)
   state=torch.load(base["anypos_checkpoint"],map_location="cpu",weights_only=False)
   net.load_state_dict(state["model_state_dict"],strict=True)
   rot=[3,4,5,6,7,8,12,13,14,15,16,17]

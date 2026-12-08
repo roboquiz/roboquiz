@@ -5,7 +5,11 @@ from pathlib import Path
 import numpy as np
 
 import os
-DEFAULT_REFERENCE_ROOT = os.environ.get('ROBOEXAM_EVAL_DATA_ROOT', './data/evaluation24')
+DEFAULT_REFERENCE_ROOT = (
+    os.environ.get('ROBOQUIZ_EVAL_DATA_ROOT')
+    or os.environ.get('ROBOEXAM_EVAL_DATA_ROOT')
+    or ('./data/roboquiz/data/eval' if os.path.isdir('./data/roboquiz/data/eval') else './data/evaluation24')
+)
 
 
 def trajectory(times, positions):

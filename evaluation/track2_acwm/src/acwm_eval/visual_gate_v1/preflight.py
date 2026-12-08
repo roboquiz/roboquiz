@@ -17,7 +17,7 @@ def main():
  assert sha(c["anypos_checkpoint"])=="c1c1e01a420c7dde7254ec9612d96f0deeb70c6e6bc1f35c99e8cf2f58c9e5e7"
  sys.path.insert(0,upstream["path"])
  from idm.idm import IDM
- net=IDM(model_name="dino",dinov2_name=os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base"),freeze_dinov2=False,output_dim=18)
+ net=IDM(model_name="dino",dinov2_name=(os.environ.get("ROBOQUIZ_DINOV2_DIR") or os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base")),freeze_dinov2=False,output_dim=18)
  state=torch.load(c["anypos_checkpoint"],map_location="cpu",weights_only=False)
  net.load_state_dict(state["model_state_dict"],strict=True)
  idx=[3,4,5,6,7,8,12,13,14,15,16,17]

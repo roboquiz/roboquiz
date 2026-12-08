@@ -20,10 +20,10 @@ def main():
  assert sha(c["anypos_checkpoint"])==EXPECTED
  poses={}
  if passed:
-  import os; sys.path.insert(0, os.environ.get("ROBOEXAM_ANYPOS_REPO", "./third_party/AnyPos"))
+  import os; sys.path.insert(0, (os.environ.get("ROBOQUIZ_ANYPOS_REPO") or os.environ.get("ROBOEXAM_ANYPOS_REPO", "./third_party/AnyPos")))
   from idm.idm import IDM
   torch.manual_seed(2027)
-  net=IDM(model_name="dino",dinov2_name=os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base"),freeze_dinov2=False,output_dim=18)
+  net=IDM(model_name="dino",dinov2_name=(os.environ.get("ROBOQUIZ_DINOV2_DIR") or os.environ.get("ROBOEXAM_DINOV2_DIR", "facebook/dinov2-with-registers-base")),freeze_dinov2=False,output_dim=18)
   state=torch.load(c["anypos_checkpoint"],map_location="cpu",weights_only=False)
   net.load_state_dict(state["model_state_dict"],strict=True)
   rot=[3,4,5,6,7,8,12,13,14,15,16,17]

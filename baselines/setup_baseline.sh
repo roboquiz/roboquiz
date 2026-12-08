@@ -32,7 +32,7 @@ else:
 PY
 )"
 
-URL="${ROBOEXAM_UPSTREAM_REPO:-$(echo "$META" | sed -n "1p")}"
+URL="${ROBOQUIZ_UPSTREAM_REPO:-${ROBOEXAM_UPSTREAM_REPO:-$(echo "$META" | sed -n "1p")}}"
 COMMIT="$(echo "$META" | sed -n "2p")"
 PATCH="$(echo "$META" | sed -n "3p")"
 SUBDIR="$(echo "$META" | sed -n "4p")"

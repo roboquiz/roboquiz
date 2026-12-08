@@ -31,4 +31,4 @@ baselines/third_party_clones/
 # Runtime outputs
 outputs/
 logs/
-runs/
+runs/\n\n# Downloaded datasets, assets, and simulator build artifacts\ndata/\neval_scenes/\nAssets/\nsimulator/Assets\nsimulator/third_party/\nsimulator/XPolicyLab/\nsimulator/eval_result/\nsimulator/docker/smoke_logs/\nresults/\n
