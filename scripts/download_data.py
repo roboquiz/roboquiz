@@ -3,10 +3,10 @@
 
 Downloads from Hugging Face (https://huggingface.co/datasets/roboquiz/roboquiz)
 or ModelScope (https://modelscope.cn/datasets/roboquiz/roboquiz) without needing
-to clone the entire ~710 GB dataset at once.
+to clone the entire ~720 GB dataset at once.
 
 Examples:
-  # Download simulator Assets (~39 GB) + 600 closed-loop scene configs (<500 MB)
+  # Download simulator Assets (~41 GB) + 600 closed-loop scene configs (~0.65 GB)
   python3 scripts/download_data.py --source auto --components assets eval_scenes
 
   # Download only 1 task from eval_scenes for a quick smoke test
@@ -19,9 +19,16 @@ Examples:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import fnmatch
+import json
 import os
 from pathlib import Path
 import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 DEFAULT_REPO_ID = "roboquiz/roboquiz"
@@ -92,24 +99,211 @@ def _download_hf(repo_id: str, target_dir: Path, allow_patterns: list[str], revi
     snapshot_download(**kwargs)
 
 
-def _download_modelscope(repo_id: str, target_dir: Path, allow_patterns: list[str], revision: str | None) -> None:
-    try:
-        from modelscope.hub.snapshot_download import dataset_snapshot_download
-    except ImportError as exc:
-        raise SystemExit("Install modelscope first: pip install modelscope") from exc
+def _ms_tree_queries(allow_patterns: list[str]) -> list[tuple[str, bool, bool]]:
+    """Map allow_patterns to deduplicated ``(root, recursive, optional)`` REST tree queries."""
+    queries: dict[tuple[str, bool], bool] = {}
+    has_wildcard = set("*?[")
+    for pat in allow_patterns:
+        if pat.endswith("/**") and not any(c in has_wildcard for c in pat[:-3]):
+            key = (pat[:-3].strip("/"), True)
+            queries[key] = queries.get(key, True) and False
+        elif not any(c in has_wildcard for c in pat):
+            parent = Path(pat).parent.as_posix()
+            root = "" if parent == "." else parent.strip("/")
+            key = (root, False)
+            queries[key] = queries.get(key, True) and True
+        else:
+            queries[("", True)] = False
+    return [(root, rec, opt) for (root, rec), opt in queries.items()]
 
+
+def _ms_matches_pattern(path: str, pat: str) -> bool:
+    """Match a ModelScope repository path against HF-style allow_patterns."""
+    if pat.endswith("/**"):
+        prefix = pat[:-3].strip("/")
+        return path.startswith(prefix + "/") or fnmatch.fnmatch(path, pat)
+    return path == pat or fnmatch.fnmatch(path, pat)
+
+
+def _ms_fetch_tree(
+    endpoint: str,
+    repo_id: str,
+    revision: str,
+    root: str,
+    recursive: bool,
+    headers: dict[str, str],
+) -> list[dict]:
+    """Fetch paginated blob entries from ModelScope's dataset repo/tree REST API."""
+    blobs: list[dict] = []
+    seen = 0
+    page_number = 1
+    page_size = 500
+    base = f"{endpoint}/api/v1/datasets/{repo_id}/repo/tree"
+
+    while True:
+        params = {
+            "Revision": revision,
+            "Root": root,
+            "Recursive": "True" if recursive else "False",
+            "PageNumber": page_number,
+            "PageSize": page_size,
+        }
+        url = f"{base}?{urllib.parse.urlencode(params)}"
+        last_err: Exception | None = None
+        data: dict | None = None
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    raise
+                last_err = exc
+            except Exception as exc:
+                last_err = exc
+            time.sleep(min(16, 2 ** attempt))
+
+        if data is None:
+            raise RuntimeError(f"Failed to list ModelScope tree root={root!r}: {last_err}")
+        if data.get("Code") != 200:
+            raise RuntimeError(
+                f"ModelScope tree API error for root={root!r}: code={data.get('Code')} msg={data.get('Message')}"
+            )
+
+        payload = data.get("Data") or {}
+        raw_entries = payload.get("Files") or []
+        if not raw_entries:
+            break
+
+        for entry in raw_entries:
+            if entry.get("Type") != "tree" and entry.get("Path"):
+                blobs.append(entry)
+
+        seen += len(raw_entries)
+        total = int(payload.get("TotalCount") or 0)
+        if total and seen >= total:
+            break
+        page_number += 1
+
+    return blobs
+
+
+def _ms_download_entry(
+    endpoint: str,
+    repo_id: str,
+    revision: str,
+    target_dir: Path,
+    entry: dict,
+    headers: dict[str, str],
+) -> tuple[str, int]:
+    """Download one ModelScope blob with size check and atomic rename; return ``(status, bytes)``."""
+    rel_path = entry["Path"]
+    dest = target_dir / rel_path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+
+    raw_size = entry.get("Size")
+    expected_size = int(raw_size) if raw_size is not None else None
+    if dest.is_file() and expected_size is not None and dest.stat().st_size == expected_size:
+        return "skipped", expected_size
+
+    url = (
+        f"{endpoint}/api/v1/datasets/{repo_id}/repo?"
+        + urllib.parse.urlencode({"Revision": revision, "FilePath": rel_path})
+    )
+    last_err: Exception | None = None
+    for attempt in range(4):
+        tmp_path = dest.parent / f".{dest.name}.part.{os.getpid()}.{threading.get_ident()}"
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            written = 0
+            with urllib.request.urlopen(req, timeout=180) as resp, open(tmp_path, "wb") as out:
+                while True:
+                    chunk = resp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    written += len(chunk)
+            if expected_size is not None and written != expected_size:
+                raise IOError(f"Short read for {rel_path}: expected {expected_size} bytes, got {written}")
+            os.replace(tmp_path, dest)
+            return "downloaded", written
+        except Exception as exc:
+            last_err = exc
+            if tmp_path.exists():
+                tmp_path.unlink()
+            time.sleep(min(16, 2 ** attempt))
+
+    raise RuntimeError(f"Failed to download {rel_path} from ModelScope: {last_err}")
+
+
+def _download_modelscope(repo_id: str, target_dir: Path, allow_patterns: list[str], revision: str | None) -> None:
+    """Download matching files from ModelScope using only the standard library REST API."""
+    endpoint = os.environ.get("MODELSCOPE_ENDPOINT", "https://modelscope.cn").rstrip("/")
+    rev = revision or "master"
+    headers = {"User-Agent": "roboquiz-downloader/1.0"}
     token = os.environ.get("MODELSCOPE_API_TOKEN")
     if token:
-        from modelscope.hub.api import HubApi
-        HubApi().login(token)
+        headers["Authorization"] = f"Bearer {token}"
 
-    kwargs = dict(
-        dataset_id=repo_id,
-        local_dir=str(target_dir),
-        allow_patterns=allow_patterns,
-        revision=revision or "master",
-    )
-    dataset_snapshot_download(**kwargs)
+    matched_by_path: dict[str, dict] = {}
+    errors: list[Exception] = []
+    for root, recursive, optional in _ms_tree_queries(allow_patterns):
+        try:
+            entries = _ms_fetch_tree(endpoint, repo_id, rev, root, recursive, headers)
+        except urllib.error.HTTPError as exc:
+            if optional and exc.code == 404:
+                continue
+            errors.append(exc)
+            continue
+        except Exception as exc:
+            if optional:
+                errors.append(exc)
+                continue
+            raise
+
+        for entry in entries:
+            rel_path = entry["Path"]
+            if any(_ms_matches_pattern(rel_path, pat) for pat in allow_patterns):
+                matched_by_path.setdefault(rel_path, entry)
+
+    if not matched_by_path:
+        if errors:
+            raise RuntimeError(f"ModelScope tree listing failed for {repo_id}@{rev}: {errors[0]}")
+        raise SystemExit(
+            f"No files matched allow_patterns={allow_patterns} in ModelScope dataset {repo_id}@{rev}"
+        )
+
+    matched_entries = [matched_by_path[p] for p in sorted(matched_by_path)]
+    total_files = len(matched_entries)
+    print(f"[download_data] ModelScope matched {total_files} files from {repo_id}@{rev}")
+
+    lock = threading.Lock()
+    downloaded = 0
+    skipped = 0
+    total_bytes = 0
+    done = 0
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [
+            pool.submit(_ms_download_entry, endpoint, repo_id, rev, target_dir, entry, headers)
+            for entry in matched_entries
+        ]
+        for fut in as_completed(futures):
+            status, nbytes = fut.result()
+            with lock:
+                done += 1
+                total_bytes += nbytes
+                if status == "downloaded":
+                    downloaded += 1
+                else:
+                    skipped += 1
+                if done % 50 == 0 or done == total_files:
+                    print(
+                        f"[download_data] Progress: {done}/{total_files} "
+                        f"(downloaded={downloaded}, skipped={skipped}, {total_bytes / 1e6:.2f} MB)"
+                    )
 
 
 def _setup_symlinks(repo_root: Path, target_dir: Path, link_sim_assets: bool) -> None:
