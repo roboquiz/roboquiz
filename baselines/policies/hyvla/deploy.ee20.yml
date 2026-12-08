@@ -1,0 +1,17 @@
+policy_name: Hy_Embodied_05_VLA
+protocol: ws
+host: localhost
+port: 6000
+bench_name: RoboDojo
+task_name: null
+ckpt_name: null
+checkpoint_path: null
+env_cfg_type: arx_x5
+action_type: ee
+seed: 42
+eval_batch: false
+ee20_absolute: true
+exc_action_size: 10
+policy_uv_env_path: ./runs
+# Required caller fields: past_gripper_command01 and every25Hz observation.
+# No relative/UMI transforms or post-hoc action shift apply in this path.

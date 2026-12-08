@@ -1,0 +1,15 @@
+{
+  "name": "relay-claude-opus55-xhigh",
+  "provider": "openai-compatible",
+  "base_url": "http://10.0.0.2:4407/v1",
+  "model": "relay/claude-opus-5-5",
+  "key_env": "RELAY_CLAUDE_OPUS55_API_KEY",
+  "transport": "sse",
+  "max_output_tokens": 128000,
+  "output_token_field": "max_tokens",
+  "temperature": null,
+  "reasoning_effort": "xhigh",
+  "replay_reasoning": true,
+  "timeout_seconds": 900,
+  "retries": 3
+}

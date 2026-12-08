@@ -1,0 +1,666 @@
+{
+  "schema": "agentbench.initial-perception-rules.v1",
+  "auto_eligibility": {
+    "revision": "agentbench.auto-eligibility.v2",
+    "visible_min_pixels": 100,
+    "attribute_min_pixels": 100,
+    "note": "An object counts as visible with at least visible_min_pixels instance-mask pixels in one view; readable/semantic traits need attribute_min_pixels in one view and a known asset trait value.",
+    "calibration": "Calibrated on 2026-10-18 with one representative layout per task (25 layouts, 144 questions): the smallest readable symbols/digits and clearly identifiable small blocks covered 132-409 head-view pixels, and the reviewed legacy reference marks all those questions eligible; 400 excluded 12 valid questions."
+  },
+  "questions": {
+    "arrange_largest_number.revised.total_digit_count": {
+      "task_name": "arrange_largest_number",
+      "question_en": "Based on the provided images, how many digit blocks need to be placed on the pads?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "arrange_largest_number.revised.visible_digit_values": {
+      "task_name": "arrange_largest_number",
+      "question_en": "Based on the provided images, list the digits of the blocks that need to be placed.",
+      "scoring_type": "multiset_f1",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "arrange_largest_number.revised.digit_color": {
+      "task_name": "arrange_largest_number",
+      "question_en": "Based on the provided images, what is the common main color of the digit blocks to be arranged?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "arrange_largest_number.revised.visible_head_left_to_right": {
+      "task_name": "arrange_largest_number",
+      "question_en": "Based on the head-camera image, list the digits of the digit blocks from left to right.",
+      "scoring_type": "sequence_pairs",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "arrange_largest_number.revised.visible_digit_positions": {
+      "task_name": "arrange_largest_number",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each digit block in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "build_tower.revised.material_count": {
+      "task_name": "build_tower",
+      "question_en": "Based on the head-camera image, how many building pieces on the table (excluding the robot and the table) are there?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "build_tower.revised.support_block_shape": {
+      "task_name": "build_tower",
+      "question_en": "Based on the provided images, what is the main geometric shape of the green block on the left side of the head-camera image?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "build_tower.revised.board_relative_position": {
+      "task_name": "build_tower",
+      "question_en": "Based on the head-camera image, what is the vertical image-plane relation of the longer of the two central boards to the shorter board?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "build_tower.revised.long_board_center": {
+      "task_name": "build_tower",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the longer of the two central boards in the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "classify_objects_by_language.revised.object_count": {
+      "task_name": "classify_objects_by_language",
+      "question_en": "Based on the provided images, how many objects on the table, excluding the baskets, need to be sorted?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "classify_objects_by_language.revised.basket_color_order": {
+      "task_name": "classify_objects_by_language",
+      "question_en": "Based on the head-camera image, list the colors of the baskets from left to right.",
+      "scoring_type": "sequence_pairs",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "classify_objects_by_language.revised.blue_basket_center": {
+      "task_name": "classify_objects_by_language",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the blue basket in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "cover_blocks.revised.block_count": {
+      "task_name": "cover_blocks",
+      "question_en": "Based on the provided images, how many colored blocks on the table are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "cover_blocks.revised.block_color_order": {
+      "task_name": "cover_blocks",
+      "question_en": "Based on the head-camera image, list the colors of the blocks from left to right.",
+      "scoring_type": "sequence_pairs",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "cover_blocks.revised.red_block_center": {
+      "task_name": "cover_blocks",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the red block in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "fold_clothes.revised.garment_type": {
+      "task_name": "fold_clothes",
+      "question_en": "Based on the provided images, what is the category or type of the garment spread out on the table?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "fold_clothes.revised.garment_color": {
+      "task_name": "fold_clothes",
+      "question_en": "Based on the provided images, what is the main color of the garment?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "fold_clothes.revised.garment_initial_state": {
+      "task_name": "fold_clothes",
+      "question_en": "Based on the provided images, what is the current folding state of the garment?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "hang_mugs.revised.mug_count": {
+      "task_name": "hang_mugs",
+      "question_en": "Based on the provided images, how many mugs on the table are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "hang_mugs.revised.visible_handle": {
+      "task_name": "hang_mugs",
+      "question_en": "Based on the head-camera image, is a handle visible on the mug slightly left of the center?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "hang_mugs.revised.mug_relative_position": {
+      "task_name": "hang_mugs",
+      "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the purple mug to the mustard-yellow mug?",
+      "runtime_parameters": {
+        "revision": "agentbench.unique-head-visible-mug-colors.v2",
+        "question_format_en": "Based on the head-camera image, what is the {axis} image-plane relation of {subject} to {reference}?",
+        "known_colors": ["bright yellow", "cream", "mustard-yellow", "purple", "white", "white polka-dot", "wooden brown"],
+        "confusable_colors": {"white": ["white polka-dot", "cream"], "cream": ["white"]}
+      },
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "hang_mugs.revised.mug_center": {
+      "task_name": "hang_mugs",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the mug slightly left of the center in the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "imitate_sorting_sequence.revised.execution_object_count": {
+      "task_name": "imitate_sorting_sequence",
+      "question_en": "Based on the head-camera image, how many objects in the foreground group beside the near basket are there?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "imitate_sorting_sequence.revised.execution_categories": {
+      "task_name": "imitate_sorting_sequence",
+      "question_en": "Based on the provided images, list the distinct object categories present among the foreground group beside the near basket.",
+      "scoring_type": "multiset_f1",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "imitate_sorting_sequence.revised.foreground_phone_center": {
+      "task_name": "imitate_sorting_sequence",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the phone in the foreground group in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "insert_key.revised.object_category": {
+      "task_name": "insert_key",
+      "question_en": "Based on the provided images, what is the category or type of the small, slender object with a ring-shaped end on the table?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "insert_key.revised.key_initial_state": {
+      "task_name": "insert_key",
+      "question_en": "Based on the provided images, what is the current placement state of the key?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "insert_key.revised.key_relative_position": {
+      "task_name": "insert_key",
+      "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the key to the base containing the slot?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "insert_key.revised.key_center": {
+      "task_name": "insert_key",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the key in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "insert_tubes.revised.tube_count": {
+      "task_name": "insert_tubes",
+      "question_en": "Based on the provided images, how many tubes on the table are there?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "insert_tubes.revised.tube_initial_state": {
+      "task_name": "insert_tubes",
+      "question_en": "Based on the provided images, what is the current placement state of the tubes?",
+      "scoring_type": "object_fact_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "insert_tubes.revised.tube_relative_position": {
+      "task_name": "insert_tubes",
+      "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the rightmost tube to the rack?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "insert_tubes.revised.tube_center": {
+      "task_name": "insert_tubes",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the rightmost tube in the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "make_toast.revised.bread_count": {
+      "task_name": "make_toast",
+      "question_en": "Based on the provided images, how many distinguishable slices of bread on the bread rack are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "make_toast.revised.bread_initial_state": {
+      "task_name": "make_toast",
+      "question_en": "Based on the provided images, what is the current placement state of the bread?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "make_toast.revised.bread_relative_position": {
+      "task_name": "make_toast",
+      "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the bread rack to the toaster?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "make_toast.revised.bread_center": {
+      "task_name": "make_toast",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the leftmost bread slice in the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "pack_objects_into_box.revised.box_initial_state": {
+      "task_name": "pack_objects_into_box",
+      "question_en": "Based on the provided images, what is the current opening state of the box?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "pack_objects_into_box.revised.box_color": {
+      "task_name": "pack_objects_into_box",
+      "question_en": "Based on the provided images, what is the main color of the box?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "pack_objects_into_box.revised.box_center": {
+      "task_name": "pack_objects_into_box",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the open box in the center of the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "pick_from_conveyor_by_image.revised.reference_object_category": {
+      "task_name": "pick_from_conveyor_by_image",
+      "question_en": "Based on the provided images, what is the category or type of the object shown in the reference image on the board?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "pick_from_conveyor_by_image.revised.visible_candidate_count": {
+      "task_name": "pick_from_conveyor_by_image",
+      "question_en": "Based on the head-camera image, how many candidate objects to be picked on the conveyor are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "play_stacking_toy.revised.piece_count": {
+      "task_name": "play_stacking_toy",
+      "question_en": "Based on the provided images, how many movable stacking-toy pieces on the table, excluding the peg base are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "play_stacking_toy.revised.piece_outer_shapes": {
+      "task_name": "play_stacking_toy",
+      "question_en": "Based on the provided images, list the distinct outer shapes present among the movable toy pieces.",
+      "scoring_type": "multiset_f1",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "play_stacking_toy.revised.piece_relative_position": {
+      "task_name": "play_stacking_toy",
+      "question_en": "Based on the head-camera image, what is the vertical image-plane relation of the circular piece to the peg base?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "play_stacking_toy.revised.circular_piece_center": {
+      "task_name": "play_stacking_toy",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the circular toy piece in the head-camera image in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "play_tic_tac_toe.revised.piece_counts": {
+      "task_name": "play_tic_tac_toe",
+      "question_en": "Based on the provided images, how many ring-shaped pieces and cross-shaped pieces are visible? Give the count for each group.",
+      "scoring_type": "object_fact_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "play_tic_tac_toe.revised.board_occupancy": {
+      "task_name": "play_tic_tac_toe",
+      "question_en": "Based on the provided images, is any cell on the board currently occupied by a piece?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "play_tic_tac_toe.revised.board_center": {
+      "task_name": "play_tic_tac_toe",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the game board in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "plug_in_charger.revised.body_shape": {
+      "task_name": "plug_in_charger",
+      "question_en": "Based on the provided images, what is the main geometric shape of the white charger body?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "plug_in_charger.revised.relative_position": {
+      "task_name": "plug_in_charger",
+      "question_en": "Based on the head-camera image, describe the position of the charger relative to the power strip.",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "plug_in_charger.revised.centers_3d": {
+      "task_name": "plug_in_charger",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the charger and the power strip in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "pour_by_language.revised.color_inventory": {
+      "task_name": "pour_by_language",
+      "question_en": "Based on the head-camera image, list the colors of bottles and bowls from left to right, keeping the groups separate.",
+      "scoring_type": "sequence_pairs",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "pour_by_language.revised.bottle_pose": {
+      "task_name": "pour_by_language",
+      "question_en": "Based on the provided images, describe the initial pose of the bottles.",
+      "scoring_type": "object_fact_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "pour_by_language.revised.centers_3d": {
+      "task_name": "pour_by_language",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each bottle and bowl in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "pour_liquid_into_cup.revised.visible_properties": {
+      "task_name": "pour_liquid_into_cup",
+      "question_en": "Based on the provided images, describe the initial pose of the bottle.",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "pour_liquid_into_cup.revised.relative_position": {
+      "task_name": "pour_liquid_into_cup",
+      "question_en": "Based on the head-camera image, describe the position of the bottle relative to the cup.",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "pour_liquid_into_cup.revised.centers_3d": {
+      "task_name": "pour_liquid_into_cup",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the bottle and the cup in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "press_by_number.revised.card_values": {
+      "task_name": "press_by_number",
+      "question_en": "Based on the head-camera image, list the numbers of the number cards from left to right.",
+      "scoring_type": "object_fact_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "press_by_number.revised.blue_button_side": {
+      "task_name": "press_by_number",
+      "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the blue button to the other buttons?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "press_by_number.revised.left_card_center": {
+      "task_name": "press_by_number",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the left number card in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "push_T.revised.initial_relation": {
+      "task_name": "push_T",
+      "question_en": "Based on the head-camera image, describe the position of the movable T block relative to the gray T pad and whether their outlines currently coincide.",
+      "scoring_type": "structured_semantic_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "push_T.revised.centers_3d": {
+      "task_name": "push_T",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the movable T block and the gray T pad in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "put_bottles_into_dustbin.revised.bottle_count": {
+      "task_name": "put_bottles_into_dustbin",
+      "question_en": "Based on the provided images, how many bottles on the table are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "put_bottles_into_dustbin.revised.bottle_pose": {
+      "task_name": "put_bottles_into_dustbin",
+      "question_en": "Based on the provided images, describe the initial pose of the green bottle and the white bottle.",
+      "scoring_type": "binding_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "put_bottles_into_dustbin.revised.bin_position": {
+      "task_name": "put_bottles_into_dustbin",
+      "question_en": "Based on the head-camera image, describe the position of the dustbin relative to the bottles on the table.",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "put_bottles_into_dustbin.revised.centers_3d": {
+      "task_name": "put_bottles_into_dustbin",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each bottle on the table in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "solve_equation.revised.displayed_equation": {
+      "task_name": "solve_equation",
+      "question_en": "Based on the provided images, read the equation on the pads, using ? for the empty position.",
+      "scoring_type": "equation_tokens",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "solve_equation.revised.empty_equation_pad_center": {
+      "task_name": "solve_equation",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the empty pad in the equation row in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "sort_nesting_dolls_by_size.revised.doll_count": {
+      "task_name": "sort_nesting_dolls_by_size",
+      "question_en": "Based on the provided images, how many separate nesting dolls are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "sort_nesting_dolls_by_size.revised.extreme_sizes": {
+      "task_name": "sort_nesting_dolls_by_size",
+      "question_en": "Number the nesting dolls from left to right in the initial head-camera image. Which numbered object is the smallest, and which is the largest?",
+      "scoring_type": "binding_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "sort_nesting_dolls_by_size.revised.centers_3d": {
+      "task_name": "sort_nesting_dolls_by_size",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each nesting doll in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "stack_bowls.revised.count": {
+      "task_name": "stack_bowls",
+      "question_en": "Based on the provided images, how many bowls on the table are there?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "stack_bowls.revised.interior_color": {
+      "task_name": "stack_bowls",
+      "question_en": "Based on the provided images, what is the common main color of the bowls’ interiors?",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "stack_bowls.revised.bowl_centers": {
+      "task_name": "stack_bowls",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each bowl in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "store_tools_in_toolbox.revised.tool_inventory": {
+      "task_name": "store_tools_in_toolbox",
+      "question_en": "Based on the provided images, list the distinct tool kinds present among the tools outside the toolbox.",
+      "scoring_type": "multiset_f1",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "store_tools_in_toolbox.revised.tool_positions": {
+      "task_name": "store_tools_in_toolbox",
+      "question_en": "Based on the head-camera image, describe the position of the hammer and the pliers relative to the toolbox.",
+      "scoring_type": "binding_units",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "store_tools_in_toolbox.revised.centers_3d": {
+      "task_name": "store_tools_in_toolbox",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the hammer and the pliers in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    },
+    "sweep_blocks.revised.block_inventory": {
+      "task_name": "sweep_blocks",
+      "question_en": "Based on the provided images, how many small blocks are visible?",
+      "scoring_type": "scalar_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A1"
+    },
+    "sweep_blocks.revised.block_dustpan_position": {
+      "task_name": "sweep_blocks",
+      "question_en": "Based on the head-camera image, describe the position of the group of small blocks relative to the dustpan.",
+      "scoring_type": "enum_exact",
+      "dimension": "A",
+      "input_kind": "images_only",
+      "aggregation_group": "A3"
+    },
+    "sweep_blocks.revised.centers_3d": {
+      "task_name": "sweep_blocks",
+      "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the broom and the dustpan in the environment_origin frame, in meters.",
+      "scoring_type": "point3d_2cm",
+      "dimension": "A",
+      "input_kind": "images_and_public_calibration",
+      "aggregation_group": "A2"
+    }
+  }
+}

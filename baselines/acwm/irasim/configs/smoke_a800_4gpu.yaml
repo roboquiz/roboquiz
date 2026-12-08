@@ -1,0 +1,29 @@
+dataset: unibench
+model: IRASim-XL/2
+action_dim: 20
+num_frames: 16
+video_size:
+- 256
+- 320
+latent_size:
+- 32
+- 40
+learn_sigma: false
+extras: 3
+mask_frame_num: 1
+final_frame_ada: false
+attention_mode: math
+learning_rate: 0.0001
+weight_decay: 0.0
+clip_max_norm: 0.1
+gradient_accumulation_steps: 1
+local_batch_size: 2
+max_train_steps: 300000
+ckpt_every: 10000
+keep_checkpoints: 2
+log_every: 1
+val_every: 2
+val_batches: 1
+ema_decay: 0.9999
+global_seed: 3407
+num_workers: 4

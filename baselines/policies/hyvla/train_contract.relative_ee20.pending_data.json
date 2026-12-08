@@ -1,0 +1,157 @@
+{
+  "schema_version": "benchmark2027.hyvla.next_training_contract.v1",
+  "status": "CPU_ADAPTER_QUALIFIED_PENDING_REPLACEMENT_DATA_AND_GPU_REQUALIFICATION",
+  "formal_training_authorized": false,
+  "formal_training_started": false,
+  "rollout_started": false,
+  "initialization": {
+    "base": "./runs",
+    "model_sha256": "bc1f3f0de1bd1ca5ce6830c5933fbb09c358d12ea71d212c8e7cb66f22c4b246",
+    "strict_load": true,
+    "new_neural_encoder_or_head": false
+  },
+  "dataset": {
+    "root": null,
+    "previous_dataset_use": "historical qualification fixture only",
+    "source_payload_rewrite": false,
+    "frozen_training_manifest_and_frame_contract_required": true,
+    "train_val_test_split_required": false,
+    "extra_validation_episode_holdout": false,
+    "training_pool": "All user-specified training episodes; freeze membership, provenance and SHA without introducing new split ratios"
+  },
+  "optimization": {
+    "unit": "completed optimizer updates, not microbatches or internal scheduler ticks",
+    "optimizer_updates": 200000,
+    "warmup_updates": 1000,
+    "warmup_fraction": 0.005,
+    "cosine_decay_duration_updates": 150000,
+    "floor_lr_starts_at_update": 151000,
+    "floor_phase_updates": 49000,
+    "peak_lr": 5e-05,
+    "final_lr": 5e-06,
+    "optimizer": "AdamW",
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "eps": 1e-08,
+    "weight_decay": 1e-10,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "full_finetuning": true,
+    "precision": "bf16",
+    "schedule_reference": "Pinned native RoboDojo base:1000 warmup +150000 decay. Paper pretraining decay160000 is a documented difference, not silently substituted."
+  },
+  "resources": {
+    "nodes": 2,
+    "gpus_per_node": 8,
+    "per_device_batch": 8,
+    "gradient_accumulation": 1,
+    "effective_batch": 128,
+    "new_accumulation_speed_jobs": "cancelled by user before submission",
+    "past_8gpu_batch16": "actual OOM; do not confuse with qualified16gpu_batch8"
+  },
+  "scheduler_serialization": {
+    "world_size": 16,
+    "raw_warmup_ticks": 16000,
+    "raw_decay_ticks": 2400000,
+    "meaning": "Native trainer and AcceleratedScheduler world-size factors cancel; formal units remain optimizer updates."
+  },
+  "model_view": {
+    "approved_action": "current-observation wrist-relative SE3 EE20, absolute gripper01",
+    "physical_dim": 20,
+    "internal_dim": 32,
+    "model_rot6d": "first_two_rows_row_major",
+    "stored_source_rot6d": "retain source-declared layout, including column_major",
+    "boundary_conversion": "Decode source columns/quat to full physical rotation; encode first two rows for model. Never permute only six values or transpose pretrained tensor weights.",
+    "neural_architecture_changed": false,
+    "coordinate_transform": "W/P native RoboDojo to UMI once if input verified native; inverse at serving",
+    "umi_gripper_space": false,
+    "relative_reference": "CURRENT observed EE pose in SAME tool/link frame as future control target; never anchor at first future target",
+    "memory_history": 6,
+    "memory_interval_control_steps": 20,
+    "action_horizon": 25,
+    "expected_control_hz": 25,
+    "umi_coord_frame": true,
+    "active_profile": "relative_pending (requires replacement dataset bindings)"
+  },
+  "normalization_proposal": {
+    "type": "valid-cell mean/std over frozen full training pool in FINAL model view",
+    "status": "Offline fitter implemented; production population pending replacement dataset; synthetic CPU fixtures only",
+    "state_shape": [
+      20
+    ],
+    "action_shape": [
+      25,
+      20
+    ],
+    "stats_sha256": null,
+    "state_std_floor": 0.0001,
+    "action_std_floor": 1e-05,
+    "include_rot6d": true,
+    "exclude_invalid_terminal_and_inactive_dims": true,
+    "legacy_q01_q99_identity_rot6d_processor": "retained for old checkpoint only",
+    "old_official_norm_stats_reused": false
+  },
+  "checkpoint": {
+    "every_optimizer_updates": 5000,
+    "mode": "model-only",
+    "optimizer_resume_supported": false,
+    "selection": "200000 primary; preregistered intermediate diagnostics, no test-based picking",
+    "include": [
+      "model",
+      "config",
+      "processor",
+      "tokenizer",
+      "normalization stats",
+      "provenance",
+      "SHA256 manifest"
+    ]
+  },
+  "qualification": {
+    "legacy_absolute_pipeline": "previous real GPU save/reload qualified",
+    "relative_pipeline": "PASS: 21/21 CPU tests (synthetic geometry/dataset/serving/model-only fixtures). Production-data CPU and real-base GPU requalification remain required.",
+    "raw_frame_audit": "./runs",
+    "relative_adapter_evidence": "./runs",
+    "legacy_cpu_regression": "PASS: first-frame and terminal-window regression on historical curated25-v4 only; not the next training dataset",
+    "train_pool_eval": "PASS:29/29 CPU tests, including native mask/geometry/model-only regressions,2-rank Gloo unequal-mask aggregation and coordinated invalid-input rejection. Replacement data and real GPU checks remain pending."
+  },
+  "readiness_blockers": [
+    "replacement dataset root and frozen full training-pool manifest/SHA",
+    "new dataset state/target calibrated EE frame confirmation",
+    "frozen valid-training-pool mean/std in final relative-row-UMI view",
+    "replacement-data stock loader CPU acceptance and real-base GPU forward/save/reload requalification"
+  ],
+  "training_started": false,
+  "new_relative_GPU_qualification_started": false,
+  "validation": {
+    "status": "CPU_CHECKED_PENDING_REPLACEMENT_DATA_AND_REAL_GPU_REQUALIFICATION",
+    "enabled_in_training_config": true,
+    "currently_running": false,
+    "scope": "training_pool_eval_mode_diagnostic",
+    "held_out": false,
+    "data_pool": "Reuse the same prepared training dataloader; no separate validation episodes or loader",
+    "every_optimizer_updates": 5000,
+    "max_batches_per_rank": 100,
+    "max_events_at_200k": 40,
+    "batch_semantics": "At most100 iterations of the prepared distributed loader;16x8=global128 samples per iteration",
+    "model_eval": true,
+    "no_grad": true,
+    "record_actual_elapsed_seconds": true,
+    "native_forward_and_forward_evaluate": true,
+    "fixed_noise_time_override": false,
+    "augmentation": "Retain native training-loader augmentation settings",
+    "normalization": "Identical frozen training-pool processor, statistics SHA and relative-row6D-UMI adapters",
+    "mask": "Valid physical20 only; exclude invalid, terminal, episode padding and inactive12 from all metric numerators and denominators",
+    "metrics": [
+      "globally valid-cell-weighted native flow loss",
+      "masked normalized action L1",
+      "masked per-chunk and per-dimension L1"
+    ],
+    "generalization_claim": false,
+    "model_selection": "Diagnostics only;200000 remains primary; no test-result-based checkpoint selection",
+    "run_simulator": false,
+    "new_split_required": false,
+    "evidence": "./runs"
+  }
+}

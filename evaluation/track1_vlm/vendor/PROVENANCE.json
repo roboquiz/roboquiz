@@ -1,0 +1,1928 @@
+{
+  "schema": "agentbench.vendor.v1",
+  "policy": "copied pinned dependency closure; original sources unchanged",
+  "vqa_release_package_sha256": "0137509464b4589f3dba8b1122ce7dc7cb4ecc67424857f8d78d037ccfa59067",
+  "files": [
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/CITATION.bib",
+      "sha256": "455cf323aeb3e2b14dec6bc8a8b6baa19e66400c1cf5eda8882767bf7b18b8b0"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/LICENSE",
+      "sha256": "f66893b8bc9c42d5d765c1ce9b1f7069dc669df8c626de04f7a502b0ace2ea2e"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/THIRD_PARTY_NOTICES.md",
+      "sha256": "eb99c4feed17ed34b06060f2a04c8194be6d227e77d658d71d3720808c3bcfa9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/deploy/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/deploy/vqa_formal_run.py",
+      "path": "vendor/gpt_as_policy/deploy/vqa_formal_run.py",
+      "sha256": "b2c365b6558870e258995d302ca78753e427e3082fdfca7fc8f037329365190f"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/__init__.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/__init__.py",
+      "sha256": "aedf88cf648ca96259d9d86679f71f35c12fb57f0318288fe1fc603cbd30d503"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/__init__.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/__init__.py",
+      "sha256": "1e8476463fbf6a79f8930dd8aec926a716f92db3cf95fb7db97bc220cd9daf90"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/codex_backend/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/codex_backend/profiles.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/codex_backend/profiles.py",
+      "sha256": "f00db96fd18f34c54c75f8693f30c5d1d1788447054e4a63d9540c101a437152"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/early_stop.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/early_stop.py",
+      "sha256": "6476f19da7320fa5c3a0843f07c3298afe9be3dc0470dbfb20721d19d02cfefa"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/evaluation.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/evaluation.py",
+      "sha256": "e0a0c458f7f8abb7e263b52f5d58f010511b7a0cb5e33d9e399f294b7072d7e8"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/idle_timeout_policy.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/idle_timeout_policy.py",
+      "sha256": "815e861ad867f8f5eb74606ca25060dc1c85055f270624d4327c297a44373afe"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/io.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/io.py",
+      "sha256": "ff1e6bed775c25be547377c7f111e852ae0e7236ec16663a4adbd38833e15559"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/kimi_visual_history.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/kimi_visual_history.py",
+      "sha256": "55d83a0d07442255fc8ba6437cece27ebf36294d969dfef2a5571e259303d9f0"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/kimi_workspace.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/kimi_workspace.py",
+      "sha256": "ee194a2a1668f1ec5fcaab6046a821d8425d46cba161114dccd807e6bba3360f"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/method.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/method.py",
+      "sha256": "6108b67f15a6d1da214a7b1687239bc7bff5bfaec6b730e07d695b3421407bb4"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/minimax_backend.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/minimax_backend.py",
+      "sha256": "ee06b85b9e3e3c73f5dbfadb4eaceeafd5120923e3fb043ab53b3acfb0496b68"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/minimax_context.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/minimax_context.py",
+      "sha256": "8d181a855908a9d6480b05d8f61de2fe323502ce711741931c84579bedb2a627"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/pi05_server/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/pi05_server/checkpoint.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/pi05_server/checkpoint.py",
+      "sha256": "ba7dfa9f112abb369d1bee98e711f8783dce70505feb508c746c82e0d8a4e1ae"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/pi05_server/client.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/pi05_server/client.py",
+      "sha256": "88ab39d0aa9bc94acb449e0eb7993b46a43b932720ca4f4f963651573d10445b"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/prompt_context.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/prompt_context.py",
+      "sha256": "85414b8abe770138c22d53de10a2a7b5967124ce96814db795a38e13dcbaf95d"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/proxy_config.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/proxy_config.py",
+      "sha256": "9e222507a1866647ed1cfe7887287d88f048f12be8520365b5a52c4130a0293a"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/SKILL.md",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/SKILL.md",
+      "sha256": "999513d63e474e20e9523523b774ce970efbe91f9d41465f9eca0a1d72d1f2eb"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/eef_control.md",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/eef_control.md",
+      "sha256": "f6282af9ac5772adbf53b83dd8c5ee675185f20f688db0e5e75cff9d99d9492c"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/teacher_context.md",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/teacher_context.md",
+      "sha256": "fe9c9801764fa972eaf21365717d6425d1955206d3e7999805bd6bb0a67de326"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/__init__.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/__init__.py",
+      "sha256": "47261268db821bd1731426dec477fb97111e49f8b957930b77ddfc8ffd8bf5d9"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/action_edit_kinematics.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/action_edit_kinematics.py",
+      "sha256": "c2087834b36a8d10e032baf8668ac6089af0455697cff91e25049831d9182fd3"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/client.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/client.py",
+      "sha256": "b0f3d490f7cbd736204f5c1b4198cec29ac4e3884fa33901b82543b88800b7b8"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/debug_recorder.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/debug_recorder.py",
+      "sha256": "2f07b2150e2a47b762215318a9b4e3387a8931e022261d3f980fb74ee4684219"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/decision_log.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/decision_log.py",
+      "sha256": "01e8826f3ebde70f1b2fe83312517a12620168464accf05f964bb2f1e5cc3cc4"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/gate_assessment.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/gate_assessment.py",
+      "sha256": "f783e760e679ce1f0cf7db7fd4bd5058f0f580048c3a25aefa10f8114f7f83ae"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/gpt_only_client.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/gpt_only_client.py",
+      "sha256": "f0c9a88e40d3b77bb59ec8ac14d22023158a66df6277e6782dee232ab04f2ba4"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/kinematics.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/kinematics.py",
+      "sha256": "8282d1be051efd800c44ffcda18946c45078eaf89fc2b23878f1a94d92e1fd12"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/proposal_diagnostics.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/proposal_diagnostics.py",
+      "sha256": "ff1225d1738f02e1ab0145d4b146135d674536ba3b8d85728313850afa2dba91"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/protocol.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/protocol.py",
+      "sha256": "815c2ee8b6a5086825b057ddeff3261c37411eabd6a2a5541e297307cf3c4942"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/rpc.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/rpc.py",
+      "sha256": "1c7ce6463586393b3077dc973e4d63579ea24641b95073c6d0ae427f53c8b7b4"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/session.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/session.py",
+      "sha256": "0a63ceb53aa82fe3d6a4ee360fa953e8c5edecd152128283290bb25fc326f18c",
+      "local_modification": "ID24 native evaluation registration hook; default legacy registration unchanged"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/validation.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/validation.py",
+      "sha256": "d2c369e7757b37338b6a6cb7eb0427f4eaaa1526763b888cd2aaa728dcdb1c0f"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/video_panel.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/video_panel.py",
+      "sha256": "fbc2525578df57f38a7a2a4efce0ad4b849be46d4c2c683d22df6bc5dfb5311d"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/video_panel_paper.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/video_panel_paper.py",
+      "sha256": "1ca24af90d75b0e3f591d0c54da0bdcfbfa78d8c7ee261fc32280a80baf07e69"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/robodojo_server/video_projection.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo_server/video_projection.py",
+      "sha256": "c669fdc5a49462bdc698bfe93925b121230becb9cd94687b818a4251e82d9e2e"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/settings.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/settings.py",
+      "sha256": "9c2d71a8e2429902b4dbe0e68b337a4d222c68e91136609b0ab0e348bcda2185"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/image_preview.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/image_preview.py",
+      "sha256": "32cc6e609d018b252a56ea105d12fab6837acc1e78111e127b55d27c9b17fb13"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/network_recovery.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/network_recovery.py",
+      "sha256": "6d24136460ea6a6054c0ecf05eb8c47cbe4ac21283416640e59ee9a77f0d18b1"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/run.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/run.py",
+      "sha256": "6ccc2282612495ec6cc89ff1d6d9c9f2ffaef79390378b2cfdd24ab33db1a5a2"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/schema.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/schema.py",
+      "sha256": "1a1c673366d480a0a08709f337457dc9d92f7a1c9d9efca1fc8e61126d851a55"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/transport.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/transport.py",
+      "sha256": "29be5ecc930e8f3f1356138f46dbb13757490a1f3fe705aa618ab0b034cad839"
+    },
+    {
+      "origin": "gpt-as-policy",
+      "source": "<workspace>/harness/gpt-as-policy/hybrid_rollout/robodojo/skill/workspace.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/skill/workspace.py",
+      "sha256": "cabfd886c79188eeb77d23b0f6bd8cebccb7cef158bb0ec4e5ab98c806f3c88a"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/README.zh-CN.md",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/README.zh-CN.md",
+      "sha256": "8eb28decc139ba45bd51d310178023ec9f002bcfb022e66dc7be622dfd9f6e2b"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/__init__.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/__init__.py",
+      "sha256": "30640fb9ac3d8f36e5d39dd77c365fc26f2a643f515717d454cc14b85ab6e5ad"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/aggregation.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/aggregation.py",
+      "sha256": "e46853e7b8900c82be0f84fa130dd3d9dd30a217807006f985ba059178f74116"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/assertions.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/assertions.py",
+      "sha256": "8556694f3fe374e2b838ddd7324fc74bdb5d14a7142269a7811748824b3d4ea6"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/cli.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/cli.py",
+      "sha256": "108fd20caccec1f0e442c03eaf0a845cc8b0d399a82a6a3b0d04e06304254ffb"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/judge.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/judge.py",
+      "sha256": "e5e1a4ff8e193fb477cf2011c642da0def7523248abe1eb3b94e5b24eef76f53"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/kernel.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/kernel.py",
+      "sha256": "85fbca29bf08f36372b9e746ab10d5e0daed7748ea0e0b71932c588939c7245e"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/live_regression_fixtures.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/live_regression_fixtures.py",
+      "sha256": "fbf97b3b049cf61ec08d4ece4075d1e572eef5f872587a59423ebb42736b2e8a"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/parsing.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/parsing.py",
+      "sha256": "8d813e0249f29a6d78937d019896e06725feea37166e8c81acbb358f327d651a"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/plan_controls.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/plan_controls.py",
+      "sha256": "b08e7da84128f1675234ad5e628cd89f452bb2508d4f3d7726c29e9b9e7e32e6"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/schema.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/schema.py",
+      "sha256": "247e59810195b27c1614738d9f7ed867891c1d84e73da2d1c5e6c949c93b9ca1"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/scoring.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/scoring.py",
+      "sha256": "b0c2915c75c3e9eb2c313b99a440d7c7c2ccd254e45f7318fb6a0c6b59bcc740"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_assertions.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_assertions.py",
+      "sha256": "de6981bde43532e711d9b3a56e75a01608ad79b877e38f85ef6497348ba5d195"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_coordinate_format_compatibility.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_coordinate_format_compatibility.py",
+      "sha256": "e70c3a7e336e662432dc4f4e5814812f27d7f69362293522452ec4e1a1cc7d8a"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_coordinate_identity_validation.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_coordinate_identity_validation.py",
+      "sha256": "6bfe34a9998f266f2e37998040c9b43b654749a8d5982cdd89b23cdea5d5537c"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_live_evidence_replay.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_live_evidence_replay.py",
+      "sha256": "c3341cbea56947bed34d207b551d00557cc05948a3e760d44c6ac031ac001d9d"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_plan_controls.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_plan_controls.py",
+      "sha256": "a2ed8e6497dcb5d0fa601a45398e30c44e83648b3774bf2e36becd940ade0f1b"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_scoring.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_scoring.py",
+      "sha256": "61e7b2333b06d5a5d2d81dce80fafcde5425b77674e0dfe1e0feeaeef5fe9cdf"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_formal/test_transport.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_formal/test_transport.py",
+      "sha256": "4a653aa819ef94b9859ef3701156e6089a3777f01e530afffaf7ce0c4bbd5db5"
+    },
+    {
+      "origin": "vqa-formal-1.0.2",
+      "source": "<workspace>/harness/artifacts/vqa-formal-20261012/release-v1.0.2-validation/code/repo/hybrid_rollout/robodojo/vqa_pilot_scoring.py",
+      "path": "vendor/gpt_as_policy/hybrid_rollout/robodojo/vqa_pilot_scoring.py",
+      "sha256": "2dfe5ef343c9dcd427c3b36e82bb98f225a8d4cb1b041a37971a4cda67d0d189"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/Data-app-third-party-notices.txt",
+      "sha256": "9c35d834e6cf78672ab2f94cfc9531cc31cb5fb2fa76e150e31ab025997690d9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@floating-ui/core/LICENSE",
+      "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@floating-ui/dom/LICENSE",
+      "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@floating-ui/react-dom/LICENSE",
+      "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@floating-ui/react/LICENSE",
+      "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@floating-ui/utils/LICENSE",
+      "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/clipboard/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/code-core/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/devtools-core/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/dragon/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/extension/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/hashtag/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/history/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/html/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/link/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/list/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/mark/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/markdown/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/overflow/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/plain-text/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/react/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/rich-text/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/selection/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/table/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/text/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/utils/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@lexical/yjs/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@oxc-project/types/LICENSE",
+      "sha256": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@preact/signals-core/LICENSE",
+      "sha256": "a11fc89e4c6b118854c7a667734a0b2e6bf2af5e45c6686de31adbccc8f3ae8d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/primitive/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-arrow/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-collection/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-compose-refs/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-context/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-dialog/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-direction/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-dismissable-layer/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-dropdown-menu/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-focus-guards/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-focus-scope/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-id/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-menu/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-popper/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-portal/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-presence/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-primitive/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-roving-focus/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-slot/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-callback-ref/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-controllable-state/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-effect-event/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-is-hydrated/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-layout-effect/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-rect/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/react-use-size/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@radix-ui/rect/LICENSE",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@reduxjs/toolkit/LICENSE",
+      "sha256": "49784961ec6c4941437b7a2c54d8977d0528076a9e7c73dd40f7d0942b8f106d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@rolldown/pluginutils/LICENSE",
+      "sha256": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@standard-schema/spec/LICENSE",
+      "sha256": "653b779005a3a4d64a7288c940f7b9a0e8f0b1e0375f6aa6af9473caf131e564"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@standard-schema/utils/LICENSE",
+      "sha256": "9cf2166507311f427e083ef7671da566949391cb745789abcff8bd43ac26d1f1"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-array/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-color/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-ease/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-interpolate/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-path/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-scale/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-shape/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-time/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/d3-timer/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/debug/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/estree-jsx/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/estree/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/hast/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/katex/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/mdast/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/ms/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/react/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/trusted-types/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/unist/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@types/use-sync-external-store/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/@ungap/structured-clone/LICENSE",
+      "sha256": "dc6d4961d8b6ee747231582ae9c53ce1d66bf76bc9f5a28f554c0e97210953bf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/aria-hidden/LICENSE",
+      "sha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/bail/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/braces/LICENSE",
+      "sha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/ccount/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/character-entities-html4/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/character-entities-legacy/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/character-entities/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/character-reference-invalid/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/clsx/license",
+      "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/comma-separated-tokens/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/commander/LICENSE",
+      "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/csstype/LICENSE",
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-array/LICENSE",
+      "sha256": "3e6849627f74ff73c257a3ae1efb574015d94fc1035c05ec3c15805165efcbc4"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-color/LICENSE",
+      "sha256": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-ease/LICENSE",
+      "sha256": "b989d9085148d21ff64a75e14462aefa06b2589a55553b07b1460c70081c7d08"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-format/LICENSE",
+      "sha256": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-interpolate/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-path/LICENSE",
+      "sha256": "a09b0d6d76e768fca2085fad05743ee81ddd11946bcda160a3cf5e1081a479aa"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-scale/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-shape/LICENSE",
+      "sha256": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-time-format/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-time/LICENSE",
+      "sha256": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/d3-timer/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/debug/LICENSE",
+      "sha256": "3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/decode-named-character-reference/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/dequal/license",
+      "sha256": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/detect-libc/LICENSE",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/detect-node-es/LICENSE",
+      "sha256": "54b32293ea560d22cd9b62af9b2cda1a030d910a48c6601d227c5ff2338d95f8"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/devlop/license",
+      "sha256": "6f296a5eccc1dc96714bb94ebaa9cac25b0a1467d74cc5263ac4d0646ab01f62"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/entities/LICENSE",
+      "sha256": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/es-toolkit/LICENSE",
+      "sha256": "51f3674294d988d89dbebd31273baaeb3c697a15482d9699b14d1fded2e132a7"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/estree-util-is-identifier-name/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/eventemitter3/LICENSE",
+      "sha256": "3aecc12b1cb28832b5f65ab64291de96568c3f236a74d646281b4491f7bcadbf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/extend/LICENSE",
+      "sha256": "97af7428f93afbab9bf79cd09254da1357161794f4255eb1b4599f04dd2d2e7c"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/fdir/LICENSE",
+      "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/figma-squircle/LICENSE",
+      "sha256": "13eb4acc1fc901948e57ba3e7e48c3b3022d6eac689db2fd81c1d1336531e92f"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/fill-range/LICENSE",
+      "sha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/get-nonce/LICENSE",
+      "sha256": "acf3b087b348d2f2e731b9d4131af185aad694c1204ce14a46909483fd42da05"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-from-dom/license",
+      "sha256": "c01b44788e1829e81cb20d621c93c07a08ea010063118b956739f2ab050d17ca"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-from-html-isomorphic/license",
+      "sha256": "fb5678944a6345b1d30a8fe006aef2be2f6bb1c22431a7cc92674fb0944a7578"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-from-html/license",
+      "sha256": "e620971c29d750df627f71f4e629618ef8fcbbea134ab95b344fc0c1a757cad1"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-from-parse5/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-is-element/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-parse-selector/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-to-jsx-runtime/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-to-text/license",
+      "sha256": "691115fe0234b1f05cb52a9c4aded367e389784a6501af824e85a7e54ca47d38"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hast-util-whitespace/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/hastscript/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/html-to-image/LICENSE",
+      "sha256": "9fe73723f7a9e91057f73aafc9b6a3c3b2174db2b3ddc0a3a6a8ddf2bad68e37"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/html-url-attributes/license",
+      "sha256": "e18cf5173e928f808f0cd208097fee8fbec9d28fc0255213938e4c559e29ff58"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/immer/LICENSE",
+      "sha256": "99cf22f6960a6fe228ec84ea9aefb0d75b27999ece83a3a9801e1c2081fa270b"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/inline-style-parser/LICENSE",
+      "sha256": "395c95f20598da653ff1eb1cb9d74947c7fac689697147f1d192fd0242a0e635"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/internmap/LICENSE",
+      "sha256": "9ea8903938dab5f12c4572d60725069bec2d1b0dc3bcc210b09bae946a5ebb1f"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-alphabetical/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-alphanumerical/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-decimal/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-hexadecimal/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-number/LICENSE",
+      "sha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/is-plain-obj/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/isomorphic.js/LICENSE",
+      "sha256": "dd6488c9c1a4ce2dc978ecee067e5b6a725b52e6057a450b24f1a23bc373b057"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/katex/LICENSE",
+      "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/lexical/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/lib0/LICENSE",
+      "sha256": "5446db1e43fe52faf3faab7e9959fe3762ac11bdc61c0945934c498affd52d73"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/lightningcss-linux-x64-gnu/LICENSE",
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/lightningcss-linux-x64-musl/LICENSE",
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/lightningcss/LICENSE",
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/longest-streak/license",
+      "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-from-markdown/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-math/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-mdx-expression/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-mdx-jsx/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-mdxjs-esm/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-phrasing/license",
+      "sha256": "b6d1a4e1831b177acc96f22a817d4f0f4c18419355badc3125754445fc69e3a7"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-to-hast/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-to-markdown/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/mdast-util-to-string/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-core-commonmark/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-extension-math/license",
+      "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-factory-destination/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-factory-label/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-factory-space/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-factory-title/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-factory-whitespace/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-character/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-chunked/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-classify-character/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-combine-extensions/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-decode-numeric-character-reference/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-decode-string/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-encode/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-html-tag-name/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-normalize-identifier/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-resolve-all/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-sanitize-uri/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-subtokenize/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-symbol/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark-util-types/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromark/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromatch/LICENSE",
+      "sha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/micromatch/node_modules/picomatch/LICENSE",
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/ms/license.md",
+      "sha256": "1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/nanoid/LICENSE",
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/parse-entities/license",
+      "sha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/parse-entities/node_modules/@types/unist/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/parse5/LICENSE",
+      "sha256": "8c535800331e1e4439835555b3f9edc7fe9dee2fab0d8bbbd5a982e8b8343d4d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/picocolors/LICENSE",
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/picomatch/LICENSE",
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/postcss/LICENSE",
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/property-information/license",
+      "sha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-dom/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-error-boundary/LICENSE",
+      "sha256": "2cdb493db15b320c5787535f9dadd37b13cae6fe0a1cdd7849ccfbce70c389fd"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-is/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-markdown/license",
+      "sha256": "f6196c64e144f9a6fa9154c3a80bc8b89615a9567934b83a8951879f06ba2aef"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-redux/LICENSE.md",
+      "sha256": "f2da73c752c6b87624755edacf927cbd915fa76555d383e74494bad4a5155ab3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-remove-scroll/LICENSE",
+      "sha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react-style-singleton/LICENSE",
+      "sha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/react/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/recharts/LICENSE",
+      "sha256": "2d3aa48a8d1d3b93093680e8e68d3a64cfb590c3ade377ffcaefc69dac7c2ce5"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/redux-thunk/LICENSE.md",
+      "sha256": "635da794c92d278f8355428be0f9922d643f556d4f75f33fe4aca6b98d27affe"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/redux/LICENSE.md",
+      "sha256": "f2da73c752c6b87624755edacf927cbd915fa76555d383e74494bad4a5155ab3"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/remark-parse/license",
+      "sha256": "413654b0a78b98661dce96d2aff2e4d075603d220b8483e28b1aa010ccc138b4"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/remark-rehype/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/reselect/LICENSE",
+      "sha256": "e98047a5dee068b33f82e8c4b7a63037b5108c93393198efd4097753004af5dd"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/rolldown/LICENSE",
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/scheduler/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/source-map-js/LICENSE",
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/space-separated-tokens/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/stringify-entities/license",
+      "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/style-to-js/LICENSE",
+      "sha256": "bbb380e5c1a717079378d6ea4d33c8a5a81655d4612b749f882e34e46712aab5"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/style-to-object/LICENSE",
+      "sha256": "896c9fd6b5fc48ac31800b9d29a6e3ffcb0c2d534ed077ebfa5c2fa388cc38b7"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/tabbable/LICENSE",
+      "sha256": "8e714750725e75c8b31172ef84c0805f94873f86e3b5cfca8a948553f0778fa1"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/tiny-invariant/LICENSE",
+      "sha256": "b1c501095de70182748cb8e8d97ac5577701a4ef3b755ba30d59fd87b24bdb0f"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/tinyglobby/LICENSE",
+      "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/to-regex-range/LICENSE",
+      "sha256": "e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/trim-lines/license",
+      "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/trough/license",
+      "sha256": "6c03fd41cfd7c92d8aa8a2fa521b94b2683f059123281dcf921ddea9216b6254"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/tslib/LICENSE.txt",
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unified/license",
+      "sha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-find-after/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-is/license",
+      "sha256": "82974dbf2639d13edab95c32ed9cb6c0867ede272cd2e07ce47ce8548fe55c05"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-position/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-remove-position/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-stringify-position/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-visit-parents/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/unist-util-visit/license",
+      "sha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/use-callback-ref/LICENSE",
+      "sha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/use-sidecar/LICENSE",
+      "sha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/use-sync-external-store/LICENSE",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/vfile-location/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/vfile-message/license",
+      "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/vfile/license",
+      "sha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-array/LICENSE",
+      "sha256": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-color/LICENSE",
+      "sha256": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-ease/LICENSE",
+      "sha256": "b989d9085148d21ff64a75e14462aefa06b2589a55553b07b1460c70081c7d08"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-format/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-interpolate/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-path/LICENSE",
+      "sha256": "0ab21426fad1e8b819ea8ab4c7faf5a24d4fca9c01572fe722490d600bba0d22"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-scale/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-shape/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-time-format/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-time/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-timer/LICENSE",
+      "sha256": "e008c5e25a6be382593089c29bfabbc553c6378eee02895aec46ce396cc404ee"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/d3-voronoi/LICENSE",
+      "sha256": "ad6cf57648385d6c40a29f73c55e42922dd793823df5ea265ccd834873bf09b9"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/victory-vendor/lib-vendor/internmap/LICENSE",
+      "sha256": "9ea8903938dab5f12c4572d60725069bec2d1b0dc3bcc210b09bae946a5ebb1f"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/vite-plugin-singlefile/LICENSE",
+      "sha256": "6da5d0711dc4cb59f9d492f3207d3fde685c185b655c48f0423ee6d0f4f60833"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/vite/LICENSE.md",
+      "sha256": "b1d741c26b53de1bbc0d4d7d3365b79888f9fe511527544a8a7b8e24dec43147"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/web-namespaces/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/yjs/LICENSE",
+      "sha256": "341baa53605ed85d6f95782322854cca56c655ebc7fd4712649b8e7afc6020ff"
+    },
+    {
+      "origin": "compatibility-package-or-license",
+      "source": null,
+      "path": "vendor/gpt_as_policy/licenses/frontend/zwitch/license",
+      "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d"
+    }
+  ]
+}

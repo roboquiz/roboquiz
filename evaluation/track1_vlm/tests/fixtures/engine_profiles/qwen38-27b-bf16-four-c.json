@@ -1,0 +1,28 @@
+{
+  "base_url": "http://127.0.0.1:18090/v1",
+  "extra_body": {
+    "chat_template_kwargs": {
+      "enable_thinking": true,
+      "preserve_thinking": true,
+      "reasoning_effort": "xhigh"
+    },
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "image_quality": 90,
+  "key_env": "QWEN38_27B_LOCAL_C_API_KEY",
+  "max_output_tokens": 65536,
+  "model": "qwen38-27b-bf16-four-c",
+  "name": "qwen38-27b-bf16-four-c",
+  "output_token_field": "max_tokens",
+  "provider": "openai-compatible",
+  "reasoning_effort": "xhigh",
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": 1.0,
+  "timeout_seconds": 900,
+  "transport": "sse"
+}

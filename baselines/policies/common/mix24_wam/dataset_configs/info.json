@@ -1,0 +1,385 @@
+{
+  "codebase_version": "v3.0",
+  "fps": 25,
+  "features": {
+    "observation.state": {
+      "dtype": "float32",
+      "shape": [
+        20
+      ],
+      "names": [
+        "left_x",
+        "left_y",
+        "left_z",
+        "left_R00",
+        "left_R10",
+        "left_R20",
+        "left_R01",
+        "left_R11",
+        "left_R21",
+        "left_gripper",
+        "right_x",
+        "right_y",
+        "right_z",
+        "right_R00",
+        "right_R10",
+        "right_R20",
+        "right_R01",
+        "right_R11",
+        "right_R21",
+        "right_gripper"
+      ]
+    },
+    "action": {
+      "dtype": "float32",
+      "shape": [
+        20
+      ],
+      "names": [
+        "left_x",
+        "left_y",
+        "left_z",
+        "left_R00",
+        "left_R10",
+        "left_R20",
+        "left_R01",
+        "left_R11",
+        "left_R21",
+        "left_gripper",
+        "right_x",
+        "right_y",
+        "right_z",
+        "right_R00",
+        "right_R10",
+        "right_R20",
+        "right_R01",
+        "right_R11",
+        "right_R21",
+        "right_gripper"
+      ]
+    },
+    "observation.ee16": {
+      "dtype": "float32",
+      "shape": [
+        16
+      ],
+      "names": [
+        "left_x",
+        "left_y",
+        "left_z",
+        "left_qw",
+        "left_qx",
+        "left_qy",
+        "left_qz",
+        "left_gripper",
+        "right_x",
+        "right_y",
+        "right_z",
+        "right_qw",
+        "right_qx",
+        "right_qy",
+        "right_qz",
+        "right_gripper"
+      ]
+    },
+    "action.ee16": {
+      "dtype": "float32",
+      "shape": [
+        16
+      ],
+      "names": [
+        "left_x",
+        "left_y",
+        "left_z",
+        "left_qw",
+        "left_qx",
+        "left_qy",
+        "left_qz",
+        "left_gripper",
+        "right_x",
+        "right_y",
+        "right_z",
+        "right_qw",
+        "right_qx",
+        "right_qy",
+        "right_qz",
+        "right_gripper"
+      ]
+    },
+    "action_valid": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ],
+      "names": [
+        "action_valid"
+      ]
+    },
+    "source.observation_frame_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.observation_frame_index"
+      ]
+    },
+    "source.target_frame_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.target_frame_index"
+      ]
+    },
+    "source.rgb_frame_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.rgb_frame_index"
+      ]
+    },
+    "source.sim_time_seconds": {
+      "dtype": "float64",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.sim_time_seconds"
+      ]
+    },
+    "source.target_control_tick": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.target_control_tick"
+      ]
+    },
+    "source.terminal_padding": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.terminal_padding"
+      ]
+    },
+    "source.diagnostic_only": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.diagnostic_only"
+      ]
+    },
+    "source.original_capture_ready": {
+      "dtype": "int8",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.original_capture_ready"
+      ]
+    },
+    "observation.joint": {
+      "dtype": "float32",
+      "shape": [
+        14
+      ],
+      "names": [
+        "left_joint1",
+        "left_joint2",
+        "left_joint3",
+        "left_joint4",
+        "left_joint5",
+        "left_joint6",
+        "left_gripper01",
+        "right_joint1",
+        "right_joint2",
+        "right_joint3",
+        "right_joint4",
+        "right_joint5",
+        "right_joint6",
+        "right_gripper01"
+      ]
+    },
+    "action.joint": {
+      "dtype": "float32",
+      "shape": [
+        14
+      ],
+      "names": [
+        "left_joint1",
+        "left_joint2",
+        "left_joint3",
+        "left_joint4",
+        "left_joint5",
+        "left_joint6",
+        "left_gripper01",
+        "right_joint1",
+        "right_joint2",
+        "right_joint3",
+        "right_joint4",
+        "right_joint5",
+        "right_joint6",
+        "right_gripper01"
+      ]
+    },
+    "action.ee_relative": {
+      "dtype": "float32",
+      "shape": [
+        20
+      ],
+      "names": [
+        "left_dx",
+        "left_dy",
+        "left_dz",
+        "left_dr00",
+        "left_dr10",
+        "left_dr20",
+        "left_dr01",
+        "left_dr11",
+        "left_dr21",
+        "left_gripper01",
+        "right_dx",
+        "right_dy",
+        "right_dz",
+        "right_dr00",
+        "right_dr10",
+        "right_dr20",
+        "right_dr01",
+        "right_dr11",
+        "right_dr21",
+        "right_gripper01"
+      ]
+    },
+    "action.joint_valid": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ],
+      "names": [
+        "action.joint_valid"
+      ]
+    },
+    "action.ee_relative_valid": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ],
+      "names": [
+        "action.ee_relative_valid"
+      ]
+    },
+    "source.scene_id": {
+      "dtype": "int32",
+      "shape": [
+        1
+      ],
+      "names": [
+        "source.scene_id"
+      ]
+    },
+    "action.mask": {
+      "dtype": "bool",
+      "shape": [
+        20
+      ],
+      "names": [
+        "action.mask"
+      ]
+    },
+    "observation.images.cam_high": {
+      "dtype": "video",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "names": [
+        "height",
+        "width",
+        "channels"
+      ]
+    },
+    "observation.images.cam_left_wrist": {
+      "dtype": "video",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "names": [
+        "height",
+        "width",
+        "channels"
+      ]
+    },
+    "observation.images.cam_right_wrist": {
+      "dtype": "video",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "names": [
+        "height",
+        "width",
+        "channels"
+      ]
+    },
+    "timestamp": {
+      "dtype": "float32",
+      "shape": [
+        1
+      ],
+      "names": null
+    },
+    "frame_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": null
+    },
+    "episode_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": null
+    },
+    "index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": null
+    },
+    "task_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ],
+      "names": null
+    }
+  },
+  "total_episodes": 2400,
+  "total_frames": 1437987,
+  "total_tasks": 319,
+  "chunks_size": 1000,
+  "data_files_size_in_mb": 100,
+  "video_files_size_in_mb": 512,
+  "data_path": "data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet",
+  "video_path": "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4",
+  "robot_type": "dual_arx_x5_sim",
+  "splits": {
+    "train": "0:2400"
+  }
+}

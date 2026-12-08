@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>CobotMagic EE 投影校验台</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AGILEX · COLLECTIONDATA BROWSER</p>
+        <h1>EE 投影校验台</h1>
+        <p class="subtitle">任意采集记录 · 原始三相机 · 法兰与四个夹爪端点离线重算</p>
+      </div>
+      <div class="header-status"><i></i><span id="datasetName">等待选择数据</span></div>
+    </header>
+
+    <main>
+      <section class="dataset-picker">
+        <div class="section-heading">
+          <div><p class="kicker">COLLECTION BROWSER</p><h2>选择采集数据</h2></div>
+          <span id="datasetCount">正在扫描…</span>
+        </div>
+        <div class="dataset-controls">
+          <select id="datasetSelect" aria-label="选择 CollectionData 数据"></select>
+          <button id="loadDataset" type="button">载入数据</button>
+        </div>
+        <div class="dataset-meta">
+          <span id="selectedDatasetMeta">—</span>
+          <span id="selectedDatasetState">—</span>
+        </div>
+        <div class="generation-panel" id="generationPanel" hidden>
+          <div><span id="generationMessage">等待生成</span><strong id="generationPercent">0%</strong></div>
+          <div class="progress"><i id="generationBar"></i></div>
+          <p>首次打开时从 MCAP 生成并缓存浏览器视频，之后可直接载入。</p>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="metric wide">
+          <span>检查结论</span><strong id="findingText">—</strong><small id="findingDetail">—</small>
+        </article>
+        <article class="metric">
+          <span>记录时长</span><strong id="durationMetric">—</strong><small id="framesMetric">—</small>
+        </article>
+        <article class="metric">
+          <span>时间匹配</span><strong id="syncMetric">—</strong><small>图像 ↔ 位姿/关节</small>
+        </article>
+        <article class="metric">
+          <span>MCAP 内容</span><strong id="topicsMetric">—</strong><small id="messagesMetric">—</small>
+        </article>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-view="compare"><b>01</b> 投影对比</button>
+        <button class="tab" data-view="cameras"><b>02</b> 三路原始相机</button>
+        <button class="tab" data-view="data"><b>03</b> 数据证据</button>
+      </nav>
+
+      <section class="view active" id="view-compare">
+        <div class="compare-grid">
+          <article class="video-card">
+            <div class="video-heading">
+              <div><p class="kicker">MCAP SOURCE</p><h2>包内原始前视记录</h2></div>
+              <span class="badge">RAW</span>
+            </div>
+            <div class="video-shell">
+              <video id="frontRaw" class="synced-video" muted playsinline preload="metadata"></video>
+              <span class="corner-label">CAMERA FRONT</span>
+            </div>
+          </article>
+          <article class="video-card computed">
+            <div class="video-heading">
+              <div><p class="kicker">OFFLINE RECONSTRUCTION</p><h2>法兰与四个夹爪端点</h2></div>
+              <span class="badge green">RECOMPUTED</span>
+            </div>
+            <div class="video-shell">
+              <video id="frontProjection" class="synced-video" muted playsinline preload="metadata"></video>
+              <div class="axis-legend"><span class="red">X</span><span class="green-text">Y</span><span class="blue">Z</span></div>
+            </div>
+          </article>
+        </div>
+        <aside class="method">
+          <code>T<sub>camera←point</sub> = T<sub>arm←camera</sub><sup>−1</sup> · T<sub>arm←ee</sub> · p<sub>ee</sub></code>
+          <p>
+            与在线 <code>/projection/image_raw/compressed</code> 一致：左臂 LL/LR
+            纯绿色，右臂 RL/RR 纯蓝色；法兰轴长 4 cm，X 红、Y 绿、Z 蓝。
+          </p>
+        </aside>
+      </section>
+
+      <section class="view" id="view-cameras" hidden>
+        <div class="camera-grid">
+          <article class="video-card front-camera">
+            <div class="video-heading">
+              <div><p class="kicker">FIXED CAMERA</p><h2>前视相机</h2></div>
+              <span id="frontMeta">—</span>
+            </div>
+            <div class="video-shell"><video id="frontRawMirror" class="synced-video" muted playsinline preload="metadata"></video></div>
+          </article>
+          <article class="video-card">
+            <div class="video-heading">
+              <div><p class="kicker">HAND CAMERA</p><h2>左夹爪相机</h2></div>
+              <span id="leftMeta">—</span>
+            </div>
+            <div class="video-shell"><video id="leftRaw" class="synced-video" muted playsinline preload="metadata"></video></div>
+          </article>
+          <article class="video-card">
+            <div class="video-heading">
+              <div><p class="kicker">HAND CAMERA</p><h2>右夹爪相机</h2></div>
+              <span id="rightMeta">—</span>
+            </div>
+            <div class="video-shell"><video id="rightRaw" class="synced-video" muted playsinline preload="metadata"></video></div>
+          </article>
+        </div>
+        <p class="note" id="handCameraNote">—</p>
+      </section>
+
+      <section class="view" id="view-data" hidden>
+        <div class="evidence-grid">
+          <article class="panel">
+            <p class="kicker">AUDIT RESULT</p><h2>采集包检查</h2>
+            <p>包内图像 Topic 是三路原始彩色和深度；在线 projection Topic 未被录入，需要离线重算。</p>
+            <dl>
+              <div><dt>已保存投影</dt><dd class="bad">否</dd></div>
+              <div><dt>重算所需数据</dt><dd class="good">完整</dd></div>
+              <div><dt>前视畸变</dt><dd id="distortionFact">—</dd></div>
+            </dl>
+          </article>
+          <article class="panel">
+            <p class="kicker">SOURCE FILE</p><h2>记录文件</h2>
+            <dl>
+              <div><dt>MCAP</dt><dd id="bagFact">—</dd></div>
+              <div><dt>大小</dt><dd id="sizeFact">—</dd></div>
+              <div><dt>开始时间</dt><dd id="recordedFact">—</dd></div>
+              <div><dt>标定</dt><dd id="calibrationFact">—</dd></div>
+            </dl>
+          </article>
+        </div>
+        <article class="panel topics">
+          <div class="section-heading">
+            <div><p class="kicker">CHANNEL INVENTORY</p><h2>MCAP 通道清单</h2></div>
+            <input id="topicFilter" type="search" placeholder="筛选 topic…" />
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Topic</th><th>消息类型</th><th>条数</th><th>编码</th></tr></thead><tbody id="topicRows"></tbody></table>
+          </div>
+        </article>
+      </section>
+
+      <section class="telemetry">
+        <div class="section-heading telemetry-title">
+          <div><p class="kicker">SYNCHRONIZED TELEMETRY</p><h2>双臂末端状态</h2></div>
+          <span id="frameCounter">FRAME — / —</span>
+        </div>
+        <div class="telemetry-grid">
+          <article class="arm">
+            <header><i class="left-dot"></i><b>LEFT EE</b><span id="leftSync">— ms</span></header>
+            <div class="xyz"><span>X<b id="leftX">—</b></span><span>Y<b id="leftY">—</b></span><span>Z<b id="leftZ">—</b></span></div>
+            <div class="grip"><span>夹爪</span><div><i id="leftGripBar"></i></div><b id="leftGrip">—</b></div>
+          </article>
+          <div class="trajectory"><canvas id="trajectoryCanvas"></canvas><span>EE XY TRAJECTORY</span></div>
+          <article class="arm">
+            <header><i class="right-dot"></i><b>RIGHT EE</b><span id="rightSync">— ms</span></header>
+            <div class="xyz"><span>X<b id="rightX">—</b></span><span>Y<b id="rightY">—</b></span><span>Z<b id="rightZ">—</b></span></div>
+            <div class="grip"><span>夹爪</span><div><i id="rightGripBar"></i></div><b id="rightGrip">—</b></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="transport">
+      <button id="skipBack">−5</button>
+      <button id="playPause" class="play"><span id="playIcon">▶</span></button>
+      <button id="skipForward">+5</button>
+      <div class="position-readout">
+        <span id="currentTime">00:00.00</span>
+        <strong id="currentFrame">F — / —</strong>
+      </div>
+      <input id="timeline" type="range" min="0" max="1" step="0.001" value="0" />
+      <span id="totalTime">00:00.00</span>
+      <label class="frame-jump">
+        <span>帧</span>
+        <input id="frameInput" type="number" min="1" step="1" value="1" inputmode="numeric" />
+        <span id="frameTotal">/ —</span>
+        <button id="jumpFrame" type="button">跳转</button>
+      </label>
+      <label>速度<select id="playbackSpeed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    </footer>
+
+    <div class="loading" id="loadingScreen"><i></i><p>正在扫描 CollectionData…</p></div>
+    <div class="error" id="errorBanner" hidden></div>
+    <script src="/assets/app-v2.js"></script>
+  </body>
+</html>

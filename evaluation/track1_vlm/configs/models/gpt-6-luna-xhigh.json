@@ -1,0 +1,24 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "gpt-6-luna-xhigh",
+ "display": "GPT-6 Luna (xhigh)",
+ "profile": {
+  "name": "codex-gpt-6-luna-xhigh",
+  "provider": "codex-app-server",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "transport": "json",
+  "timeout_seconds": 900,
+  "codex": {
+   "binary": "codex",
+   "catalog": "configs/models/codex-catalogs/gpt-6-luna.json",
+   "home": "~/.e2rua/codex-home",
+   "proxy": null
+  },
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": null
+ },
+ "max_lanes": 8
+}

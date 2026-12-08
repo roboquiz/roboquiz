@@ -1,0 +1,40 @@
+{
+  "schema": "agentbench.harness.v1",
+  "revision": "goal-motion-v1-robodojo-step-limit",
+  "note": "native_control_step_limit is set per task from RoboDojo env.step_lim at runtime.",
+  "goal_control": {
+    "max_command_steps": 200,
+    "max_fallback_segments": 8,
+    "fallback_segment_m": 0.1,
+    "max_corrections": 2,
+    "position_tolerance_m": 0.003,
+    "rotation_tolerance_rad": 0.03,
+    "settle_steps": 2,
+    "max_planner_calls_per_command": 12,
+    "max_planner_calls_per_episode": 64,
+    "stall_steps": 12,
+    "stall_min_progress_m": 0.0001,
+    "max_fine_steps": 5,
+    "max_gripper_steps": 5,
+    "fine_translation_limit_m": 0.05,
+    "fine_rotation_limit_rad": 0.35,
+    "quaternion_norm_tolerance": 0.001
+  },
+  "goal_backend": {
+    "max_planner_calls": 64,
+    "max_plan_seconds": 30.0,
+    "max_initialization_seconds": 180.0,
+    "planner_attempts": 2,
+    "max_trajectory_steps": 500,
+    "max_joint_velocity_rad_s": 1.0,
+    "max_joint_step_rad": 0.05,
+    "max_start_joint_error_rad": 0.002,
+    "enable_nominal_tcp": true,
+    "table_plane_z_m": null,
+    "table_dimensions_m": [
+      3.0,
+      3.0,
+      0.05
+    ]
+  }
+}

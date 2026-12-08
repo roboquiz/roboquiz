@@ -1,0 +1,349 @@
+diff --git a/policy/X_VLA/xvla/models/action_hub.py b/policy/X_VLA/xvla/models/action_hub.py
+index ae4cec3a..66cc34af 100644
+--- a/policy/X_VLA/xvla/models/action_hub.py
++++ b/policy/X_VLA/xvla/models/action_hub.py
+@@ -18,6 +18,19 @@ from __future__ import annotations
+ from typing import Iterable, Tuple, Dict, Type
+ import torch
+ import torch.nn as nn
++import torch.nn.functional as F
++
++
++def valid_mean(value, mask):
++    """DDP-correct valid-cell mean, with zero loss/gradient for empty masks."""
++    import torch.distributed as dist
++    clean = torch.where(mask, value, 0)
++    count = mask.sum().to(dtype=torch.float32)
++    world = 1
++    if dist.is_available() and dist.is_initialized():
++        world = dist.get_world_size()
++        dist.all_reduce(count)
++    return clean.sum() * world / count.clamp_min(1)
+ 
+ # =============================================================================
+ # Registry
+@@ -126,11 +139,34 @@ class EE6DActionSpace(BaseActionSpace):
+         self.mse = nn.MSELoss()
+         self.bce = nn.BCEWithLogitsLoss()
+ 
+-    def compute_loss(self, pred, target):
++    def compute_loss(self, pred, target, action_mask=None, gripper_target=None):
+         assert pred.shape == target.shape, "pred/target shapes must match"
+         B, T, D = pred.shape
+         _ensure_indices_valid(D, self.gripper_idx, "gripper_idx")
+ 
++        if action_mask is not None:
++            if action_mask.shape != target.shape or action_mask.dtype != torch.bool:
++                raise ValueError("Expected exact [B,T,20] boolean action mask")
++            if gripper_target is None or gripper_target.shape != target[..., self.gripper_idx].shape:
++                raise ValueError("EE20 affine inputs require physical01 gripper targets")
++            pred = torch.where(action_mask, pred.float(), 0)
++            target = torch.where(action_mask, target.float(), 0)
++            gm = action_mask[..., self.gripper_idx]
++            gt = torch.where(gm, gripper_target.float(), 0)
++            if not torch.isfinite(target).all() or not torch.isfinite(gt).all():
++                raise ValueError("Nonfinite supervised EE20 target")
++            if ((gt[gm] < 0) | (gt[gm] > 1)).any():
++                raise ValueError("BCE requires physical01 gripper targets")
++            g = F.binary_cross_entropy_with_logits(pred[..., self.gripper_idx], gt, reduction="none")
++            gripper_loss = sum(valid_mean(g[..., i], gm[..., i]) for i in range(2)) / 2
++            def mse(indices):
++                return valid_mean((pred[..., indices] - target[..., indices]).square(), action_mask[..., indices])
++            return {
++                "position_loss": (mse(self.POS_IDX_1) + mse(self.POS_IDX_2)) * self.XYZ_SCALE,
++                "rotate6D_loss": (mse(self.ROT_IDX_1) + mse(self.ROT_IDX_2)) * self.ROT_SCALE,
++                "gripper_loss": gripper_loss * self.GRIPPER_SCALE,
++            }
++
+         # Gripper BCE
+         g_losses = [self.bce(pred[:, :, gi], target[:, :, gi]) for gi in self.gripper_idx]
+         gripper_loss = sum(g_losses) / len(self.gripper_idx) * self.GRIPPER_SCALE
+diff --git a/policy/X_VLA/xvla/models/modeling_xvla.py b/policy/X_VLA/xvla/models/modeling_xvla.py
+index 4e400454..230a6b64 100644
+--- a/policy/X_VLA/xvla/models/modeling_xvla.py
++++ b/policy/X_VLA/xvla/models/modeling_xvla.py
+@@ -162,6 +162,8 @@ class XVLA(PreTrainedModel):
+         domain_id: torch.LongTensor,
+         proprio: torch.Tensor,
+         action: torch.Tensor,  # [B, T=num_actions, D=dim_action]
++        action_mask: torch.Tensor | None = None,
++        action_gripper_target: torch.Tensor | None = None,
+     ) -> Dict[str, torch.Tensor]:
+         """
+         1) Encode multimodal inputs.
+@@ -174,7 +176,16 @@ class XVLA(PreTrainedModel):
+         t = (torch.rand(1, device=input_ids.device)
+              + torch.arange(B, device=input_ids.device) / B) % (1 - 1e-5)
+ 
+-        action_noisy = torch.randn_like(action) * t.view(-1, 1, 1) + action * (1 - t).view(-1, 1, 1)
++        noise = torch.randn_like(action)
++        if action_mask is not None:
++            if action_mask.shape != action.shape or action_mask.dtype != torch.bool:
++                raise ValueError("Expected exact boolean EE20 action mask")
++            # Sanitize before noise mixing; invalid NaNs must never reach attention.
++            action = torch.where(action_mask, action, 0)
++            noise = torch.where(action_mask, noise, 0)
++            if not torch.isfinite(action).all():
++                raise ValueError("Nonfinite supervised action")
++        action_noisy = noise * t.view(-1, 1, 1) + action * (1 - t).view(-1, 1, 1)
+         proprio_m, action_noisy_m = self.action_space.preprocess(proprio, action_noisy)
+ 
+         pred_action = self.transformer(
+@@ -184,7 +195,11 @@ class XVLA(PreTrainedModel):
+             proprio=proprio_m,
+             **enc,
+         )
+-        return self.action_space.compute_loss(pred_action, action)
++        if action_mask is None:
++            return self.action_space.compute_loss(pred_action, action)
++        if self.action_mode != "ee6d":
++            raise ValueError("Prepared EE20 mask is qualified only for native ee6d")
++        return self.action_space.compute_loss(pred_action, action, action_mask, action_gripper_target)
+ 
+     # ================================= inference =================================
+     @torch.no_grad()
+diff --git a/policy/X_VLA/xvla/models/processing_xvla.py b/policy/X_VLA/xvla/models/processing_xvla.py
+index ebf0d782..d9255e3c 100644
+--- a/policy/X_VLA/xvla/models/processing_xvla.py
++++ b/policy/X_VLA/xvla/models/processing_xvla.py
+@@ -50,6 +50,7 @@ class XVLAProcessor(ProcessorMixin):
+         The names of compatible tokenizer classes.
+     """
+ 
++    valid_kwargs = ["language_max_length"]
+     num_views: int = 3
+     language_max_length: int = 50
+ 
+@@ -58,7 +59,7 @@ class XVLAProcessor(ProcessorMixin):
+     image_processor_class = "AutoImageProcessor"
+     tokenizer_class = ("BartTokenizer", "BartTokenizerFast")
+ 
+-    def __init__(self, image_processor=None, tokenizer=None):
++    def __init__(self, image_processor=None, tokenizer=None, language_max_length=50):
+         """
+         Initialize XVLAProcessor.
+ 
+@@ -71,6 +72,9 @@ class XVLAProcessor(ProcessorMixin):
+         """
+         # ProcessorMixin automatically saves these under self.image_processor / self.tokenizer
+         super().__init__(image_processor, tokenizer)
++        self.language_max_length = int(language_max_length)
++        if not 1 <= self.language_max_length <= 512:
++            raise ValueError("Invalid language input capacity")
+ 
+     # ================== LANGUAGE ENCODING ==================
+     def encode_language(self, language_instruction: Union[str, List[str]]) -> Dict[str, torch.Tensor]:
+diff --git a/policy/X_VLA/xvla/train.py b/policy/X_VLA/xvla/train.py
+index 76eda616..31dcd322 100644
+--- a/policy/X_VLA/xvla/train.py
++++ b/policy/X_VLA/xvla/train.py
+@@ -29,7 +29,6 @@ import torch.backends.cudnn as cudnn
+ from torch.optim import AdamW
+ 
+ from accelerate import Accelerator
+-from datasets import create_dataloader
+ from models.modeling_xvla import XVLA
+ from models.processing_xvla import XVLAProcessor
+ 
+@@ -89,15 +88,24 @@ def get_args_parser():
+     parser.add_argument("--iters", type=int, default=1000000)
+     parser.add_argument("--freeze_steps", type=int, default=1000)
+     parser.add_argument("--warmup_steps", type=int, default=2000)
++    parser.add_argument("--use_lr_warmup", action="store_true", default=False,
++                        help="Warm up joint-training LR after freeze_steps, independently of cosine decay")
+     parser.add_argument("--use_cosine_decay", action="store_true", default=False)
+     parser.add_argument("--min_lr_ratio", type=float, default=0.1)
+ 
+     # Logging / saving
+     parser.add_argument("--save_interval", type=int, default=1000)
++    parser.add_argument("--checkpoint_mode", choices=("model_only", "full_state"), default="full_state",
++                        help="EE20: save inference export plus optimizer/RNG/data cursor for exact resume")
++    parser.add_argument("--resume_from", type=str, default=None,
++                        help="Completed full-state ckpt-N directory; requires matching science and topology")
+     parser.add_argument("--log_interval", type=int, default=20)
+ 
+     # System
+     parser.add_argument("--seed", type=int, default=0)
++    parser.add_argument("--ee20_profile", choices=("mix24_sdk2400", "curated25_v4", "official26"))
++    parser.add_argument("--domain_id", type=int, default=0)
++    parser.add_argument("--num_workers", type=int, default=4)
+ 
+     return parser
+ 
+@@ -105,11 +113,16 @@ def get_args_parser():
+ # ============================================================
+ # Utilities
+ # ============================================================
+-def set_seed(seed: int):
++def set_seed(seed: int, deterministic: bool=False):
+     torch.manual_seed(seed)
+     np.random.seed(seed)
+     random.seed(seed)
+-    cudnn.benchmark = True
++    cudnn.benchmark = not deterministic
++    cudnn.deterministic = deterministic
++    if deterministic:
++        if os.environ.get('CUBLAS_WORKSPACE_CONFIG')!=':4096:8':
++            raise ValueError('Exact full-state resume requires CUBLAS_WORKSPACE_CONFIG=:4096:8 before CUDA initialization')
++        torch.use_deterministic_algorithms(True)
+ 
+ 
+ def build_optimizer(model: XVLA, lr: float, weight_decay: float, betas=(0.9, 0.95), lr_coef_soft=1.0):
+@@ -167,7 +180,16 @@ def update_group_lrs(optim, step, args):
+         set_group_lr(optim, "action_heads", base["action_heads"])
+     else:
+         for name, base_lr in base.items():
+-            new_lr = schedule(step, base_lr) if args.use_cosine_decay else base_lr
++            if args.use_cosine_decay:
++                new_lr = schedule(step, base_lr)
++            elif getattr(args, "use_lr_warmup", False):
++                # Same warmup origin as the native cosine schedule, followed by
++                # constant LR. Enabling warmup must not silently enable decay.
++                progress = step - args.freeze_steps
++                ratio = min(1.0, max(0.0, progress / max(1, args.warmup_steps)))
++                new_lr = base_lr * ratio if args.warmup_steps > 0 else base_lr
++            else:
++                new_lr = base_lr
+             set_group_lr(optim, name, new_lr)
+ 
+ 
+@@ -176,30 +198,52 @@ def update_group_lrs(optim, step, args):
+ # ============================================================
+ def main(args):
+     output_dir = Path(args.output_dir)
++    if args.ee20_profile:
++        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++        from benchmark2027 import strict_load, prepared_loader, save_checkpoint, resume_full_state
++        from accelerate.utils import DistributedDataParallelKwargs
++        if args.save_interval != 5000 or args.iters % 5000:
++            raise ValueError("Prepared EE20 checkpoints must be saved every5000 completed updates")
++        if args.resume_from and args.checkpoint_mode != 'full_state':
++            raise ValueError("Exact resume requires full_state checkpoints")
++        ddp_handlers = [DistributedDataParallelKwargs(find_unused_parameters=True)]
++    else:
++        ddp_handlers = []
+     accelerator = Accelerator(
+         log_with="tensorboard", 
+-        project_dir=output_dir
++        project_dir=output_dir,
++        kwargs_handlers=ddp_handlers,
+     )
+     accelerator.init_trackers("XVLA-Training")
+     
+     accelerator.wait_for_everyone()
+     logger = get_logger(__name__, output_dir=output_dir, accelerator=accelerator)
+     
+-    set_seed(args.seed + accelerator.process_index)
++    set_seed(args.seed + accelerator.process_index,
++             deterministic=bool(args.ee20_profile and args.checkpoint_mode=='full_state'))
+     logger.info(f"Args: {args}")
+ 
+     # Load model & processor
+-    model = XVLA.from_pretrained(args.models)
+-    processor = XVLAProcessor.from_pretrained(args.models)
++    if args.ee20_profile:
++        model, initialization = strict_load(args.models)
++        if accelerator.is_main_process:
++            (output_dir / "initialization_audit.json").write_text(json.dumps(initialization, indent=2) + "\n")
++        train_dataloader, ee20_bridge, population = prepared_loader(args, model, accelerator)
++        processor = ee20_bridge.processor
++    else:
++        model = XVLA.from_pretrained(args.models)
++        processor = XVLAProcessor.from_pretrained(args.models)
+ 
+     # Iterable dataloader (don't wrap with prepare)
+-    train_dataloader = create_dataloader(
+-        batch_size=args.batch_size,
+-        metas_path=args.train_metas_path,
+-        num_actions=model.num_actions,
+-        action_mode=model.action_mode,
+-        training=True,
+-    )
++    if not args.ee20_profile:
++        from datasets import create_dataloader
++        train_dataloader = create_dataloader(
++            batch_size=args.batch_size,
++            metas_path=args.train_metas_path,
++            num_actions=model.num_actions,
++            action_mode=model.action_mode,
++            training=True,
++        )
+ 
+     # Optimizer
+     optim = build_optimizer(
+@@ -213,24 +257,40 @@ def main(args):
+ 
+     # Training loop
+     model.train()
+-    global_step, t0 = 0, time.time()
++    global_step, t0, logged_updates = 0, time.time(), 0
++    if args.resume_from:
++        if not args.ee20_profile:
++            raise ValueError("Exact resume is implemented for the EE20 prepared pipeline only")
++        global_step=resume_full_state(args.resume_from,accelerator,args,population,train_dataloader)
++        if not optim.optimizer.state:
++            raise RuntimeError("Optimizer state was empty after full-state reload")
++        logged_updates=global_step
++        logger.info(f"Restored model, optimizer, RNG and data cursor at completed update {global_step}")
+     logger.info(f"🚀 Start training for {args.iters} iterations | world_size={accelerator.num_processes}")
+     
+-    for batch in train_dataloader:
++    batches=train_dataloader.iter_from(global_step) if args.ee20_profile and args.checkpoint_mode=='full_state' else train_dataloader
++    for batch in batches:
+         # Encode language
+-        lang = processor.encode_language(batch["language_instruction"])
+-        batch.pop("language_instruction", None)
+-        inputs = {**batch, **lang}
+-        inputs = {k: v.cuda(non_blocking=True) for k, v in inputs.items()}
++        if args.ee20_profile:
++            inputs = batch
++        else:
++            lang = processor.encode_language(batch["language_instruction"])
++            batch.pop("language_instruction", None)
++            inputs = {**batch, **lang}
++        inputs = {k: v.to(accelerator.device, non_blocking=True) for k, v in inputs.items()}
+         # Update LR per group
+         update_group_lrs(optim, global_step, args)
+ 
+         # Forward & backward
+         loss_dict: Dict[str, torch.Tensor] = model(**inputs)
+         loss = sum(loss_dict.values())
++        if not torch.isfinite(loss):
++            raise FloatingPointError(f"Nonfinite training loss at update {global_step}")
+         accelerator.backward(loss)
+         if args.max_grad_norm:
+-            accelerator.clip_grad_norm_(model.parameters(), args.max_grad_norm)
++            grad_norm=accelerator.clip_grad_norm_(model.parameters(), args.max_grad_norm)
++            if not torch.isfinite(grad_norm):
++                raise FloatingPointError(f"Nonfinite gradient at update {global_step}")
+         optim.step()
+         optim.zero_grad()
+ 
+@@ -242,8 +302,11 @@ def main(args):
+             accelerator.log(logs, step=global_step)
+ 
+             if accelerator.is_main_process:
+-                dt = (time.time() - t0) / args.log_interval
++                dt = (time.time() - t0) / max(1,global_step+1-logged_updates)
++                logged_updates=global_step+1
+                 t0 = time.time()
++                status={"completed_optimizer_updates":global_step+1,"loss":logs["loss_total"],"seconds_per_update":dt,"global_samples_per_second":args.batch_size*accelerator.num_processes/dt,"eta_seconds":(args.iters-global_step-1)*dt,"training_started":True,"timestamp_unix":time.time(),"learning_rates":{g["name"]:g["lr"] for g in optim.param_groups},"checkpoint_mode":args.checkpoint_mode,"optimizer_resume_supported":args.checkpoint_mode=='full_state',"resumed_from":args.resume_from}
++                temp=output_dir/"progress.json.tmp";temp.write_text(json.dumps(status,indent=2)+"\n");temp.replace(output_dir/"progress.json")
+                 logger.info(
+                     f"[{global_step}/{args.iters}] "
+                     f"loss={logs['loss_total']:.4f} "
+@@ -253,7 +316,13 @@ def main(args):
+         
+         # Checkpointing
+         global_step += 1
+-        if accelerator.is_main_process:
++        if args.ee20_profile:
++            if global_step % args.save_interval == 0 or global_step == args.iters:
++                save_checkpoint(model, accelerator, output_dir, global_step, ee20_bridge, args, population,
++                                optimizer=optim if args.checkpoint_mode=='full_state' else None,
++                                data_loader=train_dataloader if args.checkpoint_mode=='full_state' else None,
++                                mode=args.checkpoint_mode)
++        elif accelerator.is_main_process:
+             if global_step == args.iters or global_step % args.save_interval == 0:
+                 save_dir = os.path.join(output_dir, f"ckpt-{global_step}")
+                 accelerator.print(f"💾 Saving model to {save_dir}")

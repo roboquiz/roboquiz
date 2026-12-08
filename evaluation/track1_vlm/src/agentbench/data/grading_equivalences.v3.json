@@ -1,0 +1,1300 @@
+{
+  "revision": "agentbench.grading-equivalences.v3",
+  "decisions": {
+    "2026-10-21": "User: grade so that correct content is never scored as wrong; an answer that breaks the required format scores 0. Near-synonym colors purple/violet and cyan/turquoise are the same color, but white/cream and orange/peach are not. A more specific name that is true of the object counts (aliases registered per asset after checking the head images). A fact whose subject and value match a required unit counts even when it names a different slot. pour_by_language and pack_objects_into_box are excluded from scoring (see scoring_scope.v1.json).",
+    "2026-10-23": "Model-neutral offline audit: group aliases by canonical meaning; bind published head_index selectors only to complete same-kind positional fact sets; accept closed affirmative state/feature descriptions. Preserve all format gates and private references. Replay all models with this revision."
+  },
+  "word_forms": {
+    "rectangular": "rectangle",
+    "circular": "circle",
+    "round": "circle",
+    "triangular": "triangle",
+    "cubic": "cube",
+    "spherical": "sphere",
+    "cylindrical": "cylinder",
+    "star-shaped": "star",
+    "t-shaped": "t",
+    "grey": "gray"
+  },
+  "color_synonyms": [
+    [
+      "violet",
+      "purple"
+    ],
+    [
+      "turquoise",
+      "cyan"
+    ]
+  ],
+  "value_synonyms": [
+    [
+      "handle_opening",
+      "handle",
+      "mug handle",
+      "handle opening",
+      "handle loop",
+      "handle hole"
+    ],
+    [
+      "piece_opening",
+      "hole",
+      "opening",
+      "center hole",
+      "central hole",
+      "piece hole",
+      "inner hole",
+      "piece opening",
+      "hole in the piece",
+      "hole of the piece"
+    ],
+    [
+      "spread out",
+      "unfolded",
+      "flat",
+      "laid flat",
+      "lying flat",
+      "spread flat",
+      "fully spread out",
+      "spread out flat",
+      "flat and unfolded"
+    ],
+    [
+      "on the table",
+      "on_table_not_inserted",
+      "on table",
+      "lying on the table",
+      "resting on the table",
+      "on the table, not inserted"
+    ],
+    [
+      "*",
+      "×",
+      "x",
+      "multiply",
+      "multiplication",
+      "times",
+      "multiplied by"
+    ],
+    [
+      "/",
+      "÷",
+      "divide",
+      "division",
+      "divided by"
+    ],
+    [
+      "-",
+      "−",
+      "–",
+      "minus",
+      "subtract",
+      "subtraction"
+    ],
+    [
+      "+",
+      "plus",
+      "add",
+      "addition"
+    ],
+    [
+      "neat_compact",
+      "compact_garment",
+      "neat and compact",
+      "neatly folded",
+      "compactly folded",
+      "folded compactly"
+    ],
+    [
+      "key_slot",
+      "keyhole",
+      "key hole",
+      "key slot",
+      "lock",
+      "lock cylinder"
+    ],
+    [
+      "compatible_peg",
+      "matching peg",
+      "matching_peg",
+      "compatible peg"
+    ],
+    [
+      "digit_value",
+      "numeric_value",
+      "numerical_value",
+      "number_value",
+      "face_value",
+      "digit",
+      "number",
+      "numeric",
+      "value"
+    ]
+  ],
+  "value_entailments": {
+    "match_pad": [
+      "match_pad_outline"
+    ]
+  },
+  "asset_names": {
+    "fold_clothes": {
+      "_checked": "2026-10-21 head images of the 5 frozen scenes: every garment is a long-sleeved shirt or blouse.",
+      "long-sleeved top": [
+        "long-sleeve top",
+        "long sleeve top",
+        "long-sleeved shirt",
+        "long-sleeve shirt",
+        "long sleeve shirt",
+        "shirt",
+        "blouse",
+        "top",
+        "button-up shirt",
+        "button-down shirt",
+        "dress shirt"
+      ]
+    },
+    "imitate_sorting_sequence": {
+      "_checked": "2026-10-23 verified original head images and runtime asset manifests for both frozen cohorts: garage/00015 is the rabbit-eared plush, garage/00014 the black monkey plush; species-specific aliases require the exact verified snapshot/bindings asset receipt. Cameras are small black rectangles; phones have keypads. Unseen scene receipts do not inherit variant aliases.",
+      "figurine": [
+        "plush toy",
+        "stuffed toy",
+        "stuffed animal",
+        "plush doll",
+        "doll",
+        "figure",
+        "toy figure",
+        "plush figure",
+        "plush",
+        "plushie"
+      ],
+      "action_camera": [
+        "camera",
+        "action camera",
+        "sports camera",
+        "gopro",
+        "black camera",
+        "small camera"
+      ],
+      "phone": [
+        "cell phone",
+        "cellphone",
+        "mobile phone",
+        "mobile",
+        "cellular phone",
+        "feature phone",
+        "keypad phone",
+        "nokia phone",
+        "handset",
+        "telephone"
+      ],
+      "watch": [
+        "wristwatch",
+        "wrist watch",
+        "smartwatch",
+        "smart watch"
+      ],
+      "toy_car": [
+        "car",
+        "toy car",
+        "model car",
+        "toy vehicle"
+      ]
+    },
+    "pick_from_conveyor_by_image": {
+      "_checked": "2026-10-21 board images of the 5 frozen scenes: 100000 and 100004 show a plush dog, 100001 a doll figurine, 100002 a spray can, 100003 a paper cup. 'teddy bear' (wrong animal) and 'dog' (not a toy) are not names of the plush dog.",
+      "toy": [
+        "plush toy",
+        "stuffed toy",
+        "stuffed animal",
+        "soft toy",
+        "plush",
+        "plushie",
+        "plush dog",
+        "stuffed dog",
+        "toy dog",
+        "dog plush",
+        "plush puppy",
+        "stuffed puppy",
+        "toy puppy",
+        "puppy plush"
+      ],
+      "figurine": [
+        "doll",
+        "figure",
+        "toy figure",
+        "statuette",
+        "doll figure",
+        "small figure"
+      ],
+      "can": [
+        "spray can",
+        "aerosol can",
+        "aerosol",
+        "aerosol spray can",
+        "spray"
+      ],
+      "cup": [
+        "paper cup",
+        "coffee cup",
+        "disposable cup"
+      ]
+    }
+  },
+  "role_names": {
+    "building_material": [
+      "block",
+      "cube",
+      "board",
+      "plank",
+      "beam",
+      "brick",
+      "cuboid",
+      "prism",
+      "wooden block",
+      "wooden board",
+      "building block",
+      "material",
+      "piece"
+    ],
+    "toy_piece": [
+      "piece",
+      "toy piece",
+      "stacking piece",
+      "ring",
+      "star",
+      "rectangle",
+      "square",
+      "circle",
+      "shape",
+      "block"
+    ],
+    "garment": [
+      "shirt",
+      "top",
+      "blouse",
+      "clothing",
+      "clothes",
+      "cloth",
+      "garment",
+      "long-sleeved top",
+      "long-sleeved shirt",
+      "bottom part",
+      "bottom hem",
+      "hem",
+      "lower part",
+      "lower half",
+      "bottom half",
+      "bottom"
+    ],
+    "equation_symbol": [
+      "numeral",
+      "number",
+      "digit",
+      "symbol",
+      "operator",
+      "tile",
+      "card",
+      "number block",
+      "digit block",
+      "number tile",
+      "symbol tile"
+    ],
+    "digit_block": [
+      "digit",
+      "digit block",
+      "number block",
+      "number",
+      "numeral",
+      "block"
+    ],
+    "T_block": [
+      "t block",
+      "t piece",
+      "t object",
+      "t shape"
+    ],
+    "T_pad": [
+      "t pad",
+      "t target",
+      "t outline",
+      "target pad",
+      "target outline"
+    ],
+    "robot_arm": [
+      "robot arm",
+      "arm",
+      "gripper"
+    ],
+    "slot": [
+      "keyhole",
+      "key hole",
+      "key slot",
+      "lock",
+      "slot",
+      "lock cylinder"
+    ],
+    "rack_hook": [
+      "hook",
+      "peg",
+      "rack peg",
+      "rack hook",
+      "rack",
+      "mug rack",
+      "branch",
+      "rack arm",
+      "rack branch"
+    ],
+    "compatible_peg": [
+      "peg",
+      "matching peg",
+      "compatible peg",
+      "pole",
+      "rod",
+      "post"
+    ],
+    "matching_toolbox_recess": [
+      "recess",
+      "slot",
+      "cavity",
+      "cutout",
+      "compartment",
+      "toolbox slot",
+      "tool slot",
+      "tool recess",
+      "toolbox recess",
+      "matching recess",
+      "toolbox"
+    ],
+    "pad": [
+      "pad",
+      "mat",
+      "target pad",
+      "placement pad"
+    ],
+    "equation_pad": [
+      "pad",
+      "empty pad",
+      "equation pad",
+      "mat",
+      "slot"
+    ],
+    "basket": [
+      "basket",
+      "bin"
+    ],
+    "box": [
+      "box",
+      "carton"
+    ],
+    "conveyor": [
+      "conveyor",
+      "conveyor belt",
+      "belt"
+    ],
+    "equation": [
+      "equation",
+      "expression",
+      "equation row"
+    ],
+    "demonstration_group": [
+      "demonstration",
+      "demonstration group",
+      "demo",
+      "demo group",
+      "far group",
+      "far demonstration group",
+      "demonstration objects",
+      "demonstrated objects",
+      "demonstration order",
+      "demonstration sequence"
+    ],
+    "tool": [
+      "tool"
+    ],
+    "button": [
+      "button"
+    ],
+    "key": [
+      "key"
+    ],
+    "mug": [
+      "mug",
+      "cup"
+    ],
+    "block": [
+      "block",
+      "cube"
+    ]
+  },
+  "open_roles": {
+    "_note": "A reference role that any concrete object description fills, unless the description names another known object kind (the basket, the conveyor, a key). The demonstration group is the object of 'observe remember_demonstration_order', whose goal already says what is observed.",
+    "roles": [
+      "arriving_candidate",
+      "selected_candidate",
+      "demonstration_group"
+    ]
+  },
+  "generic_all_words": [
+    "all",
+    "every",
+    "each",
+    "object",
+    "item",
+    "thing",
+    "movable",
+    "remaining",
+    "remembered",
+    "task",
+    "foreground",
+    "tabletop",
+    "table",
+    "execution",
+    "target",
+    "order",
+    "observed",
+    "demonstrated",
+    "sequence",
+    "in",
+    "the",
+    "of",
+    "on"
+  ],
+  "parameter_keys": {
+    "target": [
+      "destination",
+      "support_target",
+      "insertion_target",
+      "target_location",
+      "location",
+      "goal_location",
+      "into",
+      "onto",
+      "place_target",
+      "container",
+      "receptacle",
+      "target_object"
+    ],
+    "part": [
+      "held_part",
+      "contact_part",
+      "grasp_part",
+      "engagement_part",
+      "grasp_point",
+      "hang_part"
+    ],
+    "direction": [
+      "orientation",
+      "facing",
+      "face"
+    ],
+    "count": [
+      "times",
+      "press_count",
+      "presses",
+      "number_of_presses",
+      "repetitions"
+    ],
+    "key": [
+      "sort_key",
+      "sort_by",
+      "criterion"
+    ]
+  },
+  "grasp_detail_parameters": [
+    "hand",
+    "arm",
+    "contact_part",
+    "grasp_part",
+    "part",
+    "grasp_point",
+    "grip",
+    "approach",
+    "held_part",
+    "gripper",
+    "side",
+    "digit",
+    "symbol",
+    "color",
+    "name",
+    "kind",
+    "category",
+    "head_index",
+    "object",
+    "free_part"
+  ],
+  "goal_equivalents": [
+    [
+      "peg_engaged",
+      "compatible_peg"
+    ]
+  ],
+  "action_equivalents": {
+    "target_position": [
+      "align",
+      "push",
+      "reposition"
+    ],
+    "target_orientation": [
+      "align",
+      "orient",
+      "turn",
+      "push",
+      "reposition"
+    ],
+    "peg_engaged": [
+      "place",
+      "insert"
+    ],
+    "hang_by_handle": [
+      "hang",
+      "place"
+    ],
+    "matching_candidate": [
+      "pick",
+      "select",
+      "grasp",
+      "match"
+    ],
+    "valid_missing_symbol": [
+      "select",
+      "pick",
+      "place",
+      "match"
+    ],
+    "solve_initial_equation": [
+      "sort",
+      "select",
+      "match"
+    ],
+    "stable_supports": [
+      "place",
+      "establish_base"
+    ],
+    "candidate_arrival": [
+      "observe",
+      "wait"
+    ],
+    "reachable_candidate": [
+      "condition",
+      "wait"
+    ],
+    "reference_image_match": [
+      "match",
+      "select"
+    ],
+    "matching_foreground_counterpart": [
+      "match",
+      "select"
+    ]
+  },
+  "implied_parameters": {
+    "inside_near_basket_in_observed_order": {
+      "sequence_direction": "forward"
+    },
+    "solve_initial_equation": {
+      "equation_tokens": "*"
+    },
+    "hang_by_handle": {
+      "part": "handle_opening"
+    }
+  },
+  "class_goal_entailments": {
+    "target_position": [
+      "slide_on_table"
+    ],
+    "target_orientation": [
+      "slide_on_table"
+    ],
+    "valid_missing_symbol": [
+      "empty_equation_pad"
+    ]
+  },
+  "entailed_reference_steps": {
+    "_note": "A reference step with this action on one instance is covered when the candidate's matched operation on the same instance follows it (aligning a piece to its peg is part of seating it).",
+    "align": [
+      "place",
+      "insert",
+      "hang",
+      "push"
+    ],
+    "match": [
+      "place"
+    ]
+  },
+  "instrument_actions": {
+    "_note": "For these actions a step may name the tool it moves (the cup) as its object and the reference object (the block) as its target; the tool's position is the covered block's position.",
+    "actions": [
+      "cover",
+      "uncover"
+    ]
+  },
+  "conditional_goal_equivalents": [
+    {
+      "goal": "inside_near_basket_in_observed_order",
+      "accepts": "inside_basket",
+      "when_a_parameter_value_is": [
+        "preserve_observed_order",
+        "observed_order",
+        "demonstration_order",
+        "in_observed_order",
+        "same_order_as_demonstration"
+      ]
+    }
+  ],
+  "symbol_roles": [
+    "equation_symbol",
+    "digit_block"
+  ],
+  "preparatory_motions": {
+    "_note": "Unmatched motions toward the main operation on the same object (lift, orient, align before hang/place/insert) are part of that operation.",
+    "actions": [
+      "align",
+      "lift",
+      "orient",
+      "reposition"
+    ]
+  },
+  "part_words": [
+    "handle",
+    "sleeve",
+    "hole",
+    "opening",
+    "rim",
+    "edge",
+    "base",
+    "tip",
+    "end",
+    "body"
+  ],
+  "fact_descriptor_fillers": [
+    "far",
+    "demonstration",
+    "foreground",
+    "execution",
+    "group",
+    "background"
+  ],
+  "fact_entailments": [
+    {
+      "_note": "A neatly folded final state implies the folding operation (fold_clothes folded_goal).",
+      "unit": {
+        "slot": "operation",
+        "value": "fold"
+      },
+      "entailed_by": {
+        "slot": "result",
+        "values": [
+          "neat_compact",
+          "compact_garment",
+          "neat and compact",
+          "neatly folded",
+          "compactly folded",
+          "folded compactly"
+        ]
+      }
+    }
+  ],
+  "typed_fact_entailments": {
+    "push_T": [
+      {
+        "source": {
+          "slot": "outlines_coincide",
+          "subject": "T_block_and_pad",
+          "value": true,
+          "explicit_components": true
+        },
+        "targets": [
+          {
+            "slot": "position_goal",
+            "subject": "T_block",
+            "value": "match_pad"
+          },
+          {
+            "slot": "orientation_goal",
+            "subject": "T_block",
+            "value": "match_pad_outline"
+          }
+        ]
+      },
+      {
+        "source": {
+          "slot": "position_goal",
+          "subject": "T_block",
+          "value": "match_pad_outline"
+        },
+        "targets": [
+          {
+            "slot": "orientation_goal",
+            "subject": "T_block",
+            "value": "match_pad_outline"
+          }
+        ]
+      }
+    ],
+    "store_tools_in_toolbox": [
+      {
+        "source": {
+          "slot": "slot_rule",
+          "subject": "tools",
+          "value": "matching_oriented_tool_recess"
+        },
+        "targets": [
+          {
+            "slot": "slot_rule",
+            "subject": "tools",
+            "value": "matching_shape"
+          },
+          {
+            "slot": "slot_alignment",
+            "subject": "tools",
+            "value": "orientation_matches_recess"
+          }
+        ]
+      }
+    ]
+  },
+  "selected_group_scopes": {
+    "play_stacking_toy": {
+      "subject": "toy_pieces",
+      "slot": "scope",
+      "value": "all_movable",
+      "categories": [
+        "star",
+        "rectangle",
+        "square",
+        "circle"
+      ],
+      "quantity_slots": [
+        "selected_quantity",
+        "count"
+      ],
+      "reset_after_tokens": {
+        "scope": "all_movable_pieces",
+        "after": "all_piece_groups_placed"
+      }
+    }
+  },
+  "layout_asset_names": {},
+  "asset_descriptions": {
+    "imitate_sorting_sequence": {
+      "action_camera": [
+        {
+          "kind": "rectangular object",
+          "color": "black",
+          "asset_sha256": [
+            "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+            "97b7766e74ed09f1304a9fba960836947d28e545ec913c08ff3893dbda0e1b28",
+            "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484"
+          ]
+        },
+        {
+          "kind": "rectangular device",
+          "color": "black",
+          "asset_sha256": [
+            "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+            "97b7766e74ed09f1304a9fba960836947d28e545ec913c08ff3893dbda0e1b28",
+            "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484"
+          ]
+        }
+      ]
+    }
+  },
+  "indexed_fact_kinds": {
+    "card": [
+      "card",
+      "number_card"
+    ]
+  },
+  "descriptive_value_patterns": {
+    "spread out": [
+      "(?:(?:the )?(?:garment|shirt|top|clothes|clothing|sweater|jacket) is )?(?:unfolded(?: (?:and )?(?:spread out|lying flat|laid flat|flat))?|spread out|lying flat|laid flat)(?: on (?:the )?table)?(?: with (?:both |the |its )?sleeves extended)?"
+    ],
+    "handle_opening": [
+      "(?:the )?(?:(?:mug|cup) handle(?: opening| loop| hole)?|(?:opening|hole|loop) (?:in|of) (?:the )?(?:mug|cup) handle) (?:must |should |needs to )?(?:engage with|align with|fit over|go over) (?:a |the )?(?:rack )?(?:hook|peg)"
+    ],
+    "piece_opening": [
+      "(?:the )?(?:(?:toy )?piece(?: central| center| inner)? (?:hole|opening)|(?:hole|opening) in (?:the )?(?:center of (?:the )?)?(?:toy )?piece) (?:must |should |needs to )?(?:align with|engage with|fit over) (?:a |the )?(?:matching )?peg"
+    ]
+  },
+  "compound_fact_subjects": {
+    "push_T": {
+      "T_block_and_pad": {
+        "components": [
+          "T_block",
+          "T_pad"
+        ],
+        "unordered": true,
+        "implicit_other_when_actor_named": true
+      }
+    }
+  },
+  "relative_fact_frames": {
+    "push_T": {
+      "T_block_to_pad": "(?:gray )?(?:t )?pad"
+    },
+    "store_tools_in_toolbox": {
+      "hammer": "toolbox",
+      "pliers": "toolbox"
+    }
+  },
+  "typed_value_selectors": {
+    "inside_basket": {
+      "kind": "basket"
+    }
+  },
+  "assembled_goal_subjects": {
+    "supported_tower": {
+      "required": [
+        "tower"
+      ],
+      "allowed": [
+        "the",
+        "assembled",
+        "wooden",
+        "block",
+        "board",
+        "and",
+        "building",
+        "tower",
+        "completed",
+        "finished",
+        "wooden-block-and-board",
+        "multilayer"
+      ],
+      "alternative_required": [
+        [
+          "assembled",
+          "block",
+          "board"
+        ]
+      ]
+    }
+  },
+  "listed_fact_subject_kinds": {
+    "build_tower": {
+      "building_blocks": "block",
+      "wooden_boards": "board"
+    }
+  },
+  "subtype_fact_unions": {
+    "play_stacking_toy": [
+      {
+        "subject": "toy_pieces",
+        "slot": "support_target",
+        "source_slots": [
+          "support_target",
+          "destination",
+          "category_target"
+        ],
+        "categories": [
+          "star",
+          "rectangle",
+          "square",
+          "circle"
+        ]
+      }
+    ]
+  },
+  "ordered_fact_subjects": {
+    "push_T": {
+      "T_block_to_pad": [
+        "T_block",
+        "T_pad"
+      ]
+    }
+  },
+  "group_role_names": {
+    "demonstration_group": [
+      "rear demonstration objects",
+      "rear demonstration group",
+      "background objects",
+      "far demonstration group",
+      "far group",
+      "demonstration objects",
+      "demonstrated objects",
+      "background demonstration objects",
+      "demonstrated objects in observed order",
+      "demonstration",
+      "background",
+      "rear"
+    ],
+    "execution_group": [
+      "foreground objects",
+      "foreground execution group",
+      "execution objects",
+      "foreground",
+      "foreground counterparts",
+      "corresponding foreground objects",
+      "front group",
+      "near group"
+    ],
+    "conveyor": [
+      "conveyor",
+      "conveyor objects",
+      "conveyor belt"
+    ]
+  },
+  "candidate_pointer_names": [
+    "selected object matching the board image",
+    "selected candidate",
+    "matching object",
+    "target object"
+  ],
+  "counterpart_pointer_names": [
+    "matching_foreground_counterpart",
+    "matched_foreground_counterpart"
+  ],
+  "material_class_qualifiers": [
+    "small",
+    "large",
+    "tan",
+    "rectangle",
+    "wooden",
+    "outermost",
+    "inner",
+    "two",
+    "four",
+    "base",
+    "upper",
+    "lower",
+    "top",
+    "longer",
+    "shorter",
+    "longest",
+    "wide",
+    "flat"
+  ],
+  "verified_asset_contexts": [
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "1b047a02cdc2cc30fef6c4ba02b9ead4efcdb32c0bfdc1feae3bc6922ed5fa43",
+      "bindings_sha256": "3e22cc07aec7f01a7e9103e9957f68e585e5b0f84570e841039e85816a862197",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "4c0e5657fae9f79d7a47e401de72cb635bffb12290ad1aeff16bfa0ae711ca87",
+      "bindings_sha256": "55496593eeae33a559199ab89e433a00815c91f155fd4126350e1ce7ed1ff111",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "action_camera": "97b7766e74ed09f1304a9fba960836947d28e545ec913c08ff3893dbda0e1b28",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "e6a2bde953423413cbb9be003c40eb7b1c2f5296c94a87ef1ce11e0a82609ffd",
+        "watch": "6c7da110e76bccdedad240e838382b8cc3631863611a7e9f30672333536aad7b"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "9d4cec701405787efd42df573edae1ade166e9341e6c3d2a9a88579fbbaff239",
+      "bindings_sha256": "f1264d2d2a2e171661b2239cc07fb172df18772c1054ccae78e9b0b2bfb997f3",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "figurine": "210994a2c0dc9d26b23e48b37316d8139dbbb704131fcd5adda2ad0fa03a2829"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "bd7a9426026eb663810f8949ae2959cc209a2a13e4f451ab89e01e60c909912b",
+      "bindings_sha256": "e6a6e5abe2319bcbe7f005d08ef970f7c42dd6e17cb471ebc7887f04b8534952",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "d858f9727cdd58ea279299122c26fb30ab3e7325c7cf3cd09f407da081d429e1",
+      "bindings_sha256": "f1fae9fa4e5f10a7a10216d2e3ceb0555fa95067b85ca3d711d6793b0b2004d5",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "10b97f5ff5493297d99df147acc860e12b4b5e291abdc074db9141ce145171a2",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "4fe2dba848094e6d18a7aea865255ab1bea7aefc353fb03cf5861cb9663301ad",
+      "bindings_sha256": "c60230b8f920f04a3543b79b56390dc6471df19b0bd793279f66ce09c49a829d",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "eec9eb5aaff0c74b72aa17a8e23b63062d7b8aa1e9279f22f9b60d18a7500fdc",
+      "bindings_sha256": "d40e632f9e724141698b3757b03986274f726f5c25dc7aad4ae10d0f603e5ead",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "action_camera": "97b7766e74ed09f1304a9fba960836947d28e545ec913c08ff3893dbda0e1b28",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "e6a2bde953423413cbb9be003c40eb7b1c2f5296c94a87ef1ce11e0a82609ffd",
+        "watch": "6c7da110e76bccdedad240e838382b8cc3631863611a7e9f30672333536aad7b"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "2f6e768adcb2f20b964b0f8bc05b0337401ff01e452e9320eef75859915dcb3d",
+      "bindings_sha256": "0e1ce3dc4a4539c755b434c1398197c491bd1a107a2c72bc25726db70c6cce1c",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "figurine": "210994a2c0dc9d26b23e48b37316d8139dbbb704131fcd5adda2ad0fa03a2829"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "4b58caecdd36eb78fe78b89a18529cbcd6476956d71bf4437b078ec3561b14a2",
+      "bindings_sha256": "027902cfca9f96cf5be22dfd08ca07e8fd3f28ed32df7ce4c40f45607aacb57e",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "9d2afc62afb01dee1c0be517267a7aab7abd7b1d78fe4fa2bf32f06ee4086430",
+      "bindings_sha256": "d6da7f6d139bd9c7208a7ff19424a849a0767223fcd0746b6384f65dfdf25876",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "10b97f5ff5493297d99df147acc860e12b4b5e291abdc074db9141ce145171a2",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "864b24908283591bfa3663ba1c72779728c0712cb0614326f879d6307ddf04cc",
+      "bindings_sha256": "594b504f8a056ff4da0b5000630a86a0828835efc04fedb4d30f124ef83dad7b",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "c0a99e4aebe8cccc6d3300b6d7806a412728929b910c6eb203d5f991a53d80ed",
+      "bindings_sha256": "78771f0bedd028e4889c126e2601bfe3777b4fb3e933716eff8a3471e60d6d63",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "figurine": "210994a2c0dc9d26b23e48b37316d8139dbbb704131fcd5adda2ad0fa03a2829"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "0db0dab78a56994725648e1daa7b1f2d6f6aec973d931a2fd4ed649cfdd114f3",
+      "bindings_sha256": "269c9727ed3bafd6ad62f8c9b9c5915761b7054cb1aea87068eb6a383bc46653",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "6ef55f8ddbedf96f8aafa7b43a2b941886d36b8abcfa314ca5095713292b4cef",
+      "bindings_sha256": "70c66ce6d3f1ecb15704898d4e4800e2217018ea853cd1f1393d8d1423e82e43",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "10b97f5ff5493297d99df147acc860e12b4b5e291abdc074db9141ce145171a2",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "c88a3f1c7e5f858c33bfc8d06413f69f72f0b93d0c3c95ef59ff5855b30a4bfc",
+      "bindings_sha256": "695c0c28af3bb8bcf3fc0af7db18c1718066c33c4d878f168ac0f05ff3a90ad2",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "4a00060d1e1f4f7fcd517495334f30f807bcbdea397046f7681d6b8f513b9b50",
+      "bindings_sha256": "604bfe17568fd52cc89247c36235bd036c9aa3207e8af4a84772e11c747f31ed",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "action_camera": "97b7766e74ed09f1304a9fba960836947d28e545ec913c08ff3893dbda0e1b28",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "e6a2bde953423413cbb9be003c40eb7b1c2f5296c94a87ef1ce11e0a82609ffd",
+        "watch": "6c7da110e76bccdedad240e838382b8cc3631863611a7e9f30672333536aad7b"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "be9c73167b15ce7ba37e80600841b08d4967529fcc383b0ea49d089074efb93f",
+      "bindings_sha256": "0e111b590a5a912516d32055dfde87c321a92be86ce0d90b3ca66f7689a87715",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "ce0a79be84dd5b5591ac7a08128e67df4cde81e8dce3c65d00c8d006120ff484",
+        "figurine": "210994a2c0dc9d26b23e48b37316d8139dbbb704131fcd5adda2ad0fa03a2829"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "1705cdab182597fcc8d0a8408bff43739c10d6a995e30725f33e02e9c69dfa0b",
+      "bindings_sha256": "fa50e3d344c077ab8e7a769a600b6a0010c7b68f3166d69a34ca5b3680439c1a",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "toy_car": "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f"
+      }
+    },
+    {
+      "task_name": "imitate_sorting_sequence",
+      "snapshot_sha256": "79cf67aa2e2df15225593fb7edf3e3fee45de1d5c940692fb29c9ba824e94edc",
+      "bindings_sha256": "03b632f3a6c828c76c02e4abdb3c76edd4dbc5b08bfea26832a767b35954f5c0",
+      "source_task_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "source_native_receipt_sha256": "84e92f045d2bc287d5487c391a4c50b8572f4e3fac808d7f164c16a9ffd9a76b",
+      "assets": {
+        "toy_car": "10b97f5ff5493297d99df147acc860e12b4b5e291abdc074db9141ce145171a2",
+        "figurine": "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f",
+        "watch": "d6c002ded6059ce40a64fc8203dc8bfcad29b0243eee3fbaf1c07f175758279a",
+        "phone": "b23462418997602451f1d95532ed003f737c985c97a75a5bc78c1cff3697eb75",
+        "action_camera": "34b5e937b6f4a98efe9743b02853f1391c6b719cf63b5a03a4370ab8e3a2b097"
+      }
+    }
+  ],
+  "asset_context_proofs_sha256": {
+    "verified_asset_contexts": "545afe98231875f20f877a0331b231590dfa1cafa3ce30b0c267be3ebbc9fa04",
+    "actual_variant_audit": "b97cb7d7122c99aefadf83d3a9791be32c0c1fe13afb8e1db1f25bee2c92ffe1",
+    "fixed_layout_asset_proof": "61d4562ae846f04e325c51fefb8c33d921a4e61e21db0cddc91315d4ecb0c1b3",
+    "verified_asset_contexts:imitate-glm-qwen-20261027": "be194614d5a747efff4910eec725adde8d7131805bc759973a686ca4281076fb"
+  },
+  "asset_variant_names": {
+    "imitate_sorting_sequence": {
+      "figurine": {
+        "d7307a2c6011ede2c527542472bec9b606621abddd4bd0201e01c2450b01e14f": {
+          "names": [
+            "bunny figurine",
+            "rabbit figurine",
+            "plush bunny",
+            "plush rabbit",
+            "stuffed bunny",
+            "stuffed rabbit",
+            "bunny doll",
+            "rabbit doll"
+          ],
+          "identity_words": [
+            "rabbit",
+            "bunny"
+          ]
+        },
+        "210994a2c0dc9d26b23e48b37316d8139dbbb704131fcd5adda2ad0fa03a2829": {
+          "names": [
+            "plush monkey",
+            "stuffed monkey",
+            "monkey plush",
+            "toy monkey"
+          ],
+          "identity_words": [
+            "monkey"
+          ]
+        }
+      },
+      "toy_car": {
+        "209bb64992a45ec32cca0831f018e82a521a711fb0a555893ae3138027f9215f": {
+          "names": [
+            "toy truck"
+          ],
+          "identity_words": [
+            "truck"
+          ]
+        }
+      }
+    }
+  },
+  "asset_identity_markers": {
+    "figurine": [
+      "rabbit",
+      "bunny",
+      "monkey",
+      "bear",
+      "dog",
+      "cat",
+      "fox",
+      "panda",
+      "gorilla",
+      "ape"
+    ],
+    "toy_car": [
+      "truck"
+    ]
+  }
+}

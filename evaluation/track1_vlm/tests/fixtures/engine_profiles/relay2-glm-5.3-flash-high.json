@@ -1,0 +1,19 @@
+{
+  "name": "relay2-glm-5.3-flash-high",
+  "base_url": "http://10.0.0.2:4407/v1",
+  "model": "relay2/glm-5.3-flash",
+  "key_env": "RELAY2_GLM53_FLASH_API_KEY",
+  "transport": "json",
+  "max_output_tokens": 16384,
+  "output_token_field": "max_tokens",
+  "temperature": null,
+  "reasoning_effort": "high",
+  "extra_body": {
+    "thinking": {
+      "type": "enabled",
+      "clear_thinking": false
+    }
+  },
+  "timeout_seconds": 900,
+  "retries": 3
+}

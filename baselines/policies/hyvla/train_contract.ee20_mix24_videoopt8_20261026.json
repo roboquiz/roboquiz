@@ -1,0 +1,223 @@
+{
+  "schema_version": "benchmark2027.hyvla.next_training_contract.v1",
+  "status": "AUTHORIZED_PENDING_BOUNDED_8GPU_QUALIFICATION",
+  "formal_training_authorized": true,
+  "formal_training_started": false,
+  "rollout_started": false,
+  "initialization": {
+    "base": "./runs",
+    "model_sha256": "bc1f3f0de1bd1ca5ce6830c5933fbb09c358d12ea71d212c8e7cb66f22c4b246",
+    "strict_load": true,
+    "new_neural_encoder_or_head": false,
+    "mode": "fresh_from_original_robotics_pretrained_base",
+    "completed_update_start": 0,
+    "old_5000_checkpoint_used": false,
+    "optimizer_resume_supported": false
+  },
+  "dataset": {
+    "root": "./data/clean2400",
+    "previous_dataset_use": "historical qualification fixture only",
+    "source_payload_rewrite": false,
+    "frozen_training_manifest_and_frame_contract_required": true,
+    "train_val_test_split_required": false,
+    "extra_validation_episode_holdout": false,
+    "training_pool": "All user-specified training episodes; freeze membership, provenance and SHA without introducing new split ratios",
+    "episodes": 2400,
+    "frames": 1437987,
+    "scenes": 24,
+    "training_manifest": "./runs",
+    "training_manifest_sha256": "b1a89294b696e81ff8eef7733b293b552f6ae32a2ea065b4b4d29d1161e1cb83",
+    "validity": "action_valid AND NOT source.terminal_padding AND NOT action_is_pad AND action.mask",
+    "camera_keys": [
+      "cam_high",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "label": "SDK measured next40ms EE pose; matching actual gripper target; no second target/RGB shift"
+  },
+  "optimization": {
+    "unit": "completed optimizer updates, not microbatches or internal scheduler ticks",
+    "optimizer_updates": 200000,
+    "warmup_updates": 1000,
+    "warmup_fraction": 0.005,
+    "cosine_decay_duration_updates": 150000,
+    "floor_lr_starts_at_update": 151000,
+    "floor_phase_updates": 49000,
+    "peak_lr": 5e-05,
+    "final_lr": 5e-06,
+    "optimizer": "AdamW",
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "eps": 1e-08,
+    "weight_decay": 1e-10,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "full_finetuning": true,
+    "precision": "bf16",
+    "schedule_reference": "Pinned native RoboDojo base:1000 warmup +150000 decay. Paper pretraining decay160000 is a documented difference, not silently substituted."
+  },
+  "resources": {
+    "nodes": 1,
+    "gpus_per_node": 8,
+    "per_device_batch": "selected_after_real_OOM_and_speed_probe",
+    "gradient_accumulation": "128/(8*per_device_batch)",
+    "effective_batch": 128,
+    "candidates": [
+      {
+        "batch": 16,
+        "GA": 1
+      },
+      {
+        "batch": 8,
+        "GA": 2
+      },
+      {
+        "batch": 4,
+        "GA": 4
+      }
+    ],
+    "fallback": "Only after recorded CUDA OOM, not on arbitrary engineering errors"
+  },
+  "scheduler_serialization": {
+    "world_size": 8,
+    "raw_warmup_ticks": 8000,
+    "raw_decay_ticks": 1200000,
+    "meaning": "Native trainer and AcceleratedScheduler world-size factors cancel; formal units remain optimizer updates.",
+    "guard": "Actual optimizer LR checked against unscaled completed-update schedule on every update; GA must not alter warmup/decay units"
+  },
+  "model_view": {
+    "approved_action": "current-observation wrist-relative SE3 EE20, absolute gripper01",
+    "physical_dim": 20,
+    "internal_dim": 32,
+    "model_rot6d": "first_two_rows_row_major",
+    "stored_source_rot6d": "retain source-declared layout, including column_major",
+    "boundary_conversion": "Decode source columns/quat to full physical rotation; encode first two rows for model. Never permute only six values or transpose pretrained tensor weights.",
+    "neural_architecture_changed": false,
+    "coordinate_transform": "W/P native RoboDojo to UMI once if input verified native; inverse at serving",
+    "umi_gripper_space": false,
+    "relative_reference": "CURRENT observed EE pose in SAME tool/link frame as future control target; never anchor at first future target",
+    "memory_history": 6,
+    "memory_interval_control_steps": 20,
+    "action_horizon": 25,
+    "expected_control_hz": 25,
+    "umi_coord_frame": true,
+    "active_profile": "mix24",
+    "tokenizer_max_length": 128,
+    "tokenizer_budget_reason": "Preserve all231 supplied native prompts incl assistant suffix (max111); native64 truncated6 instructions. No tokenizer algorithm/weights change."
+  },
+  "normalization_proposal": {
+    "type": "valid-cell mean/std over frozen full training pool in FINAL model view",
+    "status": "FROZEN_FULL_2400_TRAINING_POOL",
+    "state_shape": [
+      20
+    ],
+    "action_shape": [
+      25,
+      20
+    ],
+    "stats_sha256": "5164520ab5f838de766fa576273ed9ef1f1494642dab695b1f80074f82a4ae70",
+    "state_std_floor": 0.0001,
+    "action_std_floor": 1e-05,
+    "include_rot6d": true,
+    "exclude_invalid_terminal_and_inactive_dims": true,
+    "legacy_q01_q99_identity_rot6d_processor": "retained for old checkpoint only",
+    "old_official_norm_stats_reused": false,
+    "path": "./runs",
+    "actual_fitting_seconds": 68.933
+  },
+  "checkpoint": {
+    "every_optimizer_updates": 5000,
+    "mode": "model-only",
+    "optimizer_resume_supported": false,
+    "selection": "200000 primary; preregistered intermediate diagnostics, no test-based picking",
+    "include": [
+      "model",
+      "config",
+      "processor",
+      "tokenizer",
+      "normalization stats",
+      "provenance",
+      "SHA256 manifest"
+    ]
+  },
+  "qualification": {
+    "legacy_absolute_pipeline": "previous real GPU save/reload qualified",
+    "relative_pipeline": "PASS: 21/21 CPU tests (synthetic geometry/dataset/serving/model-only fixtures). Production-data CPU and real-base GPU requalification remain required.",
+    "raw_frame_audit": "./runs",
+    "relative_adapter_evidence": "./runs",
+    "legacy_cpu_regression": "PASS: first-frame and terminal-window regression on historical curated25-v4 only; not the next training dataset",
+    "train_pool_eval": "PASS:29/29 CPU tests, including native mask/geometry/model-only regressions,2-rank Gloo unequal-mask aggregation and coordinated invalid-input rejection. Replacement data and real GPU checks remain pending.",
+    "video_CPU": "PASS54 full samples/all24 scenes and37 CPU regressions",
+    "new8_GPU": "PENDING_REAL_CUDA",
+    "evidence": "./runs"
+  },
+  "readiness_blockers": [
+    "bounded8GPU memory, completed-update GA/LR and model-only reload; actual performance decision"
+  ],
+  "training_started": false,
+  "new_relative_GPU_qualification_started": false,
+  "validation": {
+    "status": "CONFIGURED_TRAINING_POOL_DIAGNOSTIC_HELD_OUT_FALSE",
+    "enabled_in_training_config": true,
+    "currently_running": false,
+    "scope": "training_pool_eval_mode_diagnostic",
+    "held_out": false,
+    "data_pool": "Reuse the same prepared training dataloader; no separate validation episodes or loader",
+    "every_optimizer_updates": 5000,
+    "max_batches_per_rank": 100,
+    "max_events_at_200k": 40,
+    "batch_semantics": "At most100 iterations of prepared distributed loader on8 ranks; record actual batch/examples and GA separately; no held-out or rollout claim",
+    "model_eval": true,
+    "no_grad": true,
+    "record_actual_elapsed_seconds": true,
+    "native_forward_and_forward_evaluate": true,
+    "fixed_noise_time_override": false,
+    "augmentation": "Retain native training-loader augmentation settings",
+    "normalization": "Identical frozen training-pool processor, statistics SHA and relative-row6D-UMI adapters",
+    "mask": "Valid physical20 only; exclude invalid, terminal, episode padding and inactive12 from all metric numerators and denominators",
+    "metrics": [
+      "globally valid-cell-weighted native flow loss",
+      "masked normalized action L1",
+      "masked per-chunk and per-dimension L1"
+    ],
+    "generalization_claim": false,
+    "model_selection": "Diagnostics only;200000 remains primary; no test-result-based checkpoint selection",
+    "run_simulator": false,
+    "new_split_required": false,
+    "evidence": "./runs"
+  },
+  "execution": {
+    "queues": [
+      "train21",
+      "train22"
+    ],
+    "preferred_queue": "train22",
+    "run_id": "hyvla_mix24_videoopt_200k_8gpu_20261026_v1",
+    "no_rollout": true,
+    "auto_engineering_recovery": true,
+    "training_started_is_runtime_evidence_only": true,
+    "retired_unstarted_job": "job-cps27ljqk56j",
+    "previous_run": "hyvla_mix24_relative_200k_16gpu_20261026_retry1",
+    "previous_job": "job-sqe3snzxawsu",
+    "start_gate": "CPU exact equality;8GPU memory/GA/LR;native model-only reload fixed inference;stock-vs-optimized throughput;recorded decision under user authorization"
+  },
+  "video_input": {
+    "mode": "sparse_rgb",
+    "metadata_numeric_and_padding": "stock LeRobot v3 loader",
+    "backend": "same PyAV seek/decode/RGB conversion as torchvision; same float32 nearest PTS; convert selected frames only",
+    "pixels": "CPU54 real windows/all24 scenes bitwise equal including augmentation, action/mask/state/task",
+    "workers_per_rank": 8,
+    "prefetch_factor": 2,
+    "persistent_frame_cache": false,
+    "source_MP4_rewritten": false,
+    "frame_history_resolution_augmentation_changed": false
+  },
+  "recovery": {
+    "attempts_per_engineering_failure": 3,
+    "active_repair_hours": 2,
+    "preserve_original_failures": true,
+    "requalify_affected_contract": true
+  }
+}

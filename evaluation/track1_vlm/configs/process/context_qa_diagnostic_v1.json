@@ -1,0 +1,11 @@
+{
+  "max_requests": 40,
+  "max_elapsed_seconds": 1800,
+  "max_input_tokens": 2000000,
+  "max_output_tokens": null,
+  "input_tokens_per_request_reservation": 20000,
+  "max_input_tokens_per_request": 393216,
+  "image_tokens_per_image_ceiling": 8192,
+  "image_max_pixels": 1048576,
+  "diagnostic_without_prices": true
+}

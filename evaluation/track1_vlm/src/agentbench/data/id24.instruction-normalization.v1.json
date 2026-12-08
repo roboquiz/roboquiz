@@ -1,0 +1,114 @@
+{
+  "schema": "agentbench.id24.instruction-normalization.v1",
+  "rule_id": "play_stacking_toy.category0.star_shape.v1",
+  "task_name": "play_stacking_toy",
+  "asset_category": "stackingblocks",
+  "asset_category_idx": 0,
+  "source_term": "pentagonal",
+  "model_term": "star-shaped",
+  "authorization": "User explicitly approved evaluation-side wording normalization on 2026-10-23; source files and frozen scene manifest are preserved.",
+  "scope": "Only the five case and source bindings below; not a global scoring alias.",
+  "visual_evidence_scope": "Recorded source cam_head.mp4 frame 0 was visually checked for each case. These images establish the category wording correction only, not eligibility of any future model reset.",
+  "cases": [
+    {
+      "case_id": "unibench-id24-v1/play_stacking_toy/ID1",
+      "case_contract_sha256": "15d36dadc51ca4798eceeaafeac0f2cd3b682a3f319ecdb2a366b08675b7aa1f",
+      "original_instruction_sha256": "8ccef12b3806c91d338912f55ec2ba1c01dfae1f1ed10021b25961ac325da3dc",
+      "layout_content_sha256": "f62ecccd6c6af62643aaa39423c24eeb0febe67e1a64bddc14ee7e7aef2bd51a",
+      "layout_file_sha256": "3c8852386b3c703af86370d7c361d215d9e89f79f4411920eab1e315681746a3",
+      "category0_labels": [
+        "block0",
+        "block1",
+        "block2",
+        "block3"
+      ],
+      "evidence": {
+        "path": "review/id24-play-id1-initial.png",
+        "sha256": "79154ce2559858f5d52094dec8211fdac08f79dbb8b125ff6c934a649159bd31",
+        "source": "recorded_source_cam_head.mp4_frame_0",
+        "observation": "Purple category_idx=0 pieces have a five-point star outline; pentagonal is an incorrect visual description.",
+        "qualification": "terminology_only_not_runtime_reset",
+        "repository_path": "docs/id24/evidence/play-id1-initial.png"
+      }
+    },
+    {
+      "case_id": "unibench-id24-v1/play_stacking_toy/ID2",
+      "case_contract_sha256": "7fcb97b43a7b857d0aefed83d092dfe2a1fd2d6262ff70bcfb87aa29e089e31b",
+      "original_instruction_sha256": "a202bca8e4167bdd74de264c0e368900067f316f7d5a472f4176f015fa6ef1c4",
+      "layout_content_sha256": "5bc9bbf5b71837d90000a90f10e6643c0435d7fa3923ae0bbb176ca3d32ab243",
+      "layout_file_sha256": "4fc075122bd72775b2c869ad4f9f4067984e1f7ae5e2cc8a0dc6a16237c5c981",
+      "category0_labels": [
+        "block0",
+        "block1",
+        "block2",
+        "block3"
+      ],
+      "evidence": {
+        "path": "review/id24-play-id2-initial.png",
+        "sha256": "2596754fb83d9b828c215ce6ec9db01caa6175262bf5c0d34c40205e3a42d062",
+        "source": "recorded_source_cam_head.mp4_frame_0",
+        "observation": "Purple category_idx=0 pieces have a five-point star outline; pentagonal is an incorrect visual description.",
+        "qualification": "terminology_only_not_runtime_reset",
+        "repository_path": "docs/id24/evidence/play-id2-initial.png"
+      }
+    },
+    {
+      "case_id": "unibench-id24-v1/play_stacking_toy/ID3",
+      "case_contract_sha256": "62ab45f7a6992f54ab77139ec0955ccb4a670d597734d530859d5a2774bdc2dd",
+      "original_instruction_sha256": "1b5b561c5fb8d44b9f7ea981a4953ed8bf57a6f1d2e0433788cce32d3877b7c5",
+      "layout_content_sha256": "60215f38d3693986697d3aff4368c6334de5dc63513ebe8888482b82086cb506",
+      "layout_file_sha256": "d5bed8900a9ffa69b3c87b703d1b7f2ea67763d5cdae916b77fafb285f2b254f",
+      "category0_labels": [
+        "block9"
+      ],
+      "evidence": {
+        "path": "review/id24-play-id3-initial.png",
+        "sha256": "ca4a20e4f2cfd0ceb28a10116c0e935eecdee699ce652b0b45d87595c67b787f",
+        "source": "recorded_source_cam_head.mp4_frame_0",
+        "observation": "Purple category_idx=0 pieces have a five-point star outline; pentagonal is an incorrect visual description.",
+        "qualification": "terminology_only_not_runtime_reset",
+        "repository_path": "docs/id24/evidence/play-id3-initial.png"
+      }
+    },
+    {
+      "case_id": "unibench-id24-v1/play_stacking_toy/ID4",
+      "case_contract_sha256": "dd3a7a01f0e774e76cc5d278fe15658d202a642bb9cd9c06b4aee557ca868118",
+      "original_instruction_sha256": "0bcb08291695134ca319ce09c25263192e28e1c5fa7588623eb4be8749396486",
+      "layout_content_sha256": "f51e37492d181451166ad5a2c10b027d579ccf2bdfa893665ff4511ec404e71d",
+      "layout_file_sha256": "1f17f171b3c4e6e26e16e209259366c58402407a14173e893a451366354b7ac5",
+      "category0_labels": [
+        "block0",
+        "block1",
+        "block2",
+        "block3"
+      ],
+      "evidence": {
+        "path": "review/id24-play-id4-initial.png",
+        "sha256": "794666aaae7e2089a33ab01ecb551fe88211afa5f33af9121e57e0d13d6338a5",
+        "source": "recorded_source_cam_head.mp4_frame_0",
+        "observation": "Purple category_idx=0 pieces have a five-point star outline; pentagonal is an incorrect visual description.",
+        "qualification": "terminology_only_not_runtime_reset",
+        "repository_path": "docs/id24/evidence/play-id4-initial.png"
+      }
+    },
+    {
+      "case_id": "unibench-id24-v1/play_stacking_toy/ID5",
+      "case_contract_sha256": "4afe50dc270ef2f9678a9e46bd18d48e39be3c28f35ffa7d5f7d6dec62565340",
+      "original_instruction_sha256": "a7a7529cff6697e0a506ca50d9d8908e19083412402072cfc75f031b8b5decbf",
+      "layout_content_sha256": "7f5f9389cadbfefd74bad6252f6dd4a635f59048ea18649b94fe5ea2860a4229",
+      "layout_file_sha256": "6c9a9f66e0adf5f8ee79926751827bb52c768189d10bf4abbe0ce3c830dc6d4f",
+      "category0_labels": [
+        "block7",
+        "block8"
+      ],
+      "evidence": {
+        "path": "review/id24-play-id5-initial.png",
+        "sha256": "933e5754b37a0dd9412d01d51b441fe092cad54c7c2881faf0f7c5f8512d80ee",
+        "source": "recorded_source_cam_head.mp4_frame_0",
+        "observation": "Purple category_idx=0 pieces have a five-point star outline; pentagonal is an incorrect visual description.",
+        "qualification": "terminology_only_not_runtime_reset",
+        "repository_path": "docs/id24/evidence/play-id5-initial.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "agentbench.ood24.vqa-variants.v1",
+  "release": "unibench-ood24-v1",
+  "authorization": "User decision 2026-10-27: OOD VQA may change where an OOD condition requires it; every question records whether it is the ID template or which OOD family variant.",
+  "default_variant": "id_template",
+  "families": {
+    "visual": {
+      "lighting": "ID templates unchanged; colour and visibility facts are calibrated on this case's own lit render.",
+      "camera_up": "ID templates unchanged; the published calibration is the changed real head camera.",
+      "camera_down": "ID templates unchanged; the published calibration is the changed real head camera.",
+      "appearance": "ID templates unchanged; table/room/object surfaces changed, task objects and references unchanged.",
+      "clutter": "Task references stay bound to registered task roles. Templates whose object set is described only by location get the clutter scope note."
+    },
+    "semantic": {
+      "paraphrase": "ID templates unchanged. Instruction questions show the approved paraphrase; order/target references are parsed from the recording's own task text."
+    },
+    "behavior": {
+      "rule": "ID templates unchanged; order/target references are recompiled per case (new orders, digit sets, colour targets).",
+      "composition": "ID templates unchanged; inventories and references are recompiled from the case's own layout.",
+      "physical_dynamics": "ID templates unchanged; mass/friction/speed changes are not visible and are not asked."
+    }
+  },
+  "clutter_scope_note": {
+    "variant": "clutter_scope_note",
+    "text": "Unrelated distractor objects may also be present in the scene; ignore them.",
+    "applies_to_axes": [
+      "clutter"
+    ],
+    "applies_when_stage_ops": [
+      "asset_distractors",
+      "primitive_distractors",
+      "reference_distractors"
+    ],
+    "applies_when_case_borne": [
+      "physical_clutter_in_layout"
+    ],
+    "reason": "The reference counts/categories only the task's registered objects, but these templates describe that set only by its location (on the table / tabletop), which is ambiguous once 3-14 distractors are added.",
+    "templates": [
+      "build_tower.revised.material_count",
+      "classify_objects_by_language.revised.object_count",
+      "find_category_outlier.revised.candidate_categories",
+      "find_category_outlier.revised.outlier_category",
+      "hold_button_until_cue.revised.pressing_tool",
+      "insert_key.revised.object_category",
+      "mirror_pair_layout.revised.movable_count",
+      "mirror_pair_layout.revised.mirror_axis",
+      "place_between_references.revised.reference_categories",
+      "place_between_references.revised.movable_category"
+    ]
+  }
+}

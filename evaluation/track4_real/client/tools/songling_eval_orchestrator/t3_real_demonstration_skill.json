@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "skillId": "t3_real_single_arm_place_v1",
+  "task": "T3",
+  "source": "diagnostics/t3_id5_replay_20261117/t3_id5_episode0_valid.json",
+  "sourceDescription": "真实 Agilex T3 ID5 成功 demonstration 的 1080 帧 joint14 与双臂 EEF 记录",
+  "coordinateRule": "示例中的绝对坐标、像素和槽位位置禁止复制到当前 layout。每个目标必须从当前 RGB 重新识别并通过 pixel_to_arm 与 check_target 验证。",
+  "armRule": "示例使用右臂完成三个目标，但当前 layout 必须依据 check_target 和实时画面选择操作臂。操作左臂时右臂停放，操作右臂时左臂停放，不要固定复用某一侧。",
+  "contactOrientation": {
+    "representation": "public roll/pitch/yaw degrees",
+    "trainingPattern": "训练接触姿态保持夹爪朝向桌面。原始记录的欧拉角不能直接复制到当前 TCP 控制坐标。当前 TCP 适配器在目标区域通常以 roll≈180°、pitch≈25–35°、yaw≈−160°至−175°得到更稳定的 J5 分支。",
+    "rule": "不要把 pitch=90°, yaw=0°, roll=0° 当作默认拼图抓取姿态。先使用当前 TCP 姿态族并通过 check_target 查看 J5 余量。若 pitch≈10°使 J5 接近上限，改用 pitch≈30°并重新预检。"
+  },
+  "contactHeight": {
+    "trainingEvidence": "示例中的 rightPoseXyzXyzw z 约 0.15 m 与关节正解/当前桥接 TCP 不是同一物理点。用示例接触关节在当前桥接复核后，实时 TCP z 约 0.02–0.05 m。table_z=0.175 m 只是投影平面，不是夹爪接触高度。",
+    "protocol": "从当前实时 TCP 位姿开始。先在目标上方悬停，保持夹爪打开并重新观察腕部 RGB。接触高度只能由腕部画面和小步下降确认。",
+    "safety": "不要把投影平面或训练 pose 字段的 z 直接当作 TCP 接触 z，也不要一次跳过腕部观察直接下降超过 30 mm。"
+  },
+  "phaseProtocol": [
+    "每次只处理 instruction 中当前的一个物体，先确认物体身份和对应槽位。",
+    "在物体上方悬停，保持夹爪打开并重新观察腕部 RGB。",
+    "用小幅下降到接触高度，确认目标仍位于两指之间后再闭爪。",
+    "闭爪后读取 gripper opening 和腕部 RGB，抓取不确定时先打开、换点并重新观察。",
+    "确认抓取后沿安全高度抬升，再移动到对应槽位。",
+    "在槽位上方重新 check_target，下降、释放并重新观察槽位是否已经放置成功。",
+    "确认当前目标完成后才进入下一个目标，不能同时规划多个物体的动作。"
+  ],
+  "relativeEvidence": {
+    "completedObjects": 3,
+    "referenceArmPathLengthsM": [0.513, 0.521, 0.674],
+    "referenceZRangesM": [0.106, 0.069, 0.073],
+    "interpretation": "每个目标都包含明显的抬升、横向搬运和下降阶段，不能用一次平面内直达移动替代。"
+  },
+  "safety": [
+    "先 check_target，再执行每个悬停、接触和槽位目标。",
+    "预检失败时换手臂、改变接近高度或重新选择当前可见候选点。",
+    "不复制 demonstration 的绝对 xyz、四元数、像素或槽位坐标。"
+  ],
+  "liveExplorationV1": {
+    "observedOn": "2026-11-23",
+    "commandOwner": "PyRUA bridge publishes /enable_flag=true before /master/joint_* commands",
+    "observer": "left arm remains parked; front camera is global view and left wrist is the static side observer",
+    "motionStages": [
+      "open gripper and hover at a height chosen relative to the current live TCP pose",
+      "approach the live target in 10–20 mm increments with the same TCP orientation",
+      "keep normalized gripper opening in the demonstrated 0.2–0.4 range while aligning, rather than commanding full close",
+      "close only after the static observer and moving wrist view agree that the jaws straddle the object",
+      "lift 20–30 mm, then require both wrist evidence and a fresh fixed-front observation. The object must disappear from its original fixed-front region or visibly move with the TCP before treating grasp as successful"
+    ],
+    "orientationObservation": "pitch≈20–30°, roll≈180°, yaw≈−160° to −170° kept J5 below the limit during the current carrot approach; yaw≈−180° drove J5 to the physical upper bound and is rejected.",
+    "tcpFrameObservation": "当前实时观测为 piper_tcp。不要把 flange/pose-field z 当成 TCP z。先用 live observation 的 TCP 位置作为基准，再用 wrist RGB 反馈调整 xyz。",
+    "graspAcceptance": "A closed command with measured opening near 0.001 m is not sufficient evidence. Require residual opening, wrist evidence, and fixed-front disappearance or TCP-coupled motion before transport. Wrist evidence alone can be a table-object occlusion and must not authorize transport.",
+    "failedTransportObservation": "2026-11-23 exploration repeatedly showed the wrist view apparently containing the carrot while the fixed front view still showed it at its original staging pixel after transport. Treat this as occlusion or immediate drop until fixed-front disappearance is verified.",
+    "lateralFallback": "For a thin flat target, if repeated overhead contact leaves the fixed-front target unchanged, keep the gripper open at contact height and approach from a visible side in 5–10 mm steps. Close only when the target is visibly between the jaws."
+    ,"limitPolicy": "Run check_target before every visual-servo offset and reserve a configurable joint margin. If J5 approaches its physical bound, stop the probe and replan instead of sending the next pixel correction."
+  }
+}

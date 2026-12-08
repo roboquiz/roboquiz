@@ -1,0 +1,18 @@
+policy_name: G05
+protocol: ws
+host: localhost
+port: null
+bench_name: RoboDojo
+task_name: null
+ckpt_name: null
+ckpt_path: null
+env_cfg_type: arx_x5
+seed: 7
+action_type: ee
+eval_batch: true
+action_steps: 16
+frequency: 25
+ws_ping_timeout_s: 120.0
+ws_ping_interval_s: 120.0
+# Requires source-frame wxyz poses and additional_info.past_gripper_command01.
+# The policy server decodes RGB images before forwarding them.

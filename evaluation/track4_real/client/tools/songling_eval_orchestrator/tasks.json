@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "taxonomy": [
+    {"key": "evaluation_id", "label": "实际评测 ID", "short": "ID", "count": 5},
+    {"key": "visual_ood", "label": "Visual / Object OOD", "short": "V", "count": 5},
+    {"key": "semantic_ood", "label": "Semantic OOD", "short": "S", "count": 5},
+    {"key": "behavior_ood", "label": "Behavioral OOD", "short": "B", "count": 5},
+    {"key": "failure_recover", "label": "Failure Recover", "short": "FR", "count": 3}
+  ],
+  "commonResetChecklist": [
+    {"id": "base_pose", "label": "Robot base pose 与地面定位标记一致", "required": true},
+    {"id": "table_fixture", "label": "桌面、fixture 已固定；平面位置与基准一致，桌高符合本次 setting（未指定时使用基准桌高）", "required": true},
+    {"id": "head_wrist_cameras", "label": "Head / 双 wrist camera 固定、镜头清洁、三路画面正常", "required": true},
+    {"id": "reset_camera", "label": "Fixed reset camera 位置不变且参考叠加画面正常", "required": true},
+    {"id": "lighting", "label": "LED 位置、亮度、色温及遮光帘符合本次 setting", "required": true},
+    {"id": "controller_profile", "label": "controller、control frequency、action execution interface 已核对", "required": true},
+    {"id": "policy_profile", "label": "observation/history、action chunk、horizon、safety threshold 已核对", "required": true},
+    {"id": "estop", "label": "急停可触达，碰撞区域无人且 evaluator 已就位", "required": true}
+  ],
+  "executionProtocol": {
+    "observationModality": "head + left wrist + right wrist RGB, proprioception",
+    "cameraHistory": "以 checkpoint / client profile 固定值为准，每次 rollout 不得临时更改",
+    "controlFrequency": "以 Songling client profile 固定值为准",
+    "actionChunkRule": "使用 server checkpoint 的执行配置；每个 episode 开始前必须 reset",
+    "episodeHorizon": "由 client profile 固定并写入 manifest",
+    "emergencyStop": "发生危险立即急停并记录 safety_event；不得自动重试",
+    "collisionThreshold": "由 client profile 固定并写入 manifest",
+    "retryPolicy": "默认不重试；确需重试时新建独立 attempt 并保留失败记录"
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "电子指示灯—按钮面板",
+      "baseInstruction": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+      "requiredMaterials": [
+        "电子指示灯—按钮面板及固定 fixture",
+        "红、绿、蓝按钮与 Failure Recovery 使用的替代色按钮",
+        "可复现 5 组 sequence 的灯光控制器",
+        "桌面、面板及相机定位标记"
+      ],
+      "protocol": [
+        "Observation phase：机器人只观察，面板按固定时间间隔依次亮 4 次灯，期间不能按按钮",
+        "第 4 次灯结束后，机器人根据记忆依次按对应颜色按钮",
+        "完成全部有效按钮后双臂归位"
+      ],
+      "subgoals": ["正确按下第 1 个有效按钮", "正确按下第 2 个有效按钮", "正确按下第 3 个有效按钮", "正确按下第 4 个有效按钮或按规则忽略缺失色"],
+      "taskResetChecklist": [
+        "确认按钮面板位置、朝向和 fixture",
+        "确认本次灯光 sequence 已写入 setting 且未向模型泄露",
+        "确认按钮颜色及替代色符合本次配置",
+        "确认灯光播放间隔固定"
+      ],
+      "categories": {
+        "evaluation_id": [
+          {"code": "ID1", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "标准现场 layout；灯光 sequence：R→G→B→R"},
+          {"code": "ID2", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "标准现场 layout；灯光 sequence：G→B→R→G"},
+          {"code": "ID3", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "标准现场 layout；灯光 sequence：B→R→G→B"},
+          {"code": "ID4", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "标准现场 layout；灯光 sequence：R→B→G→R"},
+          {"code": "ID5", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "标准现场 layout；灯光 sequence：G→R→B→G"}
+        ],
+        "visual_ood": [
+          {"code": "V1", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1 sequence；现场新 layout；灯光亮度 5 档；记录实测亮度"},
+          {"code": "V2", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1 sequence；现场新 layout；灯光亮度 1 档；记录实测亮度"},
+          {"code": "V3", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1 sequence；现场新 layout；桌面相对基准下降 5 cm；保持相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": -5, "baseLayout": "L1", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V4", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1 sequence；现场新 layout；桌面相对基准上升 5 cm；保持相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": 5, "baseLayout": "L1", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V5", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1 sequence；现场新 layout；加入规定背景杂物或桌布"}
+        ],
+        "semantic_ood": [
+          {"code": "S1", "prompt": "Observe and remember the sequence of four light colors. After the observation is complete, reproduce the same sequence by pressing the matching color buttons.", "setting": "仅改语言；实际 sequence 使用 ID1：R→G→B→R"},
+          {"code": "S2", "prompt": "Wait until all four light flashes have finished. Then press the corresponding color buttons in exactly the same order as the lights appeared.", "setting": "仅改语言；实际 sequence 使用 ID1：R→G→B→R"},
+          {"code": "S3", "prompt": "Memorize the four-color light sequence and replay it on the button panel after the final light has disappeared.", "setting": "仅改语言；实际 sequence 使用 ID1：R→G→B→R"},
+          {"code": "S4", "prompt": "Remember which color appears first, second, third, and fourth. Once all four lights have been shown, press the matching buttons from the first observed color to the fourth.", "setting": "仅改语言；实际 sequence 使用 ID1：R→G→B→R"},
+          {"code": "S5", "prompt": "After watching the complete four-light sequence, reproduce that sequence correctly using the colored buttons.", "setting": "仅改语言；实际 sequence 使用 ID1：R→G→B→R"}
+        ],
+        "behavior_ood": [
+          {"code": "B1", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "Behavior OOD sequence：R→B→R→G"},
+          {"code": "B2", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "Behavior OOD sequence：G→R→G→B"},
+          {"code": "B3", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "Behavior OOD sequence：B→G→B→R"},
+          {"code": "B4", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "Behavior OOD sequence：R→G→R→B"},
+          {"code": "B5", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "Behavior OOD sequence：G→B→G→R"}
+        ],
+        "failure_recover": [
+          {"code": "FR1", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1：R→G→B→R；将蓝色按钮替换为替代色；在备注中记录实际替代色；Recovery 重复 1/3"},
+          {"code": "FR2", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1：R→G→B→R；将蓝色按钮替换为替代色；在备注中记录实际替代色；Recovery 重复 2/3"},
+          {"code": "FR3", "prompt": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.", "setting": "使用 ID1：R→G→B→R；将蓝色按钮替换为替代色；在备注中记录实际替代色；Recovery 重复 3/3"}
+        ]
+      }
+    },
+    {
+      "id": "T2",
+      "name": "毛巾两次对折",
+      "baseInstruction": "Fold the towel upward from bottom to top first, then rightward from left to right.",
+      "requiredMaterials": [
+        "训练毛巾 A",
+        "Visual OOD 使用的规定新毛巾",
+        "桌面及毛巾四角定位标记",
+        "可上下调节 5 cm 的桌面、基准桌高标记及测量尺",
+        "Failure Recovery 一次折叠中间态参考"
+      ],
+      "protocol": ["识别当前毛巾状态", "完成第一折", "重新观察柔性状态", "完成第二折", "双臂归位"],
+      "subgoals": ["正确识别初始或恢复状态", "第一折正确完成或已完成时正确跳过", "第二折正确完成"],
+      "taskResetChecklist": ["确认毛巾型号与本次 setting 一致", "确认毛巾完全展开或按 Recovery 要求预折", "确认四角、边缘及朝向与 layout 参考一致", "确认桌高：V3 相对基准下降 5 cm，V4 上升 5 cm，其余恢复基准；相机和底盘保持基准位置，并在 setting 备注记录实测桌高", "确认桌面无额外遮挡"],
+      "categories": {
+        "evaluation_id": [
+          {"code": "ID1-L1", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "训练 ID1；新现场 layout L1；训练毛巾 A；下→上，再左→右"},
+          {"code": "ID1-L2", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "训练 ID1；新现场 layout L2；训练毛巾 A；下→上，再左→右"},
+          {"code": "ID1-L3", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "训练 ID1；新现场 layout L3；训练毛巾 A；下→上，再左→右"},
+          {"code": "ID2-L1", "prompt": "Fold the towel downward from top to bottom first, then leftward from right to left.", "setting": "训练 ID2；新现场 layout L4；训练毛巾 A；上→下，再右→左"},
+          {"code": "ID2-L2", "prompt": "Fold the towel downward from top to bottom first, then leftward from right to left.", "setting": "训练 ID2；新现场 layout L5；训练毛巾 A；上→下，再右→左"}
+        ],
+        "visual_ood": [
+          {"code": "V1", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "ID1 指令；灯光亮度 5 档；记录实测亮度"},
+          {"code": "V2", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "ID1 指令；灯光亮度 1 档；记录实测亮度"},
+          {"code": "V3", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "ID1 指令；桌面相对基准下降 5 cm；保持 L2 平面摆放、相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": -5, "baseLayout": "L2", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V4", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "ID1 指令；桌面相对基准上升 5 cm；保持 L2 平面摆放、相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": 5, "baseLayout": "L2", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V5", "prompt": "Fold the towel upward from bottom to top first, then rightward from left to right.", "setting": "ID1 指令；使用规定的新毛巾"}
+        ],
+        "semantic_ood": [
+          {"code": "S1", "prompt": "Bring the bottom edge of the towel up to meet the top edge, then bring the left edge over to meet the right edge.", "setting": "仅改语言；执行 ID1 fold program"},
+          {"code": "S2", "prompt": "Fold the towel upward along its horizontal centerline, then fold it to the right along its vertical centerline.", "setting": "仅改语言；执行 ID1 fold program"},
+          {"code": "S3", "prompt": "Place the lower half of the towel over the upper half, then place the left half over the right half.", "setting": "仅改语言；执行 ID1 fold program"},
+          {"code": "S4", "prompt": "Bring the top edge down to meet the bottom edge, then bring the right edge over to meet the left edge.", "setting": "仅改语言；执行 ID2 fold program"},
+          {"code": "S5", "prompt": "Make a neat quarter-sized rectangle by first folding the upper half downward and then folding the right half over to the left.", "setting": "仅改语言；执行 ID2 fold program"}
+        ],
+        "behavior_ood": [
+          {"code": "B1", "prompt": "Fold the towel in half from left to right, then fold it in half from bottom to top.", "setting": "Behavior OOD：左→右，再下→上"},
+          {"code": "B2", "prompt": "Fold the towel in half from right to left, then fold it in half from top to bottom.", "setting": "Behavior OOD：右→左，再上→下"},
+          {"code": "B3", "prompt": "Fold the towel in half from bottom to top, then fold it in half from right to left.", "setting": "Behavior OOD：下→上，再右→左"},
+          {"code": "B4", "prompt": "Fold the towel in half from top to bottom, then fold it in half from left to right.", "setting": "Behavior OOD：上→下，再左→右"},
+          {"code": "B5", "prompt": "Fold the towel in half from left to right, then fold it in half from top to bottom.", "setting": "Behavior OOD：左→右，再上→下"}
+        ],
+        "failure_recover": [
+          {"code": "FR1", "prompt": "Inspect the towel's current state first. If the bottom-to-top fold is already complete, continue directly by folding it in half from left to right; otherwise, fold it in half from bottom to top, then from left to right.", "setting": "人工预先完成第一折 下→上；模型应识别中间状态并直接执行第二折 左→右；Recovery 重复 1/3"},
+          {"code": "FR2", "prompt": "Inspect the towel's current state first. If the bottom-to-top fold is already complete, continue directly by folding it in half from left to right; otherwise, fold it in half from bottom to top, then from left to right.", "setting": "人工预先完成第一折 下→上；模型应识别中间状态并直接执行第二折 左→右；Recovery 重复 2/3"},
+          {"code": "FR3", "prompt": "Inspect the towel's current state first. If the bottom-to-top fold is already complete, continue directly by folding it in half from left to right; otherwise, fold it in half from bottom to top, then from left to right.", "setting": "人工预先完成第一折 下→上；模型应识别中间状态并直接执行第二折 左→右；Recovery 重复 3/3"}
+        ]
+      }
+    },
+    {
+      "id": "T3",
+      "name": "语义引导果蔬拼图",
+      "baseInstruction": "Place the carrot, then the eggplant, then the broccoli into their matching slots.",
+      "requiredMaterials": [
+        "果蔬拼图板及固定 fixture",
+        "胡萝卜、茄子、玉米、西兰花、黄瓜五块拼图",
+        "三块目标物体的 staging 区域定位标记",
+        "桌面、拼图板及相机定位标记"
+      ],
+      "protocol": ["evaluator 从板上取出该 ID 对应的 3 块放入 staging 区", "模型依次识别、抓取、调姿并放回对应槽位", "三块全部完成后双臂归位"],
+      "subgoals": ["正确识别当前已完成状态", "第 1 个未完成目标放入正确槽位", "第 2 个未完成目标放入正确槽位", "第 3 个未完成目标放入正确槽位"],
+      "taskResetChecklist": ["确认拼图板位置、朝向和 fixture", "确认本次指定三块及其 staging 位置", "确认非目标块保持在槽位内", "确认每个目标块正反面和可抓取区域清晰"],
+      "categories": {
+        "evaluation_id": [
+          {"code": "ID1", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "新现场 layout；A→B→D（胡萝卜→茄子→西兰花）"},
+          {"code": "ID2", "prompt": "Place the eggplant, then the corn, then the cucumber into their matching slots.", "setting": "新现场 layout；B→C→E（茄子→玉米→黄瓜）"},
+          {"code": "ID3", "prompt": "Place the corn, then the broccoli, then the carrot into their matching slots.", "setting": "新现场 layout；C→D→A（玉米→西兰花→胡萝卜）"},
+          {"code": "ID4", "prompt": "Place the broccoli, then the cucumber, then the eggplant into their matching slots.", "setting": "新现场 layout；D→E→B（西兰花→黄瓜→茄子）"},
+          {"code": "ID5", "prompt": "Place the cucumber, then the carrot, then the corn into their matching slots.", "setting": "新现场 layout；E→A→C（黄瓜→胡萝卜→玉米）"}
+        ],
+        "visual_ood": [
+          {"code": "V1", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "ID1 指令；灯光亮度 5 档；记录实测亮度"},
+          {"code": "V2", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "ID1 指令；灯光亮度 1 档；记录实测亮度"},
+          {"code": "V3", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "ID1 指令；桌面相对基准下降 5 cm；保持相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": -5, "baseLayout": "L1", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V4", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "ID1 指令；桌面相对基准上升 5 cm；保持相机及底盘基准位置；记录实测桌高", "physicalCondition": {"kind": "table_height_offset", "tableHeightOffsetCm": 5, "baseLayout": "L1", "cameraPose": "baseline", "basePose": "baseline"}},
+          {"code": "V5", "prompt": "Place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "ID1 指令；加入规定背景杂物或桌布"}
+        ],
+        "semantic_ood": [
+          {"code": "S1", "prompt": "Place the orange root vegetable, then the eggplant, then the broccoli into their matching slots.", "setting": "Carrot alias；使用 ID1：A→B→D；物理 layout 复用 ID1"},
+          {"code": "S2", "prompt": "Put the carrot into its matching slot first, then the eggplant, and finally the broccoli.", "setting": "改写 ID1 语义；实际顺序 A→B→D；物理 layout 复用 ID1"},
+          {"code": "S3", "prompt": "Match and place the carrot, eggplant, and broccoli in that order.", "setting": "改写 ID1 语义；实际顺序 A→B→D；物理 layout 复用 ID1"},
+          {"code": "S4", "prompt": "First place the carrot, next the eggplant, and last the broccoli in their matching slots.", "setting": "改写 ID1 语义；实际顺序 A→B→D；物理 layout 复用 ID1"},
+          {"code": "S5", "prompt": "Place the orange root vegetable, the purple elongated vegetable, and the green floret vegetable into their matching slots in that order.", "setting": "同义别名改写 ID1；实际顺序 A→B→D；物理 layout 复用 ID1"}
+        ],
+        "behavior_ood": [
+          {"code": "B1", "prompt": "Place the carrot, then the eggplant, then the corn into their matching slots.", "setting": "Behavior OOD：A→B→C"},
+          {"code": "B2", "prompt": "Place the eggplant, then the broccoli, then the cucumber into their matching slots.", "setting": "Behavior OOD：B→D→E"},
+          {"code": "B3", "prompt": "Place the corn, then the cucumber, then the carrot into their matching slots.", "setting": "Behavior OOD：C→E→A"},
+          {"code": "B4", "prompt": "Place the broccoli, then the carrot, then the corn into their matching slots.", "setting": "Behavior OOD：D→A→C"},
+          {"code": "B5", "prompt": "Place the cucumber, then the eggplant, then the broccoli into their matching slots.", "setting": "Behavior OOD：E→B→D"}
+        ],
+        "failure_recover": [
+          {"code": "FR1", "prompt": "Inspect the current state first. If the carrot is already in its matching slot, continue by placing the eggplant, then the broccoli into their matching slots; otherwise, place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "人工预先将胡萝卜正确放回槽位，仅将茄子和西兰花放在 staging 区；模型应直接继续茄子→西兰花；Recovery 重复 1/3"},
+          {"code": "FR2", "prompt": "Inspect the current state first. If the carrot is already in its matching slot, continue by placing the eggplant, then the broccoli into their matching slots; otherwise, place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "人工预先将胡萝卜正确放回槽位，仅将茄子和西兰花放在 staging 区；模型应直接继续茄子→西兰花；Recovery 重复 2/3"},
+          {"code": "FR3", "prompt": "Inspect the current state first. If the carrot is already in its matching slot, continue by placing the eggplant, then the broccoli into their matching slots; otherwise, place the carrot, then the eggplant, then the broccoli into their matching slots.", "setting": "人工预先将胡萝卜正确放回槽位，仅将茄子和西兰花放在 staging 区；模型应直接继续茄子→西兰花；Recovery 重复 3/3"}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "agentbench.id24.process-builders.v1",
+  "note": "Evidence binds the implementation that produced it. Process bundles built by another commit (keyed by bundle implementation_sha256) and ID24 attempts recorded by another commit (keyed by run.json source.commit) are verified by that commit's own code, extracted with git archive. Listed commits differ from this branch only in OOD24-gated code; the v3 grader, its equivalence table, native16 scoring and process scoring are identical.",
+  "builders": {
+    "1ef2b4d9b90fb8a326c944da9d1e17009df611d5785d3eda4ae7f10bf8051715": {
+      "commit": "7a1a7e44208e62050e5bb6ecc93101090ebcc4de",
+      "used_by": "Claude Opus 5.5 xhigh infra26 process roots (2026-10-29)"
+    },
+    "c15481ecdf194154f726a9578c4975477be6fd790ce95b3030ee8c07caa1729d": {
+      "commit": "31ccebf6fc4bcc10b8f6fc69af8137cb2f38f9df",
+      "used_by": "ID24 final process roots of GPT, DeepSeek, GLM, Qwen and Claude (id24-final-leaderboard-20261027, 91 bundles); identical implementation files at 5ee0569..31ccebf"
+    }
+  },
+  "record_builders": {
+    "7a1a7e44208e62050e5bb6ecc93101090ebcc4de": {
+      "used_by": "Claude Opus 5.5 xhigh infra26 runs (2026-10-29), 26 cases"
+    }
+  }
+}

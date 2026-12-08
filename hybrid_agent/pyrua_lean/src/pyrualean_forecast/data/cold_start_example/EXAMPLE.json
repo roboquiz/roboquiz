@@ -1,0 +1,43 @@
+{
+  "purpose": "v14.2 prompt variant v2 (cold-start example): one real ACWM render shown to the model once per episode, attached to the result of its first python call",
+  "source": "Stage 0 hindsight render (stage0_hindsight_bmk_02_20261107/select60) of the real issued controls after the node anchor; the same service, inputs and panel layout a live forecast would have used; not a live with-block render",
+  "node_id": "native_sol_horizonv2_fixed20_04_stack_bowls_ID1_C_01:0772:grasp_follow",
+  "episode": "pyrualean_native_deepseek_optional_20261105_v1/episodes/native_sol_horizonv2_fixed20_04_stack_bowls_ID1_C_01",
+  "anchor_client_step": 772,
+  "recorded_calls_before_anchor": "139: move_to([-0.134,-0.115,0.815], arm='left', gripper=KEEP, pitch=60, yaw=0, path='line') -> reached=False, blocked, final z 0.8326 (1.9 cm short)",
+  "recorded_calls_in_fragment": "140: set_gripper('left', CLOSE) -> holding=True width_m=0.0672; 141: move_to([-0.134,-0.115,0.985], arm='left', gripper=CLOSE, path='line') -> reached=True; 142: move_to([0.038,-0.26,0.985], arm='left', gripper=CLOSE, path='line') -> reached=False",
+  "real_outcome": "slipped_during (Stage 0 label; the bowl was left on the table)",
+  "blind_rating": "R015: forecast_outcome=not_following, visibility=clear, 'black bowl stays in place on the table while the gripper retreats'",
+  "frames": {
+    "display_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "timestamps_s": [
+      0.0,
+      0.16,
+      0.32,
+      0.48,
+      0.64,
+      0.8,
+      0.96,
+      1.12,
+      1.28
+    ],
+    "covered_controls": 32
+  },
+  "not_in_probe_set": "the node is not among the 26 adoption-probe states (stage3_replay_v14_1_01 set)",
+  "rendered_by": "reports/inference/PYRUALEAN_ACWM_V14_NATIVE_FORECAST_20261107 render_example.py (stage3_replay.panel layout: head 320x256 tiles, wrists 160x128, titles REAL anchor / SYNTHETIC +t s)",
+  "sha256": {
+    "cam_head_EXAMPLE_FORECAST.png": "3a1f7cdaffdc18b52d2021fb4e7bd41bfe386a01c08a09dfc7e4e8de4d407317",
+    "cam_left_wrist_EXAMPLE_FORECAST.png": "2d73159ecf28f8f57287137d1635824f0d750292b1c71c8c7cf163f4d384622a",
+    "cam_right_wrist_EXAMPLE_FORECAST.png": "b3b141323ea10e96d091e82e78b171b79f129b18edba2e3e90f8cbb9cb6af093"
+  }
+}

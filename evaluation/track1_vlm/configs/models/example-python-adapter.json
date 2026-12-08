@@ -1,0 +1,21 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "example-python-adapter",
+ "display": "In-process model through a Python adapter (template)",
+ "profile": {
+  "name": "example-python-adapter",
+  "provider": "python",
+  "model": "my-vlm",
+  "python": {
+   "class": "examples/custom_model/my_vlm.py:MyVLM",
+   "kwargs": {
+    "checkpoint": "/path/to/ckpt"
+   }
+  },
+  "key_env": null,
+  "image_quality": 90,
+  "timeout_seconds": 900,
+  "retries": 1
+ },
+ "max_lanes": 1
+}

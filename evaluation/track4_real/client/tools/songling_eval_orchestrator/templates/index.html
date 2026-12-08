@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="eval-action-token" content="{{ action_token }}">
+  <title>{{ robot_display }} Evaluation Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-robot="{{ robot_code }}" data-layout-port="{{ layout_port }}">
+<header class="topbar">
+  <div>
+    <p class="eyebrow">{{ robot_display | upper }} · REAL-ROBOT EVALUATION</p>
+    <h1>Evaluation Console</h1>
+    <p class="subtitle">布局 · 执行 · 录制 · 评分</p>
+  </div>
+  <div class="header-status">
+    <span class="badge neutral" id="phaseBadge">空闲</span>
+    <span class="badge" id="clockBadge">00:00</span>
+    <button class="ghost" id="refreshAll" type="button">刷新状态</button>
+  </div>
+</header>
+
+<nav class="stage-nav" aria-label="评测流程">
+  <button data-target="stage-system"><span>1</span> 系统准备</button>
+  <button data-target="stage-reset"><span>2</span> 布局复位</button>
+  <button data-target="stage-run"><span>3</span> 执行与记录</button>
+  <button data-target="stage-score"><span>4</span> 评分归档</button>
+</nav>
+
+<main>
+  <section class="stage" id="stage-system">
+    <div class="section-title">
+      <div>
+        <p class="step">01 · SYSTEM READINESS</p>
+        <h2>系统准备</h2>
+      </div>
+      <button class="primary" id="startAllServices" type="button" {% if ros_generation == 2 %}disabled title="ROS2 基础服务由机器人系统管理"{% endif %}>按顺序启动运控与相机</button>
+    </div>
+
+    <div class="health-grid">
+      <article class="health-card">
+        <div class="health-head"><i id="dcsDot"></i><strong>采集服务</strong></div>
+        <p id="dcsText">读取中…</p>
+        <small id="dcsDetail">127.0.0.1:5000</small>
+      </article>
+      <article class="health-card">
+        <div class="health-head"><i id="robotDot"></i><strong>双臂运控</strong></div>
+        <p id="robotText">读取中…</p>
+        <small>{% if robot_code == "tianyi" %}真实控制 / 状态 Topic 契约{% else %}左右 puppet joint topic{% endif %}</small>
+      </article>
+      <article class="health-card">
+        <div class="health-head"><i id="cameraDot"></i><strong>三路相机</strong></div>
+        <p id="cameraText">读取中…</p>
+        <small>front / left wrist / right wrist</small>
+      </article>
+      <article class="health-card">
+        <div class="health-head"><i id="policyDot"></i><strong>Policy / PyRUA</strong></div>
+        <p id="policyText">未连接</p>
+        <small id="policyDetail">A800 policy 或 PyRUA bridge</small>
+      </article>
+    </div>
+
+    <div class="two-col">
+      <details class="panel compact-details service-panel">
+        <summary><strong>基础服务与 ROS 节点</strong><span class="muted">展开启动运控、相机和底盘状态</span></summary>
+        <div class="panel-head">
+          <div>
+            <p class="step">ROBOT SERVICES</p>
+            <h3>{{ robot_display }} 基础服务</h3>
+          </div>
+          <span class="muted">{% if ros_generation == 2 %}ROS2 基础服务由机器人系统管理；本页只读健康状态{% else %}只提供启动；不会停止当前作业进程{% endif %}</span>
+        </div>
+        <div class="service-actions">
+          <button data-service="roscore" type="button" {% if ros_generation == 2 %}disabled{% endif %}>启动 ROS{% if ros_generation == 2 %}2{% else %} Core{% endif %}</button>
+          <button data-service="robot_arm" type="button" {% if ros_generation == 2 %}disabled{% endif %}>启动双臂运控</button>
+          <button data-service="camera" type="button" {% if ros_generation == 2 %}disabled{% endif %}>启动三路相机</button>
+          <button data-service="odom" type="button" {% if ros_generation == 2 %}disabled{% endif %}>启动底盘状态</button>
+          <button data-service="realtime_projection" type="button" {% if ros_generation == 2 %}disabled{% endif %}>启动投影节点</button>
+        </div>
+        <pre class="log compact" id="serviceLog">服务日志会显示在这里。</pre>
+      </details>
+
+      {% if robot_code == "songling" %}
+      <article class="panel baseline-panel" id="baselinePanel">
+        <div class="panel-head">
+          <div><p class="step">POLICY SERVER</p><h3>模型与 Checkpoint</h3></div>
+          <span class="badge neutral" id="baselineServerBadge">未连接</span>
+        </div>
+        <div class="baseline-current" aria-live="polite">
+          <span class="muted">当前服务</span>
+          <strong id="baselineLoadedName">PyRUA-Lean B</strong>
+          <small id="baselineLoadedCheckpoint">B：DeepSeek · 无 ACWM；C：LingBot-VA 50K · forecast v7</small>
+        </div>
+        <div class="pyrua-choice" id="pyruaChoice">
+          <span class="muted">当前 PyRUA setting</span>
+          <div class="inline-actions">
+            <button class="primary compact-action" id="pyruaBSelect" type="button">PyRUA-Lean B · 无 ACWM</button>
+            <button class="ghost compact-action" id="pyruaCSelect" type="button">PyRUA-Lean C v7 · 启用 ACWM</button>
+            <label class="inline-select">Planner
+              <select id="pyruaPlanner"><option value="deepseek" selected>DeepSeek Flash · high</option><option value="codex">Codex gpt-6.2-sol · high</option></select>
+            </label>
+          </div>
+          <p class="baseline-note">选择后直接用于下一次“启动一次 Client 并录制”，无需配置旧 A800 policy checkpoint。</p>
+        </div>
+        <div class="form-grid two baseline-selectors">
+          <label>Baseline
+            <select id="baselineModel" disabled><option value="">正在读取模型列表…</option></select>
+          </label>
+          <label>Checkpoint
+            <select id="baselineCheckpoint" disabled><option value="">请先选择模型</option></select>
+          </label>
+        </div>
+        <div class="baseline-contract">
+          <span class="badge neutral" id="baselineInterface">自动适配动作接口</span>
+          <p id="baselineCompatibility">选择模型后，自动匹配 Client 的动作接口、图像预处理与插值配置。</p>
+        </div>
+        <p class="baseline-note" id="baselineValidationNote"></p>
+        <details class="evaluation-groups-panel baseline-details" aria-label="评测组">
+          <summary><strong>评测组与候选模型</strong><span class="muted">同一 layout 可顺序评测两个模型</span></summary>
+          <div id="evaluationGroups" class="evaluation-groups"><p class="baseline-note">正在读取评测组…</p></div>
+        </details>
+        <div class="baseline-actions">
+          <button class="primary large" id="startA800" type="button" disabled>加载 / 切换并连接</button>
+          <button class="ghost" id="refreshModels" type="button">刷新 Checkpoint</button>
+          <button class="danger-outline" id="stopA800" type="button">停止策略服务</button>
+        </div>
+        <p class="baseline-note" id="baselineSelectionState" aria-live="polite">选择不会立即切换；点击“加载 / 切换并连接”后生效。</p>
+        <p class="baseline-note" id="baselineCatalogStatus" aria-live="polite">正在读取 Checkpoint 列表…</p>
+        <details class="baseline-details">
+          <summary>连接设置与路径</summary>
+          <div class="form-grid three">
+            <label>SSH 地址<input id="sshTarget" autocomplete="off" placeholder="root@10.40.0.235"></label>
+            <label>SSH 端口<input id="sshPort" type="number" min="1" max="65535" value="4070"></label>
+            <label>GPU<input id="device" value="cuda:0"></label>
+            <label class="span-3">本机私钥路径<input id="identityFile" autocomplete="off" placeholder="/home/agilex/id_rsa"></label>
+            <label class="span-3">所选 Checkpoint 路径<output class="baseline-path" id="baselineSelectedPath">—</output></label>
+            <label class="span-3">当前配置的 Checkpoint<input id="checkpoint" readonly></label>
+            <label class="span-3">服务运行目录<input id="remoteRepo" readonly></label>
+            <label>远端端口<input id="remotePort" type="number" readonly></label>
+            <label>本地映射端口<input id="localPort" type="number" readonly></label>
+            <label class="checkbox-field"><span><input id="allowExternalServer" type="checkbox"> 连接已有外部服务</span><small>后端核对模型身份后才允许连接。</small></label>
+          </div>
+          <button id="testA800" type="button">测试 SSH 连接</button>
+        </details>
+        <details class="baseline-details" id="baselineLogDetails">
+          <summary>当前模型连接日志</summary>
+          <pre class="log compact" id="a800Log">尚未启动。</pre>
+        </details>
+      </article>
+      {% else %}
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="step">A800 SERVER</p>
+            <h3>远端策略服务</h3>
+          </div>
+          <div class="inline-actions">
+            <button id="testA800" type="button">测试 SSH</button>
+            <button class="primary" id="startA800" type="button">启动 / 连接</button>
+            <button id="switchA800" type="button">按 Checkpoint 重启</button>
+            <button class="danger-outline" id="stopA800" type="button">停止本工具启动的服务</button>
+          </div>
+        </div>
+        <div class="form-grid three">
+          <label>SSH 地址
+            <input id="sshTarget" autocomplete="off" placeholder="user@a800-host">
+          </label>
+          <label>SSH 端口
+            <input id="sshPort" type="number" min="1" max="65535" value="22">
+          </label>
+          <label>本机私钥路径
+            <input id="identityFile" autocomplete="off" placeholder="/home/agilex/.ssh/id_ed25519">
+          </label>
+          <label>A800 仓库目录
+            <input id="remoteRepo" autocomplete="off" placeholder="/path/to/bmk_infra">
+          </label>
+          <label class="span-2">Checkpoint 目录
+            <input id="checkpoint" autocomplete="off" placeholder="/path/to/checkpoint">
+            <small>修改后点击“按 Checkpoint 重启”；评测自动记录服务加载的模型。</small>
+          </label>
+          <label>GPU
+            <input id="device" value="cuda:0">
+          </label>
+          <label>远端端口
+            <input id="remotePort" type="number" min="1" max="65535">
+          </label>
+          <label>本地映射端口
+            <input id="localPort" type="number" min="1" max="65535">
+          </label>
+          <label class="checkbox-field">
+            <span><input id="allowExternalServer" type="checkbox"> 允许连接非本工具启动的 Policy Server</span>
+            <small>仅在已人工确认 checkpoint 身份且该 server 独占时启用。</small>
+          </label>
+        </div>
+        <pre class="log compact" id="a800Log">尚未启动。</pre>
+      </article>
+      {% endif %}
+    </div>
+
+    <details class="panel settings" id="advancedSettings">
+      <summary>Client 与固定评测协议配置</summary>
+      <p class="warning-callout" id="clientModeSummary">正在读取 Client 执行模式…</p>
+      <div class="form-grid three">
+        <label>Client 脚本
+          <input id="clientScript" placeholder="/absolute/path/to/{{ robot_code }}_client.py">
+        </label>
+        <label>Client 工作目录
+          <input id="clientWorkdir" placeholder="/absolute/path/to/client/repo">
+        </label>
+        <label>Python
+          <input id="clientPython" placeholder="/usr/bin/python3">
+        </label>
+        <label class="span-3">参数模板
+          <input id="clientArguments" placeholder="--uri {server_url} --instruction {instruction} --execution-horizon {episode_horizon}">
+          <small>可用占位符：server_url、instruction（prompt 别名）、episode_horizon、recording_dir、task_id、rollout、rollout_code、model_id、layout_id</small>
+        </label>
+        <label>Camera history
+          <input id="cameraHistory" placeholder="例如 2 frames">
+        </label>
+        <label>控制频率 (Hz)
+          <input id="controlFrequencyHz" placeholder="例如 20">
+        </label>
+        <label>Action chunk rule
+          <input id="actionChunkRule" placeholder="例如 execute first 8 / replan">
+        </label>
+        <label>Episode horizon
+          <input id="episodeHorizon" type="number" min="1" max="1500" placeholder="例如 1500 steps">
+        </label>
+        <label>最大允许步数
+          <input id="maxEpisodeSteps" type="number" min="1" max="1500" placeholder="例如 1500">
+          <small>本次 horizon 不能超过此上限；当前所有任务和模型统一为 1500。</small>
+        </label>
+        <label>Safety threshold
+          <input id="safetyThreshold" placeholder="碰撞 / 关节 / 速度阈值版本">
+        </label>
+        <label>动作接口（Action interface）
+          {% if robot_code == "songling" %}
+          <select id="actionInterface">
+            <option value="joint">joint · 关节控制</option>
+            <option value="eef">eef · 末端位姿控制</option>
+            <option value="auto">auto · 按服务声明选择</option>
+          </select>
+          {% else %}
+          <input id="actionInterface" placeholder="按当前 Client 的动作协议填写">
+          {% endif %}
+          <small id="actionInterfaceHint">选择后同步 Client 参数；保存后下一次评测生效。请同时确认所连接服务的动作接口。</small>
+        </label>
+        <label>录制根目录
+          <input id="recordingsPath">
+        </label>
+        <label>Layout 根目录
+          <input id="layoutsPath">
+        </label>
+        <label>采集服务 URL
+          <input id="collectionServerUrl">
+        </label>
+        <label>Fixed reset camera compressed topic
+          <input id="resetCameraTopic" placeholder="/fixed_reset_camera/image_raw/compressed">
+        </label>
+        <label class="checkbox-field">
+          <span><input id="resetCameraIndependent" type="checkbox"> 这是独立 fixed reset camera</span>
+          <small>修改 topic 后必须重启本工具。</small>
+        </label>
+        {% if robot_code == "tianyi" %}
+        <label class="span-2">Tianyi 必须记录的真实 Action / State ROS2 Topics（每行一个）
+          <textarea id="tianyiActionTopics" placeholder="/actual/verified/action/topic&#10;/actual/verified/state/topic"></textarea>
+          <small>HDF5 dataset 路径不是 ROS2 Topic；只能填写在真机上用 ros2 topic list/info 验证过的名称。</small>
+        </label>
+        <label class="checkbox-field">
+          <span><input id="tianyiActionContractVerified" type="checkbox"> 已核对 Topic、消息类型、维度、单位和控制语义</span>
+          <small>未确认时仍会保存全部 ROS2 Topic，但评测包不会标记为完整。</small>
+        </label>
+        {% endif %}
+      </div>
+      <div class="right-actions">
+        <span class="muted" id="configPath">配置路径：{{ config_path }}</span>
+        <button class="primary" id="saveSettings" type="button">保存固定配置</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="stage" id="stage-reset">
+    <div class="section-title">
+      <div>
+        <p class="step">02 · RESET FROM FIXED LAYOUT</p>
+        <h2>选择本次 rollout 并人工复位</h2>
+      </div>
+      <div class="inline-actions">
+        <button class="ghost" id="openLayoutTool" type="button">打开布局调整工具</button>
+        <button class="ghost" id="refreshLayouts" type="button">刷新 Layout</button>
+        <span class="badge" id="resetCameraWarning">网页仅预览主视角；三路相机仍用于模型与录制</span>
+      </div>
+    </div>
+
+    <article class="panel selector-panel">
+      <div class="form-grid three">
+        <label>任务
+          <select id="taskSelect"></select>
+        </label>
+        <label>评测方案
+          <select id="evaluationSetSelect"></select>
+        </label>
+      </div>
+      <div class="loaded-model">
+        <span>当前策略模型 · 自动记录</span>
+        <output id="loadedModel">读取中…</output>
+        <small id="loadedModelDetail">以策略服务的 Checkpoint 为准。</small>
+      </div>
+      <div id="rolloutGroups" class="rollout-groups"></div>
+      <p class="baseline-note warning" id="rolloutSelectionHint" aria-live="polite"></p>
+    </article>
+
+    <div class="reset-workspace">
+      <article class="panel viewer-panel">
+        <div class="panel-head">
+          <div>
+            <p class="step">RESET CAMERA OVERLAY</p>
+            <h3 id="layoutTitle">尚未选择 Layout</h3>
+          </div>
+          <label class="alpha-control">叠加透明度 <strong id="alphaLabel">50%</strong>
+            <input id="overlayAlpha" type="range" min="0" max="100" value="50">
+          </label>
+        </div>
+        <div class="overlay-viewer">
+          <img id="resetLive" data-live-camera="front" alt="Front camera live preview">
+          <img id="projectionOverlay" class="projection-overlay" alt="Live projection overlay">
+          <img id="layoutReference" alt="Fixed layout reference">
+          <div class="viewer-empty" id="layoutEmpty">当前 rollout 没有已保存的 layout</div>
+        </div>
+        <div class="viewer-footer">
+          <span>底图：主视角预览（最高 2 帧/秒）</span>
+          <span>叠加：保存时的真实摆放位置</span>
+          <button id="blinkReference" type="button">闪烁对比</button>
+        </div>
+      </article>
+
+      <div class="reset-side">
+        <article class="panel instruction-card">
+          <p class="step" id="rolloutCategory">ROLLOUT</p>
+          <h3 id="rolloutHeading">请选择 rollout</h3>
+          <dl>
+            <dt>固定 setting</dt>
+            <dd id="settingText">—</dd>
+            <dt>发送给模型的 instruction</dt>
+            <dd class="prompt-editor">
+              <textarea id="promptText" class="prompt" maxlength="2000" rows="4"
+                placeholder="当前 rollout 的默认 instruction 会显示在这里"></textarea>
+              <small>已按当前 rollout 预填；启动前可人工修改。实际发送给模型、Client 和评测包记录的内容以这里最后的文本为准。</small>
+            </dd>
+            <dt>本任务必要材料</dt>
+            <dd id="materialsText">—</dd>
+          </dl>
+          <label>本次现场 setting 备注
+            <textarea id="settingNotes" maxlength="1000" placeholder="亮度、替代色、异常初始状态等实测信息"></textarea>
+          </label>
+          <label id="rgbSequenceRow" style="display:none">T1 按钮播放顺序
+            <input id="rgbSequence" type="text" autocomplete="off" spellcheck="false" readonly placeholder="按当前 rollout 自动填入">
+            <small>按当前 rollout 自动填入，无需手写；V1–V5 固定 RGBR。每色至少显示 2 秒，推理完成才切下一色；最后黑屏后执行动作。</small>
+          </label>
+          <label>Layout 版本
+            <select id="layoutSelect"></select>
+            <small>每次评测自动编号，使用当前加载的模型。</small>
+          </label>
+          <label class="legacy-layout-confirm" id="legacyLayoutConfirmRow">
+            <span><input id="legacyLayoutTaskConfirmed" type="checkbox"> 该旧版 Layout 未保存 taskId；我已人工确认它属于当前任务</span>
+          </label>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-run">
+    <div class="section-title">
+      <div>
+        <p class="step">03 · EXECUTE & RECORD</p>
+        <h2>执行、实时事件与自动录制</h2>
+      </div>
+      <div class="inline-actions">
+        <button class="primary large" id="startRollout" type="button">调用一次 Client 并自动录制</button>
+        <button class="large" id="stopRollout" type="button" disabled>复位后停止</button>
+      </div>
+    </div>
+
+    <div class="execution-mode" id="executionModeBanner" role="status" aria-live="polite">
+      <strong id="executionModeTitle">正在读取 Client 执行模式…</strong>
+      <span id="executionModeDetail"></span>
+    </div>
+
+    <div class="motion-status" id="motionStatus" role="status" aria-live="polite">
+      <strong id="motionState">正在读取机械臂状态…</strong>
+      <span id="motionDetail"></span>
+      <span id="homePoseSource">初始位来源：训练数据初始帧均值</span>
+      <small id="recordingBoundary">归位过程与正式评测录制分开。</small>
+    </div>
+
+    <div class="run-grid">
+      <article class="panel run-status-card">
+        <p class="step">ACTIVE SESSION</p>
+        <h3 id="runTitle">当前没有运行中的 rollout</h3>
+        <dl class="status-list">
+          <dt>状态</dt><dd id="runState">idle</dd>
+          <dt>本次执行模式</dt><dd id="runMode">—</dd>
+          <dt>结束原因</dt><dd id="runReason">—</dd>
+          <dt>Package</dt><dd id="runPackage">—</dd>
+          <dt>Client PID</dt><dd id="runPid">—</dd>
+          <dt>录制</dt><dd id="recordingState">—</dd>
+          <dt>录制检查</dt><dd id="recordingIssues">—</dd>
+          <dt>停止录制请求</dt><dd id="recordingCutoff">—</dd>
+          <dt>录制关闭确认</dt><dd id="recordingClosedAt">—</dd>
+        </dl>
+        <div id="unstartedSessionActions" hidden>
+          <p>本次启动失败，Client 未开始执行。可排除此条记录并重新准备评测；失败原因会保留。</p>
+          <button id="closeUnstarted" type="button">排除未开始的评测</button>
+        </div>
+        <div id="deferredReviewActions" hidden>
+          <p>本次已停止且尚未评分。执行、录制、归位结束且机械臂静止后，可先在本机暂存，再继续评测；原模型、录制与失败记录都会保留，静止保持会继续。稍后从下方记录列表恢复评分，完成评分归档后才能上传。</p>
+          <button id="deferReview" type="button" disabled>暂存待评分</button>
+        </div>
+        <details class="compact-details log-details">
+          <summary>Client 实时日志</summary>
+          <pre class="log" id="clientLog">Client 日志会显示在这里。</pre>
+        </details>
+      </article>
+
+      <article class="panel events-card">
+        <p class="step">TIMESTAMPED EVENTS</p>
+        <h3>Subgoal 进度</h3>
+        <div id="subgoalEvents" class="subgoal-events"></div>
+        <h3 class="event-heading">人工事件</h3>
+        <div class="event-actions">
+          <button data-event="intervention" type="button">记录人工介入</button>
+          <button data-event="device_state" type="button">记录设备状态</button>
+          <button data-event="collision" type="button">记录碰撞</button>
+          <button data-event="safety_event" type="button">记录 Safety Event</button>
+          <button class="danger-outline" data-event="emergency_stop" type="button">记录急停事件</button>
+        </div>
+        <label>事件备注
+          <div class="input-button">
+            <input id="eventNote" maxlength="500" placeholder="输入观察后记录时间戳">
+            <button data-event="note" type="button">记录备注</button>
+          </div>
+        </label>
+        <p class="warning-text">本面板的事件按钮只记录时间戳。右下角“直接停止”终止 Client 和录制；紧急危险请使用实体急停。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-score">
+    <div class="section-title">
+      <div>
+        <p class="step">04 · SCORE & PACKAGE</p>
+        <h2>客观结果、单人评分与归档</h2>
+      </div>
+      <div class="inline-actions">
+        <button class="primary" id="saveScore" type="button">保存评分并归档</button>
+        <button id="finalizePackage" type="button">生成完整性清单</button>
+      </div>
+    </div>
+
+    <div class="score-grid">
+      <article class="panel objective-card">
+        <p class="step">OBJECTIVE RESULTS</p>
+        <h3>成功与 Subgoal Progress</h3>
+        <div class="form-grid two">
+          <label>Task Success
+            <select id="taskSuccess">
+              <option value="0" selected>0 · 失败</option>
+              <option value="1">1 · 成功</option>
+            </select>
+          </label>
+          <label id="recoverySuccessLabel">Recovery Success
+            <select id="recoverySuccess">
+              <option value="">不适用 / 未填写</option>
+              <option value="1">1 · 恢复成功</option>
+              <option value="0">0 · 恢复失败</option>
+            </select>
+          </label>
+          <label>人工介入次数
+            <input id="interventionCount" type="number" min="0" value="0">
+          </label>
+          <label>重试次数
+            <input id="retryCount" type="number" min="0" value="0">
+          </label>
+        </div>
+        <div class="toggle-line">
+          <label><input id="collisionEvent" type="checkbox"> 发生碰撞</label>
+          <label><input id="safetyEvent" type="checkbox"> 发生 Safety Event</label>
+        </div>
+        <div id="scoreSubgoals" class="score-subgoals"></div>
+        <label>客观结果备注
+          <textarea id="objectiveNotes" maxlength="1500"></textarea>
+        </label>
+      </article>
+
+      <article class="panel human-card">
+        <p class="step">HUMAN EVALUATION · 1–3</p>
+        <h3>人工评分</h3>
+        <div id="evaluators"></div>
+        <div class="score-legend">
+          <span>1 · 明显不达标</span><span>2 · 基本可接受</span><span>3 · 稳定且高质量</span>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel metrics-card">
+      <div class="panel-head">
+        <div>
+          <p class="step">MEASURED TRAJECTORY METRICS · PARTIAL</p>
+          <h3>可计算的实测轨迹指标</h3>
+        </div>
+        <span class="muted">当前自动计算 Path Length、Displacement、SPARC；Time-to-Success 仅在录制包含完成事件时计算。依赖参考轨迹的效率指标不纳入真机结果。</span>
+      </div>
+      <pre id="trajectoryMetrics" class="log compact">当前 package 归档后生成；缺失证据显示为 NA。</pre>
+    </article>
+
+    <article class="panel archive-card">
+      <div class="panel-head">
+        <div>
+          <p class="step">RECORDINGS</p>
+          <h3>本机评测记录</h3>
+        </div>
+        <div class="inline-actions">
+          <button id="refreshRecordings" type="button">刷新列表</button>
+          <button class="primary" id="uploadSelectedRecordings" type="button">上传选中</button>
+          <button class="danger-outline" id="deleteSelectedRecordings" type="button">删除选中</button>
+        </div>
+      </div>
+      <details class="compact-details archive-details">
+        <summary>记录列表、上传与删除</summary>
+        <div class="archive-tools">
+          <label>远端归档目录
+            <input id="archiveRemoteDir" value="/mnt/world_foundational/datasets/UniEmbodied-Bench/real_record" placeholder="/mnt/world_foundational/datasets/UniEmbodied-Bench/real_record">
+          </label>
+          <small>待评分记录仅保存在本机，请先恢复评分并归档。只上传 finalized package；不会写入 checkpoint。删除仅删除本机 package。</small>
+        </div>
+        <div class="recordings-table-wrap">
+          <table>
+            <thead><tr><th><input id="selectAllRecordings" type="checkbox" aria-label="全选 recording"></th><th>时间</th><th>任务 / Rollout</th><th>模型</th><th>状态</th><th>结果</th><th>目录</th><th>操作</th></tr></thead>
+            <tbody id="recordingsBody"></tbody>
+          </table>
+        </div>
+        <pre class="log compact" id="replayOutput">选择一条 finalized recording 后可查看只读 trace；不会向机器人发布动作。</pre>
+      </details>
+    </article>
+  </section>
+</main>
+
+<aside class="emergency-control" aria-label="机械臂停止控制">
+  <button class="danger" id="emergencyStop" type="button" disabled>
+    <strong>直接停止</strong>
+    <span>结束 Client 和录制 · 不复位</span>
+  </button>
+  <small>软件控制 · 不替代实体急停</small>
+</aside>
+
+<div class="toast-region" id="toasts" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js', v='pyrua-ui-2') }}"></script>
+</body>
+</html>

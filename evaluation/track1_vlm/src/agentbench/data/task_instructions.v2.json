@@ -1,0 +1,183 @@
+{
+  "schema": "agentbench.task-instructions.v2",
+  "version": "task-instructions-v2.0.0",
+  "source": {
+    "document": "Feishu: 最终的24个问题场景",
+    "url": "https://my.feishu.cn/wiki/NYlRweFswij2H4kr5PAcqv4fnqc",
+    "read_on": "2026-10-18",
+    "decisions": [
+      "Model-facing instructions use the Feishu wording (user, 2026-10-18).",
+      "Ordered tasks keep each layout's registered order: pack DCAB, store THPW, stacking toy 4321, fold LRD, cover RGB, press left first (user, 2026-10-18).",
+      "hang_mugs hangs freely, per the Feishu 2026-10-16 data accounting (user, 2026-10-18)."
+    ],
+    "scope": "Only the instruction text passed to the model changes; scenes, layouts, native task code and native success checks are unchanged."
+  },
+  "tasks": {
+    "imitate_sorting_sequence": {
+      "source_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "rule": "native",
+      "native": "Observe the object placement order, remember it, then place the corresponding objects into the basket in the same order."
+    },
+    "classify_objects_by_language": {
+      "source_sha256": "242a8f048f487eb174ef246be78613bbb5f153549ee11a2650412718cf3b36c9",
+      "rule": "category_baskets",
+      "template": "Put {left} objects into the left basket, {middle} objects into the middle basket, and {right} objects into the right basket, then reset the robot arm.",
+      "basket_label_prefixes": {
+        "left": "cat0",
+        "middle": "cat1",
+        "right": "cat2"
+      }
+    },
+    "pour_by_language": {
+      "source_sha256": "f7a15a7fca2c649a7918d68960ede27e667f409a339b668dd9876db890724cfb",
+      "rule": "pour_pairs",
+      "native_template": "Pour the liquid from the first {bottle_0} bottle into the first {bowl_0} bowl, from the second {bottle_1} bottle into the second {bowl_1} bowl, and from the third {bottle_2} bottle into the third {bowl_2} bowl. Then reset the robot arm.",
+      "template": "First pour the liquid from the {bottle_0} bottle into the {bowl_0} bowl. Next do {bottle_1} → {bowl_1}, and finally {bottle_2} → {bowl_2}. Return each bottle upright after pouring, then reset the robot arm.",
+      "bottle_color_by_index": {
+        "0": "red",
+        "1": "turquoise",
+        "2": "violet"
+      },
+      "bowl_color_by_index": {
+        "0": "black",
+        "1": "white",
+        "2": "brown"
+      }
+    },
+    "arrange_largest_number": {
+      "source_sha256": "277acd20ae4345dc71267762e588b7b0343387c71685183890f044a4808b7a20",
+      "rule": "digit_count",
+      "native": "Arrange the numbers from left to right to form the largest possible number, and place them on the pad.",
+      "template": "Arrange all {count} digits on the pads from left to right in descending numerical order, then reset the robot arm.",
+      "digit_category": "number",
+      "count_words": {
+        "4": "four",
+        "5": "five"
+      }
+    },
+    "solve_equation": {
+      "source_sha256": "e287a2f36b82b28e8ca7824f63b1b723b02972ea6dfc115ff32b2882729751f7",
+      "rule": "fixed",
+      "native": "Complete the equation by selecting the correct missing number or operator and placing it on the pad, then reset the robot arm.",
+      "text": "Complete the equation by placing the correct missing number or operator on its corresponding empty pad, then reset the robot arm."
+    },
+    "pack_objects_into_box": {
+      "source_sha256": "84a1cf1dd5e166f36291130f9d8cb5dfe4b3f4732a46674bef6374a7ea2d66be",
+      "rule": "fixed_order",
+      "native": "Place all the objects into the box with their front sides facing left.",
+      "template": "Place the {0}, {1}, {2}, and {3} into the box in that order, keeping their front sides facing left. Complete and release each object into the box before completing the next, then reset the robot arm.",
+      "registered_order": [
+        "shoe",
+        "hammer",
+        "car",
+        "electric_toothbrush"
+      ],
+      "names": {
+        "shoe": "shoe",
+        "hammer": "hammer",
+        "car": "toy car",
+        "electric_toothbrush": "electric toothbrush"
+      }
+    },
+    "hang_mugs": {
+      "source_sha256": "4bc6586bd87de030b9c580fea2a45e7977c3b6a4d75cf3c43b546d349d42e906",
+      "rule": "native",
+      "native": "Hang all the mugs on the mug rack.",
+      "note": "Free hanging, per the Feishu 2026-10-16 data accounting; the hook-order wording is not used."
+    },
+    "cover_blocks": {
+      "source_sha256": "9d14931b16842b93bea8abf9a07991a93a7e663b93c5fd1695108c8b922ab862",
+      "rule": "native",
+      "native": "Cover the blocks from left to right, remember their colors, then uncover them in the order: red, green, and blue.",
+      "registered_order": [
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    "press_by_number": {
+      "source_sha256": "006f969087c00c417a63875a9de153f698c52d1f1ca0caf0aa16076aa15059c5",
+      "rule": "fixed",
+      "native": "Press the two red buttons the required number of times according to the number cards, then press the blue button to confirm.",
+      "text": "First press the left red button as many times as its own card shows, then press blue once to confirm. Next do the right red button’s card count and confirm once with blue; reset the arm.",
+      "registered_order": [
+        "left",
+        "right"
+      ]
+    },
+    "play_stacking_toy": {
+      "source_sha256": "23361329ee7efe330da1f1c241415205bafed2b6c082a913659d868a80d338c3",
+      "rule": "group_order",
+      "native": "Place all stacking toy pieces onto the correct pegs.",
+      "template": "Place all {count_0} {shape_0} pieces onto their matching peg first, then complete the {count_1} {shape_1}, {count_2} {shape_2}, and {count_3} {shape_3} groups in that order. Finish one whole group before starting the next, then reset the robot arm.",
+      "piece_category": "stackingblocks",
+      "registered_order": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "shape_by_category_idx": {
+        "0": "star-shaped",
+        "1": "square",
+        "2": "rectangular",
+        "3": "circular"
+      }
+    },
+    "fold_clothes": {
+      "source_sha256": "ecea9c287d0579605330168e6f36734704fb14a6b1e5dec82b6f2ee3a56ec20a",
+      "rule": "fixed",
+      "native": "Fold the clothes neatly.",
+      "text": "Fold the left sleeve, then the right sleeve, and finally the bottom part, using the reference fold lines and target regions; then reset the robot arm.",
+      "registered_order": [
+        "left_sleeve",
+        "right_sleeve",
+        "bottom"
+      ]
+    },
+    "store_tools_in_toolbox": {
+      "source_sha256": "2969fc3eb171560b3c0bcea62b9f38b8b35f3aecc9bcc7085c3b1cec365b48fc",
+      "rule": "fixed_order",
+      "native": "Place each tool into its matching position in the toolbox, then reset the robot arm.",
+      "template": "Place the {0}, {1}, {2}, and {3} into their matching toolbox slots in that order. Finish placing and releasing each tool before starting the next, then reset the robot arm.",
+      "registered_order": [
+        "tape_measure",
+        "hammer",
+        "pliers",
+        "wrench"
+      ],
+      "names": {
+        "tape_measure": "tape measure",
+        "hammer": "hammer",
+        "pliers": "pliers",
+        "wrench": "wrench"
+      }
+    },
+    "stack_bowls": {
+      "source_sha256": "022c129ec3493183b1a26688a0402f5a00a1546ae011999e9c19f4c0029e2b7d",
+      "rule": "native",
+      "native": "Stack the three bowls together."
+    },
+    "pick_from_conveyor_by_image": {
+      "source_sha256": "a0d29576d0aab8232d2fd3ebcc8c510e81c70b4cc04602a5be3e99ee2275e01d",
+      "rule": "native",
+      "native": "Lift the basket more than 8 cm, identify the target object on the conveyor according to the image on the board, pick it up, and place it into the basket."
+    },
+    "push_T": {
+      "source_sha256": "a01d753bc320ffbf492ccc29e5f7ab3b39e6c7d255cd25804db1934a30fa5b41",
+      "rule": "native",
+      "native": "Push the T-shaped block to align it precisely with the gray T-shaped pad."
+    },
+    "insert_key": {
+      "source_sha256": "180978a2915744f0596fbca4ea0ad6dcb47dce005d43f06807249bc8b4d1a828",
+      "rule": "native",
+      "native": "Pick up the key, hand it over to the other hand, insert it into the keyhole, then turn it."
+    },
+    "build_tower": {
+      "source_sha256": "814cf6ffb459871e5cf49f4e127903dbfbc30926f33db71de0b84a71ab235d6e",
+      "rule": "fixed",
+      "native": "Build a tower using the wooden blocks and wooden boards.",
+      "text": "Build a stable multi-layer tower with the wooden blocks and boards."
+    }
+  }
+}

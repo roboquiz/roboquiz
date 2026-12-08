@@ -1,0 +1,20 @@
+{
+  "name": "minimax-official-m31-flash-high",
+  "base_url": "https://api.minimax.cn/v1",
+  "model": "MiniMax-M3.1-Flash",
+  "key_env": "MINIMAX_M31_OFFICIAL_API_KEY",
+  "transport": "json",
+  "max_output_tokens": 32768,
+  "output_token_field": "max_completion_tokens",
+  "temperature": null,
+  "reasoning_effort": "high",
+  "replay_reasoning": true,
+  "extra_body": {
+    "thinking": {
+      "type": "adaptive"
+    },
+    "reasoning_split": true
+  },
+  "timeout_seconds": 900,
+  "retries": 3
+}

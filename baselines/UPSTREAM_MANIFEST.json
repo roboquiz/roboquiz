@@ -1,0 +1,130 @@
+{
+  "schema": "roboexam.baselines.upstream.v1",
+  "baselines": [
+    {
+      "name": "g05",
+      "track": "T3",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/G05/G05",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": "baselines/policies/g05/upstream.patch",
+      "adapter_dir": "baselines/policies/g05",
+      "license_note": "See upstream XPolicyLab and G0.5 licenses."
+    },
+    {
+      "name": "hyvla",
+      "track": "T3/T4",
+      "upstream_url": "https://github.com/Tencent-Hunyuan/Hy-Embodied-0.5-VLA.git",
+      "pinned_commit": "af57e7507ec5964b52fdf6296741e553cbcd3288",
+      "patch_file": "baselines/policies/hyvla/upstream.patch",
+      "adapter_dir": "baselines/policies/hyvla",
+      "license_note": "See upstream Hy-Embodied-0.5-VLA license."
+    },
+    {
+      "name": "xvla",
+      "track": "T3/T4",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/X_VLA/xvla",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": "baselines/policies/xvla/upstream.patch",
+      "adapter_dir": "baselines/policies/xvla",
+      "license_note": "See upstream X-VLA / XPolicyLab licenses."
+    },
+    {
+      "name": "pi05",
+      "track": "T3/T4",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/Pi_05/openpi",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": "baselines/policies/pi05/upstream.patch",
+      "adapter_dir": "baselines/policies/pi05",
+      "license_note": "Apache-2.0 (OpenPI / XPolicyLab)."
+    },
+    {
+      "name": "opendm",
+      "track": "T3",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/OpenDM/opendm",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": "baselines/policies/opendm/upstream.patch",
+      "adapter_dir": "baselines/policies/opendm",
+      "license_note": "See upstream OpenDM / DM0.5 license."
+    },
+    {
+      "name": "openwam",
+      "track": "T3/T4",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/OpenWAM/OpenWAM",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": "baselines/policies/openwam/upstream.patch",
+      "adapter_dir": "baselines/policies/openwam",
+      "extra_upstream_commit": "090c4d41668fcb238d77d3d5a2da9183088b119c",
+      "license_note": "See upstream OpenWAM license."
+    },
+    {
+      "name": "fastwam",
+      "track": "T3/T4",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/FastWAM/FastWAM",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": null,
+      "adapter_dir": "baselines/policies/fastwam",
+      "extra_upstream_commit": "7faa71108368fbb3b6885649f112af607427a2d4",
+      "license_note": "See upstream Fast-WAM license."
+    },
+    {
+      "name": "motus",
+      "track": "T2",
+      "upstream_url": "https://github.com/thu-ml/Motus.git",
+      "pinned_commit": "88f6fe30c62af033874b0a2e48ad1cbdaf12cfdf",
+      "patch_file": "baselines/acwm/motus/upstream.patch",
+      "adapter_dir": "baselines/acwm/motus",
+      "license_note": "See upstream thu-ml/Motus license."
+    },
+    {
+      "name": "ctrl_world",
+      "track": "T2",
+      "upstream_url": "https://github.com/Robert-gyj/Ctrl-World.git",
+      "pinned_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
+      "patch_file": "baselines/acwm/ctrl_world/upstream.patch",
+      "adapter_dir": "baselines/acwm/ctrl_world",
+      "license_note": "See upstream Ctrl-World license."
+    },
+    {
+      "name": "lingbot_va",
+      "track": "T2/Hybrid",
+      "upstream_url": "https://github.com/robbyant/lingbot-va.git",
+      "pinned_commit": "7c6ffa9bfc4b83582cafc860fab4c82cc7deeeeb",
+      "patch_file": "baselines/acwm/lingbot_va/upstream.patch",
+      "adapter_dir": "baselines/acwm/lingbot_va",
+      "license_note": "See upstream robbyant/lingbot-va license."
+    },
+    {
+      "name": "irasim",
+      "track": "T2",
+      "upstream_url": "https://github.com/bytedance/IRASim.git",
+      "pinned_commit": "c72b6dade6fcd65971e0aa8ab49ea39b15108c90",
+      "patch_file": "baselines/acwm/irasim/vendor_patch.diff",
+      "adapter_dir": "baselines/acwm/irasim",
+      "license_note": "See upstream bytedance/IRASim license."
+    },
+    {
+      "name": "pelican_sim",
+      "track": "T2",
+      "upstream_url": "https://github.com/ZouShilong1024/Pelican-Sim1.0.git",
+      "pinned_commit": "main",
+      "patch_file": null,
+      "adapter_dir": "baselines/acwm/pelican_sim",
+      "license_note": "See upstream Pelican-Sim1.0 license."
+    },
+    {
+      "name": "anypos_reader",
+      "track": "T2-Eval",
+      "upstream_url": "https://github.com/CSCSX/AnyPos.git",
+      "pinned_commit": "56f2c89",
+      "patch_file": null,
+      "adapter_dir": "baselines/acwm/anypos_reader",
+      "license_note": "See upstream CSCSX/AnyPos license."
+    }
+  ]
+}

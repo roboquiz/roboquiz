@@ -1,0 +1,36 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "example-vllm-local",
+ "display": "Self-hosted open VLM via vLLM/SGLang (template)",
+ "profile": {
+  "name": "example-vllm-local",
+  "provider": "openai-compatible",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "key_env": "LOCAL_VLM_API_KEY",
+  "reasoning_effort": null,
+  "max_output_tokens": 16384,
+  "output_token_field": "max_tokens",
+  "extra_body": {
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "transport": "sse",
+  "timeout_seconds": 900,
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": 0.7
+ },
+ "endpoints": [
+  {
+   "name": "example-vllm-local",
+   "base_url": "http://127.0.0.1:8000/v1"
+  },
+  {
+   "name": "example-vllm-local",
+   "base_url": "http://127.0.0.1:8001/v1"
+  }
+ ],
+ "max_lanes": 6
+}

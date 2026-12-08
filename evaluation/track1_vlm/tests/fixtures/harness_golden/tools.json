@@ -1,0 +1,673 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "robodojo_start",
+      "description": "Blocking: start the requested episode and return RGB/proprio.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "robodojo_act",
+      "description": "Execute a model-selected arm/pose with reach, bounded fine motion, gripper, or hold. All internal planning, segmentation, settling and corrections share one steps ceiling; no object selection or task planning is performed.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_path": {
+            "type": "string"
+          },
+          "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "request_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "reach",
+                  "fine",
+                  "gripper",
+                  "hold"
+                ]
+              },
+              "arm": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "position": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Required only for reach/fine; metres in environment_origin."
+              },
+              "quaternion_wxyz": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "Optional only for reach/fine. Omit to preserve command-start orientation; norm error <=0.001 is normalized."
+              },
+              "gripper_closed": {
+                "type": "boolean",
+                "description": "Required only for gripper; omit in all other modes."
+              }
+            },
+            "required": [
+              "request_id",
+              "reason",
+              "mode",
+              "arm",
+              "steps"
+            ]
+          }
+        },
+        "required": [
+          "observation_path",
+          "response"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Read UTF-8 episode observations, proposals, history, notes or analysis files. No source, private evidence or other episodes.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32768
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_files",
+      "description": "List files within an observation/proposal directory or your agent workspace.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_file",
+      "description": "Write only NOTES.md or a file under scratch/. Evidence is read-only.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "view_image",
+      "description": "Inspect an original episode image or a scratch crop; returns unmodified image bytes.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calculate",
+      "description": "Evaluate bounded numeric arithmetic, literal arrays and math functions: sqrt,sin,cos,tan,asin,acos,atan,atan2,radians,degrees,hypot,ceil,floor,exp,log,log10,abs,min,max,sum,len,round; constants pi,e,tau. No imports, attributes or IO.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "robodojo_stop",
+      "description": "End this episode when visible evidence shows recovery is no longer worthwhile. This is a recorded policy abandonment, not proof of native failure. Use after at least 5 native steps; cite current original observation image paths.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 20
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "irreversible_scene",
+              "insufficient_control",
+              "repeated_stall"
+            ]
+          },
+          "evidence_paths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "reason",
+          "cause",
+          "evidence_paths"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_project",
+      "description": "Project a caller-selected environment point using exactly the named RGB observation's calibration. Returns pixel coordinates and image-bound checks, not object identity, scene depth, visibility, occlusion, or a grasp verdict.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "point_environment_m": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "[x,y,z] metres in the observation's environment frame"
+          }
+        },
+        "required": [
+          "observation_id",
+          "camera",
+          "point_environment_m"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_ray",
+      "description": "Back-project a caller-selected RGB pixel to a unit environment-frame ray. A ray supplies direction only, never a scene depth or object position. Out-of-image pixels are rejected; no pixel correspondence is selected.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "pixel_uv": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[u,v] in this observation's original image pixels"
+          }
+        },
+        "required": [
+          "observation_id",
+          "camera",
+          "pixel_uv"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_plane_intersect",
+      "description": "Intersect a caller-selected pixel ray with a caller-supplied plane, or plane_source=public_table to use ONLY the table_plane already present in that public observation. For caller planes supply both point and normal; for public_table omit both. This is deterministic geometry, not surface detection: a table intersection is not an object's contact point. No perception, true object dimensions, height, or pose is consulted.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "pixel_uv": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[u,v] in this observation's original image pixels"
+          },
+          "plane_source": {
+            "type": "string",
+            "enum": [
+              "caller",
+              "public_table"
+            ]
+          },
+          "plane_point_environment_m": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "[x,y,z] metres in the observation's environment frame"
+          },
+          "plane_normal_environment": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Nonzero environment-frame normal"
+          }
+        },
+        "required": [
+          "observation_id",
+          "camera",
+          "pixel_uv",
+          "plane_source"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_triangulate_correspondence",
+      "description": "Triangulate two caller-selected corresponding RGB pixels using ONLY their named capture-bound calibrations. Choose each observation_id, camera and pixel yourself; no image matching, image reading, object detection, depth sensor or active camera motion occurs. Returns the midpoint of the two nearest ray points, ray gap, triangulation angle and reprojection errors. Degenerate baseline, nearly parallel rays or a solution behind a camera return no point with an explicit reason. Numerical solvability does not verify your correspondence; uncertainty is unknown without a pixel/calibration error model, never a confidence or true-position accuracy claim.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id_before": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera_before": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "pixel_uv_before": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[u,v] in this observation's original image pixels"
+          },
+          "observation_id_after": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera_after": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "pixel_uv_after": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[u,v] in this observation's original image pixels"
+          }
+        },
+        "required": [
+          "observation_id_before",
+          "camera_before",
+          "pixel_uv_before",
+          "observation_id_after",
+          "camera_after",
+          "pixel_uv_after"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_axes_to_quaternion",
+      "description": "Convert caller-selected local +X and +Y directions in the environment frame to a unit wxyz quaternion, with +Z from the right-handed cross product. Directions must be orthogonal after normalization within 1e-6. This is a representation conversion: it does not choose approach/opening directions, inspect the scene, or rank poses. Consult the robot's public embodiment card for what its local axes mean.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "local_x_axis_environment": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": ""
+          },
+          "local_y_axis_environment": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": ""
+          },
+          "coordinate_frame": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "local_x_axis_environment",
+          "local_y_axis_environment",
+          "coordinate_frame"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_transform_point",
+      "description": "Apply the caller-supplied rigid T_target_source 4x4 transform to a caller-supplied source-frame point. Frame labels and transform provenance are the caller's responsibility; no scene or object frame is looked up.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point_source_m": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": ""
+          },
+          "T_target_source": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": ""
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "source_frame": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_frame": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "point_source_m",
+          "T_target_source",
+          "source_frame",
+          "target_frame"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "geometry_pose_errors",
+      "description": "Compare two caller-supplied [x,y,z,qw,qx,qy,qz] poses in the SAME named coordinate frame. Returns target-minus-actual translation, Euclidean position error and shortest rotation angle, not task success or a reached/grasped verdict. Finite nonzero quaternions within 0.001 of unit norm are normalized and this numerical adjustment is disclosed.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target_pose_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 7,
+            "maxItems": 7,
+            "description": ""
+          },
+          "actual_pose_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 7,
+            "maxItems": 7,
+            "description": ""
+          },
+          "coordinate_frame": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "target_pose_wxyz",
+          "actual_pose_wxyz",
+          "coordinate_frame"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "goal_check_reachability",
+      "description": "Run one non-executing planner query for one caller-selected arm pose. position is metres in the current public coordinate/pose frame. quaternion_wxyz omitted holds that arm's measured current orientation. Uses the episode's declared collision coverage and shared planner-query budget. Returns factual planner status and diagnostics, not object collision-free, grasp, or task-success proof. Executes no trajectory, does not try alternative targets, and is not automatically reused for a later motion command.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quaternion_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "arm",
+          "position"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "goal_preview_pose",
+      "description": "Render an unexecuted, caller-supplied pose's coordinate origin and local XYZ axes onto the selected archived RGB observation using its capture-bound camera calibration. position is the pose origin in the public environment frame, quaternion_wxyz rotates local axes into that frame and is REQUIRED; no arm or orientation is guessed. Returns an overlay path for the existing view_image tool. This drawing is not gripper CAD, object detection, visibility/occlusion proof, grasp quality, collision checking, reachability, candidate ranking, or an executed robot command.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "cam_head",
+              "cam_left_wrist",
+              "cam_right_wrist"
+            ]
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quaternion_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "observation_id",
+          "camera",
+          "position",
+          "quaternion_wxyz"
+        ]
+      }
+    }
+  }
+]

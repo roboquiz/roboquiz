@@ -1,0 +1,38 @@
+{
+  "benchmark": "RoboExam",
+  "num_tasks": 24,
+  "capabilities": {
+    "G": "Object grounding",
+    "R": "Spatial goals",
+    "F": "Functional interaction",
+    "P": "Pose alignment",
+    "S": "Order and stages",
+    "M": "Multiple objects"
+  },
+  "tasks": [
+    {"id": "imitate_sorting_sequence", "source": "robodojo", "tags": ["G", "S", "M"]},
+    {"id": "classify_objects_by_language", "source": "robodojo", "tags": ["G", "R", "M"]},
+    {"id": "pour_liquid_into_cup", "source": "robodojo", "tags": ["R", "F", "S"]},
+    {"id": "arrange_largest_number", "source": "robodojo", "tags": ["G", "R", "P", "M"]},
+    {"id": "solve_equation", "source": "robodojo", "tags": ["G", "R", "P", "M"], "conditional_M": "three-equation cases only"},
+    {"id": "pack_mixed_objects_into_box_v1", "source": "robodojo", "tags": ["R", "S", "M"]},
+    {"id": "hang_mugs", "source": "robodojo", "tags": ["F", "P", "M"]},
+    {"id": "cover_blocks", "source": "robodojo", "tags": ["G", "R", "S", "M"]},
+    {"id": "press_by_number", "source": "robodojo", "tags": ["G", "F", "S"]},
+    {"id": "play_stacking_toy", "source": "robodojo", "tags": ["G", "F", "P", "S", "M"]},
+    {"id": "store_tools_in_toolbox", "source": "robodojo", "tags": ["G", "R", "F", "P", "M"]},
+    {"id": "fold_clothes", "source": "robodojo", "tags": ["R", "S"]},
+    {"id": "stack_bowls", "source": "robodojo", "tags": ["R", "M"]},
+    {"id": "match_and_pick_from_conveyor", "source": "robodojo", "tags": ["G", "S"]},
+    {"id": "push_T", "source": "robodojo", "tags": ["R", "P"]},
+    {"id": "insert_key", "source": "robodojo", "tags": ["F", "P", "S"]},
+    {"id": "build_tower", "source": "robodojo", "tags": ["R", "P", "S", "M"]},
+    {"id": "find_category_outlier", "source": "roboexam_new", "tags": ["G"]},
+    {"id": "set_button_colors", "source": "roboexam_new", "tags": ["G", "F", "M"], "conditional_M": "cases requiring both buttons to change"},
+    {"id": "place_between_references", "source": "roboexam_new", "tags": ["R"]},
+    {"id": "mirror_pair_layout", "source": "roboexam_new", "tags": ["G", "R", "P", "M"]},
+    {"id": "clear_keyboard_then_close_laptop", "source": "roboexam_new", "tags": ["F", "S", "M"]},
+    {"id": "hold_water_mug", "source": "roboexam_new", "tags": ["F", "P", "S"]},
+    {"id": "hold_button_until_cue", "source": "roboexam_new", "tags": ["F", "P", "S"]}
+  ]
+}

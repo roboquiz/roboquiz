@@ -1,0 +1,15 @@
+{
+ "schema": "agentbench.id24.legacy-selection.v1",
+ "selection_method": "frozen_formal_attempts_no_score_selection",
+ "source_protocol": "robodojo17-v1",
+ "baseline_revision": "9672e2cc20fa0ac89f5cca62b436b387bbc1209a",
+ "initial_grader_revision": "agentbench.lenient-matching.v3",
+ "equivalences_sha256": "a31589e911514ddbc7b5861a186c8ca5544af63497b2e8e1bc91aaed11718f97",
+ "source_files": [],
+ "rows": [],
+ "archived_changed_semantics": [],
+ "candidate_models": {},
+ "source_outputs_modified": false,
+ "model_calls": 0,
+ "note": "Open-source release: no historical runs are bundled, so no case is retained from them."
+}

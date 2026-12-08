@@ -1,0 +1,671 @@
+{
+  "revision": "agentbench.grading-equivalences.v2",
+  "decisions": {
+    "2026-10-21": "User: grade so that correct content is never scored as wrong; an answer that breaks the required format scores 0. Near-synonym colors purple/violet and cyan/turquoise are the same color, but white/cream and orange/peach are not. A more specific name that is true of the object counts (aliases registered per asset after checking the head images). A fact whose subject and value match a required unit counts even when it names a different slot. pour_by_language and pack_objects_into_box are excluded from scoring (see scoring_scope.v1.json)."
+  },
+  "word_forms": {
+    "rectangular": "rectangle",
+    "circular": "circle",
+    "round": "circle",
+    "triangular": "triangle",
+    "cubic": "cube",
+    "spherical": "sphere",
+    "cylindrical": "cylinder",
+    "star-shaped": "star",
+    "t-shaped": "t",
+    "grey": "gray"
+  },
+  "color_synonyms": [
+    [
+      "violet",
+      "purple"
+    ],
+    [
+      "turquoise",
+      "cyan"
+    ]
+  ],
+  "value_synonyms": [
+    [
+      "handle_opening",
+      "handle",
+      "mug handle",
+      "handle opening",
+      "handle loop",
+      "handle hole"
+    ],
+    [
+      "piece_opening",
+      "hole",
+      "opening",
+      "center hole",
+      "central hole",
+      "piece hole",
+      "inner hole",
+      "piece opening",
+      "hole in the piece",
+      "hole of the piece"
+    ],
+    [
+      "spread out",
+      "unfolded",
+      "flat",
+      "laid flat",
+      "lying flat",
+      "spread flat",
+      "fully spread out",
+      "spread out flat",
+      "flat and unfolded"
+    ],
+    [
+      "on the table",
+      "on_table_not_inserted",
+      "on table",
+      "lying on the table",
+      "resting on the table",
+      "on the table, not inserted"
+    ],
+    [
+      "*",
+      "×",
+      "x",
+      "multiply",
+      "multiplication",
+      "times",
+      "multiplied by"
+    ],
+    [
+      "/",
+      "÷",
+      "divide",
+      "division",
+      "divided by"
+    ],
+    [
+      "-",
+      "−",
+      "–",
+      "minus",
+      "subtract",
+      "subtraction"
+    ],
+    [
+      "+",
+      "plus",
+      "add",
+      "addition"
+    ],
+    [
+      "neat_compact",
+      "compact_garment",
+      "neat and compact",
+      "neatly folded",
+      "compactly folded",
+      "folded compactly"
+    ],
+    [
+      "key_slot",
+      "keyhole",
+      "key hole",
+      "key slot",
+      "lock",
+      "lock cylinder"
+    ],
+    [
+      "compatible_peg",
+      "matching peg",
+      "matching_peg",
+      "compatible peg"
+    ],
+    [
+      "digit_value",
+      "numeric_value",
+      "numerical_value",
+      "number_value",
+      "face_value",
+      "digit",
+      "number",
+      "numeric",
+      "value"
+    ]
+  ],
+  "value_entailments": {
+    "match_pad": [
+      "match_pad_outline"
+    ]
+  },
+  "asset_names": {
+    "fold_clothes": {
+      "_checked": "2026-10-21 head images of the 5 frozen scenes: every garment is a long-sleeved shirt or blouse.",
+      "long-sleeved top": [
+        "long-sleeve top",
+        "long sleeve top",
+        "long-sleeved shirt",
+        "long-sleeve shirt",
+        "long sleeve shirt",
+        "shirt",
+        "blouse",
+        "top",
+        "button-up shirt",
+        "button-down shirt",
+        "dress shirt"
+      ]
+    },
+    "imitate_sorting_sequence": {
+      "_checked": "2026-10-21 head images of the 5 frozen scenes: the figurine is a plush doll character with bunny ears (not a bear); the action camera is a small black camera; the phone is a keypad mobile phone.",
+      "figurine": [
+        "plush toy",
+        "stuffed toy",
+        "stuffed animal",
+        "plush doll",
+        "doll",
+        "figure",
+        "toy figure",
+        "plush figure",
+        "plush",
+        "plushie",
+        "bunny figurine",
+        "rabbit figurine",
+        "plush bunny",
+        "plush rabbit",
+        "stuffed bunny",
+        "stuffed rabbit",
+        "bunny doll",
+        "rabbit doll"
+      ],
+      "action_camera": [
+        "camera",
+        "action camera",
+        "sports camera",
+        "gopro",
+        "black camera",
+        "small camera"
+      ],
+      "phone": [
+        "cell phone",
+        "cellphone",
+        "mobile phone",
+        "mobile",
+        "cellular phone",
+        "feature phone",
+        "keypad phone",
+        "nokia phone",
+        "handset",
+        "telephone"
+      ],
+      "watch": [
+        "wristwatch",
+        "wrist watch",
+        "smartwatch",
+        "smart watch"
+      ],
+      "toy_car": [
+        "car",
+        "toy car",
+        "model car",
+        "toy vehicle"
+      ]
+    },
+    "pick_from_conveyor_by_image": {
+      "_checked": "2026-10-21 board images of the 5 frozen scenes: 100000 and 100004 show a plush dog, 100001 a doll figurine, 100002 a spray can, 100003 a paper cup. 'teddy bear' (wrong animal) and 'dog' (not a toy) are not names of the plush dog.",
+      "toy": [
+        "plush toy",
+        "stuffed toy",
+        "stuffed animal",
+        "soft toy",
+        "plush",
+        "plushie",
+        "plush dog",
+        "stuffed dog",
+        "toy dog",
+        "dog plush",
+        "plush puppy",
+        "stuffed puppy",
+        "toy puppy",
+        "puppy plush"
+      ],
+      "figurine": [
+        "doll",
+        "figure",
+        "toy figure",
+        "statuette",
+        "doll figure",
+        "small figure"
+      ],
+      "can": [
+        "spray can",
+        "aerosol can",
+        "aerosol",
+        "aerosol spray can",
+        "spray"
+      ],
+      "cup": [
+        "paper cup",
+        "coffee cup",
+        "disposable cup"
+      ]
+    }
+  },
+  "role_names": {
+    "building_material": [
+      "block",
+      "cube",
+      "board",
+      "plank",
+      "beam",
+      "brick",
+      "cuboid",
+      "prism",
+      "wooden block",
+      "wooden board",
+      "building block",
+      "material",
+      "piece"
+    ],
+    "toy_piece": [
+      "piece",
+      "toy piece",
+      "stacking piece",
+      "ring",
+      "star",
+      "rectangle",
+      "square",
+      "circle",
+      "shape",
+      "block"
+    ],
+    "garment": [
+      "shirt",
+      "top",
+      "blouse",
+      "clothing",
+      "clothes",
+      "cloth",
+      "garment",
+      "long-sleeved top",
+      "long-sleeved shirt",
+      "bottom part",
+      "bottom hem",
+      "hem",
+      "lower part",
+      "lower half",
+      "bottom half",
+      "bottom"
+    ],
+    "equation_symbol": [
+      "numeral",
+      "number",
+      "digit",
+      "symbol",
+      "operator",
+      "tile",
+      "card",
+      "number block",
+      "digit block",
+      "number tile",
+      "symbol tile"
+    ],
+    "digit_block": [
+      "digit",
+      "digit block",
+      "number block",
+      "number",
+      "numeral",
+      "block"
+    ],
+    "T_block": [
+      "t block",
+      "t piece",
+      "t object",
+      "t shape"
+    ],
+    "T_pad": [
+      "t pad",
+      "t target",
+      "t outline",
+      "target pad",
+      "target outline"
+    ],
+    "robot_arm": [
+      "robot arm",
+      "arm",
+      "gripper"
+    ],
+    "slot": [
+      "keyhole",
+      "key hole",
+      "key slot",
+      "lock",
+      "slot",
+      "lock cylinder"
+    ],
+    "rack_hook": [
+      "hook",
+      "peg",
+      "rack peg",
+      "rack hook",
+      "rack",
+      "mug rack",
+      "branch",
+      "rack arm",
+      "rack branch"
+    ],
+    "compatible_peg": [
+      "peg",
+      "matching peg",
+      "compatible peg",
+      "pole",
+      "rod",
+      "post"
+    ],
+    "matching_toolbox_recess": [
+      "recess",
+      "slot",
+      "cavity",
+      "cutout",
+      "compartment",
+      "toolbox slot",
+      "tool slot",
+      "tool recess",
+      "toolbox recess",
+      "matching recess",
+      "toolbox"
+    ],
+    "pad": [
+      "pad",
+      "mat",
+      "target pad",
+      "placement pad"
+    ],
+    "equation_pad": [
+      "pad",
+      "empty pad",
+      "equation pad",
+      "mat",
+      "slot"
+    ],
+    "basket": [
+      "basket",
+      "bin"
+    ],
+    "box": [
+      "box",
+      "carton"
+    ],
+    "conveyor": [
+      "conveyor",
+      "conveyor belt",
+      "belt"
+    ],
+    "equation": [
+      "equation",
+      "expression",
+      "equation row"
+    ],
+    "demonstration_group": [
+      "demonstration",
+      "demonstration group",
+      "demo",
+      "demo group",
+      "far group",
+      "far demonstration group",
+      "demonstration objects",
+      "demonstrated objects",
+      "demonstration order",
+      "demonstration sequence"
+    ],
+    "tool": [
+      "tool"
+    ],
+    "button": [
+      "button"
+    ],
+    "key": [
+      "key"
+    ],
+    "mug": [
+      "mug",
+      "cup"
+    ],
+    "block": [
+      "block",
+      "cube"
+    ]
+  },
+  "open_roles": {
+    "_note": "A reference role that any concrete object description fills, unless the description names another known object kind (the basket, the conveyor, a key). The demonstration group is the object of 'observe remember_demonstration_order', whose goal already says what is observed.",
+    "roles": [
+      "arriving_candidate",
+      "selected_candidate",
+      "demonstration_group"
+    ]
+  },
+  "generic_all_words": [
+    "all",
+    "every",
+    "each",
+    "object",
+    "item",
+    "thing",
+    "movable",
+    "remaining",
+    "remembered",
+    "task",
+    "foreground",
+    "tabletop",
+    "table",
+    "execution",
+    "target",
+    "order",
+    "observed",
+    "demonstrated",
+    "sequence",
+    "in",
+    "the",
+    "of",
+    "on"
+  ],
+  "parameter_keys": {
+    "target": [
+      "destination",
+      "support_target",
+      "insertion_target",
+      "target_location",
+      "location",
+      "goal_location",
+      "into",
+      "onto",
+      "place_target",
+      "container",
+      "receptacle",
+      "target_object"
+    ],
+    "part": [
+      "held_part",
+      "contact_part",
+      "grasp_part",
+      "engagement_part",
+      "grasp_point",
+      "hang_part"
+    ],
+    "direction": [
+      "orientation",
+      "facing",
+      "face"
+    ],
+    "count": [
+      "times",
+      "press_count",
+      "presses",
+      "number_of_presses",
+      "repetitions"
+    ],
+    "key": [
+      "sort_key",
+      "sort_by",
+      "criterion"
+    ]
+  },
+  "grasp_detail_parameters": [
+    "hand",
+    "arm",
+    "contact_part",
+    "grasp_part",
+    "part",
+    "grasp_point",
+    "grip",
+    "approach",
+    "held_part",
+    "gripper",
+    "side",
+    "digit",
+    "symbol",
+    "color",
+    "name",
+    "kind",
+    "category",
+    "head_index",
+    "object"
+  ],
+  "goal_equivalents": [
+    [
+      "peg_engaged",
+      "compatible_peg"
+    ]
+  ],
+  "action_equivalents": {
+    "target_position": [
+      "align",
+      "push",
+      "reposition"
+    ],
+    "target_orientation": [
+      "align",
+      "orient",
+      "turn",
+      "push",
+      "reposition"
+    ],
+    "peg_engaged": [
+      "place",
+      "insert"
+    ],
+    "hang_by_handle": [
+      "hang",
+      "place"
+    ],
+    "matching_candidate": [
+      "pick",
+      "select",
+      "grasp",
+      "match"
+    ],
+    "valid_missing_symbol": [
+      "select",
+      "pick",
+      "place",
+      "match"
+    ],
+    "solve_initial_equation": [
+      "sort",
+      "select",
+      "match"
+    ]
+  },
+  "implied_parameters": {
+    "inside_near_basket_in_observed_order": {
+      "sequence_direction": "forward"
+    },
+    "solve_initial_equation": {
+      "equation_tokens": "*"
+    },
+    "hang_by_handle": {
+      "part": "handle_opening"
+    }
+  },
+  "entailed_reference_steps": {
+    "_note": "A reference step with this action on one instance is covered when the candidate's matched operation on the same instance follows it (aligning a piece to its peg is part of seating it).",
+    "align": [
+      "place",
+      "insert",
+      "hang",
+      "push"
+    ],
+    "match": [
+      "place"
+    ]
+  },
+  "instrument_actions": {
+    "_note": "For these actions a step may name the tool it moves (the cup) as its object and the reference object (the block) as its target; the tool's position is the covered block's position.",
+    "actions": [
+      "cover",
+      "uncover"
+    ]
+  },
+  "conditional_goal_equivalents": [
+    {
+      "goal": "inside_near_basket_in_observed_order",
+      "accepts": "inside_basket",
+      "when_a_parameter_value_is": [
+        "preserve_observed_order",
+        "observed_order",
+        "demonstration_order",
+        "in_observed_order",
+        "same_order_as_demonstration"
+      ]
+    }
+  ],
+  "symbol_roles": [
+    "equation_symbol",
+    "digit_block"
+  ],
+  "preparatory_motions": {
+    "_note": "Unmatched motions toward the main operation on the same object (lift, orient, align before hang/place/insert) are part of that operation.",
+    "actions": [
+      "align",
+      "lift",
+      "orient",
+      "reposition"
+    ]
+  },
+  "part_words": [
+    "handle",
+    "sleeve",
+    "hole",
+    "opening",
+    "rim",
+    "edge",
+    "base",
+    "tip",
+    "end",
+    "body"
+  ],
+  "fact_descriptor_fillers": [
+    "far",
+    "demonstration",
+    "foreground",
+    "execution",
+    "group",
+    "background"
+  ],
+  "fact_entailments": [
+    {
+      "_note": "A neatly folded final state implies the folding operation (fold_clothes folded_goal).",
+      "unit": {
+        "slot": "operation",
+        "value": "fold"
+      },
+      "entailed_by": {
+        "slot": "result",
+        "values": [
+          "neat_compact",
+          "compact_garment",
+          "neat and compact",
+          "neatly folded",
+          "compactly folded",
+          "folded compactly"
+        ]
+      }
+    }
+  ]
+}

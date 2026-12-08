@@ -1,0 +1,322 @@
+{
+  "schema": "cosmos3_edge_mix24_inventory.v1",
+  "dataset": "./data",
+  "scope": "Metadata and optional CPU label checks only; no fresh full video decode or physical replay",
+  "passed": true,
+  "checks": {
+    "episode_count_matches": true,
+    "frames_match": true,
+    "scene_balance": true,
+    "state_and_action_20d": true,
+    "train_val_physical_groups_disjoint": true,
+    "split_covers_dataset": true,
+    "split_episode_ids_disjoint": true,
+    "all_scanned_label_schema_mask_and_time_checks": true,
+    "scanned_valid_count_matches_scene_counts": true
+  },
+  "label_scan": {
+    "enabled": true,
+    "rows": 1437987,
+    "valid_action_rows": 1436655,
+    "invalid_action_rows": 1332,
+    "max_abs_action_pose_vs_next_state": 0,
+    "checked_episodes": 2400
+  },
+  "label_check_failures": [],
+  "totals": {
+    "scenes": 24,
+    "episode_records": 2400,
+    "unique_physical_groups": 2384,
+    "instruction_texts": 319,
+    "fps": 25,
+    "frames": 1437987,
+    "valid_action_frames": 1436655,
+    "invalid_action_frames": 1332,
+    "official_episodes": 1068,
+    "self_collected_episodes": 1332,
+    "hours": 15.977633333333333
+  },
+  "episode_length_frames_quantiles": {
+    "min": 88,
+    "p10": 180.9,
+    "p25": 256,
+    "p50": 462,
+    "p75": 792,
+    "p90": 1221.1,
+    "p95": 1571.0999999999995,
+    "max": 3741
+  },
+  "scenes": [
+    {
+      "task": "imitate_sorting_sequence",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 120898,
+      "valid_action_frames": 120898,
+      "mean_seconds": 48.3592
+    },
+    {
+      "task": "pour_liquid_into_cup",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 24176,
+      "valid_action_frames": 24176,
+      "mean_seconds": 9.670399999999999
+    },
+    {
+      "task": "arrange_largest_number",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 58233,
+      "valid_action_frames": 58233,
+      "mean_seconds": 23.293200000000002
+    },
+    {
+      "task": "solve_equation",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 21418,
+      "valid_action_frames": 21318,
+      "mean_seconds": 8.5672
+    },
+    {
+      "task": "pack_mixed_objects_into_box_v1",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 94146,
+      "valid_action_frames": 94046,
+      "mean_seconds": 37.6584
+    },
+    {
+      "task": "hang_mugs",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 52753,
+      "valid_action_frames": 52753,
+      "mean_seconds": 21.1012
+    },
+    {
+      "task": "cover_blocks",
+      "episodes": 100,
+      "official": 34,
+      "self_collected": 66,
+      "frames": 66348,
+      "valid_action_frames": 66282,
+      "mean_seconds": 26.5392
+    },
+    {
+      "task": "press_by_number",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 38821,
+      "valid_action_frames": 38821,
+      "mean_seconds": 15.5284
+    },
+    {
+      "task": "play_stacking_toy",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 154194,
+      "valid_action_frames": 154094,
+      "mean_seconds": 61.677600000000005
+    },
+    {
+      "task": "store_tools_in_toolbox",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 85983,
+      "valid_action_frames": 85883,
+      "mean_seconds": 34.3932
+    },
+    {
+      "task": "fold_clothes",
+      "episodes": 100,
+      "official": 34,
+      "self_collected": 66,
+      "frames": 40763,
+      "valid_action_frames": 40697,
+      "mean_seconds": 16.3052
+    },
+    {
+      "task": "stack_bowls",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 44774,
+      "valid_action_frames": 44774,
+      "mean_seconds": 17.9096
+    },
+    {
+      "task": "match_and_pick_from_conveyor",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 43266,
+      "valid_action_frames": 43266,
+      "mean_seconds": 17.3064
+    },
+    {
+      "task": "push_T",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 32204,
+      "valid_action_frames": 32204,
+      "mean_seconds": 12.8816
+    },
+    {
+      "task": "insert_key",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 17832,
+      "valid_action_frames": 17832,
+      "mean_seconds": 7.1328
+    },
+    {
+      "task": "build_tower",
+      "episodes": 100,
+      "official": 100,
+      "self_collected": 0,
+      "frames": 72578,
+      "valid_action_frames": 72578,
+      "mean_seconds": 29.0312
+    },
+    {
+      "task": "find_category_outlier",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 9309,
+      "valid_action_frames": 9209,
+      "mean_seconds": 3.7236000000000002
+    },
+    {
+      "task": "place_between_references",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 24177,
+      "valid_action_frames": 24077,
+      "mean_seconds": 9.6708
+    },
+    {
+      "task": "mirror_pair_layout",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 32746,
+      "valid_action_frames": 32646,
+      "mean_seconds": 13.0984
+    },
+    {
+      "task": "clear_keyboard_then_close_laptop",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 62337,
+      "valid_action_frames": 62237,
+      "mean_seconds": 24.9348
+    },
+    {
+      "task": "hold_water_mug",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 79414,
+      "valid_action_frames": 79314,
+      "mean_seconds": 31.7656
+    },
+    {
+      "task": "set_button_colors",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 16144,
+      "valid_action_frames": 16044,
+      "mean_seconds": 6.4576
+    },
+    {
+      "task": "hold_button_until_cue",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 30089,
+      "valid_action_frames": 29989,
+      "mean_seconds": 12.035599999999999
+    },
+    {
+      "task": "classify_objects_by_language",
+      "episodes": 100,
+      "official": 0,
+      "self_collected": 100,
+      "frames": 215384,
+      "valid_action_frames": 215284,
+      "mean_seconds": 86.15360000000001
+    }
+  ],
+  "primary_action_semantics": "SDK recorded measured EE at next 40ms boundary; corresponding recorded applied gripper endpoint; never Joint FK",
+  "coordinate_frame": "environment-local world axes",
+  "rotation": "first two rotation-matrix columns: r00,r10,r20,r01,r11,r21",
+  "auxiliary_action_semantics": {
+    "action.joint": "independent actually applied Joint14 targets",
+    "action.ee_relative": "world delta position and R_target @ R_state.T; absolute gripper01"
+  },
+  "unique_physical_groups_in_duplicate_scenes": {
+    "hold_button_until_cue": 98,
+    "set_button_colors": 86
+  },
+  "split": {
+    "root": "./data",
+    "counts": {
+      "train": {
+        "episodes": 2160,
+        "physical_groups": 2145,
+        "frames": 1294334,
+        "valid_action_frames": 1293136
+      },
+      "val": {
+        "episodes": 240,
+        "physical_groups": 239,
+        "frames": 143653,
+        "valid_action_frames": 143519
+      },
+      "test": {
+        "episodes": 600,
+        "physical_groups": 435,
+        "frames": 484569,
+        "valid_action_frames": 483969
+      }
+    },
+    "train_val_group_intersection_count": 0,
+    "train_test_group_intersection_count": 2,
+    "caveat": "Frozen split declares two fold_clothes controlled train/test overlaps; do not describe those conditions as independent held-out trajectories. Test data has since been revised; revalidate its current index before use."
+  },
+  "sample_budget": {
+    "full2400_valid_anchor_reference": 1436655,
+    "train2160_valid_anchor_reference": 1293136,
+    "note": "Draws / valid anchor count is a window-equivalent exposure, not an exact epoch under task/episode-balanced replacement sampling; overlapping chunks are not independent samples."
+  },
+  "fingerprints": {
+    "meta/info.json": "7bbda260baa60935f5d3471caf887a3c0182bd9fde8df64cd32a78bf277eeef3",
+    "meta/tasks.parquet": "1ea52e4252c42db06d3975423806f7a33839820be7613952282a6eb32c59c0b3",
+    "COMPLETE.json": "acca42ca988b0ec4e879e82c7de4304b0f5fc31983260958068d34fb59439ada",
+    "SCENE_COUNTS.csv": "c940a0a37cb07c7058948b7e9e53015e2027b06b43bc3faeed08f7f1eef5bb16",
+    "POLICY_CONSUMPTION.json": "810aa72a3bf2fdb60c40899db2c5cfc9efef2462101bff54a3919524dae23843"
+  },
+  "split_fingerprints": {
+    "split_manifest.json": "6b7e4a943efbb2677968d467e0305dc9b58a0e8301cc0f2f2750cc7d87bf866e",
+    "train_members.jsonl": "96a3debc8be26c7808ef1e9d13e1a4ead0ce251889189ce0e4dcc542857d211a",
+    "val_members.jsonl": "37ea7bb001bce8ac83eb25608a6f3290c92047b1a54eb9a52171e208b0de9e58",
+    "normalization_stats.json": "bb5b71c5ef4795175c08b6c926c99282b9066466c69a2acab209905a727c3d04"
+  }
+}

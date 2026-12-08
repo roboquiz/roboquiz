@@ -1,0 +1,36 @@
+{
+  "reconstruction_date": "2026-11-13",
+  "official_repository": "https://github.com/bytedance/IRASim",
+  "official_commit": "c72b6dade6fcd65971e0aa8ab49ea39b15108c90",
+  "vendor_patch": "models/__init__.py: lazy imports of optional VDM baseline only",
+  "recovered_from_local_session": "2026-11-10 IRASim inference conversation tool outputs",
+  "recovered_files": {
+    "encode_dataset_head_excerpt.py": "3422854792d70cb75c5ae989ec8d512d7b65c2c4c2e98ca2a6d795b645c4d262",
+    "infer_head_original.py": "14c8cd8d5ee790e8dc81e6f9fdd9a1ff1f2ea18b0959f67a5d21483e42523099",
+    "prepare_dataset_head_original.py": "e7d88f1889c777d64e222a68520415ed58247afc3bc8cd72cd8e2a04e5c9e34b",
+    "unibench_data_head_original.py": "b463f09e566934f579c33964163d97b539b02b6c0bd7b9093e00e4c3249d286f"
+  },
+  "newly_reconstructed": [
+    "common.py",
+    "prepare.py",
+    "data.py",
+    "encode.py",
+    "train.py",
+    "infer.py",
+    "export.py",
+    "configs/threeview.yaml",
+    "requirements.txt",
+    "tests/",
+    "README.md",
+    "package.py"
+  ],
+  "unrecoverable": [
+    "fine-tuned model and EMA weights",
+    "optimizer and RNG state",
+    "training normalization quantile values",
+    "train/val physical split membership",
+    "historical environment lock",
+    "historical generated videos"
+  ],
+  "threeview_method": "shared weights; independent per-camera video windows and autoregressive state; no cross-view attention"
+}

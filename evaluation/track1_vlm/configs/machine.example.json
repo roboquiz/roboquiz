@@ -1,0 +1,15 @@
+{
+ "schema": "e2rua.machine.v1",
+ "sim_python": "/path/to/envs/roboexam-sim/bin/python",
+ "roboexam_data_root": null,
+ "data_root": null,
+ "simulator_root": null,
+ "urdf_version": "2.4.30",
+ "startup_timeout_seconds": 300,
+ "hf_home": "/path/to/huggingface",
+ "cache_root": "/path/to/cache/roboquiz-track1",
+ "tmp_root": "/path/to/tmp/roboquiz-track1",
+ "results_root": "results",
+ "port_base": 56000,
+ "command_wrappers": {}
+}

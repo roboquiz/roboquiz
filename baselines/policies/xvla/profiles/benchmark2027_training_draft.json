@@ -1,0 +1,89 @@
+{
+  "status": "user_authorized_pending_current_qualification",
+  "dataset_root": "./data/clean2400",
+  "normalization_stats": "meta/consumption_stats_ee20_affine.v1.json",
+  "dataset_usage": {
+    "scope": "all episodes in the user-selected training dataset only",
+    "split_policy": "all_episodes_training",
+    "train_fraction": 1.0,
+    "validation_fraction": 0.0,
+    "test_fraction": 0.0,
+    "held_out_validation": false,
+    "held_out_test": false,
+    "normalization_population": "all valid samples in the selected training dataset"
+  },
+  "historical_profiles_only": [
+    "curated25_v4",
+    "official26"
+  ],
+  "primary_resources": {
+    "nodes": 1,
+    "gpus_per_node": 8,
+    "world_size": 8,
+    "per_gpu_batch": 32,
+    "gradient_accumulation_steps": 1,
+    "effective_batch": 256
+  },
+  "oom_fallback_resources": {
+    "trigger": "actual OOM at 16 GPUs x batch16",
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "world_size": 32,
+    "per_gpu_batch": 8,
+    "gradient_accumulation_steps": 1,
+    "effective_batch": 256
+  },
+  "camera_views": [
+    "head",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "initialization": "./runs",
+  "native_trainer": "xvla/train.py (Accelerate DDP)",
+  "physical_action_dim": 20,
+  "internal_action_dim": 20,
+  "external_rotation_layout": "absolute column-major rot6D",
+  "model_rotation_layout": "xvla_interleaved_columns",
+  "rotation_contract_version": 2,
+  "action_horizon": 30,
+  "optimizer_updates": 100000,
+  "seed": 0,
+  "independent_runs_planned": 1,
+  "learning_rate": 0.0001,
+  "vlm_soft_prompt_lr_coefficient": 0.1,
+  "freeze_steps": 1000,
+  "warmup_steps_argument": 1000,
+  "use_lr_warmup": true,
+  "use_cosine_decay": false,
+  "warmup_effective": true,
+  "scheduler_review": "User approved fixing omitted warmup: heads/prompts 1000 then joint LR warmup 1000, followed by constant LR. Cosine remains disabled.",
+  "optimizer": "AdamW",
+  "betas": [
+    0.9,
+    0.95
+  ],
+  "weight_decay": 0.01,
+  "weight_decay_review": "User selected 0.01 following the original X-VLA downstream finetuning recipe. The prepared launch command and qualification optimizer explicitly receive 0.01. HF released RoboDojo seed0/1/2 configs do not record optimizer/weight_decay; their actual value remains NOT_VERIFIED.",
+  "official_released_run_weight_decay": null,
+  "training_precision": "BF16 compute / FP32 parameters",
+  "checkpoint_interval_optimizer_updates": 5000,
+  "checkpoint_selection": "final 100000 primary; fixed 5000-step saves; no test-based selection",
+  "model_only_inference_checkpoint": true,
+  "optimizer_resume_supported": false,
+  "new_dataset_qualified": false,
+  "formal_topology_qualified": false,
+  "training_started": false,
+  "selected_profile": "mix24_sdk2400",
+  "normalization_review": "Use user-selected export frozen affine offset/scale, selected valid population only; xyz/gripper mean/std affine, rot6D identity, no clipping. Do not use unmodified raw stats.",
+  "language_max_length": 128,
+  "language_input_review": "Native50 truncates new dataset prompts up to108 tokens;128 preserves all original instructions without changing pretrained parameters or architecture. Processor persists this capacity.",
+  "previous_16gpu_resources": {
+    "nodes": 2,
+    "gpus_per_node": 8,
+    "world_size": 16,
+    "per_gpu_batch": 16,
+    "gradient_accumulation_steps": 1,
+    "effective_batch": 256
+  },
+  "single_node_review": "User authorized8GPU feasibility and direct use if qualified; measure at least5 real optimizer updates including persistent Adam state, then reload original base for formal training. If batch32OOM, test micro16/GA2 only with correct global valid-mask normalization before use."
+}

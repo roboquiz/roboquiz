@@ -1,0 +1,3619 @@
+diff --git a/ADAPTATION_EE20.md b/ADAPTATION_EE20.md
+new file mode 100644
+index 0000000..580b59e
+--- /dev/null
++++ b/ADAPTATION_EE20.md
+@@ -0,0 +1,74 @@
++# Ctrl-World EE20 / v4 / T-shape cached pipeline (unlaunched v2)
++
++Current configuration: `configs/ee20_v4_tshape25hz_joint50k_cached.json`.
++The A4k+B46k configs are historical candidates, not the current primary recipe.
++The native-view v1 config is historical and is not the current entry point.
++Base upstream commit: 99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d.
++
++## Accepted input and codec contract
++
++Use all 32 EE20 absolute column-major rot6D control commands at physical 25Hz;
++a[t] over [t,t+.04) predicts observation[t+1]. Six causal history frames spaced
++5 rows plus current; 32 future targets; no future observation.state condition.
++Invalid/mask/terminal commands reject the window before noise or loss.
++Train-only xyz q01/q99, rot6D identity, gripper 2*x-1; no joint delta.
++
++RGB now uses the exact Cosmos production transform: independently resize every
++camera to 256x320 with bilinear/antialias, round/clamp to uint8, halve both wrist
++views to 128x160 with the same operation, place head above the two wrists.
++Canvas [384,320], fixed head/left/right order, no black padding or head replication.
++The complete canvas uses the official frozen Ctrl-World/SVD VAE, not the Cosmos
++codec. It produces [4,48,40] per physical frame; no temporal compression.
++Loss remains a uniform mean over future T-shape latent pixels; no new per-view
++weights. Native added-time-id FPS7 stays separate from physical25Hz.
++
++VAE posterior mode is retained explicitly. Offline FP32 encoding disables
++inherited autocast; stored latents are float32. Pre-encoding is an efficiency
++change; posterior.sample is a separate choice and has not been silently enabled.
++
++## Offline cache
++
++Root: ./runs
++A full 5,221,575-frame cache has approximately 149.4 GiB of float32 tensor data,
++plus receipts/headers. Full cache generation and formal training are disabled.
++The qualification probe uses a separate, explicitly partial cache identity.
++
++`python -m ctrlworld_ee20.latent_cache --config ... --split train --device cuda
++--all-episodes` is only usable after cache build authorization. Deterministic
++--shard-index/--num-shards assign disjoint episodes. Re-running completed episodes
++verifies provenance and payload hashes, never silently overwrites them. A failed
++partial attempt keeps failure.json; use a new attempt identity after diagnosis.
++After every shard finishes, `--finalize` verifies every source hash, payload hash
++and episode coverage, and publishes the complete split inventory. Finalization
++must have one coordinator; no active builder may be modifying that split.
++
++The training dataset requires a valid complete split. Each episode has codec,
++source video/parquet SHA, shape, encoded row set and payload SHA; frame rows
++are indexed directly with the existing causal mapping. Missing, partial, corrupt
++or incompatible caches fail closed. There is no online-VAE fallback in training.
++Checkpoint config and input_contract.json retain the layout/codec/cache contract.
++Cached inference input and raw RGB inference/qualification are both supported.
++
++## Initialization, stages and status
++
++Strict conversion allowlist is unchanged: only action MLP first weight 7->20
++is rebuilt with seed0; role embedding starts at zero; 2524 source tensors stay
++unchanged. The primary draft jointly trains all UNet+action MLP+role parameters
++from update1 for50k optimizer updates, fixed LR1e-5, warmup0, no decay.
++This constant schedule follows the released Ctrl-World trainer reference; VLAW
++provides50k per WM iteration but not a fully verified standalone LR/batch recipe.
++VAE/image/text encoder frozen; BF16 denoiser, gradient checkpointing, AdamW,
++beta(.9,.999), eps1e-8, WD.01, clip1, seed0, EMAoff. Candidate32GPU x batch1 x
++accum2 gives global64. Family ratios A .90/.05/.05, B .70/.15/.15, task balanced.
++POSTTRAIN25000 diagnostic, POSTTRAIN50000 primary; no stage handoff or LR restart. Optimizer/scheduler/RNG resume
++is implemented, exact sampler replay is not claimed. GPU qualification and
++32GPU/RDMA/save-restore gates remain unverified for this new layout.
++
++VLAW's two iterations are not our A/B stages: collect policy0 real rollouts D1,
++post-train WM1 for50k, generate/filter synthetic rollouts to improve policy1;
++collect policy1 rollouts D2, append to D1, continue WM post-training another50k,
++then improve policy again. DROID co-training regularizes both rounds. We currently
++have one static v4 cohort and one joint50k post-training budget, not that online loop. Our first target-only
++version has no DROID replay; a full VLAW co-training reproduction needs an
++explicit compatible7D-pose/20D-command conditioning interface and normalization.
++No second50k run is authorized or automatically introduced.
+diff --git a/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b4a2_20261026.json b/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b4a2_20261026.json
+new file mode 100644
+index 0000000..72f2986
+--- /dev/null
++++ b/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b4a2_20261026.json
+@@ -0,0 +1,140 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.single_stage.v3",
++  "formal_training_authorized": false,
++  "source_commit": "BOUND_IN_IMMUTABLE_RUN_SNAPSHOT_AFTER_COMMIT",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}",
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": "./checkpoints/training",
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "recorded SDK measured next-boundary absolute EE pose plus corresponding applied gripper target at25Hz; a[t] target proxy conditions observation[t+1], not a fabricated native EE request",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 8,
++  "batch_per_gpu": 4,
++  "gradient_accumulation": 2,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "POSTTRAIN": {
++      "steps": 50000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-05,
++      "warmup": 0,
++      "trainable": "all UNet + all action MLP + role embedding from first optimizer update",
++      "save_steps": [
++        25000,
++        50000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "POSTTRAIN25000 predeclared diagnostic; POSTTRAIN50000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 2,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": "./runs",
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  },
++  "training_stage": "POSTTRAIN",
++  "initialization_strategy": "joint post-training from official DROID weights; fresh20D input projection; no frozen-UNet adaptation stage",
++  "scheduler_kind": "constant",
++  "droid_replay": {
++    "enabled": false,
++    "status": "Disabled; clean24 target-only adaptation, not full VLAW reproduction",
++    "future_requirement": "explicit 7D-pose/20D-command conditioning interface and source normalization; no silent zero-padding"
++  },
++  "hyperparameter_sources": {
++    "updates50000": "VLAW world-model post-training per iteration",
++    "lr1e-5_constant": "released Ctrl-World trainer/config reference; not independently verified as VLAW WM schedule",
++    "effective_batch64": "original Ctrl-World paper reference; not independently verified as VLAW post-training batch",
++    "BF16_Tshape_EE20_25Hz_mode": "our adaptation choices"
++  },
++  "qualification_gate_path": "./checkpoints/training",
++  "cache_qualification_path": "./checkpoints/training",
++  "dataset_format": "lerobot_v3_sdk_ee20_clean",
++  "dataset_expected_episodes": 2400,
++  "adapter_index_path": "./checkpoints/training",
++  "membership": {
++    "scenes": 24,
++    "episodes": 2400,
++    "all_clean": true,
++    "former_evaluation600_included": false,
++    "source_split": "train_all2400",
++    "heldout_split_in_this_root": false,
++    "external_evaluation_dataset_not_loaded": true,
++    "external_eval_physical_disjointness": "NOT_VERIFIED"
++  },
++  "sampling_strategy": "equal scene, equal logical episode within scene, uniform valid start per episode",
++  "gpu_environment": "./runs"
++}
+diff --git a/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b8_20261026.json b/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b8_20261026.json
+new file mode 100644
+index 0000000..0b5c970
+--- /dev/null
++++ b/configs/ee20_clean24_sdk_tshape_joint50k_8gpu_b8_20261026.json
+@@ -0,0 +1,140 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.single_stage.v3",
++  "formal_training_authorized": false,
++  "source_commit": "BOUND_IN_IMMUTABLE_RUN_SNAPSHOT_AFTER_COMMIT",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}",
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": "./checkpoints/training",
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "recorded SDK measured next-boundary absolute EE pose plus corresponding applied gripper target at25Hz; a[t] target proxy conditions observation[t+1], not a fabricated native EE request",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 8,
++  "batch_per_gpu": 8,
++  "gradient_accumulation": 1,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "POSTTRAIN": {
++      "steps": 50000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-05,
++      "warmup": 0,
++      "trainable": "all UNet + all action MLP + role embedding from first optimizer update",
++      "save_steps": [
++        25000,
++        50000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "POSTTRAIN25000 predeclared diagnostic; POSTTRAIN50000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 2,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": "./runs",
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  },
++  "training_stage": "POSTTRAIN",
++  "initialization_strategy": "joint post-training from official DROID weights; fresh20D input projection; no frozen-UNet adaptation stage",
++  "scheduler_kind": "constant",
++  "droid_replay": {
++    "enabled": false,
++    "status": "Disabled; clean24 target-only adaptation, not full VLAW reproduction",
++    "future_requirement": "explicit 7D-pose/20D-command conditioning interface and source normalization; no silent zero-padding"
++  },
++  "hyperparameter_sources": {
++    "updates50000": "VLAW world-model post-training per iteration",
++    "lr1e-5_constant": "released Ctrl-World trainer/config reference; not independently verified as VLAW WM schedule",
++    "effective_batch64": "original Ctrl-World paper reference; not independently verified as VLAW post-training batch",
++    "BF16_Tshape_EE20_25Hz_mode": "our adaptation choices"
++  },
++  "qualification_gate_path": "./checkpoints/training",
++  "cache_qualification_path": "./checkpoints/training",
++  "dataset_format": "lerobot_v3_sdk_ee20_clean",
++  "dataset_expected_episodes": 2400,
++  "adapter_index_path": "./checkpoints/training",
++  "membership": {
++    "scenes": 24,
++    "episodes": 2400,
++    "all_clean": true,
++    "former_evaluation600_included": false,
++    "source_split": "train_all2400",
++    "heldout_split_in_this_root": false,
++    "external_evaluation_dataset_not_loaded": true,
++    "external_eval_physical_disjointness": "NOT_VERIFIED"
++  },
++  "sampling_strategy": "equal scene, equal logical episode within scene, uniform valid start per episode",
++  "gpu_environment": "./runs"
++}
+diff --git a/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b4_a2_20261026.draft.json b/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b4_a2_20261026.draft.json
+new file mode 100644
+index 0000000..afb3ae2
+--- /dev/null
++++ b/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b4_a2_20261026.draft.json
+@@ -0,0 +1,171 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.single_stage.v3",
++  "formal_training_authorized": false,
++  "source_commit": "DRAFT_TO_BE_PINNED_AFTER_BATCHING_ADAPTATION",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": null,
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": null,
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "a[t] command over [t,t+0.04) predicts observation[t+1]",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 8,
++  "batch_per_gpu": 4,
++  "gradient_accumulation": 2,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "POSTTRAIN": {
++      "steps": 50000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-05,
++      "warmup": 0,
++      "trainable": "all UNet + all action MLP + role embedding from first optimizer update",
++      "family_weights": {
++        "clean": 0.7,
++        "ood": 0.15,
++        "failure_recovery": 0.15
++      },
++      "save_steps": [
++        25000,
++        50000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "POSTTRAIN25000 predeclared diagnostic; POSTTRAIN50000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 2,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": null,
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  },
++  "training_stage": "POSTTRAIN",
++  "initialization_strategy": "joint post-training from official DROID weights; fresh20D input projection; no frozen-UNet adaptation stage",
++  "scheduler_kind": "constant",
++  "droid_replay": {
++    "enabled": false,
++    "status": "Disabled; target-only next dataset, not a full VLAW reproduction",
++    "future_requirement": "explicit 7D-pose/20D-command conditioning interface and source normalization; no silent zero-padding"
++  },
++  "hyperparameter_sources": {
++    "updates50000": "VLAW world-model post-training per iteration",
++    "lr1e-5_constant": "released Ctrl-World trainer/config reference; not independently verified as VLAW WM schedule",
++    "effective_batch64": "original Ctrl-World paper reference; not independently verified as VLAW post-training batch",
++    "BF16_Tshape_EE20_25Hz_mode": "our adaptation choices"
++  },
++  "qualification_gate_path": null,
++  "cache_qualification_path": null,
++  "draft": {
++    "status": "WAITING_USER_DATASET",
++    "prepared_date": "2026-10-26",
++    "profile": "oom_fallback",
++    "job_submitted": false,
++    "gpu_checks_started": false,
++    "training_started": false,
++    "previous_run_reused": false,
++    "previous_config_path": ".",
++    "previous_config_sha256": "c15b948b9164e0b89f970bb10f53c67e17dd911d975bb348b5aee2e901e79932",
++    "pending_bindings": [
++      "dataset_root",
++      "normalization_path (train-only statistics)",
++      "latent_cache.root and complete-cache evidence",
++      "current-source 8-GPU qualification evidence",
++      "new run identity and immutable source/config snapshot"
++    ],
++    "trainer_batching_status": "REQUIRES_ADAPTATION_BEFORE_QUALIFICATION: previous trainer hardcodes DataLoader batch_size=1, sample[0] collation, and omits per-GPU batch from its effective-batch assertion and sampler length",
++    "required_batching_checks": [
++      "DataLoader and sampler consume batch_per_gpu without dropping samples",
++      "policy preparation preserves every sample and its causal history/action inputs",
++      "world_size * batch_per_gpu * gradient_accumulation == effective_batch",
++      "actual 8-GPU forward/backward/update/save/reload qualification at selected profile"
++    ],
++    "submit_only_after_user_supplies_dataset": true
++  },
++  "launch_plan": {
++    "queue": "train22",
++    "nodes": 1,
++    "gpus_per_node": 8,
++    "preferred_config": "ee20_next_dataset_tshape25hz_joint50k_8gpu_b8_a1_20261026.draft.json",
++    "oom_fallback_config": "ee20_next_dataset_tshape25hz_joint50k_8gpu_b4_a2_20261026.draft.json",
++    "profile_order": [
++      "8 GPUs * batch8 * accumulation1",
++      "8 GPUs * batch4 * accumulation2"
++    ],
++    "fallback_trigger": "Actual CUDA OOM at preferred-profile qualification, with original failure log and memory evidence retained",
++    "fallback_restart": "Use a fresh owned process and re-run affected qualification checks; same model, data, objective and effective batch64",
++    "if_both_profiles_oom": "Stop and report; no additional batch/precision/resolution/horizon/model changes authorized by this draft",
++    "automatic_submission_enabled": false
++  }
++}
+diff --git a/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b8_a1_20261026.draft.json b/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b8_a1_20261026.draft.json
+new file mode 100644
+index 0000000..20ababf
+--- /dev/null
++++ b/configs/ee20_next_dataset_tshape25hz_joint50k_8gpu_b8_a1_20261026.draft.json
+@@ -0,0 +1,171 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.single_stage.v3",
++  "formal_training_authorized": false,
++  "source_commit": "DRAFT_TO_BE_PINNED_AFTER_BATCHING_ADAPTATION",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": null,
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": null,
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "a[t] command over [t,t+0.04) predicts observation[t+1]",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 8,
++  "batch_per_gpu": 8,
++  "gradient_accumulation": 1,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "POSTTRAIN": {
++      "steps": 50000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-05,
++      "warmup": 0,
++      "trainable": "all UNet + all action MLP + role embedding from first optimizer update",
++      "family_weights": {
++        "clean": 0.7,
++        "ood": 0.15,
++        "failure_recovery": 0.15
++      },
++      "save_steps": [
++        25000,
++        50000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "POSTTRAIN25000 predeclared diagnostic; POSTTRAIN50000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 2,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": null,
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  },
++  "training_stage": "POSTTRAIN",
++  "initialization_strategy": "joint post-training from official DROID weights; fresh20D input projection; no frozen-UNet adaptation stage",
++  "scheduler_kind": "constant",
++  "droid_replay": {
++    "enabled": false,
++    "status": "Disabled; target-only next dataset, not a full VLAW reproduction",
++    "future_requirement": "explicit 7D-pose/20D-command conditioning interface and source normalization; no silent zero-padding"
++  },
++  "hyperparameter_sources": {
++    "updates50000": "VLAW world-model post-training per iteration",
++    "lr1e-5_constant": "released Ctrl-World trainer/config reference; not independently verified as VLAW WM schedule",
++    "effective_batch64": "original Ctrl-World paper reference; not independently verified as VLAW post-training batch",
++    "BF16_Tshape_EE20_25Hz_mode": "our adaptation choices"
++  },
++  "qualification_gate_path": null,
++  "cache_qualification_path": null,
++  "draft": {
++    "status": "WAITING_USER_DATASET",
++    "prepared_date": "2026-10-26",
++    "profile": "preferred",
++    "job_submitted": false,
++    "gpu_checks_started": false,
++    "training_started": false,
++    "previous_run_reused": false,
++    "previous_config_path": ".",
++    "previous_config_sha256": "c15b948b9164e0b89f970bb10f53c67e17dd911d975bb348b5aee2e901e79932",
++    "pending_bindings": [
++      "dataset_root",
++      "normalization_path (train-only statistics)",
++      "latent_cache.root and complete-cache evidence",
++      "current-source 8-GPU qualification evidence",
++      "new run identity and immutable source/config snapshot"
++    ],
++    "trainer_batching_status": "REQUIRES_ADAPTATION_BEFORE_QUALIFICATION: previous trainer hardcodes DataLoader batch_size=1, sample[0] collation, and omits per-GPU batch from its effective-batch assertion and sampler length",
++    "required_batching_checks": [
++      "DataLoader and sampler consume batch_per_gpu without dropping samples",
++      "policy preparation preserves every sample and its causal history/action inputs",
++      "world_size * batch_per_gpu * gradient_accumulation == effective_batch",
++      "actual 8-GPU forward/backward/update/save/reload qualification at selected profile"
++    ],
++    "submit_only_after_user_supplies_dataset": true
++  },
++  "launch_plan": {
++    "queue": "train22",
++    "nodes": 1,
++    "gpus_per_node": 8,
++    "preferred_config": "ee20_next_dataset_tshape25hz_joint50k_8gpu_b8_a1_20261026.draft.json",
++    "oom_fallback_config": "ee20_next_dataset_tshape25hz_joint50k_8gpu_b4_a2_20261026.draft.json",
++    "profile_order": [
++      "8 GPUs * batch8 * accumulation1",
++      "8 GPUs * batch4 * accumulation2"
++    ],
++    "fallback_trigger": "Actual CUDA OOM at preferred-profile qualification, with original failure log and memory evidence retained",
++    "fallback_restart": "Use a fresh owned process and re-run affected qualification checks; same model, data, objective and effective batch64",
++    "if_both_profiles_oom": "Stop and report; no additional batch/precision/resolution/horizon/model changes authorized by this draft",
++    "automatic_submission_enabled": false
++  }
++}
+diff --git a/configs/ee20_v4_25hz_a4k_b46k.json b/configs/ee20_v4_25hz_a4k_b46k.json
+new file mode 100644
+index 0000000..930faed
+--- /dev/null
++++ b/configs/ee20_v4_25hz_a4k_b46k.json
+@@ -0,0 +1,85 @@
++{
++  "schema": "ctrlworld.ee20.v4.draft.v1",
++  "formal_training_authorized": false,
++  "source_commit": "DRAFT_TO_BE_PINNED_IN_QUALIFICATION_SNAPSHOT",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": "./checkpoints/training",
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "a[t] command over [t,t+0.04) predicts observation[t+1]",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "native independent camera VAE, latent-height concatenation",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 32,
++  "batch_per_gpu": 1,
++  "gradient_accumulation": 2,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "A": {
++      "steps": 4000,
++      "peak_lr": 5e-05,
++      "final_lr": 5e-05,
++      "warmup": 500,
++      "trainable": "all action MLP and role embedding; UNet frozen",
++      "family_weights": {
++        "clean": 0.9,
++        "ood": 0.05,
++        "failure_recovery": 0.05
++      },
++      "save_steps": [
++        4000
++      ]
++    },
++    "B": {
++      "steps": 46000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-06,
++      "warmup": 1000,
++      "trainable": "all UNet + all action MLP + role embedding",
++      "family_weights": {
++        "clean": 0.7,
++        "ood": 0.15,
++        "failure_recovery": 0.15
++      },
++      "save_steps": [
++        23000,
++        46000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "A4000 handoff; B23000 predeclared diagnostic; B46000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 4
++}
+diff --git a/configs/ee20_v4_tshape25hz_a4k_b46k_cached.json b/configs/ee20_v4_tshape25hz_a4k_b46k_cached.json
+new file mode 100644
+index 0000000..6e975db
+--- /dev/null
++++ b/configs/ee20_v4_tshape25hz_a4k_b46k_cached.json
+@@ -0,0 +1,129 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.v2",
++  "formal_training_authorized": false,
++  "source_commit": "DRAFT_TO_BE_PINNED_IN_QUALIFICATION_SNAPSHOT",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": "./checkpoints/training",
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "a[t] command over [t,t+0.04) predicts observation[t+1]",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 32,
++  "batch_per_gpu": 1,
++  "gradient_accumulation": 2,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "A": {
++      "steps": 4000,
++      "peak_lr": 5e-05,
++      "final_lr": 5e-05,
++      "warmup": 500,
++      "trainable": "all action MLP and role embedding; UNet frozen",
++      "family_weights": {
++        "clean": 0.9,
++        "ood": 0.05,
++        "failure_recovery": 0.05
++      },
++      "save_steps": [
++        4000
++      ]
++    },
++    "B": {
++      "steps": 46000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-06,
++      "warmup": 1000,
++      "trainable": "all UNet + all action MLP + role embedding",
++      "family_weights": {
++        "clean": 0.7,
++        "ood": 0.15,
++        "failure_recovery": 0.15
++      },
++      "save_steps": [
++        23000,
++        46000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "A4000 handoff; B23000 predeclared diagnostic; B46000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 4,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": "./runs",
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  }
++}
+diff --git a/configs/ee20_v4_tshape25hz_joint50k_cached.json b/configs/ee20_v4_tshape25hz_joint50k_cached.json
+new file mode 100644
+index 0000000..bec6b03
+--- /dev/null
++++ b/configs/ee20_v4_tshape25hz_joint50k_cached.json
+@@ -0,0 +1,128 @@
++{
++  "schema": "ctrlworld.ee20.tshape.cached.single_stage.v3",
++  "formal_training_authorized": false,
++  "source_commit": "DRAFT_TO_BE_PINNED_IN_QUALIFICATION_SNAPSHOT",
++  "upstream_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
++  "dataset_root": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++  "official_checkpoint": "./runs",
++  "svd_model_path": "./runs",
++  "clip_config_tokenizer_path": "./checkpoints/training",
++  "normalization_path": "./checkpoints/training",
++  "physical_fps": 25,
++  "future_steps": 32,
++  "condition_frames": 7,
++  "history_stride": 5,
++  "control_semantics": "a[t] command over [t,t+0.04) predicts observation[t+1]",
++  "action_format": "EE20 absolute column-major rot6D gripper01",
++  "future_observation_state_condition": false,
++  "camera_order": [
++    "cam_head",
++    "cam_left_wrist",
++    "cam_right_wrist"
++  ],
++  "view_packing": "RGB T_shape before native SVD VAE",
++  "vae_posterior": "mode",
++  "condition_dropout": 0.05,
++  "image_condition_dropout": 0.0,
++  "native_added_time_id_fps": 7,
++  "seed": 0,
++  "mixed_precision": "bf16",
++  "gradient_checkpointing": true,
++  "ema": false,
++  "world_size_candidate": 32,
++  "batch_per_gpu": 1,
++  "gradient_accumulation": 2,
++  "effective_batch": 64,
++  "betas": [
++    0.9,
++    0.999
++  ],
++  "eps": 1e-08,
++  "weight_decay": 0.01,
++  "gradient_clip": 1.0,
++  "distributed_qualification_required_before_training": true,
++  "stages": {
++    "POSTTRAIN": {
++      "steps": 50000,
++      "peak_lr": 1e-05,
++      "final_lr": 1e-05,
++      "warmup": 0,
++      "trainable": "all UNet + all action MLP + role embedding from first optimizer update",
++      "family_weights": {
++        "clean": 0.7,
++        "ood": 0.15,
++        "failure_recovery": 0.15
++      },
++      "save_steps": [
++        25000,
++        50000
++      ]
++    }
++  },
++  "frozen": [
++    "vae",
++    "image_encoder",
++    "text_encoder"
++  ],
++  "checkpoint_rule": "POSTTRAIN25000 predeclared diagnostic; POSTTRAIN50000 primary, no test-based selection",
++  "sampler_exact_replay_supported": false,
++  "qualification_updates_budget": 2,
++  "official_checkpoint_sha256": "ed17de48180d4e6f89fd33c53e9fb7a0196189c1a67d44c2c486a279a80ea8a8",
++  "vae_encode_precision": "fp32",
++  "latent_chw": [
++    4,
++    48,
++    40
++  ],
++  "tshape_layout": {
++    "layout": "T_shape",
++    "head": [
++      0,
++      0,
++      256,
++      320
++    ],
++    "left_wrist": [
++      256,
++      0,
++      128,
++      160
++    ],
++    "right_wrist": [
++      256,
++      160,
++      128,
++      160
++    ],
++    "output_H_W": [
++      384,
++      320
++    ],
++    "head_replicated": false,
++    "black_padding": false
++  },
++  "loss_view_weighting": "uniform T-shape latent pixels; no additional view-weighted loss",
++  "latent_cache": {
++    "root": "./runs",
++    "required": true,
++    "build_authorized": false,
++    "stored_dtype": "float32",
++    "complete_split_required_before_training": true,
++    "source_dataset_modified": false,
++    "cosmos_latents_reused": false
++  },
++  "training_stage": "POSTTRAIN",
++  "initialization_strategy": "joint post-training from official DROID weights; fresh20D input projection; no frozen-UNet adaptation stage",
++  "scheduler_kind": "constant",
++  "droid_replay": {
++    "enabled": false,
++    "status": "NOT_IMPLEMENTED; target-only v4 first iteration, not a full VLAW reproduction",
++    "future_requirement": "explicit 7D-pose/20D-command conditioning interface and source normalization; no silent zero-padding"
++  },
++  "hyperparameter_sources": {
++    "updates50000": "VLAW world-model post-training per iteration",
++    "lr1e-5_constant": "released Ctrl-World trainer/config reference; not independently verified as VLAW WM schedule",
++    "effective_batch64": "original Ctrl-World paper reference; not independently verified as VLAW post-training batch",
++    "BF16_Tshape_EE20_25Hz_mode": "our adaptation choices"
++  }
++}
+diff --git a/ctrlworld_ee20/__init__.py b/ctrlworld_ee20/__init__.py
+new file mode 100644
+index 0000000..6695bde
+--- /dev/null
++++ b/ctrlworld_ee20/__init__.py
+@@ -0,0 +1 @@
++"""RoboDojo EE20 adapters for the pinned official Ctrl-World implementation."""
+diff --git a/ctrlworld_ee20/build_cache_worker.py b/ctrlworld_ee20/build_cache_worker.py
+new file mode 100644
+index 0000000..bfae56f
+--- /dev/null
++++ b/ctrlworld_ee20/build_cache_worker.py
+@@ -0,0 +1,59 @@
++"""One GPU per immutable all-episode cache shard; never launches training."""
++import argparse
++import json
++import os
++import signal
++import sys
++import time
++import traceback
++from pathlib import Path
++import pyarrow.parquet as pq
++import torch
++from .data import read_jsonl, sha256
++from .latent_cache import initialize_cache, load_frozen_vae, write_episode
++
++
++def atomic(path, obj):
++    tmp=path.with_suffix('.partial');tmp.write_text(json.dumps(obj,indent=2)+'\n');os.replace(tmp,path)
++
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument('--config',required=True);parser.add_argument('--rank',type=int,required=True)
++    parser.add_argument('--world-size',type=int,required=True);parser.add_argument('--evidence',required=True)
++    args=parser.parse_args();root=Path(args.evidence);root.mkdir(parents=True,exist_ok=True)
++    config=json.loads(Path(args.config).read_text())
++    assert config['formal_training_authorized'] is False and config['latent_cache']['build_authorized'] is True
++    assert torch.cuda.is_available() and torch.version.cuda=='12.8' and torch.cuda.device_count()==1
++    torch.set_num_threads(2)
++    records=[]
++    for split in ('train','val','test'):
++        records += [(split,r) for r in read_jsonl(Path(config['dataset_root'])/f'{split}_episodes.jsonl')[args.rank::args.world_size]]
++    total=sum(pq.read_metadata(r['parquet']).num_rows for _,r in records)
++    env={'python':sys.executable,'torch':torch.__version__,'cuda':torch.version.cuda,
++         'rank':args.rank,'world_size':args.world_size,'gpu':torch.cuda.get_device_name(0),
++         'hostname':os.uname().nodename,'visible_gpus':torch.cuda.device_count(),
++         'gpu_memory_bytes':torch.cuda.get_device_properties(0).total_memory,'PID':os.getpid(),
++         'encoder_only':True,'training_started':False}
++    atomic(root/f'environment.rank{args.rank:02}.json',env)
++    initialize_cache(config);vae=load_frozen_vae(config,'cuda')
++    signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('episode encoding exceeded 600s')))
++    begin=time.monotonic();frames=0
++    for index,(split,record) in enumerate(records):
++        before=time.monotonic();signal.alarm(600)
++        try:receipt=write_episode(config,record,vae)
++        except BaseException as error:
++            failure={'rank':args.rank,'episode':record['episode_key'],'exception':repr(error),'traceback':traceback.format_exc(),'training_started':False}
++            atomic(root/f'failure.rank{args.rank:02}.json',failure);raise
++        finally:signal.alarm(0)
++        frames += receipt['shape'][0];seconds=time.monotonic()-begin
++        progress={'rank':args.rank,'split':split,'episodes_done':index+1,'episodes_total':len(records),
++                  'frames_done':frames,'frames_total':total,'seconds':seconds,'frames_per_second':frames/seconds,
++                  'remaining_seconds_estimate':(total-frames)/(frames/seconds),
++                  'episode':record['episode_key'],'episode_seconds':time.monotonic()-before,
++                  'training_started':False}
++        print(json.dumps(progress),flush=True);atomic(root/f'progress.rank{args.rank:02}.json',progress)
++    atomic(root/f'complete.rank{args.rank:02}.json',dict(progress,status='PASS',config_sha256=sha256(args.config)))
++
++
++if __name__=='__main__':main()
+diff --git a/ctrlworld_ee20/checkpoint.py b/ctrlworld_ee20/checkpoint.py
+new file mode 100644
+index 0000000..9093ebe
+--- /dev/null
++++ b/ctrlworld_ee20/checkpoint.py
+@@ -0,0 +1,166 @@
++"""Exact upstream conversion allowlist and atomic, hashed resume checkpoints."""
++import hashlib
++import json
++import os
++import random
++import shutil
++import sys
++from pathlib import Path
++
++import numpy as np
++import torch
++
++from .data import sha256
++
++FIRST='action_encoder.action_encode.0.weight'
++ROLE='condition_roles.weight'
++
++
++def materialize_nonpersistent_buffers(model):
++    buffers=[]
++    for name,module in model.named_modules():
++        for key,value in module.named_buffers(recurse=False):
++            if value.is_meta:
++                if key!='position_ids':raise ValueError(f'unapproved meta buffer {name}.{key}')
++                module._buffers[key]=torch.arange(value.shape[-1],dtype=value.dtype).expand(value.shape)
++                buffers.append(name+'.'+key)
++    return buffers
++
++
++def strict_official_load(model, path, receipt):
++    source=torch.load(path,map_location='cpu',weights_only=True,mmap=True)
++    expected=model.state_dict()
++    if set(expected)-set(source) != {ROLE} or set(source)-set(expected):
++        raise ValueError('unexpected checkpoint key differences')
++    changed=[]
++    for k,v in source.items():
++        if v.shape != expected[k].shape:
++            if k!=FIRST or tuple(v.shape)!=(1024,7) or tuple(expected[k].shape)!=(1024,20):
++                raise ValueError(f'unapproved tensor shape {k}: {v.shape} -> {expected[k].shape}')
++            changed.append(k)
++    if changed != [FIRST]: raise ValueError('input expansion absent')
++    converted=dict(source)
++    with torch.random.fork_rng():
++        torch.manual_seed(0)
++        w=torch.empty((1024,20));torch.nn.init.kaiming_normal_(w,mode='fan_in',nonlinearity='relu')
++    converted[FIRST]=w;converted[ROLE]=torch.zeros(3,1024)
++    result=model.load_state_dict(converted,strict=True,assign=True)
++    assert not result.missing_keys and not result.unexpected_keys
++    # CLIP position IDs are nonpersistent buffers, absent from any state_dict.
++    buffers=materialize_nonpersistent_buffers(model)
++    # Assign preserves every approved source tensor/storage exactly; verify pointers.
++    saved=model.state_dict()
++    preserved=[k for k in source if k!=FIRST]
++    assert all(saved[k].data_ptr()==source[k].data_ptr() for k in preserved)
++    audit={'strict':True,'missing_keys':[],'unexpected_keys':[],'source_tensor_count':len(source),
++           'preserved_tensors':len(preserved),'reinitialized':[FIRST], 'new_zero_initialized':[ROLE],
++           'seed':0,'source_sha256':sha256(path),'source':str(path),'materialized_nonpersistent_buffers':buffers,
++           'preservation_check':'identical tensor storage for all unchanged source tensors before dtype conversion'}
++    Path(receipt).write_text(json.dumps(audit,indent=2)+'\n')
++    return audit
++
++
++def current_rng_state():
++    return {'torch_rng':torch.get_rng_state(),
++            'cuda_rng_current':torch.cuda.get_rng_state() if torch.cuda.is_available() else None,
++            'numpy_rng':np.random.get_state(),'python_rng':random.getstate()}
++
++
++def save_checkpoint(model, optimizer, scheduler, directory, step, normalization, config,
++                    rank_rng=None, data_state=None, scaler=None):
++    directory=Path(directory)
++    if directory.exists():raise FileExistsError(directory)
++    temp=directory.with_name(directory.name+'.partial');temp.mkdir(parents=True,exist_ok=False)
++    torch.save({k:v.detach().cpu() for k,v in model.state_dict().items()},temp/'model.pt')
++    state={'optimizer':optimizer.state_dict(),'scheduler':scheduler.state_dict(),
++           'step':step,'stage':model.stage,**current_rng_state(),'rank_rng':rank_rng,
++           'amp_scaler':scaler.state_dict() if scaler is not None else None,
++           'optimizer_boundary':True,
++           'world_size':len(rank_rng) if rank_rng is not None else 1}
++    torch.save(state,temp/'training_state.pt')
++    if data_state is not None:
++        assert data_state['consumed_global_samples']==step*config['effective_batch']
++        torch.save(data_state,temp/'sampler_state.pt')
++    (temp/'config.json').write_text(json.dumps(config,indent=2)+'\n')
++    (temp/'normalization.json').write_text(json.dumps(normalization,indent=2)+'\n')
++    (temp/'input_contract.json').write_text(json.dumps({k:config[k] for k in (
++        'view_packing','tshape_layout','latent_chw','vae_posterior','vae_encode_precision',
++        'physical_fps','future_steps','condition_frames','action_format','latent_cache')},indent=2)+'\n')
++    model.tokenizer.save_pretrained(temp/'tokenizer')
++    if config.get('text_tokenization_cache_path'):
++        assert sha256(config['text_tokenization_cache_path'])==config['text_tokenization_cache_sha256']
++        shutil.copy2(config['text_tokenization_cache_path'],temp/'text_tokenization_cache.json')
++        (temp/'data_contract').mkdir()
++        index=Path(config['adapter_index_path'])
++        for name in ('adapter_index.json','window_episode.npy','window_start.npy','normalization.json'):
++            shutil.copy2(index.parent/name,temp/'data_contract'/name)
++        shutil.copy2(Path(config['dataset_root'])/'meta/tasks.parquet',temp/'data_contract/tasks.parquet')
++    snapshot=config.get('checkpoint_snapshot_root')
++    if snapshot:
++        source_root=Path(snapshot)
++        shutil.copytree(source_root/'source/repo',temp/'source')
++        (temp/'provenance').mkdir()
++        for relative in ('provenance/source_identity.json','provenance/job_identity.json',
++                         'checks/environment.node0.json','checks/environment.node1.json'):
++            path=source_root/relative
++            if not path.is_file():raise FileNotFoundError(path)
++            shutil.copy2(path,temp/'provenance'/path.name)
++    (temp/'runtime_identity.json').write_text(json.dumps({
++        'python':sys.version,'torch':str(torch.__version__),'cuda':torch.version.cuda,
++        'numpy':np.__version__,'mixed_precision':config.get('mixed_precision'),
++        'amp_scaler_present':scaler is not None,'optimizer_boundary':True,
++        'gradient_accumulation_remainder':0,
++        'cudnn_deterministic':torch.backends.cudnn.deterministic,
++        'cudnn_benchmark':torch.backends.cudnn.benchmark,
++        'deterministic_algorithms':torch.are_deterministic_algorithms_enabled(),
++        'NCCL_ALGO':os.environ.get('NCCL_ALGO'),
++        'NCCL_PROTO':os.environ.get('NCCL_PROTO'),
++        'CUBLAS_WORKSPACE_CONFIG':os.environ.get('CUBLAS_WORKSPACE_CONFIG'),
++        'NCCL_MIN_NCHANNELS':os.environ.get('NCCL_MIN_NCHANNELS'),
++        'NCCL_MAX_NCHANNELS':os.environ.get('NCCL_MAX_NCHANNELS')},indent=2)+'\n')
++    files={str(p.relative_to(temp)):{'bytes':p.stat().st_size,'sha256':sha256(p)} for p in temp.rglob('*') if p.is_file()}
++    (temp/'manifest.json').write_text(json.dumps({'step':step,'stage':model.stage,'complete':True,
++           'formal_training_started':bool(config.get('formal_training_authorized',False)),
++           'files':files,'source_commit':config['source_commit'],
++           'optimizer_resume_supported':True,'sampler_replay_supported':data_state is not None,
++           'exact_resume_state_complete':data_state is not None and rank_rng is not None,
++           'model_only_inference_checkpoint':False,
++           'world_size':state['world_size'],
++           'resume_contract':'same source/config/runtime/topology; model + AdamW + scheduler + per-rank Python/NumPy/CPU/CUDA RNG + full sample plan/cursor + AMP scaler (none for BF16)'},indent=2)+'\n')
++    os.replace(temp,directory)
++    return directory
++
++
++def restore_checkpoint(model, optimizer, scheduler, directory, expected_config=None, scaler=None):
++    directory=Path(directory);manifest=json.loads((directory/'manifest.json').read_text())
++    for f,identity in manifest['files'].items():
++        if sha256(directory/f)!=identity['sha256']:raise ValueError(f'checkpoint checksum mismatch {f}')
++    if expected_config is not None:
++        saved_config=json.loads((directory/'config.json').read_text())
++        if saved_config!=expected_config:
++            raise ValueError('exact resume requires unchanged frozen training configuration')
++        assert manifest['sampler_replay_supported'] and manifest['exact_resume_state_complete']
++    # Existing Parameters must survive: optimizers refer to these exact objects.
++    result=model.load_state_dict(torch.load(directory/'model.pt',map_location='cpu',weights_only=True,mmap=True),strict=True)
++    assert not result.missing_keys and not result.unexpected_keys
++    from .resume_state import state_digest
++    assert state_digest(model.state_dict())==state_digest(torch.load(directory/'model.pt',map_location='cpu',weights_only=True,mmap=True)), 'model restore values differ'
++    state=torch.load(directory/'training_state.pt',map_location='cpu',weights_only=False)
++    if state['stage']!=model.stage:raise ValueError('same-stage resume required')
++    optimizer.load_state_dict(state['optimizer']);scheduler.load_state_dict(state['scheduler'])
++    assert state_digest(optimizer.state_dict())==state_digest(state['optimizer']), 'optimizer restore values differ'
++    assert state_digest(scheduler.state_dict())==state_digest(state['scheduler']), 'scheduler restore values differ'
++    if scaler is not None:
++        if state.get('amp_scaler') is None:raise ValueError('missing AMP scaler state')
++        scaler.load_state_dict(state['amp_scaler'])
++    else:assert state.get('amp_scaler') is None
++    rng=state
++    if state.get('rank_rng') is not None:
++        import torch.distributed as dist
++        assert dist.is_initialized() and len(state['rank_rng'])==dist.get_world_size()
++        rng=state['rank_rng'][dist.get_rank()]
++    torch.set_rng_state(rng['torch_rng']);np.random.set_state(rng['numpy_rng']);random.setstate(rng['python_rng'])
++    if torch.cuda.is_available():
++        if 'cuda_rng_current' in rng:torch.cuda.set_rng_state(rng['cuda_rng_current'])
++        else:torch.cuda.set_rng_state_all(rng['cuda_rng'])
++    return state['step']
+diff --git a/ctrlworld_ee20/data.py b/ctrlworld_ee20/data.py
+new file mode 100644
+index 0000000..9881eb4
+--- /dev/null
++++ b/ctrlworld_ee20/data.py
+@@ -0,0 +1,159 @@
++"""Physical 25Hz commands, causal history, Cosmos RGB T-shape and cached latents."""
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++from torch.utils.data import Dataset
++from .views import CAMERAS, read_tshape
++
++XYZ = (0, 1, 2, 10, 11, 12)
++GRIPPERS = (9, 19)
++
++
++def sha256(path):
++    h = hashlib.sha256()
++    with open(path, "rb") as f:
++        for b in iter(lambda: f.read(8 << 20), b""):
++            h.update(b)
++    return h.hexdigest()
++
++
++def read_jsonl(path):
++    with open(path) as f:
++        return [json.loads(s) for s in f if s.strip()]
++
++
++def assert_ee20(a):
++    a = np.asarray(a, dtype=np.float32)
++    if a.shape[-1] != 20 or not np.isfinite(a).all():
++        raise ValueError("nonfinite or non-EE20 input")
++    if (a[..., GRIPPERS] < -1e-5).any() or (a[..., GRIPPERS] > 1 + 1e-5).any():
++        raise ValueError("gripper is not physical gripper01")
++    for offset in (3, 13):
++        x, y = a[..., offset:offset+3], a[..., offset+3:offset+6]
++        if max(np.max(np.abs(np.linalg.norm(x, axis=-1)-1)),
++               np.max(np.abs(np.linalg.norm(y, axis=-1)-1)),
++               np.max(np.abs((x*y).sum(-1)))) > 5e-3:
++            raise ValueError("column-major rot6D is not orthonormal")
++    return a
++
++
++class EE20Normalizer:
++    def __init__(self, spec):
++        self.spec = spec
++        self.q01 = np.asarray(spec['xyz_q01'], dtype=np.float32)
++        self.q99 = np.asarray(spec['xyz_q99'], dtype=np.float32)
++        if self.q01.shape != (6,) or not (self.q99 > self.q01).all():
++            raise ValueError("invalid train-only xyz bounds")
++
++    def __call__(self, a):
++        out = assert_ee20(a).copy()
++        out[..., XYZ] = 2*(out[..., XYZ]-self.q01)/(self.q99-self.q01)-1
++        out[..., GRIPPERS] = 2*out[..., GRIPPERS]-1
++        # Rotation columns retain their physical geometry. No clipping.
++        return out
++
++
++def build_normalizer(root, destination):
++    root = Path(root)
++    chunks, rows = [], 0
++    episodes=read_jsonl(root/'train_episodes.jsonl')
++    for ei,e in enumerate(episodes):
++        t = pq.read_table(e['parquet'], columns=['action', 'action_valid', 'action_mask',
++                                                 'source.terminal_padding'])
++        a = np.asarray(t['action'].to_pylist(), dtype=np.float32)
++        valid = (np.asarray(t['action_valid']) & (np.asarray(t['action_mask']) == 1)
++                 & ~np.asarray(t['source.terminal_padding']))
++        x = assert_ee20(a[valid])[:, XYZ]
++        chunks.append(x); rows += len(x)
++        if (ei+1)%200==0:
++            print(f'Normalization {ei+1}/{len(episodes)} episodes, {rows} valid commands',flush=True)
++    x = np.concatenate(chunks, axis=0)
++    q01, q99 = np.quantile(x, [.01, .99], axis=0)
++    spec = {'schema': 'ctrlworld.ee20.normalization.v1', 'source_split': 'train',
++            'rows': rows, 'xyz_indices': list(XYZ), 'xyz_q01': q01.tolist(),
++            'xyz_q99': q99.tolist(), 'rot6d': 'identity', 'gripper': '2*x-1',
++            'clip': False, 'train_episodes_sha256': sha256(root/'train_episodes.jsonl')}
++    EE20Normalizer(spec)
++    Path(destination).write_text(json.dumps(spec, indent=2)+'\n')
++    return spec
++
++
++def causal_indices(start, steps, history_count=6, history_stride=5):
++    """a[t] causes o[t+1]; every command is represented exactly once."""
++    past = [max(0, start-i*history_stride) for i in range(history_count, 0, -1)]
++    return past+[start], list(range(start, start+steps)), list(range(start+1, start+steps+1))
++
++
++class V4EE20Dataset(Dataset):
++    def __init__(self, root, split, normalization, future_steps=32, config=None, use_cache=False):
++        self.root = Path(root)
++        if split not in ('train', 'val', 'test'):
++            raise ValueError(split)
++        self.split, self.future_steps = split, future_steps
++        manifest = json.loads((self.root/'dataset_manifest.json').read_text())
++        if manifest['window']['fps'] != 25 or manifest['window']['action_frames'] != 32:
++            raise ValueError('wrong dataset time contract')
++        index = self.root/f'{split}_windows.jsonl'
++        if sha256(index) != manifest['manifest_sha256'][index.name]:
++            raise ValueError('window index checksum mismatch')
++        self.windows = read_jsonl(index)
++        self.norm = EE20Normalizer(normalization)
++        self.cache = None
++        if use_cache:
++            if config is None or not config.get('latent_cache', {}).get('required', False):
++                raise ValueError('training requires an explicit latent cache contract')
++            from .latent_cache import LatentCacheReader
++            self.cache = LatentCacheReader(config, split)
++
++    def __len__(self):
++        return len(self.windows)
++
++    def numeric(self, index):
++        w = self.windows[index]
++        start, steps = w['start_frame'], self.future_steps
++        if not 1 <= steps <= w['action_frames']:
++            raise ValueError('requested horizon exceeds owned window')
++        t = pq.read_table(w['parquet'])
++        h, aidx, tidx = causal_indices(start, steps)
++        if tidx[-1] >= len(t):
++            raise ValueError('future boundary exceeds episode; no terminal padding')
++        times = np.asarray(t['timestamp'], dtype=np.float64)
++        if not np.allclose(np.diff(times[start:start+steps+1]), .04, atol=1e-6, rtol=0):
++            raise ValueError('not physical25Hz')
++        valid = np.asarray(t['action_valid'])[aidx]
++        valid &= np.asarray(t['action_mask'])[aidx] == 1
++        valid &= ~np.asarray(t['source.terminal_padding'])[aidx]
++        if not valid.all():
++            raise ValueError('invalid command reaches diffusion input')
++        cmd = assert_ee20(np.asarray(t['action'].take(aidx).to_pylist(), dtype=np.float32))
++        # Read ONLY causal states. Future observation.state is never a condition.
++        pose = assert_ee20(np.asarray(t['observation.state'].take(h).to_pylist(), dtype=np.float32))
++        condition = np.concatenate([self.norm(pose), self.norm(cmd)])
++        audit = {'episode_key': w['episode_key'], 'split': self.split,
++                 'camera_order': list(CAMERAS), 'history_and_current_rows': h,
++                 'command_rows': aidx, 'target_rows': tidx,
++                 'condition_roles': [0]*6+[1]+[2]*steps,
++                 'command_timestamp': times[aidx].tolist(), 'target_timestamp': times[tidx].tolist(),
++                 'source_index': np.asarray(t['source_index'])[aidx].tolist(),
++                 'initial_history_repeat': start < 30, 'future_state_condition_used': False,
++                 'episode_frames':len(t),'parquet':w['parquet'],
++                 'action_frames': steps, 'observation_frames': steps+1, 'physical_fps': 25,
++                 'physical_horizon_seconds': steps/25, 'loss_on_history_and_current': False}
++        return w, h+tidx, condition, audit
++
++    def __getitem__(self, index):
++        w, rows, cond, audit = self.numeric(index)
++        result = {'condition': torch.from_numpy(cond),
++                'roles': torch.tensor(audit['condition_roles']), 'command_valid': torch.ones(self.future_steps, dtype=torch.bool),
++                'text': w['instruction'], 'audit': audit}
++        if self.cache is not None:
++            result['latent'], identity = self.cache.read(w, rows, audit['episode_frames'])
++            audit['latent_cache'] = identity
++            audit['online_vae_used'] = False
++        else:
++            result['rgb'], audit['actual_video_identity'] = read_tshape(w, rows, self.root, audit['episode_frames'])
++        return result
+diff --git a/ctrlworld_ee20/latent_cache.py b/ctrlworld_ee20/latent_cache.py
+new file mode 100644
+index 0000000..868eb6b
+--- /dev/null
++++ b/ctrlworld_ee20/latent_cache.py
+@@ -0,0 +1,290 @@
++"""Episode-level SVD cache: atomic payloads, source hashes and exact causal indexing."""
++import argparse
++import copy
++import json
++import os
++import subprocess
++import time
++import uuid
++from pathlib import Path
++
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++from diffusers import AutoencoderKLTemporalDecoder
++
++from .data import read_jsonl, sha256
++from .views import CAMERAS, LAYOUT, LATENT_CHW, read_tshape, resize_uint8, pack_tshape
++from decord import VideoReader, cpu
++
++GUARD = '.'
++
++
++def codec_contract(config):
++    if config.get('dataset_format') == 'lerobot_v3_sdk_ee20_clean':
++        from .sdk_cache import contract
++        return contract(config)
++    if config.get('view_packing') != 'RGB T_shape before native SVD VAE':
++        raise ValueError('explicit T-shape codec configuration required')
++    if config.get('vae_posterior') != 'mode' or config.get('vae_encode_precision') != 'fp32':
++        raise ValueError('this cache version requires deterministic mode/FP32 encoding')
++    return {'schema': 'ctrlworld.tshape.svd.cache.v1', 'layout': LAYOUT,
++            'source_checkpoint_sha256': config['official_checkpoint_sha256'],
++            'vae_config_sha256': sha256(Path(config['svd_model_path'])/'vae/config.json'),
++            'preprocess_source_sha256': sha256(Path(__file__).with_name('views.py')),
++            'dataset_manifest_sha256': sha256(Path(config['dataset_root'])/'dataset_manifest.json'),
++            'vae_posterior': 'mode', 'vae_encode_precision': 'fp32', 'stored_dtype': 'float32',
++            'encoder_batch_size': 4, 'latent_chw': list(LATENT_CHW),
++            'rgb_range': 'uint8 canvas /127.5 -1', 'physical_fps': 25,
++            'torch_version': torch.__version__}
++
++
++def initialize_cache(config):
++    root = Path(config['latent_cache']['root'])
++    subprocess.run(['/usr/bin/python3', GUARD, 'validate', 'runtime_cache', str(root)], check=True,
++                   stdout=subprocess.DEVNULL)
++    contract = codec_contract(config)
++    root.mkdir(parents=True, exist_ok=True)
++    manifest = root/'codec_manifest.json'
++    if manifest.exists():
++        if json.loads(manifest.read_text()) != contract:
++            raise ValueError('existing cache codec identity differs; use a new version')
++        return contract
++    lock = root/'.initialize.lock'
++    deadline=time.monotonic()+5
++    while True:
++        try:
++            lock.mkdir(exist_ok=False)
++            break
++        except FileExistsError:
++            if manifest.exists():
++                if json.loads(manifest.read_text())!=contract:raise ValueError('concurrent cache codec mismatch')
++                return contract
++            if time.monotonic()>deadline:raise RuntimeError('cache initialization lock timed out; preserve evidence')
++            time.sleep(.1)
++    try:
++        # Another initializer may have published between our first check and lock acquisition.
++        if manifest.exists():
++            if json.loads(manifest.read_text())!=contract:
++                raise ValueError('concurrent cache codec mismatch')
++            return contract
++        tmp = root/f'codec_manifest.{uuid.uuid4().hex}.partial'
++        tmp.write_text(json.dumps(contract, indent=2)+'\n')
++        os.replace(tmp, manifest)
++    finally:
++        lock.rmdir()
++    return contract
++
++
++def load_frozen_vae(config, device='cpu'):
++    path = Path(config['official_checkpoint'])
++    if sha256(path) != config['official_checkpoint_sha256']:
++        raise ValueError('official source weight checksum mismatch')
++    with torch.device('meta'):
++        vae = AutoencoderKLTemporalDecoder.from_config(json.loads(
++            (Path(config['svd_model_path'])/'vae/config.json').read_text()))
++    all_state = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
++    state = {k.removeprefix('vae.'): v for k, v in all_state.items() if k.startswith('vae.')}
++    result = vae.load_state_dict(state, strict=True, assign=True)
++    assert not result.missing_keys and not result.unexpected_keys
++    vae = vae.to(device=device, dtype=torch.float32).eval().requires_grad_(False)
++    return vae
++
++
++@torch.no_grad()
++def encode_tshape(vae, rgb):
++    if rgb.ndim != 4 or rgb.shape[1:] != (3,384,320):
++        raise ValueError('wrong T-shape RGB geometry')
++    if vae.dtype != torch.float32:
++        raise ValueError('frozen codec must use FP32 weights')
++    output = []
++    # Encoding is independent of BF16 denoiser training; never inherit autocast.
++    with torch.autocast(device_type=vae.device.type, enabled=False):
++        for part in rgb.split(4):
++            z = vae.encode(part.to(vae.device, dtype=torch.float32)).latent_dist.mode()
++            z = z*vae.config.scaling_factor
++            if z.shape[1:] != LATENT_CHW or not torch.isfinite(z).all():
++                raise ValueError('nonfinite or wrong-shaped latent')
++            output.append(z.float())
++    return torch.cat(output)
++
++
++def episode_directory(root, key):
++    import hashlib
++    return Path(root)/'episodes'/hashlib.sha256(key.encode()).hexdigest()
++
++
++def source_identity(record, frames):
++    return {'episode_key': record['episode_key'], 'parquet': record['parquet'],
++            'parquet_sha256': sha256(record['parquet']), 'episode_frames': frames,
++            'videos': {c: {'path': record['video_paths'][c], 'sha256': sha256(record['video_paths'][c])}
++                       for c in CAMERAS}}
++
++
++class EpisodeDecoder:
++    """Keep owned-video readers alive; preserve the validated uint8 transform."""
++    def __init__(self, record, dataset_root, frames):
++        root = Path(dataset_root).resolve()
++        self.readers = []
++        self.frames = frames
++        for camera in CAMERAS:
++            path = Path(record['video_paths'][camera])
++            if not path.is_file() or not path.resolve().is_relative_to(root):
++                raise ValueError('video is not an owned physical dependency')
++            reader = VideoReader(str(path), ctx=cpu(0), num_threads=1)
++            if len(reader) != frames or abs(reader.get_avg_fps()-25) > .01:
++                raise ValueError('video frame count/fps mismatch')
++            self.readers.append(reader)
++
++    def read(self, rows):
++        if not rows or min(rows)<0 or max(rows)>=self.frames:
++            raise ValueError('video boundary; no future padding')
++        streams=[]
++        for reader in self.readers:
++            raw=torch.from_numpy(reader.get_batch(rows).asnumpy()).permute(0,3,1,2)
++            streams.append(resize_uint8(raw,(256,320)))
++        return pack_tshape(torch.stack(streams)).float()/127.5-1
++
++
++def write_episode(config, record, vae, rows=None):
++    contract = initialize_cache(config)
++    root = Path(config['latent_cache']['root'])
++    frames = pq.read_metadata(record['parquet']).num_rows
++    rows = list(range(frames)) if rows is None else sorted(set(rows))
++    if not rows or rows[0] < 0 or rows[-1] >= frames:
++        raise ValueError('invalid cache row selection')
++    destination = episode_directory(root, record['episode_key'])
++    source = source_identity(record, frames)
++    if destination.exists():
++        receipt = json.loads((destination/'receipt.json').read_text())
++        if receipt['source'] != source or receipt['codec'] != contract:
++            raise ValueError('existing episode provenance differs')
++        if not set(rows).issubset(receipt['encoded_rows']):
++            raise ValueError('existing episode is incomplete; preserve it and use a new attempt')
++        if sha256(destination/'latents.npy') != receipt['latent_sha256']:
++            raise ValueError('existing cache payload checksum mismatch')
++        return receipt
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    lock = destination.with_name(destination.name+'.lock')
++    lock.mkdir(exist_ok=False)
++    temp = destination.with_name(destination.name+'.partial.'+uuid.uuid4().hex)
++    temp.mkdir(exist_ok=False)
++    try:
++        # A sparse qualification cache leaves unencoded rows inaccessible.
++        array = np.lib.format.open_memmap(temp/'latents.npy', mode='w+', dtype=np.float32,
++                                          shape=(frames,*LATENT_CHW))
++        decoder = EpisodeDecoder(record, config['dataset_root'], frames)
++        for start in range(0,len(rows),4):
++            selected = rows[start:start+4]
++            rgb = decoder.read(selected)
++            array[selected] = encode_tshape(vae,rgb).cpu().numpy()
++        array.flush(); del array
++        receipt = {'schema': 'ctrlworld.tshape.svd.episode.v1', 'source': source,
++                   'codec': contract, 'encoded_rows': rows, 'complete_episode': len(rows)==frames,
++                   'shape': [frames,*LATENT_CHW], 'latent_sha256': sha256(temp/'latents.npy'),
++                   'bytes': (temp/'latents.npy').stat().st_size,
++                   'encoder_device': str(vae.device), 'encoder_only_no_optimizer': True}
++        (temp/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
++        os.rename(temp,destination)
++        return receipt
++    except Exception as error:
++        (temp/'failure.json').write_text(json.dumps({'exception':repr(error),'source':source},indent=2)+'\n')
++        raise
++    finally:
++        lock.rmdir()
++
++
++def finalize_split(config, split):
++    root = Path(config['latent_cache']['root']); contract = codec_contract(config)
++    if any((root/'episodes').glob('*.lock')) or any((root/'episodes').glob('*.partial.*')):
++        raise ValueError('active or failed partial cache build must be resolved before finalization')
++    records = read_jsonl(Path(config['dataset_root'])/f'{split}_episodes.jsonl')
++    inventory = {}
++    for record in records:
++        d = episode_directory(root,record['episode_key']); p = d/'receipt.json'
++        receipt = json.loads(p.read_text())
++        frames = pq.read_metadata(record['parquet']).num_rows
++        if (not receipt['complete_episode'] or receipt['encoded_rows'] != list(range(frames))
++            or receipt['codec'] != contract or receipt['source'] != source_identity(record,frames)
++            or sha256(d/'latents.npy') != receipt['latent_sha256']):
++            raise ValueError('cache split is incomplete or corrupt')
++        inventory[record['episode_key']] = {'receipt_sha256':sha256(p), 'frames':frames,
++                                           'latent_sha256':receipt['latent_sha256']}
++    data = {'schema':'ctrlworld.tshape.svd.complete_split.v1','codec':contract,'split':split,
++            'episode_manifest_sha256':sha256(Path(config['dataset_root'])/f'{split}_episodes.jsonl'),
++            'episodes':inventory,'complete':True}
++    p=root/f'{split}_complete.json'
++    if p.exists():
++        if json.loads(p.read_text()) != data: raise ValueError('existing split finalization differs')
++    else:
++        temp=p.with_name(p.name+'.partial');temp.write_text(json.dumps(data,indent=2)+'\n');os.replace(temp,p)
++    return data
++
++
++class LatentCacheReader:
++    def __init__(self, config, split, allow_partial=False):
++        self.config=config; self.root=Path(config['latent_cache']['root'])
++        self.contract=codec_contract(config); self.loaded={}; self.inventory=None
++        if json.loads((self.root/'codec_manifest.json').read_text()) != self.contract:
++            raise ValueError('latent cache codec mismatch')
++        if not allow_partial:
++            complete=json.loads((self.root/f'{split}_complete.json').read_text())
++            if (not complete['complete'] or complete['codec']!=self.contract or complete['split']!=split
++                or complete['episode_manifest_sha256']!=sha256(Path(config['dataset_root'])/f'{split}_episodes.jsonl')):
++                raise ValueError('training cache lacks valid complete split')
++            expected={r['episode_key'] for r in read_jsonl(Path(config['dataset_root'])/f'{split}_episodes.jsonl')}
++            if set(complete['episodes'])!=expected: raise ValueError('cache episode coverage mismatch')
++            self.inventory=complete['episodes']
++
++    def read(self, record, rows, frames):
++        key=record['episode_key']; d=episode_directory(self.root,key)
++        if key not in self.loaded:
++            p=d/'receipt.json';receipt=json.loads(p.read_text())
++            if receipt['codec']!=self.contract or receipt['source']!=source_identity(record,frames):
++                raise ValueError('cache/source identity mismatch')
++            if self.inventory is not None:
++                item=self.inventory[key]
++                if sha256(p)!=item['receipt_sha256'] or not receipt['complete_episode'] or item['frames']!=frames:
++                    raise ValueError('finalized cache receipt mismatch')
++            if sha256(d/'latents.npy')!=receipt['latent_sha256']:
++                raise ValueError('cache payload checksum mismatch')
++            data=np.load(d/'latents.npy',mmap_mode='r',allow_pickle=False)
++            if data.shape!=(frames,*LATENT_CHW) or data.dtype!=np.float32:
++                raise ValueError('cache tensor contract mismatch')
++            self.loaded[key]=(data,receipt,set(receipt['encoded_rows']))
++        data,receipt,available=self.loaded[key]
++        if not set(rows).issubset(available): raise ValueError('requested cache frames were not encoded')
++        out=torch.from_numpy(np.array(data[rows],copy=True))
++        if not torch.isfinite(out).all(): raise ValueError('nonfinite cached latent')
++        return out,{'episode_key':key,'receipt':str(d/'receipt.json'),'latent_sha256':receipt['latent_sha256'],
++                    'rows':rows,'complete_episode':receipt['complete_episode']}
++
++
++def main():
++    parser=argparse.ArgumentParser();parser.add_argument('--config',required=True)
++    parser.add_argument('--split',choices=['train','val','test'],required=True)
++    parser.add_argument('--device',choices=['cpu','cuda'],required=True)
++    parser.add_argument('--all-episodes',action='store_true');parser.add_argument('--episode-key')
++    parser.add_argument('--shard-index',type=int,default=0);parser.add_argument('--num-shards',type=int,default=1)
++    parser.add_argument('--finalize',action='store_true');args=parser.parse_args()
++    c=json.loads(Path(args.config).read_text())
++    if c['latent_cache'].get('build_authorized') is not True:
++        raise RuntimeError('Full latent cache build is disabled in this unlaunched draft')
++    if args.finalize:
++        finalize_split(c,args.split);return
++    if bool(args.all_episodes)==bool(args.episode_key):
++        raise ValueError('explicitly select --all-episodes or --episode-key')
++    if not 0<=args.shard_index<args.num_shards:raise ValueError('invalid shard')
++    records=read_jsonl(Path(c['dataset_root'])/f'{args.split}_episodes.jsonl')
++    if args.episode_key:
++        records=[r for r in records if r['episode_key']==args.episode_key]
++        if not records:raise ValueError('unknown episode')
++    records=records[args.shard_index::args.num_shards]
++    if args.device=='cuda' and not torch.cuda.is_available():raise RuntimeError('CUDA unavailable')
++    initialize_cache(c);vae=load_frozen_vae(c,args.device)
++    for record in records:
++        result=write_episode(c,record,vae)
++        print(json.dumps({'episode':record['episode_key'],'frames':result['shape'][0],'complete':True}),flush=True)
++
++
++if __name__=='__main__':main()
+diff --git a/ctrlworld_ee20/policy.py b/ctrlworld_ee20/policy.py
+new file mode 100644
+index 0000000..02da649
+--- /dev/null
++++ b/ctrlworld_ee20/policy.py
+@@ -0,0 +1,151 @@
++"""Official UNet/SVD components, EE20 role conditioning and causal 25Hz targets."""
++import json
++from pathlib import Path
++
++import torch
++from torch import nn
++from transformers import CLIPVisionConfig, CLIPVisionModelWithProjection, CLIPTextConfig, CLIPTextModelWithProjection, CLIPTokenizer, CLIPImageProcessor
++from diffusers import AutoencoderKLTemporalDecoder, EulerDiscreteScheduler
++
++from models.unet_spatio_temporal_condition import UNetSpatioTemporalConditionModel
++from models.pipeline_stable_video_diffusion import StableVideoDiffusionPipeline
++from models.pipeline_ctrl_world import CtrlWorldDiffusionPipeline
++from models.ctrl_world import Action_encoder2
++from .views import RGB_HW, LATENT_CHW
++from .latent_cache import encode_tshape, codec_contract
++
++
++class EE20CtrlWorld(nn.Module):
++    def __init__(self, config):
++        super().__init__()
++        self.config = config
++        codec_contract(config)
++        self.latent_shape = LATENT_CHW
++        svd, clip = Path(config['svd_model_path']), Path(config['clip_config_tokenizer_path'])
++        # Architecture-only construction avoids transient random SVD weight loads.
++        with torch.device('meta'):
++            self.unet = UNetSpatioTemporalConditionModel()
++            self.vae = AutoencoderKLTemporalDecoder.from_config(json.loads((svd/'vae/config.json').read_text()))
++            self.image_encoder = CLIPVisionModelWithProjection(CLIPVisionConfig.from_dict(json.loads((svd/'image_encoder/config.json').read_text())))
++            cc = json.loads((clip/'config.json').read_text())
++            tc = CLIPTextConfig.from_dict(cc.get('text_config',cc))
++            self.text_encoder = CLIPTextModelWithProjection(tc)
++            self.action_encoder = Action_encoder2(20, config['future_steps']+7, 1024, text_cond=True)
++            self.condition_roles = nn.Embedding(3,1024)
++        self.tokenizer = CLIPTokenizer.from_pretrained(str(clip), local_files_only=True)
++        if config.get('text_tokenization_cache_path'):
++            from .prompt_cache import PinnedPromptTokenizer
++            self.tokenizer = PinnedPromptTokenizer(self.tokenizer, config['text_tokenization_cache_path'],
++                                                  config['text_tokenization_cache_sha256'])
++        self.scheduler = EulerDiscreteScheduler.from_config(json.loads((svd/'scheduler/scheduler_config.json').read_text()))
++        self.pipeline = StableVideoDiffusionPipeline(vae=self.vae, image_encoder=self.image_encoder,
++                    unet=self.unet, scheduler=self.scheduler,
++                    feature_extractor=CLIPImageProcessor.from_pretrained(str(svd/'feature_extractor'), local_files_only=True))
++        self.unet.enable_gradient_checkpointing()
++        if config.get('temporal_activation_checkpointing', False):
++            from functools import partial
++            from diffusers.models.attention import TemporalBasicTransformerBlock
++            from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
++                apply_activation_checkpointing, checkpoint_wrapper, CheckpointImpl, CheckpointWrapper)
++            before_keys = set(self.unet.state_dict())
++            apply_activation_checkpointing(self.unet,
++                checkpoint_wrapper_fn=partial(checkpoint_wrapper,
++                    checkpoint_impl=CheckpointImpl.NO_REENTRANT, preserve_rng_state=True),
++                check_fn=lambda module: isinstance(module, TemporalBasicTransformerBlock))
++            self.temporal_checkpoint_count = sum(isinstance(module, CheckpointWrapper)
++                                                  for module in self.unet.modules())
++            assert self.temporal_checkpoint_count > 0 and set(self.unet.state_dict()) == before_keys
++            print('TEMPORAL_CHECKPOINTS_ENABLED', self.temporal_checkpoint_count, flush=True)
++        self.set_stage(config.get('training_stage', 'A'))
++
++    def set_stage(self, stage):
++        if stage not in ('A','B','POSTTRAIN'):
++            raise ValueError(stage)
++        for m in (self.vae,self.image_encoder,self.text_encoder):
++            m.requires_grad_(False); m.eval()
++        self.unet.requires_grad_(stage in ('B','POSTTRAIN'))
++        self.action_encoder.requires_grad_(True)
++        self.condition_roles.requires_grad_(True)
++        self.stage = stage
++
++    def train(self, mode=True):
++        super().train(mode)
++        for m in (self.vae,self.image_encoder,self.text_encoder): m.eval()
++        return self
++
++    @torch.no_grad()
++    def encode(self, rgb):
++        """Explicit raw-input route for inference/qualification, never formal training."""
++        return encode_tshape(self.vae, rgb).unsqueeze(0)
++
++    def embed(self, condition, roles, texts):
++        dtype, device = self.unet.dtype, self.unet.device
++        condition, roles = condition.to(device,dtype), roles.to(device)
++        if condition.shape[-1] != 20 or condition.shape[:2] != roles.shape: raise ValueError('condition shape')
++        tokens = self.action_encoder(condition, texts, self.tokenizer, self.text_encoder, True)
++        return tokens+self.condition_roles(roles)
++
++    def prepare(self, sample):
++        if 'latent' in sample:
++            batched = sample['latent'].ndim == 5
++            latents = sample['latent'] if batched else sample['latent'].unsqueeze(0)
++            latents = latents.to(self.unet.device, dtype=self.unet.dtype)
++        else:
++            batched = False
++            latents = self.encode(sample['rgb'])
++        result = {'latent': latents,
++                  **{k: sample[k] if batched else sample[k].unsqueeze(0)
++                     for k in ('condition','roles','command_valid')},
++                  'texts': sample['text'] if batched else [sample['text']]}
++        b = len(latents)
++        assert result['condition'].shape == (b,39,20) and result['roles'].shape == (b,39)
++        assert result['command_valid'].shape == (b,32) and len(result['texts']) == b
++        return result
++
++    def forward(self, batch, fixed_noise=None):
++        x = batch['latent'].to(self.unet.device,dtype=self.unet.dtype)
++        n = self.config['future_steps']; h=7
++        if x.shape[1:] != (h+n,*LATENT_CHW): raise ValueError(f'wrong 25Hz T-shape horizon {x.shape}')
++        if not batch['command_valid'].all(): raise ValueError('invalid command before x_t/noise/loss')
++        hidden = self.embed(batch['condition'],batch['roles'],batch['texts'])
++        # Preserve official CFG training, with image condition always present.
++        if self.training and self.config['condition_dropout']:
++            hidden = hidden*(torch.rand(x.shape[0],1,1,device=x.device)>self.config['condition_dropout'])
++        if fixed_noise is None:
++            sigma=(torch.randn(x.shape[0],1,1,1,1,device=x.device)*1.6+.7).exp()
++            noise=torch.randn_like(x[:,h:])
++        else:
++            sigma,noise=fixed_noise
++        cin=1/(sigma.square()+1).sqrt(); cskip=1/(sigma.square()+1); cout=-sigma/(sigma.square()+1).sqrt()
++        future_noisy=x[:,h:]+noise*sigma
++        history=x[:,:h]
++        if self.training:
++            sh=torch.randn(x.shape[0],h,1,1,1,device=x.device)*.3
++            history=(history+sh*torch.randn_like(history))/(sh.square()+1).sqrt()
++        initial=x[:,6]
++        if self.training:
++            si=torch.rand(x.shape[0],1,1,1,device=x.device)*.2
++            initial=(initial+torch.randn_like(initial)*si)/(si.square()+1).sqrt()
++        repeated=initial[:,None].expand(-1,h+n,-1,-1,-1)/self.vae.config.scaling_factor
++        inp=torch.cat([torch.cat([history,cin*future_noisy],1),repeated],2).to(self.unet.dtype)
++        ids=self.pipeline._get_add_time_ids(7,127,0.,hidden.dtype,len(x),1,False).to(x.device)
++        pred=self.unet(inp,(sigma.log()/4).reshape(-1),encoder_hidden_states=hidden,
++                added_time_ids=ids,frame_level_cond=True).sample[:,h:]
++        clean=cout*pred+cskip*future_noisy
++        weight=(sigma.square()+1)/sigma.square()
++        loss=((clean.float()-x[:,h:].float()).square()*weight).mean()
++        return loss, clean
++
++    @torch.no_grad()
++    def infer(self, batch, seed=0, denoise_steps=2):
++        # Only history/current images and future commands enter inference.
++        history=batch['latent'][:,:7].to(self.unet.device,dtype=self.unet.dtype)
++        hidden=self.embed(batch['condition'],batch['roles'],batch['texts'])
++        generator=torch.Generator(device=self.unet.device).manual_seed(seed)
++        _,pred=CtrlWorldDiffusionPipeline.__call__(self.pipeline,image=history[:,6],text=hidden,
++                width=RGB_HW[1],height=RGB_HW[0],num_frames=self.config['future_steps'],history=history,
++                num_inference_steps=denoise_steps,decode_chunk_size=4,max_guidance_scale=1.,
++                min_guidance_scale=1.,fps=7,motion_bucket_id=127,noise_aug_strength=0.,
++                output_type='latent',return_dict=False,frame_level_cond=True,
++                his_cond_zero=False,generator=generator)
++        return pred
+diff --git a/ctrlworld_ee20/prompt_cache.py b/ctrlworld_ee20/prompt_cache.py
+new file mode 100644
+index 0000000..f9f20f9
+--- /dev/null
++++ b/ctrlworld_ee20/prompt_cache.py
+@@ -0,0 +1,37 @@
++"""Native CLIP token IDs pinned to a newly audited, instruction-versioned registry."""
++import json
++from pathlib import Path
++
++import torch
++from transformers import BatchEncoding
++
++from .data import sha256
++
++
++class PinnedPromptTokenizer:
++    def __init__(self, tokenizer, path, expected_sha256):
++        assert sha256(path)==expected_sha256,'stale text tokenization cache'
++        self.base=tokenizer
++        self.registry=json.loads(Path(path).read_text())
++        assert self.registry['model_max_length']==tokenizer.model_max_length
++        # Verify every cache row against the current native tokenizer, never old task IDs.
++        for text,item in self.registry['prompts'].items():
++            actual=tokenizer(text,padding='max_length',truncation=True)
++            assert all(actual[k]==item[k] for k in ('input_ids','attention_mask'))
++        self.calls=0
++        self.native_calls=0
++
++    def __getattr__(self,name):return getattr(self.base,name)
++
++    def __call__(self,text=None,*args,**kwargs):
++        # Cache only the exact native Action_encoder2 batch call. Other calls,
++        # including checkpoint's unpadded single-string check, retain HF defaults.
++        cached_kwargs={'padding':'max_length','return_tensors':'pt','truncation':True}
++        if (isinstance(text,(list,tuple)) and text and all(isinstance(t,str) for t in text)
++                and not args and kwargs==cached_kwargs):
++            items=[self.registry['prompts'][value] for value in text]
++            self.calls+=1
++            return BatchEncoding({key:torch.tensor([item[key] for item in items],dtype=torch.long)
++                                  for key in ('input_ids','attention_mask')})
++        self.native_calls+=1
++        return self.base(text,*args,**kwargs)
+diff --git a/ctrlworld_ee20/qualify.py b/ctrlworld_ee20/qualify.py
+new file mode 100644
+index 0000000..4f00121
+--- /dev/null
++++ b/ctrlworld_ee20/qualify.py
+@@ -0,0 +1,211 @@
++"""Bounded engineering checks; no route from this program to formal training."""
++import argparse
++import copy
++import json
++import os
++import platform
++import random
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++import numpy as np
++import torch
++import pyarrow as pa
++import pyarrow.parquet as pq
++
++from .data import V4EE20Dataset, build_normalizer, causal_indices, sha256
++from .views import LAYOUT, LATENT_CHW, pack_tshape
++
++
++def write(path,x):
++    Path(path).write_text(json.dumps(x,indent=2)+'\n')
++
++
++def cpu_checks(config,root):
++    norm_path=root/'normalization.json'
++    if not norm_path.exists():
++        print('Building train-only six xyz quantiles',flush=True)
++        norm=build_normalizer(config['dataset_root'],norm_path)
++    else: norm=json.loads(norm_path.read_text())
++    records=[]
++    for split in ('train','val'):
++        ds=V4EE20Dataset(config['dataset_root'],split,norm,config['future_steps'])
++        for family in ('clean','ood','failure_recovery'):
++            index=next(i for i,w in enumerate(ds.windows) if w['data_family']==family and w['start_frame']>=30)
++            sample=ds[index];audit=sample['audit']
++            assert len(audit['command_rows'])==32 and len(audit['target_rows'])==32
++            assert np.allclose(np.asarray(audit['target_timestamp'])-audit['command_timestamp'],.04,atol=1e-6,rtol=0)
++            assert sample['rgb'].shape==(39,3,384,320)
++            records.append(dict(audit,rgb_shape=list(sample['rgb'].shape),family=family,index=index))
++            print('CPU real sample PASS',split,family,index,flush=True)
++            if split=='train' and family=='clean': write(root/'checks/gpu_sample.json',{'split':split,'index':index})
++    # Prove future poses cannot leak and invalid actions are rejected before x_t.
++    chosen=json.loads((root/'checks/gpu_sample.json').read_text())
++    ds=V4EE20Dataset(config['dataset_root'],'train',norm,32)
++    wi=chosen['index']; original=ds.windows[wi]; table=pq.read_table(original['parquet'])
++    _,_,reference,audit=ds.numeric(wi)
++    scratch=root/'runtime/causality_probe.parquet'
++    states=np.asarray(table['observation.state'].to_pylist(),dtype=np.float32)
++    states[audit['target_rows'],:]=float('nan')
++    col=table.schema.get_field_index('observation.state')
++    changed=table.set_column(col,table.schema.field(col),pa.array(states.tolist(),type=table.schema.field(col).type))
++    pq.write_table(changed,scratch)
++    ds.windows[wi]=dict(original,parquet=str(scratch))
++    assert np.array_equal(ds.numeric(wi)[2],reference)
++    rejected=[]
++    for field,value in [('action_valid',False),('action_mask',0),('source.terminal_padding',True)]:
++        values=table[field].to_pylist();values[audit['command_rows'][0]]=value
++        ci=table.schema.get_field_index(field)
++        damaged=table.set_column(ci,table.schema.field(ci),pa.array(values,type=table.schema.field(ci).type))
++        pq.write_table(damaged,scratch)
++        try:ds.numeric(wi)
++        except ValueError as error:
++            assert str(error)=='invalid command reaches diffusion input';rejected.append(field)
++        else:raise AssertionError('invalid command was accepted')
++    scratch.unlink()
++    write(root/'checks/causality_negative_checks_PASS.json',{'future_state_nan_condition_unchanged':True,
++          'invalid_rejected_before_noise_loss':rejected,'source_parquet_modified':False})
++    # Exact camera ordering/uint8 RGB packing, independent of image content.
++    test=torch.stack([torch.full((39,3,256,320),k*100,dtype=torch.uint8) for k in range(3)])
++    packed=pack_tshape(test)
++    assert (packed[:,:,:256]==0).all() and (packed[:,:,256:,:160]==100).all() and (packed[:,:,256:,160:]==200).all()
++    # Every control index exactly once; no +1 pose surrogate or stride3 route.
++    h,a,target=causal_indices(30,32)
++    assert a==list(range(30,62)) and target==list(range(31,63)) and max(h)==30
++    write(root/'checks/cpu_contract_PASS.json',{'status':'PASS','samples':records,
++          'packing':LAYOUT,
++          'future_state_condition_used':False,'normalization_sha256':sha256(norm_path),
++          'formal_training_started':False,'gpu_qualification_started':False})
++
++
++def gpu_checks(config,root):
++    from .reproducibility import configure_reproducibility
++    configure_reproducibility(config)
++    import accelerate
++    from .policy import EE20CtrlWorld
++    from .checkpoint import strict_official_load, save_checkpoint, restore_checkpoint, materialize_nonpersistent_buffers
++    assert torch.cuda.is_available() and torch.version.cuda=='12.8'
++    torch.manual_seed(0);np.random.seed(0);random.seed(0)
++    env={'python':sys.executable,'python_version':platform.python_version(),'torch':torch.__version__,
++         'cuda':torch.version.cuda,'accelerate':accelerate.__version__,'device':torch.cuda.get_device_name(0),
++         'visible_gpus':torch.cuda.device_count(),'hostname':platform.node(),'PYTHONPATH':os.environ.get('PYTHONPATH'),
++         'job_id':os.environ.get('AIHC_JOB_ID'),'qualification_only':True}
++    write(root/'checks/gpu_environment.json',env)
++    norm=json.loads((root/'normalization.json').read_text())
++    chosen=json.loads((root/'checks/gpu_sample.json').read_text())
++    from .sdk_data import SDKEE20Dataset
++    sdk=config.get('dataset_format')=='lerobot_v3_sdk_ee20_clean'
++    cls=SDKEE20Dataset if sdk else V4EE20Dataset
++    ds=cls(config['dataset_root'],chosen['split'],norm,config['future_steps'],config=config,use_cache=sdk)
++    sample=ds[chosen['index']]
++    print('Constructing native official architecture',flush=True)
++    model=EE20CtrlWorld(config)
++    strict_official_load(model,config['official_checkpoint'],root/'checks/strict_load_PASS.json')
++    if config.get('training_stage')!='POSTTRAIN':raise ValueError('current GPU qualification requires joint POSTTRAIN config')
++    stage=config['stages']['POSTTRAIN']
++    model=model.to('cuda');model.set_stage('POSTTRAIN');model.train()
++    with torch.autocast('cuda',dtype=torch.bfloat16):batch=model.prepare(sample)
++    print('Full32 commands real T-shape SVD VAE encoded',batch['latent'].shape,flush=True)
++    if not sdk:
++        # The bounded cache attempt is isolated from the full training cache.
++        from .latent_cache import write_episode, LatentCacheReader
++        cache_config=copy.deepcopy(config)
++        cache_config['latent_cache']['root']=str(Path(config['latent_cache']['root']).with_name(
++            Path(config['latent_cache']['root']).name+'_gpu_qualification_'+root.name))
++        record,rows,_,audit=ds.numeric(chosen['index'])
++        write_episode(cache_config,record,model.vae,rows)
++        cached,_=LatentCacheReader(cache_config,chosen['split'],allow_partial=True).read(record,rows,audit['episode_frames'])
++        assert torch.allclose(cached.to('cuda'),batch['latent'][0],atol=1e-5,rtol=1e-5)
++        cached_sample={k:v for k,v in sample.items() if k!='rgb'};cached_sample['latent']=cached
++        batch=model.prepare(cached_sample)
++    # Different future state payload never influences the dataset condition builder.
++    assert batch['condition'].shape==(1,39,20) and batch['roles'][0,7:].eq(2).all()
++    optimizer=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=stage['peak_lr'],
++                               betas=tuple(config['betas']),eps=config['eps'],weight_decay=config['weight_decay'])
++    scheduler=torch.optim.lr_scheduler.LambdaLR(optimizer,lambda _:1.)
++    before=model.unet.conv_in.weight.detach().clone()
++    torch.cuda.reset_peak_memory_stats();start=time.monotonic()
++    with torch.autocast('cuda',dtype=torch.bfloat16):loss,_=model(batch)
++    assert torch.isfinite(loss);loss.backward()
++    input_grad=model.action_encoder.action_encode[0].weight.grad
++    assert input_grad is not None and torch.isfinite(input_grad).all() and input_grad.norm()>0
++    input_grad_norm=input_grad.norm().item()
++    grads=[p.grad for p in model.parameters() if p.requires_grad and p.grad is not None]
++    assert grads and all(torch.isfinite(g).all() for g in grads)
++    torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad],1.)
++    optimizer.step();scheduler.step();optimizer.zero_grad(set_to_none=True)
++    assert not torch.equal(before,model.unet.conv_in.weight)
++    b={'loss':loss.item(),'seconds':time.monotonic()-start,'max_allocated_gib':torch.cuda.max_memory_allocated()/2**30,
++       'max_reserved_gib':torch.cuda.max_memory_reserved()/2**30,'unet_changed':True,'all_gradients_finite':True,
++       'optimizer_steps':1,'physical_future_frames':32,'history_and_current_frames':7,
++       'stage':'POSTTRAIN','new_input_grad_norm':input_grad_norm}
++    write(root/'checks/joint_real_update_PASS.json',b);print('Joint one real update PASS',b,flush=True)
++    model.eval();fixed=(torch.ones(1,1,1,1,1,device='cuda'),torch.zeros_like(batch['latent'][:,7:]))
++    with torch.no_grad(),torch.autocast('cuda',dtype=torch.bfloat16):reference,_=model(batch,fixed)
++    print('Saving atomic full resume checkpoint',flush=True)
++    cp=save_checkpoint(model,optimizer,scheduler,root/'checkpoints/POSTTRAIN_000001',1,norm,config)
++    fresh=EE20CtrlWorld(json.loads((cp/'config.json').read_text()))
++    restored=fresh.load_state_dict(torch.load(cp/'model.pt',map_location='cpu',weights_only=True,mmap=True),
++                                   strict=True,assign=True)
++    assert not restored.missing_keys and not restored.unexpected_keys
++    assert tuple(fresh.action_encoder.action_encode[0].weight.shape)==(1024,20)
++    materialize_nonpersistent_buffers(fresh);fresh=fresh.to('cuda');fresh.eval()
++    with torch.no_grad(),torch.autocast('cuda',dtype=torch.bfloat16):fresh_loss,_=fresh(batch,fixed)
++    assert torch.equal(reference,fresh_loss)
++    del fresh
++    target=model.unet.conv_in.weight.detach().clone()
++    with torch.no_grad():model.unet.conv_in.weight.add_(1.)
++    # Exercise restoration of parameters, moments, scheduler and RNG.
++    assert restore_checkpoint(model,optimizer,scheduler,cp)==1
++    assert torch.equal(target,model.unet.conv_in.weight)
++    with torch.no_grad(),torch.autocast('cuda',dtype=torch.bfloat16):after,_=model(batch,fixed)
++    assert torch.equal(reference,after)
++    assert all(float(s['step'])==1 for s in optimizer.state.values() if 'step' in s)
++    from transformers import CLIPTokenizer
++    restored_tokenizer=CLIPTokenizer.from_pretrained(str(cp/'tokenizer'),local_files_only=True)
++    assert restored_tokenizer(sample['text'])['input_ids']==model.tokenizer(sample['text'])['input_ids']
++    assert json.loads((cp/'normalization.json').read_text())==norm
++    assert json.loads((cp/'config.json').read_text())==config
++    # One real continuation update proves restored optimizer references are live.
++    model.train()
++    with torch.autocast('cuda',dtype=torch.bfloat16):resumed_loss,_=model(batch)
++    assert torch.isfinite(resumed_loss);resumed_loss.backward()
++    torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad],1.)
++    optimizer.step();scheduler.step();optimizer.zero_grad(set_to_none=True)
++    assert not torch.equal(target,model.unet.conv_in.weight)
++    assert all(float(s['step'])==2 for s in optimizer.state.values() if 'step' in s)
++    model.eval()
++    write(root/'checks/save_restore_PASS.json',{'status':'PASS','checkpoint':str(cp),'step':1,
++           'strict_model_restore':True,'fresh_architecture_strict_reload':True,'fresh_gpu_forward_exact':True,
++           'optimizer_moments_restored':True,'scheduler_restored':True,
++           'rng_restored':True,'tokenizer_normalization_config_reloaded':True,'real_resume_update_step':2,
++           'resume_update_loss':resumed_loss.item(),
++           'fixed_forward_loss_before':reference.item(),'fixed_forward_loss_after':after.item(),
++           'sampler_exact_replay_claim':False})
++    print('Save/strict restore/fixed forward PASS',flush=True)
++    del optimizer,scheduler;torch.cuda.empty_cache()
++    # A real native denoising call, bounded to 2 steps. Not a quality evaluation.
++    with torch.autocast('cuda',dtype=torch.bfloat16):one=model.infer(batch,seed=0,denoise_steps=2)
++    assert torch.isfinite(one).all() and one.shape==(1,32,*LATENT_CHW)
++    changed=copy.copy(batch);changed['condition']=batch['condition'].clone();changed['condition'][:,7:,0]+=.1
++    with torch.autocast('cuda',dtype=torch.bfloat16):two=model.infer(changed,seed=0,denoise_steps=2)
++    effect=(one.float()-two.float()).abs().mean().item();assert effect>0
++    write(root/'checks/inference_PASS.json',{'status':'PASS','shape':list(one.shape),'denoise_steps':2,
++          'future_state_condition_used':False,'action_change_mean_abs':effect,'full_rollout_quality_claim':False})
++    write(root/'checks/qualification_PASS.json',{'status':'PASS','strict_load':True,'real_forward':True,
++          'joint_one_update':True,'joint_resumed_update':True,'save_strict_restore':True,'native_inference':True,
++          'GPU_count':1,'distributed_qualification':False,'formal_training_started':False,'training_started':False})
++    print('QUALIFICATION_PASS formal_training_started=false',flush=True)
++
++
++def main():
++    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['cpu','gpu'],required=True)
++    parser.add_argument('--config',required=True);parser.add_argument('--output',required=True);args=parser.parse_args()
++    root=Path(args.output);config=json.loads(Path(args.config).read_text())
++    if config.get('formal_training_authorized') is not False:raise ValueError('qualification requires formal training disabled')
++    (cpu_checks if args.mode=='cpu' else gpu_checks)(config,root)
++
++
++if __name__=='__main__':main()
+diff --git a/ctrlworld_ee20/qualify_cache_cpu.py b/ctrlworld_ee20/qualify_cache_cpu.py
+new file mode 100644
+index 0000000..a185ec9
+--- /dev/null
++++ b/ctrlworld_ee20/qualify_cache_cpu.py
+@@ -0,0 +1,119 @@
++"""Bounded CPU codec checks, no optimizer, CUDA context, AIHC job or full cache build."""
++import argparse
++import ast
++import copy
++import json
++import os
++import shutil
++import subprocess
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import torch
++import torch.nn.functional as F
++from decord import VideoReader,cpu
++
++from .data import V4EE20Dataset,sha256
++from .views import read_tshape
++from .latent_cache import load_frozen_vae,write_episode,LatentCacheReader,episode_directory,encode_tshape
++from .qualify import cpu_checks,write
++
++
++def extract_function(path,name):
++    tree=ast.parse(Path(path).read_text())
++    fn=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name==name)
++    scope={'torch':torch,'F':F,'np':np,'VideoReader':VideoReader,'cpu':cpu,'Path':Path}
++    exec(compile(ast.Module(body=[fn],type_ignores=[]),str(path),'exec'),scope)
++    return scope[name]
++
++
++def main():
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--output',required=True)
++    p.add_argument('--cosmos-tshape-source',required=True);p.add_argument('--cosmos-reader-source',required=True)
++    p.add_argument('--probe-cache-root',required=True);args=p.parse_args()
++    if os.environ.get('CUDA_VISIBLE_DEVICES')!='':raise ValueError('CPU probe requires CUDA explicitly hidden')
++    torch.set_num_threads(8);torch.manual_seed(0)
++    c=json.loads(Path(args.config).read_text());root=Path(args.output)
++    assert c['formal_training_authorized'] is False and c['latent_cache']['build_authorized'] is False
++    cpu_checks(c,root)
++    norm=json.loads((root/'normalization.json').read_text())
++    chosen=json.loads((root/'checks/gpu_sample.json').read_text())
++    ds=V4EE20Dataset(c['dataset_root'],chosen['split'],norm,32)
++    record,rows,_,audit=ds.numeric(chosen['index']);sample=ds[chosen['index']]
++    # Execute the exact two Cosmos production functions, without importing its trainer.
++    load=extract_function(args.cosmos_reader_source,'_load_video')
++    pack=extract_function(args.cosmos_tshape_source,'pack_tshape')
++    reader=SimpleNamespace(obs_frames=33,video_size=(256,320))
++    streams=torch.stack([load(reader,Path(record['video_paths'][cam]),record['start_frame'])[0]
++                         for cam in ('cam_head','cam_left_wrist','cam_right_wrist')])
++    reference=pack(streams).permute(1,0,2,3).float()/127.5-1
++    actual,_=read_tshape(record,list(range(record['start_frame'],record['start_frame']+33)),c['dataset_root'],audit['episode_frames'])
++    assert torch.equal(reference,actual)
++    write(root/'checks/cosmos_tshape_real_pixel_parity_PASS.json',{
++        'exact_uint8_resize_and_canvas_parity':True,'frames':33,'canvas_hw':[384,320],
++        'cosmos_tshape_source':args.cosmos_tshape_source,'cosmos_tshape_source_sha256':sha256(args.cosmos_tshape_source),
++        'cosmos_reader_source_sha256':sha256(args.cosmos_reader_source)})
++    print('Cosmos real T-shape pixel parity PASS',flush=True)
++    cache_config=copy.deepcopy(c);cache_config['latent_cache']['root']=args.probe_cache_root
++    vae=load_frozen_vae(c,'cpu')
++    print('Real official frozen VAE CPU encoding',len(set(rows)),'frames',flush=True)
++    receipt=write_episode(cache_config,record,vae,rows)
++    reader=LatentCacheReader(cache_config,chosen['split'],allow_partial=True)
++    cached,identity=reader.read(record,rows,audit['episode_frames'])
++    direct=encode_tshape(vae,sample['rgb']).cpu()
++    max_error=(cached-direct).abs().max().item()
++    assert torch.allclose(cached,direct,atol=1e-5,rtol=1e-5)
++    assert cached.shape==(39,4,48,40)
++    # Serialization and process-independent reload use the identical validated bytes.
++    reloaded,_=LatentCacheReader(cache_config,chosen['split'],allow_partial=True).read(record,rows,audit['episode_frames'])
++    assert torch.equal(cached,reloaded)
++    rejected=[]
++    try:LatentCacheReader(cache_config,chosen['split'])
++    except FileNotFoundError:rejected.append('incomplete_split')
++    else:raise AssertionError('partial probe cache accepted for formal training')
++    absent=next(i for i in range(audit['episode_frames']) if i not in set(rows))
++    try:reader.read(record,[absent],audit['episode_frames'])
++    except ValueError as error:
++        assert 'not encoded' in str(error);rejected.append('unencoded_row')
++    else:raise AssertionError('unencoded zero placeholder accepted')
++    corrupt_config=copy.deepcopy(cache_config);corrupt_config['latent_cache']['root']=args.probe_cache_root+'_corruption_test'
++    bad=Path(corrupt_config['latent_cache']['root']);bad.mkdir(exist_ok=False)
++    shutil.copy2(Path(args.probe_cache_root)/'codec_manifest.json',bad/'codec_manifest.json')
++    destination=episode_directory(bad,record['episode_key'])
++    shutil.copytree(episode_directory(args.probe_cache_root,record['episode_key']),destination)
++    with open(destination/'latents.npy','r+b') as f:
++        f.seek(-1,2);old=f.read(1);f.seek(-1,2);f.write(bytes([old[0]^1]))
++    try:LatentCacheReader(corrupt_config,chosen['split'],allow_partial=True).read(record,rows,audit['episode_frames'])
++    except ValueError as error:
++        assert 'checksum' in str(error);rejected.append('corrupt_payload')
++    else:raise AssertionError('corrupt payload accepted')
++    changed=copy.deepcopy(cache_config);changed['vae_posterior']='sample'
++    try:LatentCacheReader(changed,chosen['split'],allow_partial=True)
++    except ValueError:rejected.append('wrong_codec')
++    else:raise AssertionError('wrong codec accepted')
++    from .policy import EE20CtrlWorld
++    from .checkpoint import strict_official_load
++    model=EE20CtrlWorld(c);strict_official_load(model,c['official_checkpoint'],root/'checks/tshape_strict_cpu_load_PASS.json')
++    model.encode=lambda *_: (_ for _ in ()).throw(AssertionError('online VAE must not run on cached input'))
++    cached_sample={k:v for k,v in sample.items() if k!='rgb'};cached_sample['latent']=cached
++    prepared=model.prepare(cached_sample)
++    assert prepared['latent'].shape==(1,39,4,48,40)
++    for module,extra in [('ctrlworld_ee20.train',['--stage',c.get('training_stage','A'),'--output',str(root/'formal_must_not_exist')]),
++                         ('ctrlworld_ee20.latent_cache',['--split','train','--device','cuda','--all-episodes'])]:
++        p=subprocess.run([os.sys.executable,'-m',module,'--config',args.config,*extra],capture_output=True,text=True)
++        (root/'logs'/('guard_'+module.rsplit('.',1)[-1]+'.log')).write_text(p.stdout+p.stderr)
++        assert p.returncode!=0 and ('disabled' in p.stderr.lower())
++    assert not (root/'formal_must_not_exist').exists()
++    result={'status':'PASS_CPU_CODEC_ONLY','real_frozen_vae_encoded':True,'cached_shape':list(cached.shape),
++            'cache_reload_bitwise_equal':True,'direct_vs_cached_max_abs_error':max_error,
++            'comparison_atol':1e-5,'comparison_rtol':1e-5,'cached_prepare_no_online_vae':True,
++            'rejected':rejected,'probe_cache':args.probe_cache_root,'probe_cache_complete_episode':receipt['complete_episode'],
++            'cache_identity':identity,'cuda_context_used':False,'optimizer_updates':0,
++            'formal_training_started':False,'full_cache_build_started':False,
++            'gpu_forward_save_restore_qualification':'NOT_VERIFIED'}
++    write(root/'checks/tshape_offline_cache_cpu_PASS.json',result)
++    print(json.dumps(result),flush=True)
++
++
++if __name__=='__main__':main()
+diff --git a/ctrlworld_ee20/reproducibility.py b/ctrlworld_ee20/reproducibility.py
+new file mode 100644
+index 0000000..8598b56
+--- /dev/null
++++ b/ctrlworld_ee20/reproducibility.py
+@@ -0,0 +1,25 @@
++"""Strict numeric execution contract for reproducible full-state continuation."""
++import os
++import torch
++
++
++def configure_reproducibility(config):
++    if not config.get('deterministic_resume', False):
++        return
++    # Must be set before CUDA matmul/NCCL initialization by the job entrypoint.
++    required={'CUBLAS_WORKSPACE_CONFIG': ':4096:8', 'NCCL_ALGO': 'Ring',
++              'NCCL_PROTO': 'Simple', 'NCCL_MIN_NCHANNELS': '8', 'NCCL_MAX_NCHANNELS': '8'}
++    for key,value in required.items():
++        if os.environ.get(key)!=value:
++            raise RuntimeError(f'exact continuation requires {key}={value}')
++    torch.backends.cudnn.benchmark=False
++    torch.backends.cudnn.deterministic=True
++    torch.use_deterministic_algorithms(True, warn_only=False)
++
++
++def execution_identity():
++    return {'deterministic_algorithms':torch.are_deterministic_algorithms_enabled(),
++            'cudnn_deterministic':torch.backends.cudnn.deterministic,
++            'cudnn_benchmark':torch.backends.cudnn.benchmark,
++            **{key:os.environ.get(key) for key in ('CUBLAS_WORKSPACE_CONFIG', 'NCCL_ALGO',
++                'NCCL_PROTO', 'NCCL_MIN_NCHANNELS', 'NCCL_MAX_NCHANNELS')}}
+diff --git a/ctrlworld_ee20/resume_state.py b/ctrlworld_ee20/resume_state.py
+new file mode 100644
+index 0000000..fe7b758
+--- /dev/null
++++ b/ctrlworld_ee20/resume_state.py
+@@ -0,0 +1,85 @@
++"""Persist the exact global weighted sample plan and its optimizer-boundary cursor."""
++import hashlib
++import json
++
++import torch
++from torch.utils.data import Sampler
++
++
++def tensor_digest(tensor):
++    value = tensor.detach().cpu().contiguous()
++    raw = value.reshape(-1).view(torch.uint8).numpy()
++    h = hashlib.sha256()
++    h.update(str(value.dtype).encode())
++    h.update(json.dumps(list(value.shape)).encode())
++    h.update(memoryview(raw))
++    return h.hexdigest()
++
++
++class ReplayableWeightedSampler(Sampler):
++    """Match WeightedRandomSampler's full-plan multinomial draw, including on resume.
++
++    Dataset reads are deterministic and num_workers is zero. Accelerate may prefetch
++    one batch, so the committed cursor counts completed updates, never yielded reads.
++    """
++    def __init__(self, weights, total_samples, seed, topology, restored=None):
++        self.weights = torch.as_tensor(weights, dtype=torch.double)
++        self.generator = torch.Generator().manual_seed(seed)
++        self.contract = {
++            'schema': 'ctrlworld.exact_sample_plan.v1', 'seed': seed,
++            'total_samples': total_samples, 'weights_sha256': tensor_digest(self.weights),
++            'topology': topology, 'torch': str(torch.__version__),
++        }
++        if restored is None:
++            # Use a private clone so iterator creation cannot change model RNG.
++            generator = torch.Generator().set_state(self.generator.get_state())
++            self.plan = torch.multinomial(self.weights, total_samples, True, generator=generator)
++            self.offset = 0
++            self.plan_sha256 = tensor_digest(self.plan)
++        else:
++            if restored['contract'] != self.contract:
++                raise ValueError('exact resume sampler/dataset/topology/runtime contract changed')
++            self.plan = restored['indices']
++            self.offset = restored['consumed_global_samples']
++            self.plan_sha256 = tensor_digest(self.plan)
++            assert self.plan.dtype == torch.int64 and self.plan.numel() == total_samples
++            assert self.plan_sha256 == restored['plan_sha256']
++        assert 0 <= self.offset <= total_samples
++
++    def __iter__(self):
++        yield from self.plan[self.offset:].tolist()
++
++    def __len__(self):
++        return self.plan.numel() - self.offset
++
++    def state_dict(self, consumed_global_samples):
++        assert self.offset <= consumed_global_samples <= self.plan.numel()
++        return {'contract': self.contract, 'indices': self.plan,
++                'consumed_global_samples': consumed_global_samples,
++                'plan_sha256': self.plan_sha256}
++
++    def batch_indices(self, completed, effective_batch, rank, microbatch):
++        start = completed * effective_batch + rank * microbatch
++        return self.plan[start:start + microbatch].tolist()
++
++
++def state_digest(value):
++    """Stable complete tensor/scalar tree digest, independent of serialization IDs."""
++    h = hashlib.sha256()
++
++    def visit(x):
++        if isinstance(x, torch.Tensor):
++            h.update(b'tensor:'); h.update(tensor_digest(x).encode())
++        elif isinstance(x, dict):
++            h.update(b'dict:')
++            for key in sorted(x, key=lambda k: (type(k).__name__, repr(k))):
++                visit(key); visit(x[key])
++        elif isinstance(x, (tuple, list)):
++            h.update(type(x).__name__.encode())
++            for item in x: visit(item)
++        elif hasattr(x, 'dtype') and hasattr(x, 'tobytes'):
++            h.update(str(x.dtype).encode()); h.update(x.tobytes())
++        else:
++            h.update((type(x).__name__ + ':' + repr(x)).encode())
++    visit(value)
++    return h.hexdigest()
+diff --git a/ctrlworld_ee20/run_clean.py b/ctrlworld_ee20/run_clean.py
+new file mode 100644
+index 0000000..b0fee83
+--- /dev/null
++++ b/ctrlworld_ee20/run_clean.py
+@@ -0,0 +1,171 @@
++"""Single owned AIHC allocation: bounded qualification, full cache, then 50k training."""
++import argparse
++import copy
++import json
++import os
++import signal
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++from .data import sha256
++from .sdk_data import write_json
++
++ROOT=None
++CHILDREN=[]
++PHASE='starting'
++
++
++def status(phase, **kwargs):
++    global PHASE
++    PHASE=phase
++    progress=ROOT/'native/progress.json'
++    started=progress.exists() and json.loads(progress.read_text()).get('training_started',False)
++    value={'phase':phase,'training_started':started,'updated_unix':time.time(),**kwargs}
++    write_json(ROOT/'run_status.json',value);print(json.dumps(value),flush=True)
++
++
++def terminate_owned():
++    for p in CHILDREN:
++        if p.poll() is None:
++            try:os.killpg(p.pid,signal.SIGTERM)
++            except ProcessLookupError:pass
++    deadline=time.monotonic()+20
++    for p in CHILDREN:
++        if p.poll() is None:
++            try:p.wait(timeout=max(0,deadline-time.monotonic()))
++            except subprocess.TimeoutExpired:
++                try:os.killpg(p.pid,signal.SIGKILL)
++                except ProcessLookupError:pass
++
++
++def run(command, log, timeout=2400, env=None):
++    with open(log,'x') as f:
++        f.write(json.dumps(command)+'\n');f.flush()
++        p=subprocess.Popen(command,stdout=f,stderr=subprocess.STDOUT,env=env,start_new_session=True)
++        CHILDREN.append(p)
++        start=time.monotonic()
++        while p.poll() is None:
++            if time.monotonic()-start>timeout:
++                terminate_owned();raise TimeoutError(f'{PHASE} exceeded {timeout}s')
++            if PHASE=='formal_loading' and (ROOT/'native/progress.json').exists():
++                status('training')
++            time.sleep(5)
++        return p.returncode
++
++
++def cache_workers(config, subset=None):
++    name='pilot_cache' if subset is not None else 'full_cache'
++    status(name);workers=[]
++    for rank in range(8):
++        env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(rank))
++        log=open(ROOT/'logs'/f'{name}.rank{rank}.log','x')
++        cmd=[sys.executable,'-u','-m','ctrlworld_ee20.sdk_cache','--config',str(config),
++             '--rank',str(rank),'--evidence',str(ROOT/'checks'/name)]
++        if subset is not None:cmd+=['--subset',json.dumps(subset)]
++        p=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)
++        CHILDREN.append(p);workers.append((p,log))
++    begin=time.monotonic()
++    try:
++        while any(p.poll() is None for p,_ in workers):
++            if any(p.poll() not in (None,0) for p,_ in workers):
++                raise RuntimeError(f'{name} worker failed; exact rank logs retained')
++            if time.monotonic()-begin>21600:raise TimeoutError(f'{name} exceeded6h')
++            time.sleep(10)
++        assert all(p.returncode==0 for p,_ in workers)
++    finally:
++        if any(p.poll() is None for p,_ in workers):terminate_owned()
++        for _,f in workers:f.close()
++
++
++def main(root):
++    global ROOT
++    ROOT=Path(root);os.environ['CTRLWORLD_RUN_ROOT']=str(ROOT)
++    import torch,accelerate
++    assert torch.cuda.is_available() and torch.version.cuda=='12.8' and torch.cuda.device_count()==8
++    assert min(torch.cuda.get_device_properties(i).total_memory for i in range(8))>79*2**30
++    env={'python':sys.executable,'torch':torch.__version__,'cuda':torch.version.cuda,
++         'accelerate':accelerate.__version__,'host':os.uname().nodename,'visible_gpus':8,
++         'memory_bytes':[torch.cuda.get_device_properties(i).total_memory for i in range(8)],
++         'PYTHONPATH':os.environ.get('PYTHONPATH'),'RDMA_device_present':Path('/dev/infiniband').exists(),
++         'training_started':False}
++    write_json(ROOT/'checks/environment.json',env)
++    subprocess.run(['nvidia-smi','-q'],stdout=open(ROOT/'checks/nvidia_smi_before.txt','x'),check=True)
++    cache_config=ROOT/'cache_config.json'
++    assert run([sys.executable,'-m','ctrlworld_ee20.sdk_cache','--config',str(cache_config),'--initialize'],
++               ROOT/'logs/cache_initialize.log')==0
++    subset=[0,100,300,600,900,1200,1800,2300]
++    cache_workers(cache_config,subset)
++    single=ROOT/'qualification/single_gpu'
++    (single/'checks').mkdir(parents=True);(single/'runtime').mkdir();(single/'logs').mkdir()
++    base=json.loads(cache_config.read_text())
++    (single/'normalization.json').write_text(Path(base['normalization_path']).read_text())
++    write_json(single/'checks/gpu_sample.json',{'split':'train','index':30})
++    status('single_gpu_qualification')
++    assert run([sys.executable,'-u','-m','ctrlworld_ee20.qualify','--mode','gpu','--config',
++                str(ROOT/'qualification.b8.json'),'--output',str(single)],
++               ROOT/'logs/single_gpu_qualification.log',env=dict(os.environ,CUDA_VISIBLE_DEVICES='0'))==0
++    assert json.loads((single/'checks/qualification_PASS.json').read_text())['status']=='PASS'
++    selected=None
++    for profile in ('b8','b4a2'):
++        config=ROOT/f'qualification.{profile}.json'
++        status('distributed_qualification',profile=profile)
++        success=True
++        for phase,updates in [('save',1),('reload',2)]:
++            output=ROOT/'qualification'/f'{profile}_{phase}'
++            command=[sys.executable,'-u','-m','torch.distributed.run','--standalone','--nproc_per_node=8',
++                     '-m','ctrlworld_ee20.train','--config',str(config),'--output',str(output),
++                     '--qualification','--updates',str(updates)]
++            if phase=='reload':command+=['--resume',str(ROOT/'qualification'/f'{profile}_save/POSTTRAIN_000001')]
++            log=ROOT/'logs'/f'{profile}_{phase}.log'
++            rc=run(command,log)
++            if rc:
++                text=log.read_text()
++                oom=('CUDA out of memory' in text or 'torch.OutOfMemoryError' in text)
++                write_json(ROOT/'checks'/f'{profile}_{phase}_failure.json',
++                           {'returncode':rc,'actual_cuda_oom':oom,'log':str(log),'training_started':False})
++                if not oom:raise RuntimeError(f'{profile}/{phase} engineering failure; not an OOM fallback trigger')
++                success=False;break
++            receipt=json.loads((output/'distributed_qualification_PASS.json').read_text())
++            assert receipt['status']=='PASS' and receipt['world_size']==8
++            assert receipt['resumed']==(phase=='reload')
++        if success:selected=profile;break
++    if selected is None:raise RuntimeError('Both authorized profiles OOM; formal training not started')
++    chosen=json.loads((ROOT/f'training.{selected}.json').read_text())
++    write_json(ROOT/'checks/qualification8_PASS.json',{'status':'PASS','world_size':8,
++               'batch_per_gpu':chosen['batch_per_gpu'],'gradient_accumulation':chosen['gradient_accumulation'],
++               'effective_batch':64,'source_commit':chosen['source_commit'],
++               'adapter_index_sha256':sha256(chosen['adapter_index_path']),
++               'normalization_sha256':sha256(chosen['normalization_path']),
++               'profile':selected,'single_gpu_strict_load_forward_save_restore_inference':True,
++               'distributed_save_and_real_resume':True,'training_started':False})
++    cache_workers(cache_config)
++    status('cache_finalization',selected_profile=selected)
++    assert run([sys.executable,'-m','ctrlworld_ee20.sdk_cache','--config',str(cache_config),'--finalize'],
++               ROOT/'logs/cache_finalize.log',timeout=2400)==0
++    (ROOT/'training_config.json').write_text((ROOT/f'training.{selected}.json').read_text())
++    status('formal_loading',selected_profile=selected)
++    command=[sys.executable,'-u','-m','torch.distributed.run','--standalone','--nproc_per_node=8',
++             '-m','ctrlworld_ee20.train','--config',str(ROOT/'training_config.json'),'--output',str(ROOT/'native')]
++    assert run(command,ROOT/'logs/formal.log',timeout=10*86400)==0
++    progress=json.loads((ROOT/'native/progress.json').read_text());assert progress['step']==50000
++    for step in (25000,50000):
++        cp=ROOT/'native'/f'POSTTRAIN_{step:06d}'
++        assert json.loads((cp/'manifest.json').read_text())['complete']
++    status('completed',selected_profile=selected,final_step=50000)
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--root',required=True);a=p.parse_args()
++    def interrupted(signum,_):raise InterruptedError(f'owned job received signal{signum}')
++    signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
++    try:main(a.root)
++    except BaseException as error:
++        import traceback
++        terminate_owned()
++        if ROOT is not None:
++            write_json(ROOT/'checks/runner_failure.json',{'phase':PHASE,'exception':repr(error),
++                       'traceback':traceback.format_exc(),'training_started':(ROOT/'native/progress.json').exists()})
++            status('failed',failed_phase=PHASE,exception=repr(error))
++        raise
+diff --git a/ctrlworld_ee20/sdk_cache.py b/ctrlworld_ee20/sdk_cache.py
+new file mode 100644
+index 0000000..63c2b4a
+--- /dev/null
++++ b/ctrlworld_ee20/sdk_cache.py
+@@ -0,0 +1,180 @@
++"""Offset-aware, atomic FP32 SVD T-shape cache for the SDK flat mix."""
++import argparse
++import json
++import os
++import signal
++import time
++import uuid
++from collections import OrderedDict
++from pathlib import Path
++
++import numpy as np
++import torch
++from decord import VideoReader, cpu
++
++from .data import sha256
++from .latent_cache import encode_tshape, load_frozen_vae, episode_directory
++from .sdk_data import write_json
++from .views import CAMERAS, LAYOUT, LATENT_CHW, pack_tshape, resize_uint8
++
++
++def records(config):
++    return json.loads(Path(config['adapter_index_path']).read_text())['records']
++
++
++def contract(config):
++    assert config['vae_posterior']=='mode' and config['vae_encode_precision']=='fp32'
++    assert config['view_packing']=='RGB T_shape before native SVD VAE' and config['physical_fps']==25
++    assert config['tshape_layout']==LAYOUT and config['latent_chw']==list(LATENT_CHW)
++    return {'schema': 'ctrlworld.sdk.tshape.svd.cache.v1', 'layout': LAYOUT,
++            'dataset_root': config['dataset_root'],
++            'adapter_index_sha256': sha256(config['adapter_index_path']),
++            'sample_mapping_sha256': sha256(Path(config['dataset_root'])/'SAMPLE_MAPPING.jsonl'),
++            'checkpoint_sha256': config['official_checkpoint_sha256'],
++            'vae_config_sha256': sha256(Path(config['svd_model_path'])/'vae/config.json'),
++            'preprocess_source_sha256': sha256(Path(__file__).with_name('views.py')),
++            'offset_decoder_source_sha256': sha256(__file__),
++            'vae_posterior': 'mode', 'vae_encode_precision': 'fp32', 'stored_dtype': 'float32',
++            'latent_chw': list(LATENT_CHW), 'encoder_batch_size': 4, 'torch': torch.__version__}
++
++
++def source(record):
++    st=Path(record['parquet']).stat();identity=record['parquet_stat']
++    assert st.st_size==identity['bytes'] and st.st_mtime_ns==identity['mtime_ns'] and st.st_ino==identity['inode']
++    for c in CAMERAS:
++        st = Path(record['video_paths'][c]).stat(); identity = record['video_identity'][c]
++        assert st.st_size==identity['bytes'] and st.st_mtime_ns==identity['mtime_ns'] and st.st_ino==identity['inode']
++    return {k: record[k] for k in ('episode_key','frames','parquet','parquet_sha256','parquet_stat',
++                                    'video_paths','video_offsets','video_identity')}
++
++
++def initialize(config):
++    root=Path(config['latent_cache']['root']);root.mkdir(parents=True,exist_ok=True)
++    codec=contract(config);p=root/'codec_manifest.json'
++    if p.exists(): assert json.loads(p.read_text())==codec
++    else:
++        # The parent initializes before workers; O_EXCL prevents racing replacements.
++        with p.open('x') as f: json.dump(codec,f,indent=2);f.write('\n')
++    return codec
++
++
++class SDKVideoDecoder:
++    def __init__(self, record, root):
++        self.record=record;self.readers={};root=Path(root).resolve()
++        source(record)
++        for c in CAMERAS:
++            p=Path(record['video_paths'][c])
++            assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root)
++            vr=VideoReader(str(p),ctx=cpu(0),num_threads=1)
++            assert abs(vr.get_avg_fps()-25)<.01
++            assert record['video_offsets'][c]+record['frames']<=len(vr), (c,len(vr),record)
++            self.readers[c]=vr
++
++    def read(self, rows):
++        assert rows and min(rows)>=0 and max(rows)<self.record['frames']
++        streams=[]
++        for c in CAMERAS:
++            actual=[i+self.record['video_offsets'][c] for i in rows]
++            rgb=torch.from_numpy(self.readers[c].get_batch(actual).asnumpy()).permute(0,3,1,2)
++            streams.append(resize_uint8(rgb,(256,320)))
++        return pack_tshape(torch.stack(streams)).float()/127.5-1
++
++
++def write_episode(config, record, vae):
++    root=Path(config['latent_cache']['root']);codec=contract(config)
++    d=episode_directory(root,record['episode_key']);identity=source(record)
++    if d.exists():
++        r=json.loads((d/'receipt.json').read_text())
++        assert r['codec']==codec and r['source']==identity and sha256(d/'latents.npy')==r['sha256']
++        return r
++    d.parent.mkdir(exist_ok=True);lock=d.with_name(d.name+'.lock');lock.mkdir(exist_ok=False)
++    temp=d.with_name(d.name+'.partial.'+uuid.uuid4().hex);temp.mkdir()
++    try:
++        array=np.lib.format.open_memmap(temp/'latents.npy',mode='w+',dtype=np.float32,
++                                       shape=(record['frames'],*LATENT_CHW))
++        decoder=SDKVideoDecoder(record,config['dataset_root'])
++        for start in range(0,record['frames'],4):
++            rows=list(range(start,min(start+4,record['frames'])))
++            array[rows]=encode_tshape(vae,decoder.read(rows)).cpu().numpy()
++        array.flush();del array
++        r={'codec':codec,'source':identity,'complete_episode':True,
++           'sha256':sha256(temp/'latents.npy'),'bytes':(temp/'latents.npy').stat().st_size}
++        write_json(temp/'receipt.json',r);temp.rename(d);return r
++    except BaseException as e:
++        write_json(temp/'failure.json',{'exception':repr(e),'source':identity});raise
++    finally: lock.rmdir()
++
++
++def finalize(config):
++    root=Path(config['latent_cache']['root']);codec=contract(config);inventory={}
++    assert not list((root/'episodes').glob('*.lock')) and not list((root/'episodes').glob('*.partial.*'))
++    for r in records(config):
++        d=episode_directory(root,r['episode_key']);p=d/'receipt.json';receipt=json.loads(p.read_text())
++        assert receipt['codec']==codec and receipt['source']==source(r) and receipt['complete_episode']
++        assert sha256(d/'latents.npy')==receipt['sha256']
++        inventory[r['episode_key']]={'receipt_sha256':sha256(p),'latent_sha256':receipt['sha256']}
++    result={'status':'PASS','codec':codec,'episodes':len(inventory),'inventory':inventory,
++            'frames':sum(r['frames'] for r in records(config)), 'training_started':False}
++    write_json(root/'train_complete.json',result)
++    write_json(config['cache_qualification_path'],{k:v for k,v in result.items() if k!='inventory'})
++
++
++class SDKCacheReader:
++    def __init__(self, config, allow_partial=False):
++        self.root=Path(config['latent_cache']['root']);self.codec=contract(config)
++        assert json.loads((self.root/'codec_manifest.json').read_text())==self.codec
++        self.inventory=None;self.verified={};self.loaded=OrderedDict()
++        if not allow_partial:
++            complete=json.loads((self.root/'train_complete.json').read_text())
++            assert complete['status']=='PASS' and complete['codec']==self.codec
++            assert set(complete['inventory'])=={r['episode_key'] for r in records(config)}
++            self.inventory=complete['inventory']
++
++    def read(self, record, rows):
++        key=record['episode_key'];d=episode_directory(self.root,key)
++        if key not in self.verified:
++            p=d/'receipt.json';r=json.loads(p.read_text())
++            assert r['source']==source(record) and r['codec']==self.codec and r['complete_episode']
++            assert sha256(d/'latents.npy')==r['sha256']
++            if self.inventory is not None:
++                assert sha256(p)==self.inventory[key]['receipt_sha256']
++            self.verified[key]=r['sha256']
++        if key not in self.loaded:
++            x=np.load(d/'latents.npy',mmap_mode='r',allow_pickle=False)
++            assert x.shape==(record['frames'],*LATENT_CHW) and x.dtype==np.float32
++            self.loaded[key]=x
++            if len(self.loaded)>32:self.loaded.popitem(last=False)
++        self.loaded.move_to_end(key)
++        out=torch.from_numpy(np.array(self.loaded[key][rows],copy=True))
++        assert torch.isfinite(out).all()
++        return out,{'episode_key':key,'rows':rows,'latent_sha256':self.verified[key]}
++
++
++def worker(config, rank, evidence, subset=None):
++    assert not config['formal_training_authorized'] and config['latent_cache']['build_authorized']
++    assert torch.cuda.is_available() and torch.version.cuda=='12.8' and torch.cuda.device_count()==1
++    torch.set_num_threads(2);evidence=Path(evidence);evidence.mkdir(exist_ok=True,parents=True)
++    all_records=records(config)
++    if subset is not None:all_records=[r for r in all_records if r['episode_index'] in subset]
++    own=all_records[rank::8];total=sum(r['frames'] for r in own)
++    vae=load_frozen_vae(config,'cuda');begin=time.monotonic();frames=0
++    signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('episode cache exceeded600s')))
++    for n,r in enumerate(own):
++        signal.alarm(600)
++        try:write_episode(config,r,vae)
++        finally:signal.alarm(0)
++        frames+=r['frames'];seconds=time.monotonic()-begin
++        progress={'rank':rank,'episodes_done':n+1,'episodes_total':len(own),'frames_done':frames,
++                  'frames_total':total,'frames_per_second':frames/seconds,
++                  'eta_seconds':(total-frames)/(frames/seconds),'training_started':False}
++        write_json(evidence/f'progress.rank{rank}.json',progress);print(json.dumps(progress),flush=True)
++    write_json(evidence/f'complete.rank{rank}.json',{'status':'PASS','episodes':len(own),'frames':frames})
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--rank',type=int)
++    p.add_argument('--evidence');p.add_argument('--subset');p.add_argument('--finalize',action='store_true')
++    p.add_argument('--initialize',action='store_true');a=p.parse_args();c=json.loads(Path(a.config).read_text())
++    if a.initialize: initialize(c)
++    elif a.finalize:finalize(c)
++    else:worker(c,a.rank,a.evidence,json.loads(a.subset) if a.subset else None)
+diff --git a/ctrlworld_ee20/sdk_checks.py b/ctrlworld_ee20/sdk_checks.py
+new file mode 100644
+index 0000000..ba2dc09
+--- /dev/null
++++ b/ctrlworld_ee20/sdk_checks.py
+@@ -0,0 +1,67 @@
++"""CPU input/batching checks on the actual clean dataset; no training or CUDA."""
++import argparse
++import json
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import torch
++
++from .policy import EE20CtrlWorld
++from .sdk_data import SDKEE20Dataset, collate_samples, write_json
++
++
++def main(config, output):
++    output=Path(output);output.mkdir(exist_ok=True,parents=True)
++    norm=json.loads(Path(config['normalization_path']).read_text())
++    ds=SDKEE20Dataset(config['dataset_root'],'train',norm,config=config)
++    selected=[0,100,300,600,900,1200,1800,2300]
++    samples=[]
++    for ep in selected:
++        wi=int(np.flatnonzero((ds.episode_ids==ep)&(ds.starts>=30))[0])
++        r,rows,condition,audit=ds.numeric(wi)
++        assert max(audit['history_and_current_rows'])<min(audit['target_rows'])
++        assert np.allclose(np.array(audit['target_timestamp'])-audit['command_timestamp'],.04,atol=1e-6,rtol=0)
++        samples.append({'condition':torch.from_numpy(condition),'roles':torch.tensor([0]*6+[1]+[2]*32),
++                        'command_valid':torch.ones(32,dtype=torch.bool),'text':r['instruction'],
++                        'audit':audit,'latent':torch.full((39,4,48,40),len(samples),dtype=torch.float32)})
++    stub=SimpleNamespace(unet=SimpleNamespace(device=torch.device('cpu'),dtype=torch.float32))
++    for n in (4,8):
++        result=EE20CtrlWorld.prepare(stub,collate_samples(samples[:n]))
++        assert result['latent'].shape==(n,39,4,48,40)
++        for i in range(n):
++            assert torch.equal(result['condition'][i],samples[i]['condition'])
++            assert result['texts'][i]==samples[i]['text'] and result['latent'][i].eq(i).all()
++    r,start=ds.window(30);a,state,valid,times=ds._arrays(r['episode_index'])
++    _,_,reference,audit=ds.numeric(30);future=audit['target_rows'];saved=state[future].copy()
++    try:
++        state[future]=np.nan
++        assert np.array_equal(reference,ds.numeric(30)[2])
++    finally:state[future]=saved
++    row=audit['command_rows'][0];previous=valid[row]
++    try:
++        valid[row]=False
++        try:ds.numeric(30)
++        except ValueError as e:assert 'invalid command' in str(e)
++        else:raise AssertionError('invalid command accepted')
++    finally:valid[row]=previous
++    weights=ds.weights().numpy();mass=np.bincount(ds.episode_ids,weights=weights,minlength=2400)
++    assert np.allclose(mass,mass[0],rtol=1e-6,atol=1e-10)
++    # Real offset-aware video reads at episode beginning/middle/end, no full decode.
++    from .sdk_cache import SDKVideoDecoder
++    probes=[]
++    for ep in (1, next(r['episode_index'] for r in ds.records if r['origin']=='self_collected')):
++        r=ds.records[ep];rows=[0,r['frames']//2,r['frames']-1]
++        rgb=SDKVideoDecoder(r,ds.root).read(rows)
++        assert rgb.shape==(3,3,384,320) and torch.isfinite(rgb).all()
++        probes.append({'episode':ep,'rows':rows,'offsets':r['video_offsets'],'rgb_shape':list(rgb.shape)})
++    write_json(output/'batch_and_causality_PASS.json',{'status':'PASS','all_samples_preserved':[4,8],
++               'future_state_mutation_no_condition_effect':True,'invalid_rejected_before_noise_loss':True,
++               'scene_and_episode_sampling_equal':True,'video_offset_probes':probes,
++               'selected_qualification_episodes':selected,'former_evaluation600_included':False,
++               'cuda_used':False,'training_started':False})
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--output',required=True)
++    a=p.parse_args();main(json.loads(Path(a.config).read_text()),a.output)
+diff --git a/ctrlworld_ee20/sdk_data.py b/ctrlworld_ee20/sdk_data.py
+new file mode 100644
+index 0000000..359beaf
+--- /dev/null
++++ b/ctrlworld_ee20/sdk_data.py
+@@ -0,0 +1,253 @@
++"""Read the flat SDK EE20 clean dataset without rewriting source labels or video carriers."""
++import argparse
++import json
++from collections import Counter
++from functools import lru_cache
++from pathlib import Path
++
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++from torch.utils.data import Dataset
++
++from .data import EE20Normalizer, XYZ, assert_ee20, causal_indices, sha256
++from .views import CAMERAS
++
++
++def write_json(path, obj):
++    path = Path(path)
++    tmp = path.with_name(path.name + '.partial')
++    tmp.write_text(json.dumps(obj, indent=2) + '\n')
++    tmp.replace(path)
++
++
++def column(table, name, dtype=None):
++    return np.asarray(table[name].to_pylist(), dtype=dtype)
++
++
++def scalar(table, name, dtype=None):
++    return column(table, name, dtype).reshape(len(table))
++
++
++def clean_members(root, payload_hashes_path=None):
++    info=json.loads((root/'meta/info.json').read_text())
++    hashes=json.loads(Path(payload_hashes_path or root/'PAYLOAD_HASHES.json').read_text())
++    tasks={int(r['task_index']):r['task'] for r in pq.read_table(root/'meta/tasks.parquet').to_pylist()}
++    mapping=[json.loads(line) for line in (root/'SAMPLE_MAPPING.jsonl').read_text().splitlines() if line]
++    episodes={}
++    for path in sorted(root.glob('meta/episodes/**/*.parquet')):
++        pf=pq.ParquetFile(path)
++        cols=[c for c in pf.schema_arrow.names if not c.startswith('stats/')]
++        for row in pf.read(columns=cols).to_pylist():
++            assert row['episode_index'] not in episodes
++            episodes[row['episode_index']]=row
++    members=[]
++    for m in mapping:
++        e=episodes[m['episode_index']]
++        assert e['length']==m['frames'] and e['tasks']==[m['training_instruction']]
++        matches=[idx for idx,text in tasks.items() if text==m['training_instruction']]
++        assert len(matches)==1
++        data=info['data_path'].format(chunk_index=e['data/chunk_index'],file_index=e['data/file_index'])
++        videos=[]
++        for c in ('cam_high','cam_left_wrist','cam_right_wrist'):
++            prefix=f'videos/observation.images.{c}'
++            file=info['video_path'].format(video_key=f'observation.images.{c}',
++                 chunk_index=e[prefix+'/chunk_index'],file_index=e[prefix+'/file_index'])
++            videos.append({'camera':c,'file':file,'from_timestamp':e[prefix+'/from_timestamp'],
++                           'to_timestamp':e[prefix+'/to_timestamp'],'frames':m['frames'],
++                           'sha256':hashes[file]['sha256']})
++        members.append({'episode_index':m['episode_index'],'frames':m['frames'],'task':m['task'],
++                        'task_index':matches[0],
++                        'family':'clean','origin':'official' if m['official'] else 'self_collected',
++                        'source_entry_id':m['source_entry_id'],'instruction':m['training_instruction'],
++                        'data_file':data,'parquet_sha256':hashes[data]['sha256'],'videos':videos,
++                        'dataset_from_index':e['dataset_from_index'],'dataset_to_index':e['dataset_to_index']})
++    assert len(episodes)==len(members)==2400
++    assert len({m['task'] for m in members})==24
++    assert set(Counter(m['task'] for m in members).values())=={100}
++    return members
++
++
++def numeric_arrays(record):
++    t = pq.read_table(record['parquet'])
++    a = column(t, 'action', np.float32)
++    state = column(t, 'observation.state', np.float32)
++    mask = column(t, 'action.mask', bool)
++    valid = scalar(t, 'action_valid', bool) & mask.all(axis=-1)
++    valid &= ~scalar(t, 'source.terminal_padding', bool)
++    time = scalar(t, 'source.sim_time_seconds', np.float64)
++    return t, a, state, valid, time
++
++
++def prepare_index(config, output):
++    """Audit every numerical episode; inherit qualified immutable video hashes."""
++    root, output = Path(config['dataset_root']), Path(output)
++    output.mkdir(parents=True, exist_ok=False)
++    members = clean_members(root,config.get('payload_hashes_path'))
++    info = json.loads((root/'meta/info.json').read_text())
++    assert info['fps'] == 25 and info['splits'] == {'train': '0:2400'}
++    assert len(members) == config['dataset_expected_episodes'] == 2400
++    records, starts_all, ids_all, xyz, seen, counts = [], [], [], [], {}, Counter()
++    next_global, alignment_max, valid_rows = 0, 0., 0
++    for e in members:
++        idx, frames = e['episode_index'], e['frames']
++        assert idx == len(records) and e['dataset_from_index'] == next_global
++        path = root/e['data_file']
++        assert path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root.resolve())
++        assert sha256(path) == e['parquet_sha256']
++        record = {'episode_key': f"clean24_sdk:episode:{idx:06d}", 'episode_index': idx,
++                  'parquet': str(path), 'parquet_sha256': e['parquet_sha256'], 'frames': frames,
++                  'task': e['task'], 'data_family': e['family'], 'origin': e['origin'],
++                  'instruction': e['instruction'], 'source_entry_id': e['source_entry_id'],
++                  'task_index':e['task_index'],
++                  'video_paths': {}, 'video_offsets': {}, 'video_identity': {}}
++        st=path.stat()
++        record['parquet_stat']={'bytes':st.st_size,'mtime_ns':st.st_mtime_ns,'inode':st.st_ino}
++        for v in e['videos']:
++            c = 'cam_head' if v['camera'] == 'cam_high' else v['camera']
++            assert c in CAMERAS and v['frames'] == frames
++            p = root/v['file']; assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root.resolve())
++            st = p.stat(); offset = round(v['from_timestamp']*25)
++            assert abs(offset/25-v['from_timestamp']) < 1e-5
++            assert abs((v['to_timestamp']-v['from_timestamp'])*25-frames) < 1e-3
++            record['video_paths'][c] = str(p)
++            record['video_offsets'][c] = offset
++            record['video_identity'][c] = {'sha256': v['sha256'], 'bytes': st.st_size,
++                                          'mtime_ns': st.st_mtime_ns, 'inode': st.st_ino}
++            if str(p) in seen: assert seen[str(p)] == record['video_identity'][c]
++            seen[str(p)] = record['video_identity'][c]
++        assert set(record['video_paths']) == set(CAMERAS)
++        t, a, state, valid, times = numeric_arrays(record)
++        assert (scalar(t,'task_index')==e['task_index']).all(),(idx,'stale task_index/prompt mapping')
++        assert len(t) == frames and e['dataset_to_index'] == next_global+frames
++        assert np.array_equal(scalar(t, 'index'), np.arange(next_global, next_global+frames))
++        assert np.array_equal(scalar(t, 'frame_index'), np.arange(frames))
++        assert (scalar(t, 'episode_index') == idx).all()
++        assert np.allclose(np.diff(times), .04, atol=1e-6, rtol=0)
++        assert_ee20(state); assert_ee20(a[valid])
++        # SDK measurement is a next-boundary target proxy, not a native request.
++        next_valid = valid[:-1]
++        pose_dims = [i for i in range(20) if i not in (9, 19)]
++        error = np.abs(a[:-1][next_valid][:, pose_dims]-state[1:][next_valid][:, pose_dims]).max(initial=0.)
++        alignment_max = max(alignment_max, float(error))
++        assert error < 2e-5, (idx, 'next-state alignment', error)
++        obs = scalar(t, 'source.observation_frame_index')
++        target = scalar(t, 'source.target_frame_index')
++        # Source IDs refer to original capture frames, whose cadence can exceed25Hz.
++        # The semantic next row is authoritative; original IDs need not increment1.
++        assert np.array_equal(target[:-1][next_valid],obs[1:][next_valid]), (idx, 'next source boundary indices')
++        valid_rows += int(valid.sum()); xyz.append(a[valid][:, XYZ])
++        # N-32 starts require 32 valid labels and 33 actual observations.
++        sums = np.r_[0, np.cumsum(valid.astype(np.int64))]
++        starts = np.flatnonzero((sums[32:]-sums[:-32])[:frames-32] == 32).astype(np.int32)
++        assert len(starts)>0
++        starts_all.append(starts); ids_all.append(np.full(len(starts), idx, np.int32))
++        record['windows'] = len(starts); records.append(record)
++        counts[(e['task'], e['family'])] += 1
++        next_global += frames
++        if (idx+1)%200 == 0: print('AUDIT_EPISODES', idx+1, flush=True)
++    all_xyz = np.concatenate(xyz)
++    q01, q99 = np.quantile(all_xyz, [.01, .99], axis=0)
++    norm = {'schema': 'ctrlworld.ee20.normalization.v1', 'source_split': 'train_all2400',
++            'rows': len(all_xyz), 'xyz_indices': list(XYZ), 'xyz_q01': q01.tolist(),
++            'xyz_q99': q99.tolist(), 'rot6d': 'identity', 'gripper': '2*x-1', 'clip': False,
++            'sample_mapping_sha256': sha256(root/'SAMPLE_MAPPING.jsonl'), 'heldout_available': False, 'former_evaluation600_included': False}
++    EE20Normalizer(norm)
++    write_json(output/'normalization.json', norm)
++    np.save(output/'window_episode.npy', np.concatenate(ids_all), allow_pickle=False)
++    np.save(output/'window_start.npy', np.concatenate(starts_all), allow_pickle=False)
++    index = {'schema': 'ctrlworld.sdk.mix.adapter.v1', 'root': str(root), 'records': records,
++             'sample_mapping_sha256': sha256(root/'SAMPLE_MAPPING.jsonl'), 'episodes': len(records),
++             'frames': next_global, 'valid_action_frames': valid_rows,
++             'windows': sum(len(s) for s in starts_all),
++             'video_files': len(seen), 'video_bytes': sum(x['bytes'] for x in seen.values()),
++             'next_state_pose_max_abs_error': alignment_max,
++             'sampling': 'equal scene, equal logical episode within scene, uniform valid start within episode',
++             'semantic_members_may_share_physical_sources': True,
++             'families': dict(Counter(e['family'] for e in members)),
++             'heldout_available': False, 'former_evaluation600_included': False,
++             'video_hash_verification': 'inherited qualified immutable source hashes + current stat/path checks; no new full decode',
++             'source_dataset_modified': False}
++    write_json(output/'adapter_index.json', index)
++    write_json(output/'cpu_audit_PASS.json', {'status': 'PASS', **{k:v for k,v in index.items() if k!='records'},
++               'normalization_sha256': sha256(output/'normalization.json'),
++               'adapter_index_sha256': sha256(output/'adapter_index.json'),
++               'window_arrays_sha256': {p.name: sha256(p) for p in output.glob('*.npy')},
++               'training_started': False})
++    return index
++
++
++class SDKEE20Dataset(Dataset):
++    def __init__(self, root, split, normalization, future_steps=32, config=None, use_cache=False):
++        if split!='train' or future_steps!=32: raise ValueError('this mix has only train and horizon32')
++        self.root, self.split, self.future_steps = Path(root), split, future_steps
++        self.config = config
++        p = Path(config['adapter_index_path'])
++        index = json.loads(p.read_text())
++        assert index['root']==str(self.root) and sha256(self.root/'SAMPLE_MAPPING.jsonl')==index['sample_mapping_sha256']
++        self.records = index['records']; self.norm = EE20Normalizer(normalization)
++        self.episode_ids = np.load(p.parent/'window_episode.npy', mmap_mode='r')
++        self.starts = np.load(p.parent/'window_start.npy', mmap_mode='r')
++        selected = config.get('qualification_episode_indices')
++        self.selection = np.flatnonzero(np.isin(self.episode_ids, selected)) if selected is not None else None
++        self.cache = None
++        if use_cache:
++            from .sdk_cache import SDKCacheReader
++            self.cache = SDKCacheReader(config, allow_partial=selected is not None)
++
++    def __len__(self): return len(self.selection) if self.selection is not None else len(self.starts)
++
++    def window(self, index):
++        i = int(self.selection[index]) if self.selection is not None else index
++        return self.records[int(self.episode_ids[i])], int(self.starts[i])
++
++    def weights(self):
++        # Equal episode/scene weight retains the supplied 100 clean episodes per scene.
++        tasks = Counter(r['task'] for r in self.records)
++        per_episode = np.array([1/(tasks[r['task']]*r['windows']) for r in self.records])
++        ids = self.episode_ids[self.selection] if self.selection is not None else self.episode_ids
++        return torch.from_numpy(per_episode[ids].copy())
++
++    @lru_cache(maxsize=32)
++    def _arrays(self, episode_index):
++        _, a, s, v, t = numeric_arrays(self.records[episode_index])
++        return a, s, v, t
++
++    def numeric(self, index):
++        r, start = self.window(index)
++        a, state, valid, times = self._arrays(r['episode_index'])
++        h, commands, targets = causal_indices(start, 32)
++        if targets[-1]>=r['frames'] or not valid[commands].all(): raise ValueError('invalid command reaches diffusion input')
++        condition = np.concatenate([self.norm(state[h]), self.norm(a[commands])])
++        audit = {'episode_key': r['episode_key'], 'episode_frames': r['frames'],
++                 'task_index':r.get('task_index'),'instruction':r['instruction'],
++                 'history_and_current_rows': h, 'command_rows': commands, 'target_rows': targets,
++                 'command_timestamp': times[commands].tolist(), 'target_timestamp': times[targets].tolist(),
++                 'future_state_condition_used': False, 'physical_fps': 25,
++                 'action_semantics': self.config['control_semantics'], 'family': r['data_family']}
++        return r, h+targets, condition, audit
++
++    def __getitem__(self, index):
++        r, rows, condition, audit = self.numeric(index)
++        result = {'condition': torch.from_numpy(condition), 'roles': torch.tensor([0]*6+[1]+[2]*32),
++                  'command_valid': torch.ones(32, dtype=torch.bool), 'text': r['instruction'], 'audit': audit}
++        if self.cache is not None: result['latent'], audit['cache'] = self.cache.read(r, rows)
++        else:
++            from .sdk_cache import SDKVideoDecoder
++            result['rgb'] = SDKVideoDecoder(r, self.root).read(rows)
++        return result
++
++
++def collate_samples(samples):
++    if not samples: raise ValueError('empty batch')
++    keys = ('condition', 'roles', 'command_valid', 'latent')
++    result = {k: torch.stack([s[k] for s in samples]) for k in keys}
++    result['text'] = [s['text'] for s in samples]
++    result['audit'] = [s['audit'] for s in samples]
++    assert result['latent'].shape == (len(samples),39,4,48,40)
++    return result
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--output',required=True)
++    args=p.parse_args();prepare_index(json.loads(Path(args.config).read_text()),args.output)
+diff --git a/ctrlworld_ee20/test_exact_resume_cpu.py b/ctrlworld_ee20/test_exact_resume_cpu.py
+new file mode 100644
+index 0000000..d119ab8
+--- /dev/null
++++ b/ctrlworld_ee20/test_exact_resume_cpu.py
+@@ -0,0 +1,101 @@
++"""Small real Accelerate/DDP continuation parity test, explicitly CPU only."""
++import argparse
++import json
++import random
++from pathlib import Path
++
++import numpy as np
++import torch
++from accelerate import Accelerator
++from accelerate.utils import set_seed
++from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
++
++from ctrlworld_ee20.checkpoint import current_rng_state, save_checkpoint, restore_checkpoint
++from ctrlworld_ee20.resume_state import ReplayableWeightedSampler, state_digest
++
++
++class Tokenizer:
++    def save_pretrained(self, directory):
++        Path(directory).mkdir(); (Path(directory)/'tokenizer.json').write_text('{}\n')
++
++
++class TinyModel(torch.nn.Module):
++    def __init__(self):
++        super().__init__()
++        self.layers=torch.nn.Sequential(torch.nn.Linear(3,8),torch.nn.Dropout(.3),torch.nn.Linear(8,1))
++        self.stage='POSTTRAIN';self.tokenizer=Tokenizer()
++
++    def forward(self,x):return self.layers(x)
++
++
++class Data(Dataset):
++    def __len__(self):return 19
++    def __getitem__(self,i):return {'index':i,'x':torch.tensor([i*.01,i*.02,1.])}
++
++
++def main(root):
++    from ctrlworld_ee20.reproducibility import configure_reproducibility, execution_identity
++    configure_reproducibility({'deterministic_resume': True})
++    assert execution_identity()['deterministic_algorithms'] is True
++    a=Accelerator(cpu=True);rank=a.process_index;world=a.num_processes
++    assert world==2 and a.device.type=='cpu' and not torch.cuda.is_available()
++    root=Path(root)
++    if a.is_main_process:root.mkdir(parents=True,exist_ok=False)
++    a.wait_for_everyone()
++    topology={'world_size':world,'batch_per_gpu':2,'gradient_accumulation':1}
++    effective=world*2;weights=torch.arange(1,20,dtype=torch.double)
++    expected=list(WeightedRandomSampler(weights,40*effective,True,generator=torch.Generator().manual_seed(0)))
++    probe=ReplayableWeightedSampler(weights,40*effective,0,topology)
++    assert expected==list(probe)
++    config={'effective_batch':effective,'source_commit':'cpu_fixture','mixed_precision':'no',
++            **{k:None for k in ('view_packing','tshape_layout','latent_chw','vae_posterior',
++            'vae_encode_precision','physical_fps','future_steps','condition_frames','action_format','latent_cache')}}
++
++    def setup(restored=None):
++        set_seed(0,device_specific=True)
++        m=TinyModel();o=torch.optim.AdamW(m.parameters(),lr=.001)
++        s=torch.optim.lr_scheduler.LambdaLR(o,lambda step:1/(step+1))
++        sampler=ReplayableWeightedSampler(weights,40*effective,0,topology,restored)
++        dl=DataLoader(Data(),batch_size=2,sampler=sampler,num_workers=0,generator=torch.Generator().manual_seed(0))
++        m,o,dl=a.prepare(m,o,dl)
++        return m,o,s,sampler,dl
++
++    def update(m,o,s,b):
++        perturb=torch.rand(())+float(np.random.rand())+random.random()
++        loss=(m(b['x'])-perturb).square().mean()
++        a.backward(loss);o.step();o.zero_grad(set_to_none=True);s.step()
++        return float(loss)
++
++    def digest(m,o,s,b,loss):
++        return {'model':state_digest(a.unwrap_model(m).state_dict()),
++                'optimizer':state_digest(o.state_dict()),'scheduler':state_digest(s.state_dict()),
++                'rng':state_digest(current_rng_state()),'indices':b['index'].tolist(),'loss':loss}
++
++    m,o,s,sampler,loader=setup();it=iter(loader)
++    first=next(it);update(m,o,s,first)
++    import torch.distributed as dist
++    rank_rng=[None]*world;dist.all_gather_object(rank_rng,current_rng_state())
++    if a.is_main_process:
++        save_checkpoint(a.unwrap_model(m),o,s,root/'step1',1,{},config,rank_rng,
++                        data_state=sampler.state_dict(effective))
++    a.wait_for_everyone()
++    second=next(it);loss=update(m,o,s,second);reference=digest(m,o,s,second,loss)
++    del it,loader,m,o,s
++    saved=torch.load(root/'step1/sampler_state.pt',weights_only=True)
++    m,o,s,sampler,loader=setup(saved)
++    step=restore_checkpoint(a.unwrap_model(m),o,s,root/'step1',expected_config=config)
++    assert step==1 and sampler.offset==effective
++    it=iter(loader);second=next(it);loss=update(m,o,s,second);replay=digest(m,o,s,second,loss)
++    assert reference==replay,(reference,replay)
++    results=[None]*world;dist.all_gather_object(results,{'rank':rank,'reference':reference,'replay':replay})
++    if a.is_main_process:
++        (root/'PASS.json').write_text(json.dumps({'status':'PASS_CPU_DDP_EXACT_RESUME',
++            'ranks':results,'WeightedRandomSampler_plan_bitwise_equal':True,
++            'model_optimizer_scheduler_rng_next_batch_loss_exact_equal':True},indent=2)+'\n')
++        print('PASS_CPU_DDP_EXACT_RESUME',flush=True)
++    a.end_training()
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--output',required=True)
++    main(p.parse_args().output)
+diff --git a/ctrlworld_ee20/test_prompt_cache_api.py b/ctrlworld_ee20/test_prompt_cache_api.py
+new file mode 100644
+index 0000000..8cccce2
+--- /dev/null
++++ b/ctrlworld_ee20/test_prompt_cache_api.py
+@@ -0,0 +1,52 @@
++"""Regress the exact single-string call that failed real GPU checkpoint reload."""
++import argparse
++import json
++import tempfile
++from pathlib import Path
++
++import torch
++from transformers import CLIPTokenizer
++from ctrlworld_ee20.prompt_cache import PinnedPromptTokenizer
++
++
++def same(actual,expected):
++    assert set(actual)==set(expected)
++    for key in actual:
++        if isinstance(expected[key],torch.Tensor):
++            assert actual[key].dtype==expected[key].dtype
++            assert torch.equal(actual[key],expected[key]),key
++        else:assert actual[key]==expected[key],key
++
++
++def main(config_path,output):
++    c=json.loads(Path(config_path).read_text())
++    native=CLIPTokenizer.from_pretrained(c['clip_config_tokenizer_path'],local_files_only=True)
++    wrapped=PinnedPromptTokenizer(native,c['text_tokenization_cache_path'],c['text_tokenization_cache_sha256'])
++    texts=list(wrapped.registry['prompts'])
++    kwargs={'padding':'max_length','truncation':True,'return_tensors':'pt'}
++    for text in texts:
++        same(wrapped(text),native(text))
++        same(wrapped(text=text),native(text=text))
++        same(wrapped(text,**kwargs),native(text,**kwargs))
++        same(wrapped([text],**kwargs),native([text],**kwargs))
++    for kwargs2 in [{},{'padding':True},{'padding':True,'truncation':True,'return_tensors':'pt'},
++                    {'padding':'max_length','max_length':77,'truncation':True,'return_tensors':'pt'}]:
++        same(wrapped(texts[:3],**kwargs2),native(texts[:3],**kwargs2))
++    with tempfile.TemporaryDirectory(prefix='ctrlworld_tokenizer_reload_') as directory:
++        wrapped.save_pretrained(directory)
++        restored=CLIPTokenizer.from_pretrained(directory,local_files_only=True)
++        # This is the exact expression in qualify.py that failed on13:25.
++        for text in texts:assert restored(text)['input_ids']==wrapped(text)['input_ids']
++    assert wrapped.calls==len(texts) and wrapped.native_calls>0
++    result={'status':'PASS_CPU_NATIVE_TOKENIZER_API','prompts':len(texts),
++        'single_string_defaults':True,'text_keyword':True,'padded_string_tensor':True,
++        'native_batched_training_ids_unchanged':True,'native_return_types_preserved':True,
++        'save_pretrained_restore_exact_failing_expression':True,
++        'cache_calls':wrapped.calls,'native_delegation_calls':wrapped.native_calls,
++        'GPU_qualification':False,'training_started':False}
++    Path(output).write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True)
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--output',required=True)
++    a=p.parse_args();main(a.config,a.output)
+diff --git a/ctrlworld_ee20/train.py b/ctrlworld_ee20/train.py
+new file mode 100644
+index 0000000..1abf976
+--- /dev/null
++++ b/ctrlworld_ee20/train.py
+@@ -0,0 +1,246 @@
++"""Finite joint post-training; historical A/B configurations remain explicitly selectable."""
++import argparse
++import json
++import math
++import random
++import time
++import hashlib
++import copy
++from collections import Counter
++from pathlib import Path
++
++import numpy as np
++import torch
++from accelerate import Accelerator
++from accelerate.utils import DistributedDataParallelKwargs
++from torch.utils.data import DataLoader, WeightedRandomSampler
++
++from .checkpoint import strict_official_load, save_checkpoint, restore_checkpoint
++from .data import V4EE20Dataset
++from .policy import EE20CtrlWorld
++from .sdk_data import SDKEE20Dataset, collate_samples
++from .resume_state import ReplayableWeightedSampler, state_digest
++
++
++def lr_factor(step, warmup, total, final_ratio):
++    if step < warmup: return (step+1)/warmup
++    progress=min(1.,(step-warmup)/max(1,total-warmup))
++    return final_ratio+(1-final_ratio)*.5*(1+math.cos(math.pi*progress))
++
++
++def sampling_weights(windows, ratios):
++    counts=Counter((w['data_family'],w['task']) for w in windows)
++    tasks=Counter(f for f,t in counts)
++    absent=set(ratios)-set(tasks)
++    if absent:raise ValueError(f'families absent: {absent}')
++    return torch.tensor([ratios[w['data_family']]/tasks[w['data_family']]/
++                         counts[(w['data_family'],w['task'])] for w in windows],dtype=torch.double)
++
++
++def main():
++    p=argparse.ArgumentParser();p.add_argument('--config',required=True)
++    p.add_argument('--stage',choices=['A','B','POSTTRAIN']);p.add_argument('--output',required=True)
++    p.add_argument('--initial-adapted-checkpoint');p.add_argument('--resume')
++    p.add_argument('--qualification',action='store_true');p.add_argument('--updates',type=int)
++    p.add_argument('--skip-qualification-save',action='store_true')
++    args=p.parse_args();config=json.loads(Path(args.config).read_text())
++    from .reproducibility import configure_reproducibility
++    configure_reproducibility(config)
++    if args.qualification:
++        if config.get('formal_training_authorized') is not False or not args.updates or not 1<=args.updates<=2:
++            raise ValueError('qualification must disable formal training and bound updates to1/2')
++    elif config.get('formal_training_authorized') is not True or args.updates is not None:
++        raise RuntimeError('Formal training requires explicit authorization and the frozen update budget')
++    if not args.qualification:
++        if config.get('qualification_episode_indices') is not None:
++            raise ValueError('qualification subset forbidden in formal training')
++        gate=json.loads(Path(config['qualification_gate_path']).read_text())
++        if gate['status']!='PASS' or gate['world_size']!=config['world_size_candidate'] or gate['source_commit']!=config['source_commit']:
++            raise ValueError('current source and full world-size qualification must pass before formal training')
++        assert gate['exact_resume_replay_pass'] is True
++        if config.get('dataset_format')=='lerobot_v3_sdk_ee20_clean':
++            from .data import sha256
++            assert gate['batch_per_gpu']==config['batch_per_gpu']
++            assert gate['gradient_accumulation']==config['gradient_accumulation']
++            assert gate['adapter_index_sha256']==sha256(config['adapter_index_path'])
++            assert gate['normalization_sha256']==sha256(config['normalization_path'])
++            cache=json.loads(Path(config['cache_qualification_path']).read_text())
++            assert cache['status']=='PASS' and cache['episodes']==2400
++    args.stage=args.stage or config.get('training_stage')
++    if args.stage not in config['stages']:raise ValueError('select a stage declared in the configuration')
++    accelerator=Accelerator(mixed_precision='bf16',gradient_accumulation_steps=config['gradient_accumulation'],
++                            kwargs_handlers=[DistributedDataParallelKwargs(find_unused_parameters=True, gradient_as_bucket_view=config.get('ddp_gradient_as_bucket_view', False))])
++    microbatch=config.get('batch_per_gpu',1)
++    assert accelerator.num_processes*microbatch*config['gradient_accumulation']==config['effective_batch']
++    from accelerate.utils import set_seed
++    # Identical input adapter initialization is enforced inside strict_official_load.
++    # Stochastic diffusion/CFG streams must differ across data-parallel ranks.
++    set_seed(config['seed'],device_specific=True)
++    root=Path(args.output)
++    if accelerator.is_main_process:root.mkdir(parents=True,exist_ok=bool(args.resume))
++    accelerator.wait_for_everyone()
++    norm=json.loads(Path(config['normalization_path']).read_text())
++    cls=SDKEE20Dataset if config.get('dataset_format')=='lerobot_v3_sdk_ee20_clean' else V4EE20Dataset
++    ds=cls(config['dataset_root'],'train',norm,config['future_steps'],config=config,use_cache=True)
++    stage=config['stages'][args.stage];target_steps=args.updates if args.qualification else stage['steps']
++    model=EE20CtrlWorld(config)
++    if args.stage in ('A','POSTTRAIN'):
++        strict_official_load(model,config['official_checkpoint'],root/f'load_rank{accelerator.process_index}.json')
++    else:
++        if not args.initial_adapted_checkpoint:raise ValueError('B must initialize from the completed A checkpoint')
++        # Materialize every buffer before applying the exact adapted state.
++        strict_official_load(model,config['official_checkpoint'],root/f'base_load_rank{accelerator.process_index}.json')
++        cp=Path(args.initial_adapted_checkpoint)
++        manifest=json.loads((cp/'manifest.json').read_text())
++        from .data import sha256
++        assert manifest['stage']=='A' and manifest['step']==config['stages']['A']['steps']
++        assert json.loads((cp/'normalization.json').read_text())==norm
++        for f,item in manifest['files'].items():
++            assert sha256(cp/f)==item['sha256']
++        model.load_state_dict(torch.load(cp/'model.pt',map_location='cpu',weights_only=True,mmap=True),strict=True)
++    model.set_stage(args.stage)
++    optimizer=torch.optim.AdamW([x for x in model.parameters() if x.requires_grad],lr=stage['peak_lr'],
++                               betas=tuple(config['betas']),eps=config['eps'],weight_decay=config['weight_decay'])
++    scheduler=torch.optim.lr_scheduler.LambdaLR(optimizer,lambda s:lr_factor(s,stage['warmup'],stage['steps'],stage['final_lr']/stage['peak_lr']))
++    weights=ds.weights() if isinstance(ds,SDKEE20Dataset) else sampling_weights(ds.windows,stage['family_weights'])
++    if config['gradient_accumulation']!=1:
++        raise ValueError('this qualified exact replay contract requires accumulation1')
++    sampler_state=None
++    if args.resume:
++        cp=Path(args.resume);manifest=json.loads((cp/'manifest.json').read_text())
++        from .data import sha256
++        assert manifest['complete'] and manifest['sampler_replay_supported']
++        assert sha256(cp/'sampler_state.pt')==manifest['files']['sampler_state.pt']['sha256']
++        sampler_state=torch.load(cp/'sampler_state.pt',map_location='cpu',weights_only=True)
++    sampler=ReplayableWeightedSampler(weights,stage['steps']*config['effective_batch'],config['seed'],
++        {'world_size':accelerator.num_processes,'batch_per_gpu':microbatch,
++         'gradient_accumulation':config['gradient_accumulation']},restored=sampler_state)
++    # DataLoader iterator base-seed draws must not advance the model's CPU RNG.
++    loader=DataLoader(ds,batch_size=microbatch,sampler=sampler,collate_fn=collate_samples,num_workers=0,
++                      generator=torch.Generator().manual_seed(config['seed']))
++    model,optimizer,loader=accelerator.prepare(model,optimizer,loader)
++    bare=accelerator.unwrap_model(model)
++    completed=restore_checkpoint(bare,optimizer,scheduler,args.resume,
++        expected_config=config,scaler=accelerator.scaler) if args.resume else 0
++    assert sampler.offset==completed*config['effective_batch']
++    if args.resume:
++        from .checkpoint import current_rng_state
++        from .sdk_data import write_json
++        write_json(root/f'restore_rank{accelerator.process_index}.json',{
++            'status':'PASS_STRICT_RESTORE','step':completed,'source_checkpoint':args.resume,
++            'sampler_plan_sha256':sampler.plan_sha256,'consumed_global_samples':sampler.offset,
++            'restored_rng_sha256':state_digest(current_rng_state()),
++            'next_sample_indices':sampler.batch_indices(completed,config['effective_batch'],accelerator.process_index,microbatch)})
++    bare.train()
++    loop_start=time.monotonic();last_time=loop_start;initial_step=completed
++    local_loss=torch.zeros((),device=accelerator.device);microsteps=0
++    if args.qualification and args.resume:
++        assert completed==1 and all(float(v['step'])==1 for v in optimizer.state.values() if 'step' in v)
++    def trace_boundary(label, sample_signature=None, indices=None, loss=None):
++        if not args.qualification:
++            return
++        from .checkpoint import current_rng_state
++        from .sdk_data import write_json
++        from .reproducibility import execution_identity
++        write_json(root/f'boundary_{label}_rank{accelerator.process_index}.json', {
++            'rank':accelerator.process_index,'completed':completed,
++            'model_state_sha256':state_digest(bare.state_dict()),
++            'optimizer_state_sha256':state_digest(optimizer.state_dict()),
++            'scheduler_state_sha256':state_digest(scheduler.state_dict()),
++            'rng_sha256':state_digest(current_rng_state()),
++            'sample_signature':sample_signature,'indices':indices,'loss':loss,
++            'execution':execution_identity()})
++    trace_boundary('initial')
++    for sample in loader:
++        if 'latent' not in sample or 'rgb' in sample:
++            raise ValueError('formal training must read finalized offline latents; no online VAE fallback')
++        assert sample['latent'].shape[0]==microbatch and len(sample['text'])==microbatch
++        indices=sampler.batch_indices(completed,config['effective_batch'],accelerator.process_index,microbatch)
++        # Mechanically prove Accelerate sharding uses the expected global-plan rows.
++        for item,index in zip(sample['audit'],indices):
++            record,start=ds.window(index)
++            assert item['episode_key']==record['episode_key']
++            assert item['command_rows']==list(range(start,start+config['future_steps']))
++        sample_signature=state_digest({'indices':indices,'condition':sample['condition'],
++                                      'latent':sample['latent'],'text':sample['text']}) if args.qualification else None
++        with accelerator.accumulate(model):
++            with accelerator.autocast():batch=bare.prepare(sample);loss,_=model(batch)
++            if not torch.isfinite(loss):raise FloatingPointError('nonfinite loss')
++            local_loss+=loss.detach().float();microsteps+=1
++            accelerator.backward(loss)
++            if accelerator.sync_gradients:
++                if args.qualification:
++                    grad=bare.action_encoder.action_encode[0].weight.grad
++                    assert grad is not None and torch.isfinite(grad).all() and grad.norm()>0
++                    assert all(torch.isfinite(p.grad).all() for p in bare.parameters() if p.requires_grad and p.grad is not None)
++                accelerator.clip_grad_norm_(model.parameters(),config['gradient_clip'])
++            optimizer.step();optimizer.zero_grad(set_to_none=True)
++            if accelerator.sync_gradients:
++                scheduler.step();completed+=1
++                mean_loss=accelerator.reduce(local_loss/microsteps,reduction='mean').item()
++                memory=torch.tensor([torch.cuda.max_memory_allocated()/2**30,
++                                     torch.cuda.max_memory_reserved()/2**30],device=accelerator.device)
++                import torch.distributed as dist
++                dist.all_reduce(memory,op=dist.ReduceOp.MAX)
++                now=time.monotonic();elapsed=now-loop_start;rate=(completed-initial_step)/elapsed
++                if accelerator.is_main_process:
++                    record={'stage':args.stage,'step':completed,'loss':mean_loss,'loss_reduction':'global rank/microbatch mean',
++                            'lr':scheduler.get_last_lr()[0],'step_seconds':now-last_time,
++                            'updates_per_second':rate,'samples_per_second':config['effective_batch']*rate,
++                            'eta_seconds':(target_steps-completed)/rate,'world_size':accelerator.num_processes,
++                            'effective_batch':config['effective_batch'],'training_started':not args.qualification,
++                            'batch_per_gpu':microbatch,'gradient_accumulation':config['gradient_accumulation'],
++                            'qualification_only':args.qualification,'max_allocated_gib':torch.cuda.max_memory_allocated()/2**30,
++                            'sampler_consumed_global_samples':completed*config['effective_batch'],
++                            'resumed_from_step':initial_step,
++                            'all_rank_max_allocated_gib':memory[0].item(),'all_rank_max_reserved_gib':memory[1].item()}
++                    print(json.dumps(record),flush=True)
++                    temp=root/'progress.partial';temp.write_text(json.dumps(record,indent=2)+'\n');temp.replace(root/'progress.json')
++                local_loss.zero_();microsteps=0;last_time=now
++        trace_boundary(f'after_{completed}', sample_signature, indices, mean_loss)
++        saves=([1] if not args.resume and not args.skip_qualification_save else []) if args.qualification else stage['save_steps']
++        if accelerator.sync_gradients and completed in saves:
++            accelerator.wait_for_everyone()
++            from .checkpoint import current_rng_state
++            import torch.distributed as dist
++            rank_rng=[None]*accelerator.num_processes
++            dist.all_gather_object(rank_rng,current_rng_state())
++            if accelerator.is_main_process:
++                checkpoint=save_checkpoint(bare,optimizer,scheduler,root/f'{args.stage}_{completed:06d}',
++                    completed,norm,config,rank_rng=rank_rng,
++                    data_state=sampler.state_dict(completed*config['effective_batch']),scaler=accelerator.scaler)
++                from .sdk_data import write_json
++                from .data import sha256
++                write_json(root/'latest_checkpoint.json',{'step':completed,'path':str(checkpoint),
++                    'manifest_sha256':sha256(checkpoint/'manifest.json'),'complete':True,
++                    'exact_resume_state_complete':True,'optimizer_resume_supported':True})
++            accelerator.wait_for_everyone()
++        if completed>=target_steps:break
++    assert completed==target_steps
++    if args.qualification:
++        import torch.distributed as dist
++        checks={'rank':accelerator.process_index,'step':completed,
++                'projection_sha256':hashlib.sha256(bare.action_encoder.action_encode[0].weight.detach().cpu().numpy().tobytes()).hexdigest(),
++                'unet_conv_sha256':hashlib.sha256(bare.unet.conv_in.weight.detach().cpu().numpy().tobytes()).hexdigest(),
++                'loss':mean_loss,
++                'optimizer_step':sorted(set(float(v['step']) for v in optimizer.state.values() if 'step' in v)),
++                'max_allocated_gib':torch.cuda.max_memory_allocated()/2**30}
++        from .checkpoint import current_rng_state
++        checks.update(model_state_sha256=state_digest(bare.state_dict()),
++            optimizer_state_sha256=state_digest(optimizer.state_dict()),
++            scheduler_state_sha256=state_digest(scheduler.state_dict()),
++            rng_sha256=state_digest(current_rng_state()),sample_signature=sample_signature,
++            final_sample_indices=indices,sampler_plan_sha256=sampler.plan_sha256,
++            next_sample_indices=sampler.batch_indices(completed,config['effective_batch'],accelerator.process_index,microbatch))
++        identities=[None]*accelerator.num_processes;dist.all_gather_object(identities,checks)
++        assert len({v['projection_sha256'] for v in identities})==1 and len({v['unet_conv_sha256'] for v in identities})==1
++        assert all(v['optimizer_step']==[float(completed)] for v in identities)
++        if accelerator.is_main_process:
++            (root/'distributed_qualification_PASS.json').write_text(json.dumps({'status':'PASS','world_size':accelerator.num_processes,
++                'batch_per_gpu':microbatch,'gradient_accumulation':config['gradient_accumulation'],
++                'source_commit':config['source_commit'],
++                'resumed':bool(args.resume),'ranks':identities,'formal_training_started':False},indent=2)+'\n')
++    accelerator.end_training()
++
++
++if __name__=='__main__':main()
+diff --git a/ctrlworld_ee20/views.py b/ctrlworld_ee20/views.py
+new file mode 100644
+index 0000000..e9c45dd
+--- /dev/null
++++ b/ctrlworld_ee20/views.py
+@@ -0,0 +1,46 @@
++"""The exact Cosmos production RGB T-shape transform, before the SVD codec."""
++from pathlib import Path
++
++import torch
++import torch.nn.functional as F
++from decord import VideoReader, cpu
++
++CAMERAS = ('cam_head', 'cam_left_wrist', 'cam_right_wrist')
++RGB_HW = (384, 320)
++LATENT_CHW = (4, 48, 40)
++LAYOUT = {'layout': 'T_shape', 'head': [0, 0, 256, 320],
++          'left_wrist': [256, 0, 128, 160], 'right_wrist': [256, 160, 128, 160],
++          'output_H_W': [384, 320], 'head_replicated': False, 'black_padding': False}
++
++
++def resize_uint8(x, size):
++    return F.interpolate(x.float(), size=size, mode='bilinear', align_corners=False,
++                         antialias=True).round().clamp(0, 255).to(torch.uint8)
++
++
++def pack_tshape(streams):
++    """[camera,T,RGB,256,320] -> [T,RGB,384,320], uint8 exactly."""
++    if streams.dtype != torch.uint8 or streams.ndim != 5 or streams.shape[0] != 3 or streams.shape[2:] != (3, 256, 320):
++        raise ValueError('invalid T-shape camera streams')
++    wrists = [resize_uint8(streams[k], (128, 160)) for k in (1, 2)]
++    return torch.cat((streams[0], torch.cat(wrists, dim=-1)), dim=-2).contiguous()
++
++
++def read_tshape(window, rows, dataset_root, episode_frames):
++    root = Path(dataset_root).resolve()
++    streams, identities = [], {}
++    for camera in CAMERAS:
++        p = Path(window['video_paths'][camera])
++        if not p.is_file() or not p.resolve().is_relative_to(root):
++            raise ValueError('video is not an owned physical dependency')
++        vr = VideoReader(str(p), ctx=cpu(0), num_threads=1)
++        if len(vr) != episode_frames or abs(vr.get_avg_fps()-25) > .01:
++            raise ValueError('video frame count/fps mismatch')
++        if min(rows) < 0 or max(rows) >= len(vr):
++            raise ValueError('video boundary; no future padding')
++        raw = torch.from_numpy(vr.get_batch(rows).asnumpy()).permute(0, 3, 1, 2)
++        # Cosmos first resizes every camera to 256x320, then halves wrists.
++        streams.append(resize_uint8(raw, (256, 320)))
++        identities[camera] = {'path': str(p), 'frames': len(vr), 'fps': vr.get_avg_fps()}
++    canvas = pack_tshape(torch.stack(streams))
++    return canvas.float()/127.5-1, identities

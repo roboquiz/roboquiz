@@ -1,0 +1,100 @@
+output_dir: ${OUTPUT_DIR:-./outputs}
+batch_size: 4
+num_workers: 2
+lr_scheduler_type: cosine
+learning_rate: 0.0001
+num_epochs: 5
+max_steps: 70000
+log_every: 10
+save_every: 5000
+eval_every: 0
+eval_num_inference_steps: 10
+gradient_accumulation_steps: 6
+mixed_precision: bf16
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.01
+resume: null
+wandb:
+  enabled: true
+  workspace: null
+  project: fastwam-mix24
+  name: fastwam-mix24-16gpu-gb384
+  group: null
+  mode: offline
+data:
+  train:
+    _target_: mix24_adapter.FastWAMMix24
+    data: ${ROBOEXAM_DATA_ROOT:-./data}
+    stats: ${ROBOEXAM_DATA_ROOT:-./data}
+  val: null
+model:
+  _target_: fastwam.runtime.create_fastwam
+  model_id: Wan-AI/Wan2.2-TI2V-5B
+  tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+  tokenizer_max_len: 128
+  load_text_encoder: true
+  proprio_dim: 20
+  redirect_common_files: true
+  mot_checkpoint_mixed_attn: false
+  compile_training_denoise: false
+  action_dit_pretrained_path: ./upstream_sources
+  skip_dit_load_from_pretrain: false
+  video_dit_config:
+    has_image_input: false
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_clip_embedding: false
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: false
+    video_attention_mask_mode: first_frame_causal
+    action_conditioned: false
+    action_dim: 20
+    action_group_causal_mask_mode: group_diagonal
+  action_dit_config:
+    action_dim: 20
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: false
+  video_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 1.0
+    infer_shift: 1.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_action: 1.0
+mix24_recipe:
+  episode_count: 2400
+  action_dim: 20
+  action_horizon: 32
+  video_frames: 9
+  video_stride: 4
+  sampling: scene_instruction_episode_window
+  normalization: q01_q99_affine_no_clip
+  lr_schedule: cosine_40k_then_floor
+  lr_warmup_steps: 2000
+  lr_floor_factor: 0.01
+  optimizer: AdamW_fused

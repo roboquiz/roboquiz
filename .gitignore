@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+.env
+._*
+.DS_Store
+
+# Model weights, datasets, videos, and large artifacts
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+*.onnx
+*.parquet
+*.hdf5
+*.h5
+*.mcap
+*.mp4
+*.avi
+*.mkv
+
+# Third-party upstream clones created by baselines/setup_baseline.sh
+baselines/third_party_clones/
+
+# Runtime outputs
+outputs/
+logs/
+runs/

@@ -1,0 +1,24 @@
+{
+  "schema": "agentbench.robodojo-eval-sim.v1",
+  "purpose": "Simulator settings for RoboDojo's own eval scenes. RoboDojo's default env_cfg/sim/sim_config.yml runs physics on the CPU with render_interval 10; the scene owners' curated episodes (including the frozen stack_bowls layouts) set the device per task and render_interval 5. Applying the same per-task values keeps all 17 tasks on one physics setup. Scenes, layouts, task configs and success checks are unchanged.",
+  "source": "sim block of every runtime_resolved_config.json under curated_simulation_data/<task>, 2026-10-18; all episodes of a task agree (cuda:N recorded on other cards is normalized to cuda:0, the card the simulator process sees). Fluid tasks use the CPU because RoboDojo disables fluid objects on CUDA.",
+  "tasks": {
+    "arrange_largest_number": {"device": "cuda:0", "render_interval": 5},
+    "build_tower": {"device": "cuda:0", "render_interval": 5},
+    "classify_objects_by_language": {"device": "cuda:0", "render_interval": 5},
+    "cover_blocks": {"device": "cuda:0", "render_interval": 5},
+    "fold_clothes": {"device": "cuda:0", "render_interval": 5},
+    "hang_mugs": {"device": "cuda:0", "render_interval": 5},
+    "imitate_sorting_sequence": {"device": "cuda:0", "render_interval": 5},
+    "insert_key": {"device": "cuda:0", "render_interval": 5},
+    "pack_objects_into_box": {"device": "cuda:0", "render_interval": 5},
+    "pick_from_conveyor_by_image": {"device": "cpu", "render_interval": 5},
+    "play_stacking_toy": {"device": "cuda:0", "render_interval": 5},
+    "pour_by_language": {"device": "cpu", "render_interval": 5},
+    "press_by_number": {"device": "cuda:0", "render_interval": 5},
+    "push_T": {"device": "cuda:0", "render_interval": 5},
+    "solve_equation": {"device": "cuda:0", "render_interval": 5},
+    "stack_bowls": {"device": "cuda:0", "render_interval": 5},
+    "store_tools_in_toolbox": {"device": "cuda:0", "render_interval": 5}
+  }
+}

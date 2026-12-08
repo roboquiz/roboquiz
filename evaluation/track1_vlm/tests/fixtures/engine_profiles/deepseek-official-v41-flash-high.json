@@ -1,0 +1,22 @@
+{
+ "name": "deepseek-official-v41-flash-high",
+ "provider": "openai-compatible",
+ "base_url": "https://api.deepseek.com",
+ "model": "deepseek-flash",
+ "key_env": "DEEPSEEK_V41_OFFICIAL_API_KEY",
+ "reasoning_effort": "high",
+ "max_output_tokens": 65536,
+ "output_token_field": "max_tokens",
+ "extra_body": {
+  "thinking": {
+   "type": "enabled"
+  }
+ },
+ "transport": "json",
+ "image_quality": 90,
+ "replay_reasoning": true,
+ "timeout_seconds": 900,
+ "retries": 3,
+ "temperature": null,
+ "script": null
+}

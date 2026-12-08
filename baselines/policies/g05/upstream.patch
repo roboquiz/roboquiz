@@ -1,0 +1,1277 @@
+diff --git a/policy/G05/G05/configs/data/benchmark2027_ee20.yaml b/policy/G05/G05/configs/data/benchmark2027_ee20.yaml
+new file mode 100644
+index 00000000..6aa454ea
+--- /dev/null
++++ b/policy/G05/G05/configs/data/benchmark2027_ee20.yaml
+@@ -0,0 +1,9 @@
++{
++  "_target_": "benchmark2027_data.EE20Dataset",
++  "root": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++  "action_size": 32,
++  "past_action_size": 0,
++  "obs_size": 1,
++  "val_set_proportion": 0.0,
++  "is_training_set": true
++}
+\ No newline at end of file
+diff --git a/policy/G05/G05/configs/task/benchmark2027_ee20_curated25_v4.yaml b/policy/G05/G05/configs/task/benchmark2027_ee20_curated25_v4.yaml
+new file mode 100644
+index 00000000..73f21ef6
+--- /dev/null
++++ b/policy/G05/G05/configs/task/benchmark2027_ee20_curated25_v4.yaml
+@@ -0,0 +1,387 @@
++# @package _global_
++{
++  "defaults": [
++    {
++      "override /model": "g05"
++    },
++    {
++      "override /tokenizer": "actioncodec"
++    },
++    {
++      "override /data": "benchmark2027_ee20"
++    },
++    "_self_"
++  ],
++  "benchmark2027_ee20": true,
++  "datastatics_path": null,
++  "exp_name": "g05_benchmark2027_ee20",
++  "eval_steps": 500,
++  "checkpointing_steps": 5000,
++  "model": {
++    "pretrained_ckpt": "${oc.env:G05_PRETRAINED_CKPT}",
++    "use_pretrained_norm_stats": false,
++    "use_torch_compile": false,
++    "use_8bit_optimizer": false,
++    "backbone_lr_multiplier": 1.0,
++    "batch_size": 2,
++    "grad_accumulation_steps": 8,
++    "max_epochs": null,
++    "max_steps": null,
++    "learning_rate": 0.0001,
++    "warmup_steps": 250,
++    "constant_end_ratio": 0.95,
++    "lr_min_ratio": 0.9,
++    "weight_decay": 1e-10,
++    "betas": [
++      0.9,
++      0.95
++    ],
++    "num_workers": 4,
++    "find_unused_parameters": true,
++    "use_ema": false,
++    "model_arch": {
++      "hf_processor_path": "${oc.env:G05_HF_PROCESSOR_PATH}",
++      "position_ids_type": "pi0fast",
++      "checkpoint_joint": false,
++      "checkpoint_vision": true,
++      "checkpoint_action_decoder": true,
++      "action_dim": 27,
++      "proprio_dim": 27,
++      "discrete_action": true,
++      "continuous_action": true,
++      "fm": {
++        "joint_training": true,
++        "fm_weight": 1.0,
++        "num_flow_samples": 8,
++        "padding_action_weight": 0.0,
++        "zero_pad_action_target": true,
++        "strict_valid_action": true
++      },
++      "ar": {
++        "block_wise_autoregressive": false,
++        "ce_weight": 1.0,
++        "strict_valid_action": true
++      }
++    },
++    "processor": {
++      "_target_": "benchmark2027_data.EE20Processor",
++      "stats_path": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++      "shape_meta": {
++        "action": [
++          {
++            "key": "left_ee_pose",
++            "raw_shape": 9,
++            "shape": 9,
++            "time_offset": 0
++          },
++          {
++            "key": "left_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          },
++          {
++            "key": "right_ee_pose",
++            "raw_shape": 9,
++            "shape": 9,
++            "time_offset": 0
++          },
++          {
++            "key": "right_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          }
++        ],
++        "state": [
++          {
++            "key": "left_ee_pose",
++            "raw_shape": 9,
++            "shape": 9,
++            "time_offset": 0
++          },
++          {
++            "key": "left_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          },
++          {
++            "key": "right_ee_pose",
++            "raw_shape": 9,
++            "shape": 9,
++            "time_offset": 0
++          },
++          {
++            "key": "right_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          }
++        ],
++        "images": [
++          {
++            "key": "cam_head",
++            "camera_type": "exterior",
++            "raw_shape": [
++              3,
++              480,
++              640
++            ],
++            "shape": [
++              3,
++              256,
++              256
++            ],
++            "time_offset": 0
++          },
++          {
++            "key": "cam_left_wrist",
++            "camera_type": "wrist_left",
++            "raw_shape": [
++              3,
++              480,
++              640
++            ],
++            "shape": [
++              3,
++              256,
++              256
++            ],
++            "time_offset": 0
++          },
++          {
++            "key": "cam_right_wrist",
++            "camera_type": "wrist_right",
++            "raw_shape": [
++              3,
++              480,
++              640
++            ],
++            "shape": [
++              3,
++              256,
++              256
++            ],
++            "time_offset": 0
++          }
++        ]
++      },
++      "num_obs_steps": 1,
++      "num_output_cameras": 3,
++      "num_input_cameras": 3,
++      "action_state_transforms": null,
++      "use_stepwise_action_norm": false,
++      "norm_default_mode": "q01/q99",
++      "norm_exception_mode": null,
++      "action_filter": {
++        "_target_": "g05.data_processor.transforms.action_filter.DummyActionFilter"
++      },
++      "action_state_merger": {
++        "_target_": "g05.data_processor.transforms.action_state_merger.GroupedPaddingMerger",
++        "merge": true,
++        "max_action_shape_meta": {
++          "left_arm": 8,
++          "right_arm": 8,
++          "left_gripper": 1,
++          "right_gripper": 1,
++          "left_ee_pose": 9,
++          "right_ee_pose": 9,
++          "lower_body": 7
++        },
++        "max_state_shape_meta": {
++          "left_arm": 8,
++          "right_arm": 8,
++          "left_gripper": 1,
++          "right_gripper": 1,
++          "left_ee_pose": 9,
++          "right_ee_pose": 9,
++          "lower_body": 7
++        },
++        "merge_spec": {
++          "left_control": [
++            "left_arm",
++            "left_ee_pose"
++          ],
++          "left_gripper": [
++            "left_gripper"
++          ],
++          "right_control": [
++            "right_arm",
++            "right_ee_pose"
++          ],
++          "right_gripper": [
++            "right_gripper"
++          ]
++        }
++      },
++      "train_transforms": {
++        "cam_head": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ],
++        "cam_left_wrist": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ],
++        "cam_right_wrist": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ]
++      },
++      "val_transforms": {
++        "cam_head": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ],
++        "cam_left_wrist": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ],
++        "cam_right_wrist": [
++          {
++            "_target_": "g05.data_processor.transforms.image.ToTensor"
++          },
++          {
++            "_target_": "torchvision.transforms.Normalize",
++            "mean": [
++              0.5,
++              0.5,
++              0.5
++            ],
++            "std": [
++              0.5,
++              0.5,
++              0.5
++            ]
++          }
++        ]
++      },
++      "drop_high_level_prob": 1.0,
++      "use_zh_instruction": false,
++      "pad_token_id": "${model.model_arch.pad_token_id}",
++      "image_token_index": "${model.model_arch.image_token_index}",
++      "max_text_tokens": "${model.model_arch.max_text_tokens}",
++      "discrete_action": true,
++      "embodiment_type": "robodojo_ee20",
++      "tokenizer_params": {
++        "local_files_only": true
++      },
++      "camera_size_config": {
++        "exterior": [
++          256,
++          256
++        ],
++        "wrist_left": [
++          256,
++          256
++        ],
++        "wrist_right": [
++          256,
++          256
++        ]
++      }
++    }
++  },
++  "tokenizer": {
++    "vq_config": {
++      "ckpt_dir": "${oc.env:G05_ACTION_TOKENIZER_CKPT}",
++      "block_wise_autoregressive": false,
++      "model_arch": {
++        "codebook_size": 4096
++      },
++      "num_residuals": 2,
++      "rule_based_key_patterns": [
++        "gripper"
++      ],
++      "rule_based_binarize_threshold": 0.0,
++      "use_group_markers": true,
++      "group_order_shuffle": false,
++      "absent_key_fill_value": -100.0,
++      "dropout_noop_parts": false,
++      "parts_meta": {
++        "left_control": 9,
++        "left_gripper": 1,
++        "right_control": 9,
++        "right_gripper": 1,
++        "lower_body": 7
++      },
++      "strict_padding_mask": true
++    }
++  },
++  "logger": {
++    "type": null,
++    "mode": "disabled",
++    "project": "g05_robodojo"
++  }
++}
+\ No newline at end of file
+diff --git a/policy/G05/G05/configs/task/benchmark2027_ee20_fm_only_100k_pending_data.yaml b/policy/G05/G05/configs/task/benchmark2027_ee20_fm_only_100k_pending_data.yaml
+new file mode 100644
+index 00000000..c5832b37
+--- /dev/null
++++ b/policy/G05/G05/configs/task/benchmark2027_ee20_fm_only_100k_pending_data.yaml
+@@ -0,0 +1,110 @@
++# @package _global_
++# Local diagnostics are independent of online experiment trackers.
++{
++  "defaults": [
++    "benchmark2027_ee20_curated25_v4",
++    "_self_"
++  ],
++  "exp_name": "g05_ee20_fm_only_100k_pending_dataset",
++  "benchmark2027_training_draft": {
++    "version": 5,
++    "status": "PENDING_USER_DATASET_AND_REQUALIFICATION",
++    "expected_world_size": 16,
++    "global_batch": 256,
++    "batch_candidates": [
++      [
++        16,
++        1
++      ],
++      [
++        8,
++        2
++      ],
++      [
++        4,
++        4
++      ],
++      [
++        2,
++        8
++      ],
++      [
++        1,
++        16
++      ]
++    ],
++    "dataset_assignment_required": true,
++    "dataset_audit_required": true,
++    "formal_training_authorized": false,
++    "formal_training_started": false,
++    "normalization_sha256": null,
++    "optimizer_resume_supported": true,
++    "model_only_inference_checkpoint": false,
++    "checkpoint_format": "native_training",
++    "exact_distributed_resume_qualified": false,
++    "checkpoint_writer_rank": 0,
++    "checkpoint_model_weight_copies": 1,
++    "training_population_policy": "all_episodes_in_assigned_training_dataset",
++    "validation_holdout_enabled": false,
++    "evaluation_scope": "training_population_diagnostic",
++    "normalization_population": "assigned_training_dataset_only",
++    "test_dataset_used_for_training": false,
++    "test_dataset_used_for_normalization": false,
++    "test_based_checkpoint_selection": false,
++    "main_checkpoint_step": 100000,
++    "checkpoint_selection_rule": "predeclared_final_step",
++    "training_diagnostics": {
++      "enabled": true,
++      "output": "local_jsonl",
++      "every_optimizer_updates": 500,
++      "log_every_optimizer_updates": 10,
++      "per_rank_batch": 16,
++      "scope": "training_population_diagnostic",
++      "sampling": "seeded_shuffled_distributed_rotating_training_population",
++      "fixed_observation_panel": false,
++      "fixed_noise_seed": false,
++      "preserve_training_rng": true,
++      "mask_time_and_dimensions": true,
++      "coordinate_accuracy_threshold_normalized": 0.00390625,
++      "loss_scope": "last_microbatch_global_rank_mean",
++      "real_g05_gpu_diagnostic_qualified": false
++    }
++  },
++  "data": {
++    "root": null,
++    "val_set_proportion": 0.0
++  },
++  "checkpointing_steps": 5000,
++  "model": {
++    "batch_size": 16,
++    "grad_accumulation_steps": 1,
++    "max_steps": 100000,
++    "max_epochs": null,
++    "model_arch": {
++      "discrete_action": false,
++      "continuous_action": true,
++      "checkpoint_action_expert": false,
++      "checkpoint_action_decoder": false,
++      "fm": {
++        "joint_training": true,
++        "fm_weight": 1.0
++      },
++      "ar": {
++        "ce_weight": 0.0
++      }
++    },
++    "processor": {
++      "stats_path": null,
++      "discrete_action": false
++    },
++    "warmup_steps": 5000,
++    "warmup_ratio": null
++  },
++  "logger": {
++    "type": "none",
++    "mode": "disabled",
++    "log_steps": 10
++  },
++  "eval_steps": 500,
++  "batch_size_val": 16
++}
+diff --git a/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k.yaml b/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k.yaml
+new file mode 100644
+index 00000000..bcd239a6
+--- /dev/null
++++ b/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k.yaml
+@@ -0,0 +1,24 @@
++# @package _global_
++{
++  "defaults": [
++    "benchmark2027_ee20_fm_only_100k_pending_data",
++    "_self_"
++  ],
++  "exp_name": "g05_ee20_mix24_full_100k_16gpu_20261026_v1",
++  "data": {
++    "root": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}"
++  },
++  "model": {
++    "processor": {
++      "stats_path": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}",
++      "stats_sha256": "de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4"
++    }
++  },
++  "benchmark2027_training_draft": {
++    "version": 6,
++    "status": "USER_AUTHORIZED_MIX24_REQUIRES_RUNTIME_GATES",
++    "dataset_assignment_required": false,
++    "formal_training_authorized": true,
++    "normalization_sha256": "de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4"
++  }
++}
+diff --git a/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k_single8.yaml b/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k_single8.yaml
+new file mode 100644
+index 00000000..9b402014
+--- /dev/null
++++ b/policy/G05/G05/configs/task/benchmark2027_ee20_mix24_fm_only_100k_single8.yaml
+@@ -0,0 +1,31 @@
++# @package _global_
++{
++  "defaults": [
++    "benchmark2027_ee20_mix24_fm_only_100k",
++    "_self_"
++  ],
++  "exp_name": "g05_ee20_mix24_full_100k_single8_gb128_gc_20261026_retry4",
++  "model": {
++    "batch_size": 8,
++    "grad_accumulation_steps": 2,
++    "model_arch": {
++      "checkpoint_action_expert": true
++    }
++  },
++  "benchmark2027_training_draft": {
++    "version": 10,
++    "status": "USER_AUTHORIZED_SINGLE8_GLOBAL128_NATIVE_ACTIVATION_CHECKPOINTING",
++    "expected_world_size": 8,
++    "global_batch": 128,
++    "batch_candidates": [
++      [
++        8,
++        2
++      ]
++    ],
++    "topology": "single_node8",
++    "rdma_applicability": "not_applicable_single_node",
++    "max_grad_accumulation_steps": 2,
++    "inference_backend": "pinned_fla"
++  }
++}
+diff --git a/policy/G05/G05/configs/task/benchmark2027_joint14_mix24_fm_only_100k_single8.yaml b/policy/G05/G05/configs/task/benchmark2027_joint14_mix24_fm_only_100k_single8.yaml
+new file mode 100644
+index 00000000..bf64dc2f
+--- /dev/null
++++ b/policy/G05/G05/configs/task/benchmark2027_joint14_mix24_fm_only_100k_single8.yaml
+@@ -0,0 +1,114 @@
++# @package _global_
++{
++  "defaults": [
++    "benchmark2027_ee20_mix24_fm_only_100k_single8",
++    "_self_"
++  ],
++  "benchmark2027_ee20": false,
++  "benchmark2027_joint14": true,
++  "exp_name": "g05_joint14_absolute_mix24_full_100k_single8_gb128_draft",
++  "data": {
++    "_target_": "benchmark2027_joint14.Joint14Dataset"
++  },
++  "model": {
++    "processor": {
++      "_target_": "benchmark2027_joint14.Joint14Processor",
++      "stats_path": "./runs",
++      "stats_sha256": "aa826fdcc2f68e55f55bef370abbb4889e8975f8f344c098d8ed5db4b5cfbb79",
++      "embodiment_type": "robodojo_joint14",
++      "shape_meta": {
++        "action": [
++          {
++            "key": "left_arm",
++            "raw_shape": 6,
++            "shape": 6,
++            "time_offset": 0
++          },
++          {
++            "key": "left_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          },
++          {
++            "key": "right_arm",
++            "raw_shape": 6,
++            "shape": 6,
++            "time_offset": 0
++          },
++          {
++            "key": "right_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          }
++        ],
++        "state": [
++          {
++            "key": "left_arm",
++            "raw_shape": 6,
++            "shape": 6,
++            "time_offset": 0
++          },
++          {
++            "key": "left_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          },
++          {
++            "key": "right_arm",
++            "raw_shape": 6,
++            "shape": 6,
++            "time_offset": 0
++          },
++          {
++            "key": "right_gripper",
++            "raw_shape": 1,
++            "shape": 1,
++            "time_offset": 0
++          }
++        ]
++      }
++    }
++  },
++  "benchmark2027_training_draft": {
++    "version": 12,
++    "status": "JOINT14_ABSOLUTE_CPU_REVIEW_REQUIRES_NEW_GPU_GATES",
++    "formal_training_authorized": false,
++    "formal_training_started": false,
++    "action_representation": "joint14_absolute",
++    "physical_action_dim": 14,
++    "active_internal_dims": [
++      0,
++      1,
++      2,
++      3,
++      4,
++      5,
++      9,
++      10,
++      11,
++      12,
++      13,
++      14,
++      15,
++      19
++    ],
++    "normalization_sha256": "aa826fdcc2f68e55f55bef370abbb4889e8975f8f344c098d8ed5db4b5cfbb79",
++    "checkpoint_format": "native_training",
++    "optimizer_resume_supported": true,
++    "model_only_inference_checkpoint": false,
++    "resume_policy": {
++      "mode": "strict_same_recipe_and_rank_layout",
++      "save_every_optimizer_updates": 5000,
++      "save_at_completed_update_only": true,
++      "required_state": ["model", "optimizer", "scheduler", "per_rank_rng", "epoch", "batch_idx", "action_batch_idx", "amp_scaler_if_present"],
++      "silent_optimizer_reset_allowed": false,
++      "exact_gpu_continuation_qualified": false
++    },
++    "training_diagnostics": {
++      "real_g05_gpu_diagnostic_qualified": false
++    }
++  }
++}
+diff --git a/policy/G05/G05/scripts/finetune.py b/policy/G05/G05/scripts/finetune.py
+index 58fee7e0..331d8f3a 100644
+--- a/policy/G05/G05/scripts/finetune.py
++++ b/policy/G05/G05/scripts/finetune.py
+@@ -431,6 +431,16 @@ def finetune(cfg: DictConfig):
+         sys.stderr.flush()
+         os._exit(0)
+ 
++    adapted_actions = bool(cfg.get("benchmark2027_ee20", False) or cfg.get("benchmark2027_joint14", False))
++    contract_full_state = False
++    checkpoint_writer = save_training_checkpoint
++    if adapted_actions:
++        from benchmark2027_checkpoint import save_model_only, save_training_bundle
++        from benchmark2027_resume import full_state_enabled
++        contract_full_state = full_state_enabled(cfg)
++        checkpoint_writer = partial(save_training_bundle if contract_full_state else save_model_only, cfg=cfg)
++        from benchmark2027_train import validate_contract
++        validate_contract(cfg, formal=True)
+     # [Validate] Ensure GPU Available & Set Device / Distributed Context
+     assert torch.cuda.is_available(), "Fine-tuning assumes at least one GPU is available!"
+     amp_dtype = torch.bfloat16 if cfg.model.enable_bf16_training else torch.float32
+@@ -446,7 +456,7 @@ def finetune(cfg: DictConfig):
+         mixed_precision=mixed_precision,
+         project_config=project_config,
+         kwargs_handlers=[init_process_group_kwargs],
+-        log_with=cfg.logger.type,
++        log_with=None if adapted_actions and cfg.logger.type in (None, "none") else cfg.logger.type,
+     )
+     torch.cuda.set_device(device_id := accelerator.local_process_index)
+     torch.cuda.empty_cache()
+@@ -537,6 +547,7 @@ def finetune(cfg: DictConfig):
+     # we copy the tokenizer checkpoint to output_dir making the inference easier.
+     if (
+         not _dry_run
++        and not adapted_actions  # Adapted contracts bundle original assets per checkpoint.
+         and cfg.model.get("tokenizer", None)
+         and cfg.model.tokenizer.get("vq_config", None)
+     ):
+@@ -597,6 +608,8 @@ def finetune(cfg: DictConfig):
+         ckpt_path = cfg.resume_ckpt if cfg.resume_ckpt else cfg.model.pretrained_ckpt
+         logger.info(f"Loading checkpoint from {ckpt_path}")
+         from g05.utils.checkpoint.checkpoint_utils import load_model_from_checkpoint
++        if adapted_actions:
++            from benchmark2027_checkpoint import strict_load as load_model_from_checkpoint
+ 
+         model, checkpoint = load_model_from_checkpoint(
+             cfg.model.model_arch,
+@@ -642,7 +655,10 @@ def finetune(cfg: DictConfig):
+     if hasattr(model, "action_tokenizer"):
+         model.action_tokenizer.to(device_id)
+ 
+-    if os.environ.get("G05_DATASET_FILE_SYNC", "0") == "1" and accelerator.num_processes > 1:
++    if adapted_actions:
++        train_dataset = instantiate_dataset(cfg, is_training_set=True)
++        eval_dataset = instantiate_dataset(cfg, is_training_set=False)
++    elif os.environ.get("G05_DATASET_FILE_SYNC", "0") == "1" and accelerator.num_processes > 1:
+         # Do not enqueue a distributed barrier around slow NAS/Arrow loading.
+         # A pending NCCL barrier is subject to the process-group timeout even
+         # though the GPUs are healthy. File markers keep the whole slow phase
+@@ -730,6 +746,9 @@ def finetune(cfg: DictConfig):
+     eval_processor = build_processors(cfg)
+     eval_processor.eval()
+     eval_parts_meta = resolve_parts_meta(processor=eval_processor)
++    if adapted_actions:
++        from benchmark2027_diagnostics import EE20_PARTS, JOINT14_PARTS
++        eval_parts_meta = JOINT14_PARTS if cfg.get("benchmark2027_joint14", False) else EE20_PARTS
+ 
+     def _compute_partial_stats(
+         train_dataset_obj,
+@@ -833,6 +852,10 @@ def finetune(cfg: DictConfig):
+                 f"Stats union persisted to {stats_path} ({len(loaded_stats)} embodiment_types)"
+             )
+ 
++    elif adapted_actions and cfg.resume_ckpt:
++        # The frozen action processor reads the exact bundle/population stats itself.
++        dataset_stats = {}
++        norm_stats_source = f"frozen action contract ({cfg.model.processor.stats_path})"
+     elif not (
+         cfg.resume_ckpt or (cfg.model.pretrained_ckpt and cfg.model.use_pretrained_norm_stats)
+     ):
+@@ -860,6 +883,8 @@ def finetune(cfg: DictConfig):
+ 
+     train_processor.set_normalizer_from_stats(dataset_stats)
+     eval_processor.set_normalizer_from_stats(dataset_stats)
++    if adapted_actions:
++        train_processor.train()
+     train_dataset.set_processor(train_processor)
+     eval_dataset.set_processor(eval_processor)
+ 
+@@ -896,7 +921,7 @@ def finetune(cfg: DictConfig):
+         num_replicas=sampler_num_replicas,
+         rank=sampler_rank,
+         seed=cfg.seed,
+-        shuffle=False,
++        shuffle=bool(adapted_actions),
+     )  # no need to resume eval sampler
+ 
+     # TODO: use keyword to select collate_fn
+@@ -918,10 +943,10 @@ def finetune(cfg: DictConfig):
+         shuffle=False,
+         num_workers=dl_num_workers,
+         pin_memory=cfg.model.pin_memory,
+-        persistent_workers=cfg.model.persistent_workers,
++        persistent_workers=bool(dl_num_workers and cfg.model.persistent_workers),
+         worker_init_fn=worker_init_fn,
+         collate_fn=action_collate_fn,
+-        prefetch_factor=dl_prefetch_factor,
++        prefetch_factor=dl_prefetch_factor if dl_num_workers else None,
+     )
+     eval_dataloader = DataLoader(
+         eval_dataset,
+@@ -930,13 +955,17 @@ def finetune(cfg: DictConfig):
+         shuffle=False,
+         num_workers=dl_num_workers,
+         pin_memory=cfg.model.pin_memory,
+-        persistent_workers=cfg.model.persistent_workers,
++        persistent_workers=bool(dl_num_workers and cfg.model.persistent_workers),
+         worker_init_fn=worker_init_fn,
+         collate_fn=action_collate_fn,
+-        prefetch_factor=dl_prefetch_factor,
++        prefetch_factor=dl_prefetch_factor if dl_num_workers else None,
+     )
+ 
+-    evaluator = PeriodicEvaluator(
++    evaluator_cls = PeriodicEvaluator
++    if adapted_actions:
++        from benchmark2027_diagnostics import ValidActionPeriodicEvaluator
++        evaluator_cls = ValidActionPeriodicEvaluator
++    evaluator = evaluator_cls(
+         eval_dataloader=eval_dataloader,
+         eval_sampler=eval_sampler,
+         eval_processor=eval_processor,
+@@ -959,7 +988,7 @@ def finetune(cfg: DictConfig):
+             train_processor=train_processor,
+             train_dataloader=train_dataloader,
+             dl_num_workers=dl_num_workers,
+-            dl_prefetch_factor=dl_prefetch_factor,
++            dl_prefetch_factor=dl_prefetch_factor if dl_num_workers else None,
+             batch_size=cfg.model.batch_size,
+             batch_size_val=cfg.batch_size_val,
+             grad_accumulation_steps=cfg.model.grad_accumulation_steps,
+@@ -1077,20 +1106,27 @@ def finetune(cfg: DictConfig):
+         )
+ 
+     # Resume Training
++    pending_resume_rng = None
+     if cfg.resume_ckpt:
+         resume_dataloader = True
+         step = checkpoint["step"]
+         epoch = checkpoint["epoch"]
+         batch_idx = checkpoint["batch_idx"]
+         action_batch_idx = checkpoint.get("action_batch_idx", 0)
+-        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+-        _reset_count = fix_optimizer_state_after_resume(optimizer)
+-        if _reset_count > 0:
+-            logger.warning(
+-                f"Reset optimizer state for {_reset_count} params due to shape mismatch "
+-                f"between checkpoint and current model (e.g., vocab size changed)."
+-            )
+-        scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
++        if contract_full_state:
++            from benchmark2027_resume import restore_training_state
++            pending_resume_rng = restore_training_state(
++                unwrap_model(model), optimizer, scheduler, checkpoint, cfg,
++                scaler=getattr(accelerator, "scaler", None))
++        else:
++            optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
++            _reset_count = fix_optimizer_state_after_resume(optimizer)
++            if _reset_count > 0:
++                logger.warning(
++                    f"Reset optimizer state for {_reset_count} params due to shape mismatch "
++                    f"between checkpoint and current model (e.g., vocab size changed)."
++                )
++            scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+         if use_ema:
+             try:
+                 ema_model.ema_model.load_state_dict(checkpoint["ema_model_state_dict"])
+@@ -1243,6 +1279,10 @@ def finetune(cfg: DictConfig):
+                 train_sampler.set_start_batch(0)
+ 
+             data_iter = iter(train_dataloader)
++            if pending_resume_rng is not None:
++                from benchmark2027_resume import restore_rng_state
++                restore_rng_state(pending_resume_rng)
++                pending_resume_rng = None
+             model.train()
+             optimizer.zero_grad(set_to_none=True)
+             while batch_idx < len(train_dataloader):
+@@ -1337,7 +1377,7 @@ def finetune(cfg: DictConfig):
+                     step += 1
+ 
+                     # Log metrics on optimizer steps
+-                    if step % cfg.logger.log_steps == 0 and tracker_type != "none":
++                    if step % cfg.logger.log_steps == 0 and (tracker_type != "none" or adapted_actions):
+                         # Ensure values are plain Python numbers
+                         loss_log_dict = {
+                             k: (v.item() if hasattr(v, "item") else float(v))
+@@ -1360,6 +1400,10 @@ def finetune(cfg: DictConfig):
+                         if "cot" in _acc:
+                             log_dict["train/cot_accuracy"] = _acc["cot"]
+ 
++                        if adapted_actions:
++                            from utils.metric import reduce_payload
++                            log_dict = reduce_payload(log_dict)
++
+                         if step % cfg.eval_steps == 0:
+                             _train_time_in_period = time.time() - _period_train_start
+                             if overfit_batch is not None and latest_action_eval_batch is not None:
+@@ -1398,17 +1442,30 @@ def finetune(cfg: DictConfig):
+                         if global_monitor is not None:
+                             log_dict.update(global_monitor.get_metrics())
+ 
+-                        accelerator.log(log_dict, step=step)
++                        if adapted_actions:
++                            from benchmark2027_diagnostics import write_local_metrics
++                            write_local_metrics(
++                                output_dir, step, log_dict,
++                                is_main_process=accelerator.is_main_process, epoch=epoch)
++                        if tracker_type != "none":
++                            accelerator.log(log_dict, step=step)
+ 
+                 # Periodic sync to catch CUDA errors early
+                 if step > 0 and (step % 1000) == 0:
+                     torch.cuda.synchronize()
+ 
+                 # Save checkpoint in the main process
+-                if step > 0 and (step % cfg.checkpointing_steps) == 0 and not _dry_run:
++                if step > 0 and (step % cfg.checkpointing_steps) == 0 and not _dry_run and (not adapted_actions or is_optimizer_step):
++                    rank_states = None
++                    if contract_full_state:
++                        from benchmark2027_resume import collect_rank_states
++                        rank_states = collect_rank_states(
++                            step=step, epoch=epoch, batch_idx=batch_idx,
++                            action_batch_idx=action_batch_idx, cfg=cfg,
++                            scaler=getattr(accelerator, "scaler", None))
+                     if accelerator.is_main_process:
+                         logger.info(f"Saving model checkpoint for step {step} ...")
+-                        save_training_checkpoint(
++                        checkpoint_writer(
+                             output_dir,
+                             step=step,
+                             epoch=epoch,
+@@ -1418,6 +1475,7 @@ def finetune(cfg: DictConfig):
+                             optimizer=optimizer,
+                             scheduler=scheduler,
+                             ema_model=ema_model if use_ema else None,
++                            **({"rank_states": rank_states} if contract_full_state else {}),
+                         )
+                         logger.info(f"step {step} checkpoint saved")
+                     # All ranks wait for rank 0 to finish saving before resuming training,
+@@ -1439,13 +1497,20 @@ def finetune(cfg: DictConfig):
+     final_checkpoint_already_saved = (
+         step > 0 and (step % cfg.checkpointing_steps) == 0
+     )
++    final_rank_states = None
++    if not _dry_run and not final_checkpoint_already_saved and contract_full_state:
++        from benchmark2027_resume import collect_rank_states
++        final_rank_states = collect_rank_states(
++            step=step, epoch=epoch, batch_idx=batch_idx,
++            action_batch_idx=action_batch_idx, cfg=cfg,
++            scaler=getattr(accelerator, "scaler", None))
+     if (
+         not _dry_run
+         and accelerator.is_main_process
+         and not final_checkpoint_already_saved
+     ):
+         logger.info(f"Saving final training checkpoint for step {step} ...")
+-        save_training_checkpoint(
++        checkpoint_writer(
+             output_dir,
+             step=step,
+             epoch=epoch,
+@@ -1455,6 +1520,7 @@ def finetune(cfg: DictConfig):
+             optimizer=optimizer,
+             scheduler=scheduler,
+             ema_model=ema_model if use_ema else None,
++            **({"rank_states": final_rank_states} if contract_full_state else {}),
+         )
+         logger.info(f"Final training checkpoint for step {step} saved")
+     elif not _dry_run and accelerator.is_main_process:
+diff --git a/policy/G05/G05/scripts/utils/metric.py b/policy/G05/G05/scripts/utils/metric.py
+index 32208d9b..e7de3273 100644
+--- a/policy/G05/G05/scripts/utils/metric.py
++++ b/policy/G05/G05/scripts/utils/metric.py
+@@ -178,7 +178,7 @@ def _masked_l1(pred, gt, valid_dim_mask):
+     return diff.masked_select(valid_dim_mask).sum() / num_valid.float()
+ 
+ 
+-def build_valid_dim_mask(action_dim_is_pad, target):
++def build_valid_dim_mask(action_dim_is_pad, target, action_is_pad=None):
+     """Build a boolean mask that marks valid (non-padded) action dimensions.
+ 
+     Args:
+@@ -188,7 +188,12 @@ def build_valid_dim_mask(action_dim_is_pad, target):
+     Returns:
+         valid_dim_mask: (B, T, D) bool tensor, True = valid dim.
+     """
+-    return (~action_dim_is_pad.bool()).unsqueeze(1).expand_as(target)
++    valid = (~action_dim_is_pad.bool()).unsqueeze(1).expand_as(target)
++    if action_is_pad is not None:
++        if tuple(action_is_pad.shape) != tuple(target.shape[:2]):
++            raise ValueError("Time padding mask must have shape (batch, horizon)")
++        valid = valid & (~action_is_pad.bool()).unsqueeze(-1)
++    return valid
+ 
+ 
+ def compute_fm_metrics(action_pred, action_gt, valid_dim_mask, threshold=1 / 256):
+@@ -424,7 +429,16 @@ def reduce_payload(payload):
+ 
+     reduced = {}
+     for key, values in key_values.items():
+-        if key.endswith("sample_count") or key == "meta/num_samples":
++        if key == "meta/valid_action_cells":
++            reduced[key] = sum(values)
++        elif (key.startswith("rollout/") and
++              ("fm_action_l1" in key or "fm_action_acc" in key) and
++              any("meta/valid_action_cells" in p for p in gathered)):
++            pairs = [(p[key], p.get("meta/valid_action_cells", 0))
++                     for p in gathered if key in p]
++            count = sum(w for _, w in pairs)
++            reduced[key] = sum(v * w for v, w in pairs) / max(count, 1)
++        elif key.endswith("sample_count") or key == "meta/num_samples":
+             reduced[key] = sum(values)
+         else:
+             reduced[key] = sum(values) / len(values)
+@@ -538,7 +552,17 @@ def rollout_and_calculate_metrics(
+         # (not put in recent_metrics because reduce_payload requires numeric values)
+ 
+         action_dim_is_pad = batch["action_dim_is_pad"].cpu().bool()  # (B, D_action), True = padded
+-        valid_dim_mask = build_valid_dim_mask(action_dim_is_pad, action_gt)
++        strict_actions = bool(getattr(getattr(getattr(model, "model", None),
++                                          "fm_helper", None), "strict_valid_action", False))
++        time_pad = None
++        if strict_actions:
++            if "action_is_pad" not in batch:
++                raise ValueError("Action diagnostics require the authoritative time-validity mask")
++            time_pad = batch["action_is_pad"].cpu()
++        valid_dim_mask = build_valid_dim_mask(action_dim_is_pad, action_gt, time_pad)
++        if strict_actions:
++            recent_metrics["meta/valid_action_cells"] = valid_dim_mask.sum().item()
++            recent_metrics["meta/num_samples"] = action_gt.shape[0]
+ 
+         noop_dim_mask = torch.zeros_like(valid_dim_mask)
+ 
+@@ -612,8 +636,10 @@ def rollout_and_calculate_metrics(
+ 
+         # FM accuracy & normalized L1
+         action_preds_cpu = action_preds["action"].cpu()  # (B, T, D_action)
+-        fm_acc, _ = compute_fm_metrics(action_preds_cpu, action_gt, valid_dim_mask)
++        fm_acc, fm_l1_normalized = compute_fm_metrics(action_preds_cpu, action_gt, valid_dim_mask)
+         recent_metrics["rollout/fm_action_acc"] = fm_acc
++        if strict_actions:
++            recent_metrics["rollout/fm_action_l1_normalized"] = fm_l1_normalized
+ 
+         action_preds_denorm = action_preds_cpu
+         if processor is not None and isinstance(proprio_gt, torch.Tensor):
+diff --git a/policy/G05/G05/src/g05/models/g05/g05_policy.py b/policy/G05/G05/src/g05/models/g05/g05_policy.py
+index ec45dcfb..243073ed 100644
+--- a/policy/G05/G05/src/g05/models/g05/g05_policy.py
++++ b/policy/G05/G05/src/g05/models/g05/g05_policy.py
+@@ -736,6 +736,10 @@ class G05Policy(BasePolicy):
+             max_pad_token_length=self.max_pad_token_length,
+         )
+ 
++        if self.model.fm_helper.strict_valid_action and self.discrete_action:
++            from benchmark2027_data import mask_ar_labels
++            labels = mask_ar_labels(labels, action_pad_masks)
++
+         _model_log(
+             fh,
+             lambda: (
+diff --git a/policy/G05/G05/src/g05/models/g05/helpers/ar_helper.py b/policy/G05/G05/src/g05/models/g05/helpers/ar_helper.py
+index 3661e5e7..7c96a438 100644
+--- a/policy/G05/G05/src/g05/models/g05/helpers/ar_helper.py
++++ b/policy/G05/G05/src/g05/models/g05/helpers/ar_helper.py
+@@ -40,6 +40,7 @@ class ARHelper:
+ 
+     def __init__(self, cfg):
+         self.ce_weight = cfg.ce_weight
++        self.strict_valid_action = cfg.get("strict_valid_action", False)
+         self.vocab_size = cfg.vocab_size
+ 
+         # Token range constants (from config, fallback to PaliGemma defaults)
+@@ -423,6 +424,13 @@ class ARHelper:
+         mask = shift_labels != -100
+         num_valid = int(mask.sum().item())
+         shift_labels = shift_labels.to(shift_hidden.device)
++        global_ce_scale = 1.0
++        if self.strict_valid_action:
++            import torch.distributed as distributed
++            if distributed.is_initialized():
++                count = torch.tensor(float(num_valid),device=shift_hidden.device)
++                distributed.all_reduce(count)
++                global_ce_scale = num_valid * distributed.get_world_size() / count.clamp_min(1)
+ 
+         if num_valid == 0:
+             logger.warning("[CE] all labels are -100, returning zero loss")
+@@ -474,7 +482,7 @@ class ARHelper:
+             per_token_correct = (pred == shift_labels_masked).float()
+             shift_logits_for_cache = shift_logits.detach()
+ 
+-        ce_loss = token_loss.mean() * self.ce_weight
++        ce_loss = token_loss.mean() * self.ce_weight * global_ce_scale
+         accuracy = per_token_correct.sum() / num_valid
+ 
+         # Split accuracy into action vs cot (text) using token ID ranges
+diff --git a/policy/G05/G05/src/g05/models/g05/helpers/fm_helper.py b/policy/G05/G05/src/g05/models/g05/helpers/fm_helper.py
+index 1fec159a..21694e9b 100644
+--- a/policy/G05/G05/src/g05/models/g05/helpers/fm_helper.py
++++ b/policy/G05/G05/src/g05/models/g05/helpers/fm_helper.py
+@@ -52,6 +52,7 @@ class FMHelper:
+         self.flow_sig_min = cfg.flow_sig_min
+         self.padding_action_weight = cfg.padding_action_weight
+         self.zero_pad_action_target = cfg.zero_pad_action_target
++        self.strict_valid_action = getattr(cfg, "strict_valid_action", False)
+         self.joint_training = cfg.joint_training
+         self.num_flow_samples = getattr(cfg, "num_flow_samples", 1)
+         self.action_causal = getattr(cfg, "action_causal", False)
+@@ -218,6 +219,22 @@ class FMHelper:
+         Returns:
+             scalar loss
+         """
++        if self.strict_valid_action:
++            valid = (~action_pad_masks[..., None]).expand_as(x1)
++            if action_dim_is_pad is not None:
++                valid = valid & ~action_dim_is_pad[:, None, :]
++            # Sanitize BEFORE arithmetic, including invalid prediction NaNs.
++            x0, x1, v_psi = [torch.where(valid, x.float(), 0.) for x in (x0, x1, v_psi)]
++            target = x0 - x1 if self.time_convention == "pi_convention" else x1 - x0
++            numerator = torch.where(valid, (v_psi-target).square(), 0.).sum()
++            denominator = valid.sum().float()
++            # DDP averages gradients, so use the global valid-cell denominator.
++            import torch.distributed as distributed
++            if distributed.is_initialized():
++                distributed.all_reduce(denominator)
++                return numerator * distributed.get_world_size() / denominator.clamp_min(1)
++            return numerator / denominator.clamp_min(1)
++
+         if self.time_convention == "pi_convention":
+             d_psi = x0 - x1
+         else:
+@@ -273,6 +290,14 @@ class FMHelper:
+         """
+         bsz = actions.size(0)
+         x1 = actions
++        valid_cells = None
++        if self.strict_valid_action:
++            valid_cells = (~action_pad_masks[..., None]).expand_as(actions)
++            if action_dim_is_pad is not None:
++                valid_cells = valid_cells & ~action_dim_is_pad[:, None, :]
++            if not torch.isfinite(actions[valid_cells]).all():
++                raise ValueError("Nonfinite supervised action")
++            x1 = torch.where(valid_cells, actions, 0.)
+ 
+         if self.zero_pad_action_target:
+             x1 = x1.clone()
+@@ -310,11 +335,13 @@ class FMHelper:
+         flat_t = torch.cat(t_list, dim=0)  # [N*B]
+         flat_x0 = torch.cat(noise_list, dim=0)  # [N*B, H, D]
+         flat_x1 = x1.repeat(N, 1, 1)  # [N*B, H, D]
++        if valid_cells is not None:
++            flat_x0 = torch.where(valid_cells.repeat(N, 1, 1), flat_x0, 0.)
+ 
+         flat_psi_t = self.psi_t(flat_x0, flat_x1, flat_t)
+ 
+         # Mode B: zero padded dims
+-        if not self.zero_pad_action_target and action_dim_is_pad is not None:
++        if (self.strict_valid_action or not self.zero_pad_action_target) and action_dim_is_pad is not None:
+             flat_dim_mask = (
+                 action_dim_is_pad.repeat(N, 1).unsqueeze(1).expand(-1, flat_psi_t.size(1), -1)
+             )
+@@ -405,7 +432,7 @@ class FMHelper:
+         past_key_values = vlm_kv
+ 
+         # Padded-dim mask
+-        if not self.zero_pad_action_target and action_dim_is_pad is not None:
++        if (self.strict_valid_action or not self.zero_pad_action_target) and action_dim_is_pad is not None:
+             _pad_mask = action_dim_is_pad.bool().unsqueeze(1)
+         else:
+             _pad_mask = None
+diff --git a/policy/G05/G05/src/g05/models/g05/io/input_preprocessor.py b/policy/G05/G05/src/g05/models/g05/io/input_preprocessor.py
+index c8eaa9c8..feabdd74 100644
+--- a/policy/G05/G05/src/g05/models/g05/io/input_preprocessor.py
++++ b/policy/G05/G05/src/g05/models/g05/io/input_preprocessor.py
+@@ -220,6 +220,13 @@ class InputPreprocessor:
+         )
+ 
+         self.registry.register(self.action_tokenizer.new_action_tokens)
++        # EE20 keeps the universal pretrained vocabulary even when the native
++        # RoboDojo objective disables BAR decoding. These reserved rows precede
++        # EOV/state in the original BAR base; dropping them shifts token meaning.
++        if (model_cfg is not None
++                and bool(model_cfg.fm.get("strict_valid_action", False))
++                and not self.action_tokenizer.block_wise_autoregressive):
++            self.registry.register(["<bos_blk>", "<eos_blk>", "<pad_action_token>"])
+ 
+         if self.action_tokenizer.block_wise_autoregressive:
+             self.action_tokenizer.set_bar_ids(
+diff --git a/policy/G05/G05/src/g05/tokenizer/interface/vq_base.py b/policy/G05/G05/src/g05/tokenizer/interface/vq_base.py
+index 4a95904f..7f959814 100644
+--- a/policy/G05/G05/src/g05/tokenizer/interface/vq_base.py
++++ b/policy/G05/G05/src/g05/tokenizer/interface/vq_base.py
+@@ -84,6 +84,7 @@ class VQActionTokenizer(BaseActionTokenizer):
+         self._last_n_quantizers: int | None = None
+         self._default_num_residuals: int | None = vq_config.get("num_residuals", None)
+         self.dropout_noop_parts = bool(vq_config.get("dropout_noop_parts", False))
++        self.strict_padding_mask = bool(vq_config.get("strict_padding_mask", False))
+         self.rule_based_key_patterns: List[str] = list(vq_config.get("rule_based_key_patterns", []))
+         self.rule_based_binarize_threshold: float = float(
+             vq_config.get("rule_based_binarize_threshold", 0.0)
+@@ -311,14 +312,14 @@ class VQActionTokenizer(BaseActionTokenizer):
+         # Discard noop parts only when dropout_noop_parts is enabled
+         noop_keys_per_sample = None
+         if (
+-            self.dropout_noop_parts
++            (self.dropout_noop_parts or self.strict_padding_mask)
+             and isinstance(self.serializer, GroupedFlatSerializer)
+             and self._decode_meta is not None
+         ):
+             noop_keys_per_sample = self._derive_noop_keys(
+-                action_op_mask=kw.get("action_op_mask"),
++                action_op_mask=kw.get("action_op_mask") if self.dropout_noop_parts else None,
+                 action_dim_is_pad=kw.get("action_dim_is_pad"),
+-                action=action,
++                action=action if self.dropout_noop_parts else None,
+             )
+ 
+         serializer_nr = (
+diff --git a/policy/G05/G05/src/g05/tokenizer/models/actioncodec2_v2/wrapper.py b/policy/G05/G05/src/g05/tokenizer/models/actioncodec2_v2/wrapper.py
+index 724c800a..6c1192ef 100644
+--- a/policy/G05/G05/src/g05/tokenizer/models/actioncodec2_v2/wrapper.py
++++ b/policy/G05/G05/src/g05/tokenizer/models/actioncodec2_v2/wrapper.py
+@@ -705,6 +705,31 @@ class ActionCodecV2Wrapper(BaseCodecWrapper):
+         logger.info(f"ActionCodecV2Wrapper: model saved to {save_directory}")
+ 
+     def load_model(self, load_path: str):
++        # Official RoboDojo base assets export the bare HF ActionCodec model.
++        # Never pass safetensors to pickle or silently ignore unprefixed keys.
++        from pathlib import Path
++        if Path(load_path).suffix == ".safetensors":
++            from safetensors.torch import load_file
++            state = load_file(str(load_path), device="cpu")
++            self.model.load_state_dict(state, strict=True)
++            actual = self.model.state_dict()
++            is_meta = any(value.is_meta for value in actual.values())
++            if not is_meta:
++                for key, value in state.items():
++                    if not torch.equal(actual[key].cpu(), value.to(actual[key].dtype)):
++                        raise ValueError(f"ActionCodec loaded payload differs: {key}")
++            self.checkpoint_load_audit = dict(format="safetensors", path=str(load_path),
++                strict=True, tensors=len(state), payload_equal=not is_meta)
++            # This branch is entered only for the frozen eval=True training-base
++            # tokenizer. The wrapper is not registered below the policy Module,
++            # so policy.eval()/train() cannot set its mode. Enforce the declared
++            # mode here: residual quantizer train mode consumes RNG even when
++            # dropout probability is zero, and may update EMA codebooks.
++            self.eval()
++            self.requires_grad_(False)
++            self.checkpoint_load_audit.update(eval_mode=True, trainable_parameters=0)
++            logger.info("ActionCodec HF strict load: %s tensors from %s", len(state), load_path)
++            return
+         checkpoint = torch.load(load_path, map_location="cpu", weights_only=False)
+         state_dict = checkpoint
+         if isinstance(state_dict, dict) and "model_state_dict" in state_dict:

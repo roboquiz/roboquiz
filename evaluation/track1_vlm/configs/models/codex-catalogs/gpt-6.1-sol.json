@@ -1,0 +1,86 @@
+{
+  "models": [
+    {
+      "additional_speed_tiers": [
+        "fast"
+      ],
+      "availability_nux": {
+        "message": "Maximize usage with GPT-6.1 Sol. Try it on complex work for near-Astra performance at a lower cost."
+      },
+      "available_access_programs": {
+        "cyber": [
+          "standard"
+        ]
+      },
+      "base_instructions": "AGENTBENCH: base instructions are always replaced per thread.",
+      "comp_hash": "3000",
+      "context_window": 500000,
+      "default_reasoning_level": "low",
+      "default_reasoning_summary": "none",
+      "default_verbosity": "medium",
+      "description": "Latest workhorse model for coding and everyday work.",
+      "display_name": "GPT-6.1-Sol",
+      "effective_context_window_percent": 95,
+      "experimental_supported_tools": [],
+      "include_apps_usage_instructions": false,
+      "include_plugin_usage_instructions": false,
+      "include_skills_usage_instructions": false,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "max_context_window": 872000,
+      "node_repl_auto_review_required": true,
+      "node_repl_disabled": false,
+      "priority": 1,
+      "service_tiers": [
+        {
+          "description": "2x speed, increased usage",
+          "id": "priority",
+          "name": "Fast"
+        }
+      ],
+      "shell_type": "disabled",
+      "slug": "gpt-6.1-sol",
+      "support_verbosity": true,
+      "supported_in_api": true,
+      "supported_reasoning_levels": [
+        {
+          "description": "Fast responses with lighter reasoning",
+          "effort": "low"
+        },
+        {
+          "description": "Balances speed and reasoning depth for everyday tasks",
+          "effort": "medium"
+        },
+        {
+          "description": "Greater reasoning depth for complex problems",
+          "effort": "high"
+        },
+        {
+          "description": "Extra high reasoning depth for complex problems",
+          "effort": "xhigh"
+        },
+        {
+          "description": "Maximum reasoning depth for the hardest problems",
+          "effort": "max"
+        },
+        {
+          "description": "Maximum reasoning with automatic task delegation",
+          "effort": "ultra"
+        }
+      ],
+      "supports_experimental_context": false,
+      "supports_image_detail_original": true,
+      "supports_reasoning_effort_updates": true,
+      "supports_search_tool": false,
+      "truncation_policy": {
+        "limit": 1000000,
+        "mode": "tokens"
+      },
+      "upgrade": null,
+      "use_responses_lite": true,
+      "visibility": "list"
+    }
+  ]
+}

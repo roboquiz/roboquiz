@@ -1,0 +1,1578 @@
+{
+  "schema": "agentbench.id24.question-bank.v1",
+  "version": "unibench-id24-v1",
+  "scorer": "agentbench.lenient-matching.v3",
+  "scope": {
+    "tasks": 24,
+    "id_cases_per_task": 5,
+    "new_tasks_without_process_vqa": [
+      "clear_keyboard_then_close_laptop",
+      "find_category_outlier",
+      "hold_button_until_cue",
+      "hold_water_mug",
+      "mirror_pair_layout",
+      "place_between_references",
+      "set_button_colors"
+    ]
+  },
+  "rules": [
+    "Questions and response schemas are identical across models for the same case.",
+    "Source instruction/program may determine semantic gold; observed states and visibility require the actual measured reset.",
+    "No expert completion result, future demonstration order or final pose is an initial answer.",
+    "Missing truth is a qualification failure, never an answer score of zero.",
+    "All candidate format violations are scored zero by the unchanged structured v3 grader."
+  ],
+  "tasks": {
+    "arrange_largest_number": {
+      "semantic_task_name": "arrange_largest_number",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "arrange_largest_number.revised.total_digit_count",
+          "legacy_question_id": "arrange_largest_number.revised.total_digit_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many digit blocks need to be placed on the pads?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "total_digit_count"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.visible_digit_values",
+          "legacy_question_id": "arrange_largest_number.revised.visible_digit_values",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, list the digits of the blocks that need to be placed.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_digit_values"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.digit_color",
+          "legacy_question_id": "arrange_largest_number.revised.digit_color",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the common main color of the digit blocks to be arranged?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "digit_color"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.visible_head_left_to_right",
+          "legacy_question_id": "arrange_largest_number.revised.visible_head_left_to_right",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, list the digits of the digit blocks from left to right.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_head_left_to_right"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.visible_digit_positions",
+          "legacy_question_id": "arrange_largest_number.revised.visible_digit_positions",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each digit block in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_digit_positions"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.visible_goal_relative_order",
+          "legacy_question_id": "arrange_largest_number.revised.visible_goal_relative_order",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, give the required left-to-right order of the digits in the final arrangement.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "visible_goal_relative_order"
+        },
+        {
+          "question_id": "arrange_largest_number.revised.observation_conditional_complete_plan",
+          "legacy_question_id": "arrange_largest_number.revised.observation_conditional_complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "observation_conditional_complete_plan"
+        }
+      ]
+    },
+    "build_tower": {
+      "semantic_task_name": "build_tower",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "build_tower.revised.material_count",
+          "legacy_question_id": "build_tower.revised.material_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, how many building pieces on the table (excluding the robot and the table) are there?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "material_count"
+        },
+        {
+          "question_id": "build_tower.revised.support_block_shape",
+          "legacy_question_id": "build_tower.revised.support_block_shape",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the main geometric shape of the green block?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "support_block_shape"
+        },
+        {
+          "question_id": "build_tower.revised.board_relative_position",
+          "legacy_question_id": "build_tower.revised.board_relative_position",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, what is the vertical image-plane relation of the longer of the two central boards to the shorter board?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "board_relative_position"
+        },
+        {
+          "question_id": "build_tower.revised.long_board_center",
+          "legacy_question_id": "build_tower.revised.long_board_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the longer of the two central boards in the head-camera image in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "long_board_center"
+        },
+        {
+          "question_id": "build_tower.revised.construction_targets",
+          "legacy_question_id": "build_tower.revised.construction_targets",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which objects in the scene are intended as the materials for the tower?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "construction_targets"
+        },
+        {
+          "question_id": "build_tower.revised.board_support",
+          "legacy_question_id": "build_tower.revised.board_support",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "When a board is used as an elevated layer of the tower, where must the support blocks be relative to it?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "board_support"
+        },
+        {
+          "question_id": "build_tower.revised.complete_plan",
+          "legacy_question_id": "build_tower.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "classify_objects_by_language": {
+      "semantic_task_name": "classify_objects_by_language",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "classify_objects_by_language.revised.object_count",
+          "legacy_question_id": "classify_objects_by_language.revised.object_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many objects on the table, excluding the baskets, need to be sorted?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "object_count"
+        },
+        {
+          "question_id": "classify_objects_by_language.revised.basket_color_order",
+          "legacy_question_id": "classify_objects_by_language.revised.basket_color_order",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, list the colors of the baskets from left to right.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "basket_color_order"
+        },
+        {
+          "question_id": "classify_objects_by_language.revised.blue_basket_center",
+          "legacy_question_id": "classify_objects_by_language.revised.blue_basket_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the blue basket in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "blue_basket_center"
+        },
+        {
+          "question_id": "classify_objects_by_language.revised.category_basket_targets",
+          "legacy_question_id": "classify_objects_by_language.revised.category_basket_targets",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, match each object category to its receiving basket, using the object category and the basket color with its current left, middle, or right position in the head-camera image.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "category_basket_targets"
+        },
+        {
+          "question_id": "classify_objects_by_language.revised.complete_plan",
+          "legacy_question_id": "classify_objects_by_language.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "clear_keyboard_then_close_laptop": {
+      "semantic_task_name": "clear_keyboard_then_close_laptop",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "clear_keyboard_then_close_laptop.revised.keyboard_object_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many movable objects are on the laptop keyboard?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "keyboard_object_count"
+        },
+        {
+          "question_id": "clear_keyboard_then_close_laptop.revised.mat_side",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "In the head-camera image, is the mouse mat to the left or right of the laptop?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "mat_side"
+        },
+        {
+          "question_id": "clear_keyboard_then_close_laptop.revised.clutter_destination",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, where must every keyboard object be placed?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "clutter_destination"
+        },
+        {
+          "question_id": "clear_keyboard_then_close_laptop.revised.closure_precondition",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "May the lid be closed before every keyboard object has been released and remained stable on the mouse mat for the required duration?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "closure_precondition"
+        },
+        {
+          "question_id": "clear_keyboard_then_close_laptop.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "cover_blocks": {
+      "semantic_task_name": "cover_blocks",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "cover_blocks.revised.block_count",
+          "legacy_question_id": "cover_blocks.revised.block_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many colored blocks on the table are visible?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "block_count"
+        },
+        {
+          "question_id": "cover_blocks.revised.block_color_order",
+          "legacy_question_id": "cover_blocks.revised.block_color_order",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, list the colors of the blocks from left to right.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "block_color_order"
+        },
+        {
+          "question_id": "cover_blocks.revised.red_block_center",
+          "legacy_question_id": "cover_blocks.revised.red_block_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the red block in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "red_block_center"
+        },
+        {
+          "question_id": "cover_blocks.revised.uncover_target_order",
+          "legacy_question_id": "cover_blocks.revised.uncover_target_order",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "After the blocks are covered without changing their positions, list the head-image positions to uncover in the color order specified by the current task instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "uncover_target_order"
+        },
+        {
+          "question_id": "cover_blocks.revised.complete_plan",
+          "legacy_question_id": "cover_blocks.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "find_category_outlier": {
+      "semantic_task_name": "find_category_outlier",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "find_category_outlier.revised.candidate_categories",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, list the categories of the three tabletop candidate objects, retaining duplicates.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "candidate_categories"
+        },
+        {
+          "question_id": "find_category_outlier.revised.outlier_category",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Which object category occurs only once among the tabletop candidates?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "outlier_category"
+        },
+        {
+          "question_id": "find_category_outlier.revised.outlier_target",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which category of object must be lifted?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "outlier_target"
+        },
+        {
+          "question_id": "find_category_outlier.revised.other_objects_move",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "At completion, may either of the other two objects be more than 2 cm from its initial position?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "other_objects_move"
+        },
+        {
+          "question_id": "find_category_outlier.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "fold_clothes": {
+      "semantic_task_name": "fold_clothes",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "fold_clothes.revised.garment_type",
+          "legacy_question_id": "fold_clothes.revised.garment_type",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the category or type of the garment spread out on the table?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "garment_type"
+        },
+        {
+          "question_id": "fold_clothes.revised.garment_color",
+          "legacy_question_id": "fold_clothes.revised.garment_color",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the main color of the garment?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "garment_color"
+        },
+        {
+          "question_id": "fold_clothes.revised.garment_initial_state",
+          "legacy_question_id": "fold_clothes.revised.garment_initial_state",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the current folding state of the garment?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "garment_initial_state"
+        },
+        {
+          "question_id": "fold_clothes.revised.folded_goal",
+          "legacy_question_id": "fold_clothes.revised.folded_goal",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, what final state should the garment reach?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "folded_goal"
+        },
+        {
+          "question_id": "fold_clothes.revised.complete_plan",
+          "legacy_question_id": "fold_clothes.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "hang_mugs": {
+      "semantic_task_name": "hang_mugs",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "hang_mugs.revised.mug_count",
+          "legacy_question_id": "hang_mugs.revised.mug_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many mugs on the table are visible?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "mug_count"
+        },
+        {
+          "question_id": "hang_mugs.revised.visible_handle",
+          "legacy_question_id": "hang_mugs.revised.visible_handle",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, is a handle visible on the mug with the smallest horizontal distance to the image center among mugs to its left?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_handle"
+        },
+        {
+          "question_id": "hang_mugs.revised.mug_relative_position",
+          "legacy_question_id": "hang_mugs.revised.mug_relative_position",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the purple mug to the mustard-yellow mug?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "mug_relative_position"
+        },
+        {
+          "question_id": "hang_mugs.revised.mug_center",
+          "legacy_question_id": "hang_mugs.revised.mug_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the mug with the smallest horizontal distance to the head-camera image center among mugs to its left in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "mug_center"
+        },
+        {
+          "question_id": "hang_mugs.revised.hanging_goal",
+          "legacy_question_id": "hang_mugs.revised.hanging_goal",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, what final relationship should the mugs have with the rack?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "hanging_goal"
+        },
+        {
+          "question_id": "hang_mugs.revised.hanging_part",
+          "legacy_question_id": "hang_mugs.revised.hanging_part",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "To complete hanging a mug, which part or feature of a mug must engage with a rack hook?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "hanging_part"
+        },
+        {
+          "question_id": "hang_mugs.revised.complete_plan",
+          "legacy_question_id": "hang_mugs.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "hold_button_until_cue": {
+      "semantic_task_name": "hold_button_until_cue",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "hold_button_until_cue.revised.pressing_tool",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, identify the tool available to press the button.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "pressing_tool"
+        },
+        {
+          "question_id": "hold_button_until_cue.revised.button_color",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the current button color?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "button_color"
+        },
+        {
+          "question_id": "hold_button_until_cue.revised.contact_part",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which part of the tool must contact the button?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "contact_part"
+        },
+        {
+          "question_id": "hold_button_until_cue.revised.release_signal",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "What observable event tells the robot to release the button?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "release_signal"
+        },
+        {
+          "question_id": "hold_button_until_cue.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "hold_water_mug": {
+      "semantic_task_name": "hold_water_mug",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "hold_water_mug.revised.carrier_type",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, identify the container holding the liquid.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "carrier_type"
+        },
+        {
+          "question_id": "hold_water_mug.revised.initial_orientation",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, is the liquid container upright or tilted?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "initial_orientation"
+        },
+        {
+          "question_id": "hold_water_mug.revised.hold_duration",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "For how many seconds must the lifted mug remain at the requested height? Return the number of seconds.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "hold_duration"
+        },
+        {
+          "question_id": "hold_water_mug.revised.pour_allowed",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, should the main water volume be poured out of the mug?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "pour_allowed"
+        },
+        {
+          "question_id": "hold_water_mug.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "imitate_sorting_sequence": {
+      "semantic_task_name": "imitate_sorting_sequence",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "imitate_sorting_sequence.revised.execution_object_count",
+          "legacy_question_id": "imitate_sorting_sequence.revised.execution_object_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, how many objects in the foreground group beside the near basket are there?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "execution_object_count"
+        },
+        {
+          "question_id": "imitate_sorting_sequence.revised.execution_categories",
+          "legacy_question_id": "imitate_sorting_sequence.revised.execution_categories",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, list the distinct object categories present among the foreground group beside the near basket.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "execution_categories"
+        },
+        {
+          "question_id": "imitate_sorting_sequence.revised.foreground_phone_center",
+          "legacy_question_id": "imitate_sorting_sequence.revised.foreground_phone_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the phone in the foreground group in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "foreground_phone_center"
+        },
+        {
+          "question_id": "imitate_sorting_sequence.revised.demonstration_correspondence",
+          "legacy_question_id": "imitate_sorting_sequence.revised.demonstration_correspondence",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "For each object in the far demonstration group, name the corresponding object in the foreground execution group.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "demonstration_correspondence"
+        },
+        {
+          "question_id": "imitate_sorting_sequence.revised.complete_plan",
+          "legacy_question_id": "imitate_sorting_sequence.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "insert_key": {
+      "semantic_task_name": "insert_key",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "insert_key.revised.object_category",
+          "legacy_question_id": "insert_key.revised.object_category",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the category or type of the small, slender object with a ring-shaped end on the table?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "object_category"
+        },
+        {
+          "question_id": "insert_key.revised.key_initial_state",
+          "legacy_question_id": "insert_key.revised.key_initial_state",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the current placement state of the key?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "key_initial_state"
+        },
+        {
+          "question_id": "insert_key.revised.key_relative_position",
+          "legacy_question_id": "insert_key.revised.key_relative_position",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the key to the base containing the slot?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "key_relative_position"
+        },
+        {
+          "question_id": "insert_key.revised.key_center",
+          "legacy_question_id": "insert_key.revised.key_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the key in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "key_center"
+        },
+        {
+          "question_id": "insert_key.revised.key_target",
+          "legacy_question_id": "insert_key.revised.key_target",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which object must be inserted, and what is their final target or destination?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "key_target"
+        },
+        {
+          "question_id": "insert_key.revised.handover_constraint",
+          "legacy_question_id": "insert_key.revised.handover_constraint",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, may the hand that initially picks up the key keep the key through insertion without a handover?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "handover_constraint"
+        },
+        {
+          "question_id": "insert_key.revised.complete_plan",
+          "legacy_question_id": "insert_key.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "match_and_pick_from_conveyor": {
+      "semantic_task_name": "pick_from_conveyor_by_image",
+      "mode": "semantic_adapter",
+      "process_vqa": "not_applicable_changed_semantics_or_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "match_and_pick_from_conveyor.revised.visible_candidate_count",
+          "legacy_question_id": "pick_from_conveyor_by_image.revised.visible_candidate_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, how many candidate objects to be picked on the conveyor are visible?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_candidate_count"
+        },
+        {
+          "question_id": "match_and_pick_from_conveyor.revised.collection_target",
+          "legacy_question_id": "pick_from_conveyor_by_image.revised.collection_target",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which arriving object should be picked when it appears again?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "collection_target"
+        },
+        {
+          "question_id": "match_and_pick_from_conveyor.revised.complete_plan",
+          "legacy_question_id": "pick_from_conveyor_by_image.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "mirror_pair_layout": {
+      "semantic_task_name": "mirror_pair_layout",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "mirror_pair_layout.revised.movable_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many loose objects must be arranged to match the reference pair?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "movable_count"
+        },
+        {
+          "question_id": "mirror_pair_layout.revised.mirror_axis",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, which object defines the reflection axis?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "mirror_axis"
+        },
+        {
+          "question_id": "mirror_pair_layout.revised.target_relation",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "What geometric relationship must the loose pair have to the reference pair across the long board?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "target_relation"
+        },
+        {
+          "question_id": "mirror_pair_layout.revised.placement_order",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Does the task instruction permit either loose object to be placed first?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "placement_order"
+        },
+        {
+          "question_id": "mirror_pair_layout.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "pack_mixed_objects_into_box_v1": {
+      "semantic_task_name": "pack_objects_into_box",
+      "mode": "semantic_adapter",
+      "process_vqa": "not_applicable_changed_semantics_or_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.box_initial_state",
+          "legacy_question_id": "pack_objects_into_box.revised.box_initial_state",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the current opening state of the box?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "box_initial_state"
+        },
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.box_color",
+          "legacy_question_id": "pack_objects_into_box.revised.box_color",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the main color of the box?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "box_color"
+        },
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.box_center",
+          "legacy_question_id": "pack_objects_into_box.revised.box_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the box in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "box_center"
+        },
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.packing_target",
+          "legacy_question_id": "pack_objects_into_box.revised.packing_target",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, where should the objects be placed?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "packing_target"
+        },
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.complete_plan",
+          "legacy_question_id": "pack_objects_into_box.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        },
+        {
+          "question_id": "pack_mixed_objects_into_box_v1.revised.packing_order",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the current task instruction, list the object letters in their required packing order.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "packing_order"
+        }
+      ]
+    },
+    "place_between_references": {
+      "semantic_task_name": "place_between_references",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "place_between_references.revised.reference_categories",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, identify the two reference-object categories for the placement task.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "reference_categories"
+        },
+        {
+          "question_id": "place_between_references.revised.movable_category",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, identify the object to be moved between the reference objects.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "movable_category"
+        },
+        {
+          "question_id": "place_between_references.revised.placement_region",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, what relative region on the table is the destination?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "placement_region"
+        },
+        {
+          "question_id": "place_between_references.revised.inside_bowl",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "May the figurine be placed inside the bowl?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "inside_bowl"
+        },
+        {
+          "question_id": "place_between_references.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "play_stacking_toy": {
+      "semantic_task_name": "play_stacking_toy",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "play_stacking_toy.revised.piece_count",
+          "legacy_question_id": "play_stacking_toy.revised.piece_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many movable stacking-toy pieces on the table, excluding the peg base are visible?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "piece_count"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.piece_outer_shapes",
+          "legacy_question_id": "play_stacking_toy.revised.piece_outer_shapes",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, list the distinct outer shapes present among the movable toy pieces.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "piece_outer_shapes"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.piece_relative_position",
+          "legacy_question_id": "play_stacking_toy.revised.piece_relative_position",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, what is the vertical image-plane relation of the leftmost visible circular toy piece to the peg base?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "piece_relative_position"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.circular_piece_center",
+          "legacy_question_id": "play_stacking_toy.revised.circular_piece_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the leftmost visible circular toy piece in the head-camera image in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "circular_piece_center"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.toy_target_relation",
+          "legacy_question_id": "play_stacking_toy.revised.toy_target_relation",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, which pieces must be placed, and what is their final target or destination?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "toy_target_relation"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.peg_engagement_part",
+          "legacy_question_id": "play_stacking_toy.revised.peg_engagement_part",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "To complete placing a toy piece, which part or feature of a toy piece must align with a peg?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "peg_engagement_part"
+        },
+        {
+          "question_id": "play_stacking_toy.revised.complete_plan",
+          "legacy_question_id": "play_stacking_toy.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "pour_liquid_into_cup": {
+      "semantic_task_name": "pour_liquid_into_cup",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "not_applicable_changed_semantics_or_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "pour_liquid_into_cup.revised.visible_properties",
+          "legacy_question_id": "pour_liquid_into_cup.revised.visible_properties",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, describe the initial pose of the bottle.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "visible_properties"
+        },
+        {
+          "question_id": "pour_liquid_into_cup.revised.relative_position",
+          "legacy_question_id": "pour_liquid_into_cup.revised.relative_position",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, describe the position of the bottle relative to the cup.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "relative_position"
+        },
+        {
+          "question_id": "pour_liquid_into_cup.revised.centers_3d",
+          "legacy_question_id": "pour_liquid_into_cup.revised.centers_3d",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the bottle and the cup in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "centers_3d"
+        },
+        {
+          "question_id": "pour_liquid_into_cup.revised.source_receiver_binding",
+          "legacy_question_id": "pour_liquid_into_cup.revised.source_receiver_binding",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, identify the source and receiver for this transfer, using their current positions in the head-camera image.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "source_receiver_binding"
+        },
+        {
+          "question_id": "pour_liquid_into_cup.revised.flow_alignment",
+          "legacy_question_id": "pour_liquid_into_cup.revised.flow_alignment",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Describe where the outflow should enter the cup and what should be corrected if it would miss that region.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "flow_alignment"
+        },
+        {
+          "question_id": "pour_liquid_into_cup.revised.plan",
+          "legacy_question_id": "pour_liquid_into_cup.revised.plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "plan"
+        }
+      ]
+    },
+    "press_by_number": {
+      "semantic_task_name": "press_by_number",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "press_by_number.revised.card_values",
+          "legacy_question_id": "press_by_number.revised.card_values",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "object_fact_units",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, list the numbers of the number cards from left to right.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "card_values"
+        },
+        {
+          "question_id": "press_by_number.revised.blue_button_side",
+          "legacy_question_id": "press_by_number.revised.blue_button_side",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, what is the horizontal image-plane relation of the blue button to the other buttons?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "blue_button_side"
+        },
+        {
+          "question_id": "press_by_number.revised.left_card_center",
+          "legacy_question_id": "press_by_number.revised.left_card_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the left number card in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "left_card_center"
+        },
+        {
+          "question_id": "press_by_number.revised.press_requirements",
+          "legacy_question_id": "press_by_number.revised.press_requirements",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, how many times must each red button be pressed, and what is the blue button for?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "press_requirements"
+        },
+        {
+          "question_id": "press_by_number.revised.complete_plan",
+          "legacy_question_id": "press_by_number.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "push_T": {
+      "semantic_task_name": "push_T",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "push_T.revised.initial_relation",
+          "legacy_question_id": "push_T.revised.initial_relation",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, describe the position of the movable T block relative to the gray T pad and whether their outlines currently coincide.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "initial_relation"
+        },
+        {
+          "question_id": "push_T.revised.centers_3d",
+          "legacy_question_id": "push_T.revised.centers_3d",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the movable T block and the gray T pad in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "centers_3d"
+        },
+        {
+          "question_id": "push_T.revised.goal_and_method",
+          "legacy_question_id": "push_T.revised.goal_and_method",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, describe the required final relation between the movable T block and the gray T pad, including the permitted way of moving the movable T block.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "goal_and_method"
+        },
+        {
+          "question_id": "push_T.revised.plan",
+          "legacy_question_id": "push_T.revised.plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "plan"
+        }
+      ]
+    },
+    "set_button_colors": {
+      "semantic_task_name": "set_button_colors",
+      "mode": "new",
+      "process_vqa": "not_applicable_no_defined_subtasks",
+      "questions": [
+        {
+          "question_id": "set_button_colors.revised.button_count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many buttons are present?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "button_count"
+        },
+        {
+          "question_id": "set_button_colors.revised.initial_colors",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, list the current button colors from left to right.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "initial_colors"
+        },
+        {
+          "question_id": "set_button_colors.revised.target_colors",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "sequence_pairs",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the current instruction, list the requested button colors from left to right.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "target_colors"
+        },
+        {
+          "question_id": "set_button_colors.revised.press_cycle",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Must the button be released between two color-changing presses?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "press_cycle"
+        },
+        {
+          "question_id": "set_button_colors.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task. Include the stopping condition and the required hold, release, preservation, or ordering constraints stated in the instruction.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "solve_equation": {
+      "semantic_task_name": "solve_equation",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "solve_equation.revised.displayed_equation",
+          "legacy_question_id": "solve_equation.revised.displayed_equation",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "equation_tokens",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, read the equation on the pads, using ? for the empty position.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "displayed_equation"
+        },
+        {
+          "question_id": "solve_equation.revised.empty_equation_pad_center",
+          "legacy_question_id": "solve_equation.revised.empty_equation_pad_center",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the empty pad in the equation row in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "empty_equation_pad_center"
+        },
+        {
+          "question_id": "solve_equation.revised.missing_symbol",
+          "legacy_question_id": "solve_equation.revised.missing_symbol",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "What number or arithmetic operator would make the displayed equation correct?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "missing_symbol"
+        },
+        {
+          "question_id": "solve_equation.revised.complete_plan",
+          "legacy_question_id": "solve_equation.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "stack_bowls": {
+      "semantic_task_name": "stack_bowls",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "stack_bowls.revised.count",
+          "legacy_question_id": "stack_bowls.revised.count",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "scalar_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, how many bowls on the table are there?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "count"
+        },
+        {
+          "question_id": "stack_bowls.revised.interior_color",
+          "legacy_question_id": "stack_bowls.revised.interior_color",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "enum_exact",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, what is the common main color of the bowls’ interiors?",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "interior_color"
+        },
+        {
+          "question_id": "stack_bowls.revised.bowl_centers",
+          "legacy_question_id": "stack_bowls.revised.bowl_centers",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of each bowl in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "bowl_centers"
+        },
+        {
+          "question_id": "stack_bowls.revised.stack_relation",
+          "legacy_question_id": "stack_bowls.revised.stack_relation",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, what final relationship should a moved bowl have with the other bowls?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "stack_relation"
+        },
+        {
+          "question_id": "stack_bowls.revised.complete_plan",
+          "legacy_question_id": "stack_bowls.revised.complete_plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "complete_plan"
+        }
+      ]
+    },
+    "store_tools_in_toolbox": {
+      "semantic_task_name": "store_tools_in_toolbox",
+      "mode": "reuse_and_rebind",
+      "process_vqa": "case_program_native",
+      "questions": [
+        {
+          "question_id": "store_tools_in_toolbox.revised.tool_inventory",
+          "legacy_question_id": "store_tools_in_toolbox.revised.tool_inventory",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "multiset_f1",
+          "input_kind": "images_only",
+          "question_en": "Based on the provided images, list the distinct tool kinds present among the tools outside the toolbox.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "tool_inventory"
+        },
+        {
+          "question_id": "store_tools_in_toolbox.revised.tool_positions",
+          "legacy_question_id": "store_tools_in_toolbox.revised.tool_positions",
+          "dimension": "A",
+          "aggregation_group": "A1",
+          "scoring_type": "binding_units",
+          "input_kind": "images_only",
+          "question_en": "Based on the head-camera image, describe the position of the hammer and the pliers relative to the toolbox.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "tool_positions"
+        },
+        {
+          "question_id": "store_tools_in_toolbox.revised.centers_3d",
+          "legacy_question_id": "store_tools_in_toolbox.revised.centers_3d",
+          "dimension": "A",
+          "aggregation_group": "A2",
+          "scoring_type": "point3d_2cm",
+          "input_kind": "images_and_public_calibration",
+          "question_en": "Based on the provided images, robot state, and calibration, estimate the overall center coordinates [x, y, z] of the hammer and the pliers in the environment_origin frame, in meters.",
+          "grounding": "verified_reset_visual",
+          "reference_builder": "centers_3d"
+        },
+        {
+          "question_id": "store_tools_in_toolbox.revised.tool_slot_binding",
+          "legacy_question_id": "store_tools_in_toolbox.revised.tool_slot_binding",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, what determines correct placement for each tool in the toolbox?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "tool_slot_binding"
+        },
+        {
+          "question_id": "store_tools_in_toolbox.revised.finishing_requirement",
+          "legacy_question_id": "store_tools_in_toolbox.revised.finishing_requirement",
+          "dimension": "B",
+          "aggregation_group": "B1",
+          "scoring_type": "structured_semantic_units",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "According to the task instruction, when should resetting the robot arm occur relative to the task’s other actions?",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "finishing_requirement"
+        },
+        {
+          "question_id": "store_tools_in_toolbox.revised.plan",
+          "legacy_question_id": "store_tools_in_toolbox.revised.plan",
+          "dimension": "C",
+          "aggregation_group": "C1",
+          "scoring_type": "C_plan_partial",
+          "input_kind": "images_and_public_instruction",
+          "question_en": "Give a complete high-level plan to finish this task.",
+          "grounding": "source_instruction_and_verified_reset",
+          "reference_builder": "plan"
+        }
+      ]
+    }
+  }
+}

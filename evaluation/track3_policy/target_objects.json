@@ -1,0 +1,77 @@
+{
+  "arrange_largest_number": {
+    "objects": ["digit_0", "digit_1", "digit_2", "digit_3"]
+  },
+  "build_tower": {
+    "objects": ["block0", "block1", "block2", "block3", "block4", "block5", "block6", "block7"]
+  },
+  "classify_objects_by_language": {
+    "objects": ["cat0_0", "cat0_1", "cat1_0", "cat1_1", "cat2_0", "cat2_1"]
+  },
+  "cover_blocks": {
+    "objects": ["cup0", "cup1", "cup2"]
+  },
+  "fold_clothes": {
+    "objects": ["target"]
+  },
+  "hang_mugs": {
+    "objects": ["mug0", "mug1", "mug2"]
+  },
+  "imitate_sorting_sequence": {
+    "objects": ["t0", "t1", "t2", "t3", "t4"]
+  },
+  "insert_key": {
+    "objects": ["key"]
+  },
+  "insert_tubes": {
+    "objects": ["tube0", "tube1", "tube2"]
+  },
+  "make_toast": {
+    "objects": ["bread_0", "bread_1", "bread_2", "bread_3", "toaster"]
+  },
+  "pack_objects_into_box": {
+    "objects": ["car", "electric_toothbrush", "hammer", "shoe"]
+  },
+  "pick_from_conveyor_by_image": {
+    "objects": ["target"]
+  },
+  "play_stacking_toy": {
+    "objects": ["block0", "block1", "block2", "block3", "block4", "block5", "block6", "block7", "block8", "block9"]
+  },
+  "play_tic_tac_toe": {
+    "objects": ["player_piece0", "player_piece1", "player_piece2", "player_piece3", "player_piece4"]
+  },
+  "plug_in_charger": {
+    "objects": ["charger"]
+  },
+  "pour_by_language": {
+    "objects": ["bottle_0", "bottle_1", "bottle_2"]
+  },
+  "pour_liquid_into_cup": {
+    "objects": ["bottle"]
+  },
+  "press_by_number": {
+    "objects": ["button0", "button1", "button2"]
+  },
+  "push_T": {
+    "objects": ["t"]
+  },
+  "put_bottles_into_dustbin": {
+    "objects": ["bottle0", "bottle1", "bottle2", "bottle3"]
+  },
+  "solve_equation": {
+    "objects": ["num_0", "num_1", "num_2", "num_3", "num_4", "num_5", "num_6", "num_7", "num_8", "num_9", "plus", "minus", "multiplication", "division"]
+  },
+  "sort_nesting_dolls_by_size": {
+    "objects": ["doll0", "doll1", "doll2", "doll3", "doll4"]
+  },
+  "stack_bowls": {
+    "objects": ["bowl0", "bowl1", "bowl2"]
+  },
+  "store_tools_in_toolbox": {
+    "objects": ["hammer", "pliers", "tape_measure", "wrench"]
+  },
+  "sweep_blocks": {
+    "objects": ["broom", "broom_shovel"]
+  }
+}
