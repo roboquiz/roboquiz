@@ -3,7 +3,7 @@ set -euo pipefail
 
 LOCAL_PORT="${TIANYI_ORCHESTRATOR_LOCAL_PORT:-5055}"
 REMOTE_PORT="${TIANYI_ORCHESTRATOR_REMOTE_PORT:-5055}"
-REMOTE_REPO="${TIANYI_REMOTE_REPO:-/home/nvidia/bmk_infra}"
+REMOTE_REPO="${TIANYI_REMOTE_REPO:-roboquiz_client}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SHARED_DIR="$TOOLS_DIR/songling_eval_orchestrator"

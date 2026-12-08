@@ -31,7 +31,7 @@
       "Place the cucumber, then the carrot, then the corn into their matching slots.",
       "Place the eggplant, then the corn, then the cucumber into their matching slots."
     ],
-    "checkpoint": "/media/damoxing/ckp/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/checkpoint_step_8330.safetensors",
+    "checkpoint": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/checkpoint_step_8330.safetensors",
     "units": {
       "joints": "radians",
       "gripper": "metres"
@@ -39,10 +39,10 @@
     "manifestSha256": "6ff52ad3fc7cde30d6b4401d0e7df87f6f2ddac8bf0fe65a894df756884ebbe2"
   },
   "method": "Equal-weight float64 arithmetic mean of one raw puppet observation at frame_index=0/timestamp=0 per explicitly selected training episode. No master/actions, normalization, EEF averaging, or IK.",
-  "checkpointConfig": "/media/damoxing/ckp/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/config.yaml",
+  "checkpointConfig": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/config.yaml",
   "checkpointConfigSha256": "a778f8153526de875263ff73fba97c1927e646ae9a601f480a5f6714c5053608",
-  "manifest": "${oc.env:ROBOMIND_TRAIN_MANIFEST,/mnt/world_foundational/datasets/Scale2Act/manifests/real/robomind_v3_20261115/train_manifest.json}",
-  "resolvedManifest": "/mnt/world_foundational/datasets/Scale2Act/manifests/real/robomind_v3_20261115/train_manifest.json",
+  "manifest": "${oc.env:ROBOMIND_TRAIN_MANIFEST,${ROBOQUIZ_REAL_DATA_ROOT}/manifests/robomind_v3_20261115/train_manifest.json}",
+  "resolvedManifest": "${ROBOQUIZ_REAL_DATA_ROOT}/manifests/robomind_v3_20261115/train_manifest.json",
   "manifestSha256": "6ff52ad3fc7cde30d6b4401d0e7df87f6f2ddac8bf0fe65a894df756884ebbe2",
   "manifestPurpose": "train",
   "manifestTotalEpisodes": 1500,
@@ -83,17 +83,17 @@
   "firstFrameValuesSha256": "0ddec85263a11f0227bfd04168979c3621446d30d5a36a124ed07c3a17ef24b4",
   "unitEvidence": [
     {
-      "path": "/home/agilex/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py",
+      "path": "${PIPER_ROS_WORKSPACE:-third_party/piper_ros}/src/piper/scripts/piper_start_slave_node.py",
       "lines": "181-187",
       "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."
     },
     {
-      "path": "/home/agilex/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py",
+      "path": "${EMBODIED_DATA_ROOT:-third_party/embodied_data}/device/app/data_service/domain/pre/agilex_bag/converter.py",
       "lines": "168-169, 305-332",
       "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."
     },
     {
-      "path": "/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
+      "path": "${XPOLICYLAB_ROOT}/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
       "lines": "75-105",
       "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."
     }
@@ -167,8 +167,8 @@
   },
   "sources": [
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Place the carrot, then the eggplant, then the broccoli into their matching slots.",
       "episodeIds": [
@@ -277,7 +277,7 @@
       "metadataSha256": "5a79c8536e082993563a2ca41923eb07bbfa4824ca760068afe2edfdae645f73",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 28103153,
           "selectedFirstFrames": 100
         }
@@ -352,8 +352,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Place the eggplant, then the corn, then the cucumber into their matching slots.",
       "episodeIds": [
@@ -462,7 +462,7 @@
       "metadataSha256": "420c8b2723bb02097febef9fd81520f710463e732df7c869ad1b5c53fc96e827",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 27407305,
           "selectedFirstFrames": 100
         }
@@ -537,8 +537,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Place the corn, then the broccoli, then the carrot into their matching slots.",
       "episodeIds": [
@@ -647,7 +647,7 @@
       "metadataSha256": "0e23d8140125b336b12b76c70ec80aaba2d5da972a03bf965c51fad3731399ff",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID3/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 29673711,
           "selectedFirstFrames": 100
         }
@@ -722,8 +722,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Place the broccoli, then the cucumber, then the eggplant into their matching slots.",
       "episodeIds": [
@@ -832,7 +832,7 @@
       "metadataSha256": "01d3d5e1b629bb89c6b9934582e62b6a8a9cb3ede90906b21556ec8e1302f283",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID4_chongcai_/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 22273889,
           "selectedFirstFrames": 100
         }
@@ -907,8 +907,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Place the cucumber, then the carrot, then the corn into their matching slots.",
       "episodeIds": [
@@ -1017,7 +1017,7 @@
       "metadataSha256": "378e91969e7a5a68f62be72977bf3d4e4394c954c51bb99446c32cfa68e3b336",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T3_ID5/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 18584878,
           "selectedFirstFrames": 100
         }

@@ -187,7 +187,7 @@ class Pi05Adapter:
                 or contract.get("joint_actions") != "delta_from_current_puppet_state"
                 or contract.get("gripper_actions") != "absolute_master_position"):
             raise ValueError("Training metadata does not match the reviewed real3 action contract")
-        # Training paths use an absent /mnt/public_ckp mount. Explicitly point
+        # Training manifests may store non-local dataset prefixes. Explicitly point
         # the data-config lookup to THIS checkpoint; create_trained_policy
         # independently loads inference norm stats from the same checkpoint.
         train_config, norm_file = configure_checkpoint_assets(train_config, checkpoint_path, asset_id)

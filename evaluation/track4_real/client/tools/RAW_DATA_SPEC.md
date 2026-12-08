@@ -121,13 +121,13 @@ gripper_closedness =
 当前原始数据保存在 NVIDIA：
 
 ```text
-/home/nvidia/Data/sim_data/<task_name>/<episode_timestamp>/trajectory.hdf5
+~/Data/sim_data/<task_name>/<episode_timestamp>/trajectory.hdf5
 ```
 
 当前任务默认路径为：
 
 ```text
-/home/nvidia/Data/sim_data/test01/<episode_timestamp>/trajectory.hdf5
+~/Data/sim_data/test01/<episode_timestamp>/trajectory.hdf5
 ```
 
 ### 分辨率
@@ -141,7 +141,7 @@ gripper_closedness =
 当前外部标定目录：
 
 ```text
-/home/nvidia/Documents/camera_calibration/<YYYY-MM-DD>/
+~/Documents/camera_calibration/<YYYY-MM-DD>/
 ├── camera_intrinsics.json
 └── extrinsics.json
 ```
@@ -149,9 +149,9 @@ gripper_closedness =
 已确认使用过的路径：
 
 ```text
-/home/nvidia/Documents/camera_calibration/2026-09-11/camera_intrinsics.json
-/home/nvidia/Documents/camera_calibration/2026-09-11/extrinsics.json
-/home/nvidia/Documents/camera_calibration/2026-09-13/extrinsics.json
+~/Documents/camera_calibration/2026-09-11/camera_intrinsics.json
+~/Documents/camera_calibration/2026-09-11/extrinsics.json
+~/Documents/camera_calibration/2026-09-13/extrinsics.json
 ```
 
 - `2026-09-11/extrinsics.json` 包含头部相机到 `head_roll_link` 的外参。

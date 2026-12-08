@@ -24,7 +24,7 @@ def model(s,d):
  del source;return net,info
 def gpu():
  assert torch.cuda.device_count()==1
- assert "A800" in torch.cuda.get_device_name(0),torch.cuda.get_device_name(0)
+ import os;assert torch.cuda.is_available(),"CUDA required";req=os.environ.get("ROBOQUIZ_REQUIRE_GPU_NAME","");assert not req or req in torch.cuda.get_device_name(0),torch.cuda.get_device_name(0)
  return torch.device("cuda:0")
 def image_tensor(x,dev,augment=False):
  x=x.to(dev,dtype=torch.float32,non_blocking=True).permute(0,3,1,2)/255

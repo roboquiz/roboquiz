@@ -14,7 +14,7 @@ from .planning import CAMS, ACTION_SEMANTICS
 
 class LingbotClient:
     def __init__(self,url=None,token_file="./runs/jobs"):
-        self.url,self.token_file=url or os.environ.get("PYRUALEAN_ACWM_URL","http://172.17.137.68:19390"),Path(token_file)
+        self.url,self.token_file=url or os.environ.get("PYRUALEAN_ACWM_URL","http://127.0.0.1:19390"),Path(token_file)
     def preview(self,snapshot,plan,root):
         plan.verify()
         if snapshot.fingerprint!=plan.snapshot_hash:raise ValueError("Snapshot/plan mismatch")

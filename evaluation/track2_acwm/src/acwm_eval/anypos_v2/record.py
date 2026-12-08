@@ -9,7 +9,7 @@ def sha(p):
  return h.hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument("--run",type=Path,required=True);p.add_argument("--identity",required=True);p.add_argument("--parent",required=True);p.add_argument("--reason",required=True);p.add_argument("--seconds",type=int,required=True);p.add_argument("--a800",action="store_true");p.add_argument("--result",type=Path);p.add_argument("command",nargs=argparse.REMAINDER);a=p.parse_args()
- assert a.identity.startswith("benchmark2027") and (a.run/"provenance/governance/run_claim.json").is_file()
+ assert a.identity.startswith(("roboquiz","roboexam","benchmark2027")) and (a.run/"provenance/governance/run_claim.json").is_file()
  assert not (a.run/"provenance/governance/post_gate.json").exists()
  j=a.run/"jobs"/a.identity;j.mkdir(parents=True,exist_ok=False);cmd=a.command[1:] if a.command[:1]==["--"] else a.command
  env=os.environ.copy();env.update(PYTHONNOUSERSITE="1",PYTHONDONTWRITEBYTECODE="1",OMP_NUM_THREADS="8",MKL_NUM_THREADS="8",OPENBLAS_NUM_THREADS="1",HF_HUB_OFFLINE="1",TOKENIZERS_PARALLELISM="false",WANDB_MODE="disabled")
@@ -21,8 +21,8 @@ def main():
  try:
   if a.a800:
    gpu=subprocess.check_output(["nvidia-smi","--query-gpu=uuid,name,memory.total","--format=csv,noheader,nounits"],text=True).strip().splitlines()
-   assert len(gpu)==1 and "A800" in gpu[0],gpu
-   assert int(gpu[0].split(",")[-1])>=79000
+   req=os.environ.get("ROBOQUIZ_REQUIRE_GPU_NAME","");min_mb=int(os.environ.get("ROBOQUIZ_MIN_VRAM_MB","16000"))
+   assert len(gpu)==1 and (not req or req in gpu[0]) and int(gpu[0].split(",")[-1])>=min_mb,gpu
   write(j/"resource_before.json",{"gpu":gpu,"start_unix":start})
   with (j/"stdout.log").open("wb") as out,(j/"stderr.log").open("wb") as err,(j/"telemetry.jsonl").open("x") as tele:
    proc=subprocess.Popen(cmd,env=env,stdout=out,stderr=err,start_new_session=True)

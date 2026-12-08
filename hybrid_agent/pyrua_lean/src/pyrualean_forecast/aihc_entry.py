@@ -20,7 +20,8 @@ def main():
     start=time.time();rows=subprocess.check_output(['nvidia-smi','--query-gpu=uuid,name,memory.total','--format=csv,noheader,nounits'],text=True).strip().splitlines()
     if len(rows)!=1:raise RuntimeError('Exactly one platform-assigned GPU required')
     gpu,model,memory=[x.strip() for x in rows[0].split(',')]
-    if 'A800' not in model or int(memory)<80000:raise RuntimeError('A80080GB required')
+    req_gpu=os.environ.get('PYRUALEAN_REQUIRE_GPU_NAME','');min_vram=int(os.environ.get('PYRUALEAN_MIN_VRAM_MB','20000'))
+    if (req_gpu and req_gpu not in model) or int(memory)<min_vram:raise RuntimeError(f'GPU {req_gpu or "CUDA"} >= {min_vram}MB required')
     sessions=RUN/'resource_sessions';sessions.mkdir(exist_ok=True)
     write_once(sessions/(a.name+'_pod.start.json'),dict(started_unix=start,pid=os.getpid(),gpu_uuid=gpu,
         split='test',kind='AIHC_platform_pod_entry',platform_job_id=os.environ.get('AIHC_JOB_ID')))

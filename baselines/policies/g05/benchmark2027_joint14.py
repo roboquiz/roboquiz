@@ -73,7 +73,7 @@ class Joint14Normalizer:
 
 
 def population_contract(root):
-    # xiaobao exposes the same registered population through a mount alias.
+    # Canonicalize symlink or mount aliases before verifying metadata identity.
     # Compare both canonical targets, then verify frozen metadata identity.
     if Path(root).resolve() != Path(MIX24_DATASET).resolve():
         raise ValueError("Unaudited joint14 population")

@@ -18,16 +18,16 @@ Behavior OOD（5）和 Failure Recover（3）分组。
 只有中转笔记本 `operator@jump.example.org` 能访问 Tianyi，因此代码需要同时
 同步到：
 
-- 笔记本：`/home/ubuntu/bmk_infra/tools/`
-- Tianyi：`/home/nvidia/bmk_infra/tools/`
+- 笔记本：`~/roboquiz/evaluation/track4_real/client/tools/`
+- Tianyi：`~/roboquiz/evaluation/track4_real/client/tools/`
 - Tianyi 运行目录：
-   `/home/nvidia/.local/share/bmk_infra/tianyi_eval_layout_generator`；
+   `~/.local/share/roboquiz/tianyi_eval_layout_generator`；
 
 同步后，在中转笔记本执行：
 
 ```bash
 ssh operator@jump.example.org
-cd ~/bmk_infra/tools/tianyi_eval_layout_generator
+cd ~/roboquiz/evaluation/track4_real/client/tools/tianyi_eval_layout_generator
 ./start.sh
 ```
 
@@ -55,8 +55,8 @@ ssh -N -L 5053:127.0.0.1:5053 operator@jump.example.org
 - ROS：ROS2 Jazzy
 - 实时图：
   `/ob_camera_head/color/image_raw/compressed`
-- 远端 Layout：`/home/nvidia/tianyi_eval_layouts`
-- 独立 Reference：`/home/nvidia/tianyi_eval_reference_frames`
+- 远端 Layout：`~/tianyi_eval_layouts`
+- 独立 Reference：`~/tianyi_eval_reference_frames`
 - Songling Generator：5052
 - Tianyi HDF5 Layout Alignment：5051
 - Tianyi Evaluation Layout Generator：5053
@@ -67,8 +67,8 @@ ssh -N -L 5053:127.0.0.1:5053 operator@jump.example.org
 TIANYI_EVAL_TARGET=nvidia@tianyi.example.org \
 TIANYI_EVAL_LOCAL_PORT=5053 \
 TIANYI_EVAL_REMOTE_PORT=5053 \
-TIANYI_EVAL_LAYOUT_DIR=/home/nvidia/tianyi_eval_layouts \
-TIANYI_EVAL_REFERENCE_DIR=/home/nvidia/tianyi_eval_reference_frames \
+TIANYI_EVAL_LAYOUT_DIR=~/tianyi_eval_layouts \
+TIANYI_EVAL_REFERENCE_DIR=~/tianyi_eval_reference_frames \
 TIANYI_EVAL_TOPIC=/ob_camera_head/color/image_raw/compressed \
 ./start.sh
 ```

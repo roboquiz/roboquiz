@@ -3,14 +3,14 @@ set -euo pipefail
 
 LOCAL_PORT="${TIANYI_LOCAL_PORT:-5051}"
 REMOTE_PORT="${TIANYI_REMOTE_PORT:-5051}"
-REMOTE_DIR="${TIANYI_REMOTE_DIR:-/home/nvidia/.local/share/bmk_infra/layout_alignment_tianyi}"
-CALIBRATION_DIR="${TIANYI_CALIBRATION_DIR:-/home/nvidia/Documents/camera_calibration}"
+REMOTE_DIR="${TIANYI_REMOTE_DIR:-.local/share/roboquiz/layout_alignment_tianyi}"
+CALIBRATION_DIR="${TIANYI_CALIBRATION_DIR:-Documents/camera_calibration}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GRIPPER_URDF="${TIANYI_GRIPPER_URDF:-$SCRIPT_DIR/../../third_party/tianyi2.5_robotiq_URDF/tianyi2.0_robotiq_URDF/urdf/TY25-00-URDF_20260604.urdf}"
 GRIPPER_MESH_DIR="${TIANYI_GRIPPER_MESH_DIR:-$(dirname "$GRIPPER_URDF")/../meshes}"
 
 is_local_tianyi() {
-    [[ "$(id -un)" == "nvidia" && -d /opt/ros/jazzy ]]
+    [[ "$(id -un)" == "${TIANYI_USER:-nvidia}" && -d /opt/ros/jazzy ]]
 }
 
 data_args=()
