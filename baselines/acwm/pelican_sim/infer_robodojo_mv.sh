@@ -51,7 +51,7 @@ export PYTHONUNBUFFERED=1
 export TORCHDYNAMO_DISABLE="${TORCHDYNAMO_DISABLE:-1}"
 export TORCH_COMPILE_DISABLE="${TORCH_COMPILE_DISABLE:-1}"
 
-JOB_DIR="${JOB_DIR:-./checkpoints/pelican_sim"
+JOB_DIR="${JOB_DIR:-./checkpoints/pelican_sim}"
 EXPERIMENT="${EXPERIMENT:-ac_inject_moe_shared_dense_e8_rectified_flow_2b}"
 CONFIG_FILE="${CONFIG_FILE:-cosmos_predict2/_src/predict2/action/configs/action_inject/config.py}"
 STATE_T="${STATE_T:-4}"

@@ -8,6 +8,7 @@ import subprocess
 import time
 
 from .accounting import RUN, DEADLINE, check_budget, write_once
+from .source_revision import source_revision
 
 NORMAL = {'completed', 'timeout', 'call_budget', 'malformed'}
 
@@ -23,7 +24,7 @@ def normal_result(result):
 def source_provenance(source=None):
     """The export a slot runs from and its commit; stamped into every receipt (user request 2026-11-08 15:35 Beijing)."""
     source = Path(source) if source is not None else Path(__file__).resolve().parents[2]
-    commit = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+    commit = source_revision(source)
     return dict(source_export=str(source), source_commit=commit)
 
 

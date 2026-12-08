@@ -6,12 +6,12 @@ import torch
 from torch.utils.data import Dataset
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / 'policy_mix24'))
+sys.path.insert(0, str(HERE.parents[1] / 'common' / 'mix24_wam' / 'scripts'))
 from mix24_train import MixDataset, MixGroups, old_data
 
 # Reuse the exact guard validated by the OpenWAM dual-node run. This imports
 # only a small dependency-light utility, not OpenWAM or its environment.
-sys.path.append(str(HERE.parent / 'openwam_mix24'))
+sys.path.append(str(HERE.parents[1] / 'openwam' / 'training_mix24'))
 from pyav_runtime import install_decoder_guard
 
 install_decoder_guard(old_data, env_key='FASTWAM_PYAV_LOGGING')

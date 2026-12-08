@@ -12,34 +12,69 @@ import datetime
 import hashlib
 import json
 import math
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shlex
 import subprocess
 
-REMOTE_BMK = '/mnt/world_foundational_model/weixiaobao_file/bmk'
+def _load_site_paths():
+    explicit = os.environ.get('ROBOEXAM_SITE_PATHS')
+    path = Path(explicit).expanduser() if explicit else Path.home() / '.config/roboexam/site-paths.json'
+    try:
+        with path.open(encoding='utf-8') as stream:
+            paths = json.load(stream)
+    except FileNotFoundError:
+        if explicit:
+            raise
+        return {}
+    if not isinstance(paths, dict):
+        raise ValueError("RoboExam site paths must be a JSON object")
+    return paths
+
+
+_SITE_PATHS = _load_site_paths()
+
+
+def _site_path(key, default):
+    value = _SITE_PATHS.get(key, default)
+    if not isinstance(value, str) or not PurePosixPath(value).is_absolute() or '..' in PurePosixPath(value).parts:
+        raise ValueError(f"RoboExam site path {key!r} must be an absolute path without '..'")
+    return str(PurePosixPath(value))
+
+
+SITE_ROOT = _site_path('root', '/opt/roboexam')
+REMOTE_BMK = _site_path('runtimeRoot', SITE_ROOT + '/runtime')
+DATA_ROOT = _site_path('dataRoot', SITE_ROOT + '/data')
+ENV_ROOT = _site_path('environmentRoot', SITE_ROOT + '/envs')
+BASELINE_ASSET_ROOT = _site_path('baselineAssets', SITE_ROOT + '/assets')
+SCALE2ACT_ROOT = _site_path('scale2ActRoot', SITE_ROOT + '/scale2act')
+LING_DATA_ROOT = DATA_ROOT + '/robomind_real3_20261101'
+LING_OVERLAY = _site_path('lingbotOverlay', REMOTE_BMK + '/lingbot-overlay')
+LING_PYTHON = _site_path('lingbotPython', ENV_ROOT + '/lingbot/bin/python')
+
 RUNTIME_ROOT = REMOTE_BMK + '/baseline_eval_runtime'
 REQUIRED_SOURCE_DIRS = ('tools/pi05_eval_server', 'tools/openwam_eval_server',
                         'tools/xvla_eval_server', 'tools/fastwam_eval_server',
                         'tools/hyvla_eval_server', 'tools/lingbot_eval_audit',
                         'tools/lingbot_eval_server')
-CKP_ROOT = '/mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp'
-TRAIN_ROOT = '/mnt/gyc_ckp/benchmark2027/experiments/training'
-SONGLING_TRAIN_ROOT = '/mnt/world_foundational/datasets/UniEmbodied-Bench/training'
-POLICY_ROOT = '/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy'
+CKP_ROOT = _site_path('checkpointRoot', SITE_ROOT + '/checkpoints')
+TRAIN_ROOT = _site_path('legacyTrainingRoot', SITE_ROOT + '/legacy-training')
+SONGLING_TRAIN_ROOT = _site_path('songlingTrainingRoot', SITE_ROOT + '/training')
+POLICY_ROOT = _site_path('policyRoot', SITE_ROOT + '/XPolicyLab/policy')
 OPEN_RUN = SONGLING_TRAIN_ROOT + '/openwam_songling3_public_bounded_20261115/2026-11-15_14-46-46'
 OPEN_CONTINUE_RUN = SONGLING_TRAIN_ROOT + '/openwam_songling3_continue20000_20261115/2026-11-15_22-59-17'
 OPEN_LATEST_RUN = SONGLING_TRAIN_ROOT + '/openwam_songling3_continue100000_20261116/2026-11-16_15-23-18'
 OPEN_PREVIOUS_RUN = TRAIN_ROOT + '/openwam_robomind_real3_20261101/2026-11-01_23-07-52'
-SCALE2ACT_RUN = '/media/damoxing/ckp/openwam/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31'
-SCALE2ACT_V2_ALL_RUN = '/media/damoxing/ckp/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50'
-SCALE2ACT_NOPRETRAIN_ALL_RUN = '/media/damoxing/ckp/openwam/real_nopretrain_wan22_robomind_sft10ep_16g_20261116/ACWM_S2A_NoPretrain_Wan22_RoboMIND_SFT10ep_4x4G_20261116/2026-11-16_22-37-14'
-SCALE2ACT_V2_TOWEL_RUN = '/media/damoxing/ckp/openwam/real_v2abst12892_t2_sft20ep_16x1g_backup_20261117/ACWM_S2A_V2AbsT12892_Towel_SFT20ep_16x1G_backup_20261117/2026-11-17_04-43-35'
-SCALE2ACT_V2_PUZZLE_RUN = '/media/damoxing/ckp/openwam/real_v2abst12892_t3_sft20ep_16x1g_backup_20261117/ACWM_S2A_V2AbsT12892_Puzzle_SFT20ep_16x1G_backup_20261117/2026-11-17_04-26-34'
+SCALE2ACT_RUN = SCALE2ACT_ROOT + '/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31'
+SCALE2ACT_V2_ALL_RUN = SCALE2ACT_ROOT + '/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50'
+SCALE2ACT_NOPRETRAIN_ALL_RUN = SCALE2ACT_ROOT + '/real_nopretrain_wan22_robomind_sft10ep_16g_20261116/ACWM_S2A_NoPretrain_Wan22_RoboMIND_SFT10ep_4x4G_20261116/2026-11-16_22-37-14'
+SCALE2ACT_V2_TOWEL_RUN = SCALE2ACT_ROOT + '/real_v2abst12892_t2_sft20ep_16x1g_backup_20261117/ACWM_S2A_V2AbsT12892_Towel_SFT20ep_16x1G_backup_20261117/2026-11-17_04-43-35'
+SCALE2ACT_V2_PUZZLE_RUN = SCALE2ACT_ROOT + '/real_v2abst12892_t3_sft20ep_16x1g_backup_20261117/ACWM_S2A_V2AbsT12892_Puzzle_SFT20ep_16x1G_backup_20261117/2026-11-17_04-26-34'
 FAST_RUN = SONGLING_TRAIN_ROOT + '/fastwam_songling3_resume5000_bounded_20261115'
 FAST_CONTINUE_RUN = SONGLING_TRAIN_ROOT + '/fastwam_songling3_continue20000_20261115'
 FAST_PREVIOUS_RUN = CKP_ROOT + '/fastwam_real_20261029'
-CONTINUE_ROOT = '/mnt/world_foundational/datasets/UniEmbodied-Bench/experiments'
+CONTINUE_ROOT = _site_path('continuedTrainingRoot', SITE_ROOT + '/experiments')
 HY_RUN = CONTINUE_ROOT + '/songling3_hyvla_seed_001500_20261115'
 HY_BUTTON_RUN = CONTINUE_ROOT + '/songling3_hyvla_button_only_continue_4000_8000_20261115'
 HY_LATEST_BUTTON_RUN = CONTINUE_ROOT + '/songling3_hyvla_button_only_continue_4000_15000_20261116'
@@ -50,10 +85,10 @@ PI_PREVIOUS_RUN = CKP_ROOT + '/pi05_real_20261029'
 XVLA_RUN = CONTINUE_ROOT + '/songling3_xvla_continue_20261115'
 XVLA_BUTTON_RUN = CONTINUE_ROOT + '/songling3_xvla_button_only_continue_step4000_registered_20261115'
 XVLA_PREVIOUS_RUN = TRAIN_ROOT + '/xvla_songling3_20261113'
-XVLA_TRAINING_METADATA = '/mnt/gyc_ckp/benchmark2027/data/generated/robomind_songling3_20261112/xvla_meta/train.json'
-XVLA_BUTTON_TRAINING_METADATA = '/mnt/gyc_ckp/benchmark2027/data/generated/robomind_songling3_20261112/button_only_20261115/xvla_meta/train_button_only_registered.json'
+XVLA_TRAINING_METADATA = DATA_ROOT + '/robomind_songling3_20261112/xvla_meta/train.json'
+XVLA_BUTTON_TRAINING_METADATA = DATA_ROOT + '/robomind_songling3_20261112/button_only_20261115/xvla_meta/train_button_only_registered.json'
 LING_RUN = TRAIN_ROOT + '/lingbot_vla_real_20261106_r1'
-LING_CUDNN_LIB = '/mnt/gyc/miniconda3/envs/motus/lib/python3.10/site-packages/nvidia/cudnn/lib'
+LING_CUDNN_LIB = _site_path('lingbotCudnnLibrary', ENV_ROOT + '/lingbot/lib/cudnn')
 
 _SPECS = {
     'hyvla': dict(name='HyVLA', actionInterface='eef', port=8853,
@@ -74,7 +109,7 @@ _SPECS = {
         recommended=PI_RUN+'/checkpoints/15000', step=15000,
         globs=[PI_RUN+'/best_checkpoint/*', PI_RUN+'/backup_checkpoints/step_*', PI_RUN+'/checkpoints/*', PI_PREVIOUS_RUN+'/best_checkpoint/*',
                PI_PREVIOUS_RUN+'/checkpoints/*'],
-        python='/mnt/gyc_ckp/wm/uv_env/pi05_xpolicylab_gpu_v2_repair_20261110/bin/python',
+        python=_site_path('pi05Python', ENV_ROOT + '/pi05/bin/python'),
         source=POLICY_ROOT+'/Pi_05/openpi',
         status='completed', validation='Songling3 用户指定最新 step 15000；训练完成，验证集 plateau，val loss 0.0109896；不代表优于 best step 3000，真机任务尚未验证',
         frequency=10, scale=1, factor=5, blend=20, initial=20, prefix=None,
@@ -97,7 +132,7 @@ _SPECS = {
                OPEN_CONTINUE_RUN+'/checkpoint_step_*.safetensors',
                OPEN_RUN+'/checkpoint_step_*.safetensors',
                OPEN_PREVIOUS_RUN+'/checkpoint_step_*.safetensors'],
-        python='/root/miniforge/bin/python3.12',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'),
         source=REMOTE_BMK+'/OpenWAM',
         status='intermediate', validation='Songling3 continue100000 本轮最新 step 16000；训练仍在运行，尚无新的 held-out validation；使用本轮训练归一化与 tokenizer，真机任务尚未验证',
         frequency=10, scale=2, factor=10, blend=100, initial=400, prefix=None,
@@ -114,14 +149,14 @@ _SPECS = {
     'lingbot_vla': dict(name='LingBot-VLA', actionInterface='joint', port=8854,
         recommended=LING_RUN+'/checkpoints/global_step_54000/hf_ckpt', step=54000,
         globs=[LING_RUN+'/checkpoints/global_step_*/hf_ckpt'],
-        python='/root/miniforge/bin/python', source=POLICY_ROOT+'/LingBot_VLA/lingbot_vla',
+        python=LING_PYTHON, source=POLICY_ROOT+'/LingBot_VLA/lingbot_vla',
         status='intermediate', validation='中间权重；推理已验证，夹爪输出曾越界，完整真机任务尚未验证',
         frequency=10, scale=1, factor=5, blend=20, initial=100, prefix=None,
         preprocess='raw', history='single current RGB frame per camera'),
     'scale2act': dict(name='Scale2Act', serverModelId='openwam', actionInterface='eef', port=8855,
         recommended=SCALE2ACT_RUN+'/checkpoint_step_5000.safetensors', step=5000,
         globs=[SCALE2ACT_RUN+'/checkpoint_step_5000.safetensors'],
-        python='/root/miniforge/bin/python3.12', source=REMOTE_BMK+'/OpenWAM',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'), source=REMOTE_BMK+'/OpenWAM',
         status='intermediate', validation='Scale2Act step 5000；独立模型身份与权重，复用 OpenWAM EE20 推理接口；真机任务尚未验证',
         frequency=10, scale=1, factor=5, blend=100, initial=400, prefix=None,
         playback='interpolate',
@@ -131,7 +166,7 @@ _SPECS = {
         serverModelId='openwam', actionInterface='eef', port=8856,
         recommended=SCALE2ACT_V2_ALL_RUN+'/checkpoint_step_8330.safetensors', step=8330,
         globs=[SCALE2ACT_V2_ALL_RUN+'/checkpoint_step_8330.safetensors'],
-        python='/root/miniforge/bin/python3.12', source=REMOTE_BMK+'/OpenWAM',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'), source=REMOTE_BMK+'/OpenWAM',
         status='candidate', validation='V2 AbsT12892 · 三任务 SFT 10轮 · step 8330；用户指定独立权重，复用 OpenWAM EE20 推理接口；使用各自训练资产；真机任务效果待评测',
         frequency=10, scale=1, factor=5, blend=100, initial=400, prefix=None,
         playback='interpolate',
@@ -141,7 +176,7 @@ _SPECS = {
         serverModelId='openwam', actionInterface='eef', port=8857,
         recommended=SCALE2ACT_NOPRETRAIN_ALL_RUN+'/checkpoint_step_4170.safetensors', step=4170,
         globs=[SCALE2ACT_NOPRETRAIN_ALL_RUN+'/checkpoint_step_4170.safetensors'],
-        python='/root/miniforge/bin/python3.12', source=REMOTE_BMK+'/OpenWAM',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'), source=REMOTE_BMK+'/OpenWAM',
         status='candidate', validation='No-pretrain Wan2.2 · 三任务 SFT 10轮 · step 4170；用户指定独立权重，复用 OpenWAM EE20 推理接口；使用各自训练资产；真机任务效果待评测',
         frequency=10, scale=1, factor=5, blend=100, initial=400, prefix=None,
         playback='interpolate',
@@ -151,7 +186,7 @@ _SPECS = {
         serverModelId='openwam', actionInterface='eef', port=8858,
         recommended=SCALE2ACT_V2_TOWEL_RUN+'/checkpoint_step_2760.safetensors', step=2760,
         globs=[SCALE2ACT_V2_TOWEL_RUN+'/checkpoint_step_2760.safetensors'],
-        python='/root/miniforge/bin/python3.12', source=REMOTE_BMK+'/OpenWAM',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'), source=REMOTE_BMK+'/OpenWAM',
         status='candidate', validation='V2 AbsT12892 · T2 毛巾专项 SFT 20轮 · step 2760；用户指定独立权重，复用 OpenWAM EE20 推理接口；使用各自训练资产；真机任务效果待评测',
         frequency=10, scale=1, factor=5, blend=100, initial=400, prefix=None,
         playback='interpolate',
@@ -161,7 +196,7 @@ _SPECS = {
         serverModelId='openwam', actionInterface='eef', port=8859,
         recommended=SCALE2ACT_V2_PUZZLE_RUN+'/checkpoint_step_3060.safetensors', step=3060,
         globs=[SCALE2ACT_V2_PUZZLE_RUN+'/checkpoint_step_3060.safetensors'],
-        python='/root/miniforge/bin/python3.12', source=REMOTE_BMK+'/OpenWAM',
+        python=_site_path('openwamPython', ENV_ROOT + '/openwam/bin/python'), source=REMOTE_BMK+'/OpenWAM',
         status='candidate', validation='V2 AbsT12892 · T3 拼图专项 SFT 20轮 · step 3060；用户指定独立权重，复用 OpenWAM EE20 推理接口；使用各自训练资产；真机任务效果待评测',
         frequency=10, scale=1, factor=5, blend=100, initial=400, prefix=None,
         playback='interpolate',
@@ -531,7 +566,7 @@ def xvla_processor_path(checkpoint=None):
         raise ValueError('checkpoint 不属于 XVLA 已审核训练目录')
     if checkpoint.startswith(XVLA_BUTTON_RUN + '/') or checkpoint.startswith(XVLA_RUN + '/'):
         return XVLA_RUN + '/ckpt-4000_processor_complete_20261115'
-    return '/mnt/gyc_ckp/benchmark2027/checkpoints/derived/real_baseline_assets_20261101/xvla'
+    return BASELINE_ASSET_ROOT + '/xvla'
 
 
 def runtime_assets(model_id, checkpoint=None):
@@ -562,8 +597,8 @@ def runtime_assets(model_id, checkpoint=None):
                    (checkpoint_dir+'/normalization_stats.npy','file'),
                    (checkpoint_dir+'/tokenizer','directory')]
     if model_id=='lingbot_vla':assets += [
-        ('/mnt/gyc_ckp/benchmark2027/checkpoints/derived/real_baseline_assets_20261101/qwen25_vl_3b','directory'),
-        ('/mnt/gyc_ckp/benchmark2027/data/generated/robomind_real3_20261101/lingbot_vla_norm_stats.json','file'),
+        (BASELINE_ASSET_ROOT + '/qwen25_vl_3b','directory'),
+        (LING_DATA_ROOT + '/lingbot_vla_norm_stats.json','file'),
         (LING_RUN+'/lingbotvla_cli.yaml','file'),
         (REMOTE_BMK+'/all_models_audit_20261114/ling_overlay/lerobot','directory'),
         (LING_CUDNN_LIB+'/libcudnn.so.9','file'),

@@ -1,5 +1,5 @@
 import unittest
-from Metrics.compute_metrics import transport_metrics, grasp_stability_metrics
+from .compute_metrics import transport_metrics, grasp_stability_metrics
 
 
 class TransportOutcomesTests(unittest.TestCase):

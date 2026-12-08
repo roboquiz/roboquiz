@@ -10,10 +10,13 @@ try:
 except ModuleNotFoundError:
     import sys as _sys
     from pathlib import Path as _Path
+    _sim_root = _Path(__file__).resolve().parents[2]
+    if str(_sim_root) not in _sys.path:
+        _sys.path.insert(0, str(_sim_root))
     _repo_root = _Path(__file__).resolve().parents[3]
     for _cand in (_repo_root / "baselines" / "policies" / "common", _repo_root):
         if _cand.is_dir() and str(_cand) not in _sys.path:
-            _sys.path.insert(0, str(_cand))
+            _sys.path.append(str(_cand))
     from client_server.ws.model_client import WsModelClient
 
 
@@ -31,7 +34,7 @@ def _import_policy_deploy(policy_name: str, fn_name: str):
         from pathlib import Path as _Path
         _repo_root = str(_Path(__file__).resolve().parents[3])
         if _repo_root not in _sys.path:
-            _sys.path.insert(0, _repo_root)
+            _sys.path.append(_repo_root)
         return __import__(f"baselines.policies.{_policy_slug(policy_name)}.deploy", fromlist=[fn_name])
 import numpy as np
 import transforms3d as t3d

@@ -10,6 +10,7 @@ if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.songling_eval_orchestrator.model_catalog import (
     _SPECS, _path_allowed, REMOTE_BMK, CKP_ROOT, LING_RUN, LING_CUDNN_LIB,
+    BASELINE_ASSET_ROOT, LING_DATA_ROOT, LING_OVERLAY,
     xvla_training_metadata, xvla_processor_path, fastwam_training_run, pi05_asset_id, policy_family,
 )
 
@@ -57,12 +58,12 @@ def launch_spec(model_id, checkpoint, device, port, runtime_root, environ=None):
     else:
         module='tools.lingbot_eval_server.server'
         args=['--source',spec['source'],'--checkpoint',checkpoint,
-              '--base-assets','/mnt/gyc_ckp/benchmark2027/checkpoints/derived/real_baseline_assets_20261101/qwen25_vl_3b',
-              '--stats','/mnt/gyc_ckp/benchmark2027/data/generated/robomind_real3_20261101/lingbot_vla_norm_stats.json',
+              '--base-assets',BASELINE_ASSET_ROOT + '/qwen25_vl_3b',
+              '--stats',LING_DATA_ROOT + '/lingbot_vla_norm_stats.json',
               '--training-config',LING_RUN+'/lingbotvla_cli.yaml','--device','cuda:0']
         extra=[REMOTE_BMK+'/all_models_audit_20261114/ling_overlay',
                REMOTE_BMK+'/all_models_audit_20261114/ling_fix',
-               '/mnt/gyc_ckp/benchmark2027/runtime/caches/lingbot_vla_real_overlay_20261101']
+               LING_OVERLAY]
         # The root Python image on4090 contains inconsistent cuDNN components.
         # Use exactly the coherent existing library set tested with this model;
         # this environment is private to the new Ling process, never global.

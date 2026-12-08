@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
-export PYTHONPATH=/mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114/ling_fix
-exec /root/miniforge/bin/python /mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114/ling_tools/tools/lingbot_eval_audit/audit.py --model va --source /mnt/gyc_ckp/benchmark2027/runtime/jobs/lingbot_va_real_20261108_r2/source/lingbot_va --checkpoint /mnt/gyc_ckp/benchmark2027/experiments/training/lingbot_va_real_20261108_r2/checkpoints/checkpoint_step_13000 --base-assets /mnt/gyc_ckp/benchmark2027/checkpoints/derived/lingbot_va/official_base_assets_restored_20261026_v1 --stats /mnt/gyc_ckp/benchmark2027/data/generated/robomind_real3_lingbot_va_native30_20261108_v2/norm_stats.json --observation /mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114/observation.json --output /mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114/lingbot_va_result.json "$@"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "${LINGBOT_AUDIT_PYTHON:-python3}" "$script_dir/audit.py" --model va "$@"

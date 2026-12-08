@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ENV_DIR="${OPENDM_UV_ENV:-./runs"
+ENV_DIR="${OPENDM_UV_ENV:-./runs}"
 [[ "$ENV_DIR" == ./runs ]] || { echo 'Use the designated uv_env root' >&2; exit 2; }
 if [[ "${1:-verify}" == create ]]; then
     [[ ! -e "$ENV_DIR" ]] || { echo 'Refusing to modify an existing/shared environment' >&2; exit 2; }

@@ -7,10 +7,10 @@ history sent by the Agilex client. It requires the same strict real checkpoint
 load and UMI-relative pose reconstruction as the audit described below.
 
 ```bash
-HY_ROOT=/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
+HY_ROOT=/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
 "$HY_ROOT/.venv/bin/python" -m tools.hyvla_eval_server.server \
   --hy-root "$HY_ROOT" \
-  --checkpoint /mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
+  --checkpoint /path/to/benchmark-data/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
   --host 127.0.0.1 --port 8853 --device cuda:0
 ```
 
@@ -52,7 +52,7 @@ the current EEF reference changes with each chunk. These do not establish
 a completed physical rollout or towel-folding success.
 
 Native online verification on 2026-11-14 used an isolated supplemental 4090
-GPU7 at `10.40.1.116:5403` because the configured A800 SSH endpoint was
+GPU7 at `gpu-alt.example.org:5403` because the configured A800 SSH endpoint was
 unreachable. The strict best-59000 load completed in 177.76 s. Two newly captured
 ROS camera-history/EEF observations produced finite `24×20` chunks in 4.530 s
 (warmup) and 1.584 s; reset followed by another fresh observation produced a
@@ -76,11 +76,11 @@ checkpoint. It has no ROS imports, publisher, reset or robot execution path.
 By default it exits after the audit. It does not implement full online history.
 
 The audited checkpoint is
-`/mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model`.
+`/path/to/benchmark-data/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model`.
 Its `norm_stats.pkl` SHA256 is
 `3ed07b40b15eb6106bc012c1a55fefdd32599320def41e373e2e0bdd6a2ff8e6`.
 The native source and working Python environment are under
-`/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA`.
+`/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA`.
 
 The adapter follows that source's `hy_vla/data/robomind_real_dataset.py` and
 `hy_vla/utils/transform_utils.py`, with these required contracts:
@@ -115,11 +115,11 @@ The adapter follows that source's `hy_vla/data/robomind_real_dataset.py` and
 Example on A800 (after coordinating available GPU memory):
 
 ```bash
-HY_ROOT=/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
-AUDIT_ROOT=/mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114
+HY_ROOT=/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
+AUDIT_ROOT=/opt/roboexam/runtime/all_models_audit_20261114
 "$HY_ROOT/.venv/bin/python" "$AUDIT_ROOT/tools/hyvla_eval_server/audit.py" \
   --hy-root "$HY_ROOT" \
-  --checkpoint /mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
+  --checkpoint /path/to/benchmark-data/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
   --observation "$AUDIT_ROOT/observation.json" \
   --output "$AUDIT_ROOT/hyvla_result.json" --device cuda:0
 ```
@@ -127,7 +127,7 @@ AUDIT_ROOT=/mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20
 Offline conversion regressions on Agilex:
 
 ```bash
-/home/agilex/miniconda3/envs/aloha/bin/python3 -m unittest tools.hyvla_eval_server.test_contract -v
+/home/robot/miniconda3/envs/aloha/bin/python3 -m unittest tools.hyvla_eval_server.test_contract -v
 ```
 
 An optional `--serve-after --host 127.0.0.1 --port 8853` keeps the same loaded
@@ -166,7 +166,7 @@ the remote `world_foundational_model` and `world_foundational` paths identify
 the same physical file and match the local captured observation.
 
 Artifacts are in
-`/home/agilex/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
+`/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
 `hyvla_inference.json`, `hyvla_audit.log`, `hyvla_summary.json`, plus independent
 geometry, strict-key, tied-weight, tokenizer and observation-provenance checks.
 The audit's optional `--serve-after` entry remains limited to a first three-target

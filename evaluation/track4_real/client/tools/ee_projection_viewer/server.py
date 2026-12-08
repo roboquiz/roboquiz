@@ -22,13 +22,12 @@ ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
 GENERATOR = ROOT / "generate_assets.py"
 COLLECTION_ROOT = Path(
-    os.environ.get("EE_VIEWER_COLLECTION_ROOT", "/home/agilex/CollectionData")
+    os.environ.get("EE_VIEWER_COLLECTION_ROOT", str(Path.home() / "CollectionData"))
 ).resolve()
 ID2_ROOT = Path(
     os.environ.get(
         "EE_VIEWER_ID2_ROOT",
-        "/home/agilex/.local/share/Trash/files/"
-        "agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2",
+        str(Path.home() / "CollectionData" / "ID2"),
     )
 ).resolve()
 CACHE_ROOT = Path(os.environ.get("EE_VIEWER_CACHE_ROOT", str(ROOT / "cache"))).resolve()

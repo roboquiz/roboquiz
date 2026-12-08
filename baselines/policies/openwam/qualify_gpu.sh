@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ENV_DIR=${OPENWAM_UV_ENV:-./runs
+ENV_DIR="${OPENWAM_UV_ENV:-./runs}"
 POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 XPL_PARENT="$(cd "$POLICY_DIR/../../.." && pwd)"
 JOB=${AIHC_JOB_NAME:?}
@@ -17,7 +17,7 @@ ulimit -c 0
 export CUDA_HOME=${OPENWAM_CUDA_HOME:-$ENV_DIR/cuda-12.8}
 [[ -x "$CUDA_HOME/bin/nvcc" ]] || { echo "Missing CUDA toolkit: $CUDA_HOME"; exit 2; }
 "$CUDA_HOME/bin/nvcc" -V | grep -q 'release 12\.8,' || exit 2
-CACHE_DIR="${OPENWAM_RUNTIME_CACHE_ROOT:-./runs"
+CACHE_DIR="${OPENWAM_RUNTIME_CACHE_ROOT:-./runs/cache}"
 mkdir -p "$CACHE_DIR"/{tmp,torch_extensions,triton}
 export TMPDIR="$CACHE_DIR/tmp" TORCH_EXTENSIONS_DIR="$CACHE_DIR/torch_extensions" TRITON_CACHE_DIR="$CACHE_DIR/triton"
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

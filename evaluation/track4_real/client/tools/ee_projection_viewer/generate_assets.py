@@ -23,8 +23,7 @@ from scipy.spatial.transform import Rotation
 
 
 DEFAULT_DATASET = Path(
-    "/home/agilex/CollectionData/20261010/"
-    "agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/1010_112645"
+    Path.home() / "CollectionData" / "ID2"
 )
 CAMERA_TOPICS = {
     "front": "/camera_f/color/image_raw/compressed",

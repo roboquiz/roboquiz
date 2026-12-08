@@ -1,6 +1,6 @@
 import unittest
 
-from Metrics.task_contracts import episode_contract, TASKS
+from .task_contracts import episode_contract, TASKS
 
 
 def layout(labels):

@@ -15,17 +15,17 @@ trap 'rc=$?; printf "[EXIT] node=%s code=%s log=%s\n" "${NODE_RANK:-unset}" "$rc
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export OPENWAM_TASK_ROOT="$HERE"
 export OPENWAM_SOURCE="${OPENWAM_SOURCE:-${OPENWAM_SOURCE:-./baselines/third_party_clones/openwam}}"
-OPENWAM_VENV="${OPENWAM_VENV:-./upstream_sources"
+OPENWAM_VENV="${OPENWAM_VENV:-./runs/openwam}"
 PYTHON_BIN="${OPENWAM_PYTHON:-$OPENWAM_VENV/bin/python}"
-export OPENWAM_FOUNDATION="${OPENWAM_FOUNDATION:-./upstream_sources"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export OPENWAM_STATS="${OPENWAM_STATS:-./upstream_sources"
+export OPENWAM_FOUNDATION="${OPENWAM_FOUNDATION:?Set OPENWAM_FOUNDATION to the foundation checkpoint}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export OPENWAM_STATS="${OPENWAM_STATS:?Set OPENWAM_STATS to the normalization stats file}"
 export OW_DEBUG_STEPS="${OW_DEBUG_STEPS:-250}" OW_DEBUG_DATA_STEPS="${OW_DEBUG_DATA_STEPS:-250}" OW_DEBUG_FIXED_STEPS="${OW_DEBUG_FIXED_STEPS:-250}"
 export OW_DEBUG_CHECKPOINT="${OW_DEBUG_CHECKPOINT:-1}" OW_DEBUG_WARN="${OW_DEBUG_WARN:-30}" OW_DEBUG_HARD="${OW_DEBUG_HARD:-180}"
 export OW_DEBUG_MP_CONTEXT="${OW_DEBUG_MP_CONTEXT:-fork}" OW_DEBUG_COMM_ITERS="${OW_DEBUG_COMM_ITERS:-5}"
 export OW_DEBUG_PLAN="${OW_DEBUG_PLAN:-full}" OPENWAM_PYAV_LOGGING="${OPENWAM_PYAV_LOGGING:-disabled}"
 export OW_DEBUG_CAPTURE_GRACE="${OW_DEBUG_CAPTURE_GRACE:-30}" OW_DEBUG_STAGE_TIMEOUT="${OW_DEBUG_STAGE_TIMEOUT:-5400}"
-export COSMOS_PYSPY="${COSMOS_PYSPY:-./upstream_sources"
+export COSMOS_PYSPY="${COSMOS_PYSPY:-${WORK_ROOT:-./upstream_sources}/runtimes/robodojo-debug-tools/bin/py-spy}"
 export OPENWAM_MICRO="${OPENWAM_MICRO:-4}" OPENWAM_ACCUM="${OPENWAM_ACCUM:-6}" OPENWAM_OPT_STEPS="$OW_DEBUG_STEPS"
 export DATA_WORKERS="${DATA_WORKERS:-2}" DATA_TIMEOUT="${DATA_TIMEOUT:-180}" WANDB_MODE="${WANDB_MODE:-offline}"
 export OPENWAM_NO_CHECKPOINTS=1
@@ -36,7 +36,7 @@ NNODES="${NNODES:-${WORLD_SIZE:-2}}"
 : "${MASTER_ADDR:?Platform must supply MASTER_ADDR}"
 : "${MASTER_PORT:?Platform must supply MASTER_PORT}"
 [[ "$MASTER_PORT" =~ ^[0-9]+$ ]] && (( MASTER_PORT > 0 && MASTER_PORT <= 65530 )) || { echo '[STOP] MASTER_PORT must leave room for 5 diagnostic ports'; exit 2; }
-export OW_DEBUG_JOB="${OW_DEBUG_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}"
+export OW_DEBUG_JOB="${OW_DEBUG_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}}"
 export OPENWAM_OUTPUT="$OW_DEBUG_JOB/artifacts"
 PROBE_PORT="${RDMA_PROBE_MASTER_PORT:-$((MASTER_PORT+1))}"
 [[ "$PROBE_PORT" =~ ^[0-9]+$ ]] && (( PROBE_PORT > 0 && PROBE_PORT <= 65535 && PROBE_PORT != MASTER_PORT )) || { echo '[STOP] Invalid probe port'; exit 2; }
@@ -57,16 +57,17 @@ for file in "$PYTHON_BIN" "$OPENWAM_SOURCE/scripts/train.py" "$OPENWAM_FOUNDATIO
  [[ -f "$file" ]] || { echo "[STOP] Missing required asset: $file"; exit 2; }
 done
 [[ "$(stat -c %s "$OPENWAM_FOUNDATION/checkpoint_step_154000.safetensors")" == 24813767464 ]] || { echo '[STOP] Foundation checkpoint size mismatch'; exit 2; }
-export http_proxy="${COSMOS_HTTP_PROXY:-http://192.168.32.28:18000}" https_proxy="${COSMOS_HTTPS_PROXY:-http://192.168.32.28:18000}"
+export http_proxy="${COSMOS_HTTP_PROXY:-${http_proxy:-${HTTP_PROXY:-}}}" https_proxy="${COSMOS_HTTPS_PROXY:-${https_proxy:-${HTTPS_PROXY:-}}}"
 export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1,$MASTER_ADDR"; export no_proxy="$NO_PROXY"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 TOKENIZERS_PARALLELISM=false HYDRA_FULL_ERROR=1
 unset PYTHONPATH LD_PRELOAD
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
-export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-./upstream_sources"
+export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-${WORK_ROOT:-./upstream_sources}/runtimes/rdma-core-ubuntu2204-v1}"
 export RDMAV_DRIVERS="$RDMA_RUNTIME_ROOT/lib/libmlx5"
-export OPENWAM_GRAPHICS_ROOT="$("$PYTHON_BIN" "$HERE/graphics_runtime.py")"
-export LD_LIBRARY_PATH="$OPENWAM_VENV/lib/python3.12/site-packages/nvidia/cudnn/lib:./upstream_sources"
+OPENWAM_GRAPHICS_ROOT="$("$PYTHON_BIN" "$HERE/graphics_runtime.py")"
+export OPENWAM_GRAPHICS_ROOT
+export LD_LIBRARY_PATH="$OPENWAM_VENV/lib/python3.12/site-packages/nvidia/cudnn/lib:$RDMA_RUNTIME_ROOT/lib:$OPENWAM_GRAPHICS_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export NCCL_NET=IB NCCL_NET_PLUGIN=none NCCL_IB_DISABLE=0
 export NCCL_IB_HCA="${NCCL_IB_HCA:-=mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_6,mlx5_7,mlx5_8}"
 export NCCL_SOCKET_IFNAME="${NCCL_SOCKET_IFNAME:-=eth0}"
@@ -140,7 +141,7 @@ export TORCH_FR_BUFFER_SIZE=5000 TORCH_NCCL_TRACE_BUFFER_SIZE=5000 TORCH_NCCL_DU
 export TORCH_FR_DUMP_TEMP_FILE="$OPENWAM_OUTPUT/_diagnostics/node$NODE_RANK/nccl_trace_rank_"
 mkdir -p "$OPENWAM_OUTPUT/_diagnostics/node$NODE_RANK"
 "$PYTHON_BIN" "$HERE/debug_report.py" --environment "$LOG_DIR/environment.json"
-"$PYTHON_BIN" "$HERE/../policy_mix24/native_worker_capture.py" "$LOG_DIR/native_capture_preflight.txt"
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/native_worker_capture.py" "$LOG_DIR/native_capture_preflight.txt"
 
 run_stage() {
  local stage="$1" steps="$2" port="$3"
@@ -170,11 +171,11 @@ run_stage() {
 }
 
 run_stage preflight 1 "$MASTER_PORT"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --static
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --static
 PROBE_DIR="$LOG_DIR/rdma"; mkdir -p "$PROBE_DIR"
 export NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET NCCL_DEBUG_FILE="$PROBE_DIR/nccl_%h_%p.log"
 run_stage rdma 1 "$PROBE_PORT"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
 unset NCCL_DEBUG_FILE
 export NCCL_DEBUG=WARN
 cd "$OPENWAM_SOURCE"

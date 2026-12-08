@@ -6,7 +6,7 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] probe node=%s line=%s exit=%s command=%s\n" "${NODE_RANK:-unset}" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] probe node=%s code=%s\n" "${NODE_RANK:-unset}" "$rc"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${COSMOS_PYTHON:-./upstream_sources"
+PYTHON_BIN="${COSMOS_PYTHON:-${WORK_ROOT:-./upstream_sources}/venvs/cosmos3-ready-v2/bin/python}"
 NODE_RANK="${NODE_RANK:-${RANK:-}}"; export NODE_RANK
 NNODES="${NNODES:-${WORLD_SIZE:-3}}"
 [[ "$NNODES" == 3 && "$NODE_RANK" =~ ^[012]$ ]] || { echo '[STOP] Expected 3 nodes and node rank 0,1,2'; exit 2; }

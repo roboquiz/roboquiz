@@ -17,7 +17,8 @@ server remains the supported boundary. No simulator rollout is part of qualifica
 
 ## Frozen data and initialization
 
-Dataset: `${ROBOEXAM_DATA_ROOT:-./data}/dataset`.
+Set `DM05_DATASET_ROOT` to the curated EE20 dataset. The default is
+`${ROBOEXAM_DATA_ROOT:-./data}/pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4`.
 It is LeRobot v3: 25 scenes x 100 clean-success episodes, 3,035,608 frames, 25Hz,
 7,500 MP4 videos. All 2,500 episodes are training data; this is not a held-out set.
 The prepared export deliberately adds validity/source/time columns and uses
@@ -45,7 +46,7 @@ squaring stay FP32, as in native CUDA-autocast F.mse_loss. All-invalid rows
 - MP4 is decoded as standard RGB. Raw XPolicyLab HDF5 image buffers do not flow
   through this reader; any such future converter must use the shared RGB helpers.
 
-Base: `./runs`.
+Use `DM05_BASE` to locate the frozen base assets. The default is `./pretrained_models/dm05`.
 The robotics-pretrained DM05 base bytes are unchanged:
 SHA256 `8a5f81e751ecb52c018f634ffd3c6a61a420f70f1faa09eadecfb3bb5b1c8226`.
 Native initialization removes the single LeRobot wrapper `model.` from weight

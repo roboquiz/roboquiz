@@ -127,7 +127,7 @@ def main():
     state.WORKERS = [ctx.RawArray('c', 8192) for _ in range(int(os.environ['DATA_WORKERS']))]
     state.CONTEXT.update(rank=rank, campaign_stage=os.environ['OW_DEBUG_STAGE'])
     state.mark('initialize.startup')
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'policy_mix24'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'common' / 'mix24_wam' / 'scripts'))
     from native_worker_capture import allow_capture
     allow_capture()
     stop = ctx.Event()

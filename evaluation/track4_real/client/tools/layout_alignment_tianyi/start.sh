@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${TIANYI_TARGET:-nvidia@192.168.41.2}"
 LOCAL_PORT="${TIANYI_LOCAL_PORT:-5051}"
 REMOTE_PORT="${TIANYI_REMOTE_PORT:-5051}"
 REMOTE_DIR="${TIANYI_REMOTE_DIR:-/home/nvidia/.local/share/bmk_infra/layout_alignment_tianyi}"
@@ -46,6 +45,8 @@ if is_local_tianyi; then
     echo "按 Ctrl+C 停止服务。"
     run_app 0.0.0.0
 fi
+
+TARGET="${TIANYI_TARGET:?Set TIANYI_TARGET to the Tianyi SSH destination}"
 
 ssh "$TARGET" "mkdir -p '$REMOTE_DIR/meshes'"
 scp -q "$SCRIPT_DIR/app.py" "$TARGET:$REMOTE_DIR/app.py"

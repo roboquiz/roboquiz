@@ -93,11 +93,18 @@ def test_v2_example_text_and_panels_attached_to_first_cell_only(tmp_path, monkey
     assert describe(native, 'v2', example_delivery='message')['example_delivery'] == 'message'
     with pytest.raises(ValueError):
         build(native, 'v2', example_delivery='nowhere')
+    from PIL import Image
+
+    example_dir = tmp_path / 'example'
+    example_dir.mkdir()
+    monkeypatch.setenv('PYRUA_FORECAST_EXAMPLE_DIR', str(example_dir))
+    with pytest.raises(FileNotFoundError, match='PYRUA_FORECAST_EXAMPLE_DIR'):
+        fp.example_panels()
+    for index, name in enumerate(fp.EXAMPLE_IMAGES):
+        Image.new('RGB', (4, 4), (index * 70, 20, 120)).save(example_dir / f'{name}.png')
     panels = fp.example_panels()
-    assert [n for n, _ in panels] == list(fp.EXAMPLE_IMAGES) and all(p.startswith(b'\x89PNG') for _, p in panels)
-    provenance = json.loads((fp.EXAMPLE_DIR / 'EXAMPLE.json').read_text())
-    import hashlib
-    assert all(provenance['sha256'][f'{n}.png'] == hashlib.sha256(p).hexdigest() for n, p in panels)
+    assert [n for n, _ in panels] == list(fp.EXAMPLE_IMAGES)
+    assert all(data == (example_dir / f'{name}.png').read_bytes() for name, data in panels)
     _, toolkit = setup(tmp_path, monkeypatch, prompt_variant='v2')
     r = cell(toolkit, 'print(1)')
     assert r.result['images'] == list(fp.EXAMPLE_IMAGES) and len(r.images) == 3

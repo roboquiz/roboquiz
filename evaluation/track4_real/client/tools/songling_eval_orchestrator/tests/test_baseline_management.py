@@ -607,7 +607,9 @@ class BaselineSelectionTests(unittest.TestCase):
             response=client.get('/api/models')
         self.assertEqual(response.status_code,200)
         self.assertEqual({m['id'] for m in response.get_json()['models']},
-                         {'hyvla','pi05','fastwam','openwam','xvla','lingbot_vla','scale2act'})
+                         {'hyvla', 'pi05', 'fastwam', 'openwam', 'xvla', 'lingbot_vla', 'scale2act',
+                          'scale2act_v2_all', 'scale2act_v2_towel', 'scale2act_v2_puzzle',
+                          'scale2act_nopretrain_all'})
         self.assertEqual(client.post('/api/models/select',json={'modelId':'pi05'}).status_code,403)
 
 

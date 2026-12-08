@@ -1,6 +1,6 @@
 import unittest
 
-from Metrics.equation_logic import equation_groups, solve_group
+from .equation_logic import equation_groups, solve_group
 
 
 class EquationLogicTests(unittest.TestCase):

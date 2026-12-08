@@ -66,7 +66,7 @@ def digest(value):
 
 
 @pytest.fixture
-def configured(monkeypatch):
+def configured(monkeypatch, tmp_path):
     monkeypatch.setenv("WORLD_SIZE", "1")
     monkeypatch.setenv("DM05_CHECKPOINT_MODE", "full_state")
     monkeypatch.setenv("DM05_TRAIN_WORLD_SIZE", "8")
@@ -74,15 +74,25 @@ def configured(monkeypatch):
     monkeypatch.setenv("DM05_MICROBATCH", "16")
     monkeypatch.setenv("DM05_ACTION_REPRESENTATION", "joint14_abs")
     monkeypatch.delenv("DM05_FROZEN_SOURCE_IDENTITY", raising=False)
-    root = os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400")
+    import benchmark2027_data
+
+    root = str(tmp_path / "mix24")
+    monkeypatch.setattr(benchmark2027_data, "MIX24", root)
     monkeypatch.setattr(training, "DATASET", root)
     recipe = training.recipe()
+    stats = Path(root) / recipe["stats_relative"]
+    stats.parent.mkdir(parents=True)
+    stats.write_text(json.dumps({
+        key: {"q01": [-1.] * 14, "q99": [1.] * 14}
+        for key in ("observation.joint", "action.joint")
+    }), encoding="utf-8")
     recipe.update(distributed_world_size=1, distributed_microbatch=2,
                   distributed_accumulation_steps=1, effective_batch=2,
+                  stats_sha256=training.sha256(stats),
                   fsdp_wrapping="unsharded CPU continuity qualification")
     monkeypatch.setattr(training, "recipe", lambda: dict(recipe))
     src = {"files": {"benchmark2027_checkpoint.py": training.sha256(training.POLICY / "benchmark2027_checkpoint.py")},
-           "dataset_identity": {"root": root, "metadata_sha256": {"meta/stats.json": recipe["stats_sha256"]}}}
+           "dataset_identity": {"root": root, "metadata_sha256": {recipe["stats_relative"]: recipe["stats_sha256"]}}}
     monkeypatch.setattr(training, "source_identity", lambda: src)
     return recipe
 
@@ -110,7 +120,7 @@ def make_trainer(path):
     t.fsdp1 = False
     exp.qualification_only = True
     exp.qualification_inference_reference = False
-    stats = Path(training.DATASET) / "meta/stats.json"
+    stats = Path(training.DATASET) / training.recipe()["stats_relative"]
 
     class Bridge:
         normalizer = SimpleNamespace(path=stats)

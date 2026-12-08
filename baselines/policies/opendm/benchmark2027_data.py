@@ -24,7 +24,8 @@ HORIZON = 50
 ROTATION = np.r_[3:9, 13:19]
 CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 VALID_COLUMNS = ("supervision.ee_valid",)  # Authoritative repaired EE target validity, exactly as prior DM05
-DATASET = os.path.join(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"), "dataset")
+CURATED_DATASET_NAME = "pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4"
+DATASET = os.path.join(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"), CURATED_DATASET_NAME)
 STATS_SHA = "5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155"
 STATS_RELATIVE = "meta/stats.json"
 EPISODES = 2500
@@ -38,7 +39,7 @@ if DATASET == MIX24:
     STATS_SHA = "de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4"
     EPISODES = 2400
     STATE_GRIPPER = "recorded current gripper normalized01"
-elif not DATASET.endswith("/pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4"):
+elif Path(DATASET).name != CURATED_DATASET_NAME:
     raise ValueError("Unqualified DM05 dataset profile")
 
 

@@ -7,7 +7,7 @@
   <title>{{ robot_display }} Evaluation Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-robot="{{ robot_code }}" data-layout-port="{{ layout_port }}">
+<body data-robot="{{ robot_code }}" data-layout-port="{{ layout_port }}" data-pyrua-only="{{ '1' if pyrua_only else '0' }}">
 <header class="topbar">
   <div>
     <p class="eyebrow">{{ robot_display | upper }} · REAL-ROBOT EVALUATION</p>
@@ -130,10 +130,10 @@
         <details class="baseline-details">
           <summary>连接设置与路径</summary>
           <div class="form-grid three">
-            <label>SSH 地址<input id="sshTarget" autocomplete="off" placeholder="root@10.40.0.235"></label>
+            <label>SSH 地址<input id="sshTarget" autocomplete="off" placeholder="operator@gpu.example.org"></label>
             <label>SSH 端口<input id="sshPort" type="number" min="1" max="65535" value="4070"></label>
             <label>GPU<input id="device" value="cuda:0"></label>
-            <label class="span-3">本机私钥路径<input id="identityFile" autocomplete="off" placeholder="/home/agilex/id_rsa"></label>
+            <label class="span-3">本机私钥路径<input id="identityFile" autocomplete="off" placeholder="~/.ssh/id_ed25519"></label>
             <label class="span-3">所选 Checkpoint 路径<output class="baseline-path" id="baselineSelectedPath">—</output></label>
             <label class="span-3">当前配置的 Checkpoint<input id="checkpoint" readonly></label>
             <label class="span-3">服务运行目录<input id="remoteRepo" readonly></label>
@@ -170,7 +170,7 @@
             <input id="sshPort" type="number" min="1" max="65535" value="22">
           </label>
           <label>本机私钥路径
-            <input id="identityFile" autocomplete="off" placeholder="/home/agilex/.ssh/id_ed25519">
+            <input id="identityFile" autocomplete="off" placeholder="~/.ssh/id_ed25519">
           </label>
           <label>A800 仓库目录
             <input id="remoteRepo" autocomplete="off" placeholder="/path/to/bmk_infra">
@@ -531,7 +531,7 @@
         <summary>记录列表、上传与删除</summary>
         <div class="archive-tools">
           <label>远端归档目录
-            <input id="archiveRemoteDir" value="/mnt/world_foundational/datasets/UniEmbodied-Bench/real_record" placeholder="/mnt/world_foundational/datasets/UniEmbodied-Bench/real_record">
+            <input id="archiveRemoteDir" placeholder="/path/to/archive">
           </label>
           <small>待评分记录仅保存在本机，请先恢复评分并归档。只上传 finalized package；不会写入 checkpoint。删除仅删除本机 package。</small>
         </div>

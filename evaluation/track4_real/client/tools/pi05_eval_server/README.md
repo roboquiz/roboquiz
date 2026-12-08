@@ -2,31 +2,6 @@
 
 为 `pi05_robomind_real3_full` 的真机 checkpoint 提供当前 evaluator 使用的 JSON WebSocket 协议。此服务只推理，不连接 ROS/CAN。
 
-2026-11-15 当前网页默认权重为 Songling3 step 2000，使用 registry 启动器自动选择训练资产 ID：
-
-```bash
-cd /mnt/world_foundational_model/weixiaobao_file/bmk/baseline_eval_runtime/pi05
-bash scripts/deploy.sh \
-  --ckpt-dir /mnt/world_foundational/datasets/UniEmbodied-Bench/training/pi05_songling3_20261115/checkpoints/2000 \
-  --device cuda:0 --port 8849
-```
-
-该入口传入 `--asset-id robomind_songling3`；直接调用本模块 CLI 时也需要显式指定。
-当前服务以独立后台进程运行，日志位于该 runtime 的 `logs/server_songling3_step2000_20261115.log`。
-
-2026-11-12 已验证的 A800 入口：`root@10.40.0.235:4070`，GPU 0。
-
-```bash
-cd /mnt/world_foundational_model/weixiaobao_file/bmk/pi05_eval_runtime_20261112
-bash scripts/deploy.sh \
-  --ckpt-dir /mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/pi05_real_20261029/best_checkpoint/4000 \
-  --device cuda:0 --port 8849
-```
-
-远端 `scripts/deploy.sh` 链接到本模块的 `deploy.sh`。运行环境和 OpenPI 源码路径见该文件，可通过 `PI05_PYTHON` / `PI05_OPENPI_ROOT` 显式指定。
-
-本机 SSH 转发为 `ws://127.0.0.1:18849`；评测网页仍用 5054。服务运行在远端 tmux `pi05-eval`，日志为 runtime 下的 `logs/server.log`。
-
 ## 从 RoboExam 源码启动
 
 在 `evaluation/track4_real/client` 下运行。将 Python、OpenPI 源码和 checkpoint
@@ -42,6 +17,20 @@ bash tools/pi05_eval_server/deploy.sh \
 
 服务绑定 A800 的 loopback。Agilex 可通过 SSH 本地转发访问。从 Agilex 运行 client 时，使用 `--dry-run`，省略 `--execute-actions`。
 在运行前确认三路相机及左右两侧关节反馈均有发布者。
+
+### XPolicyLab 原生 WebSocket
+
+在独立端口启动同一模型时，给启动脚本加 `--protocol xpolicylab`。模型环境
+还需安装 `websockets>=14`、`msgpack`、`msgpack-numpy`、`pydantic`、
+`PyYAML` 和 `opencv-python-headless`。启动器会从 RoboExam 的
+`baselines/policies/common` 加载原生协议。
+
+此入口供单个评测试次使用。客户端发送 `instruction`、XPolicyLab 双臂
+`state` 字典和 `vision` 中的三个 RGB 流。相机名支持 `cam_high`、
+`cam_left_wrist`、`cam_right_wrist`，也接受 Track 4 的三个名称。
+按 `reset → update_obs → get_action` 调用，每次推理前提供新观测。
+响应是绝对关节弧度和夹爪米值的 XPolicyLab 动作列表。
+Agilex 自带的 rollout CLI 使用默认 JSON 入口。
 
 ## 模型与动作契约
 
@@ -59,7 +48,7 @@ Songling-only 继续训练仍使用 `pi05_robomind_real3_full` 模型配置名�
 - `ping` 包含 checkpoint/config/normalization SHA256 和 `representation=joint`；`reset` 清空动作块；每次 `obs` 返回该块的下一步。动作块属于一个全局评测会话，供一个 client 使用。
 - 每条响应保留 episode/inference/chunk 标识和生成该块时的推理元数据。该服务不确认机械臂是否执行；执行反馈由 client/driver 检查。
 
-2026-11-12 的真实相机/状态只读预热成功：首次约 28.41 秒，预热后约 0.216 秒。未向机器人发送这些预测动作。证据：`/home/agilex/.cache/songling_eval_orchestrator/pi05_readonly_warmup_20261112.json`。
+2026-11-12 的真实相机/状态只读预热成功：首次约 28.41 秒，预热后约 0.216 秒。未向机器人发送这些预测动作。证据：`/home/robot/.cache/songling_eval_orchestrator/pi05_readonly_warmup_20261112.json`。
 
 旧 `run_pi05_domino_server.sh` 的配置、提示词和动作布局不适用于此 real3 checkpoint；本服务使用经过核对的真实训练契约。
 

@@ -5,7 +5,7 @@
 支持在叠加画面上自由标记，并将实时底图、参考帧和画笔标记合成为 PNG 保存。
 
 ```bash
-cd /home/agilex/bmk_infra/tools/layout_alignment
+cd /home/robot/bmk_infra/tools/layout_alignment
 ./start.sh
 ```
 
@@ -16,4 +16,4 @@ cd /home/agilex/bmk_infra/tools/layout_alignment
 - 调整画笔颜色和粗细、清空标记
 - 填写本机 `.png` 保存路径并保存合成图
 
-默认 MCAP 目录为 `/home/agilex/毛巾参考`，保存目录为 `/home/agilex/毛巾参考/marked_images/`。启动时终端会打印访问网址。
+默认 MCAP 目录为 `/home/robot/毛巾参考`，保存目录为 `/home/robot/毛巾参考/marked_images/`。启动时终端会打印访问网址。

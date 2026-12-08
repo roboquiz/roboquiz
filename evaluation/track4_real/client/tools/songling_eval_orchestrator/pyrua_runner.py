@@ -38,8 +38,9 @@ def safety_exclusions() -> List[Dict[str, Any]]:
 
 
 def demonstration_skill() -> Dict[str, Any]:
+    path = Path(os.environ.get("PYRUA_T2_DEMONSTRATION_SKILL", DEMONSTRATION_SKILL_PATH))
     try:
-        value = json.loads(DEMONSTRATION_SKILL_PATH.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"available": False, "error": "real demonstration skill unavailable"}
     if not isinstance(value, dict):
@@ -60,8 +61,9 @@ def demonstration_skill_text() -> str:
 
 
 def puzzle_demonstration_skill() -> Dict[str, Any]:
+    path = Path(os.environ.get("PYRUA_T3_DEMONSTRATION_SKILL", PUZZLE_DEMONSTRATION_SKILL_PATH))
     try:
-        value = json.loads(PUZZLE_DEMONSTRATION_SKILL_PATH.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"available": False, "error": "real T3 demonstration skill unavailable"}
     if not isinstance(value, dict):
@@ -553,7 +555,10 @@ _T2_PHASES = {
 
 
 def _training_rows(args: argparse.Namespace) -> List[Dict[str, Any]]:
-    payload = json.loads(Path(args.training_prior_path).read_text(encoding="utf-8"))
+    prior_path = Path(args.training_prior_path)
+    if not prior_path.is_file():
+        raise ValueError("T2 training prior unavailable; supply a reviewed file via PYRUA_T2_TRAINING_PRIOR or --training-prior-path")
+    payload = json.loads(prior_path.read_text(encoding="utf-8"))
     rows = []
     for row in payload.get("rows", []):
         left = row.get("leftPoseXyzXyzw", [])
@@ -1730,8 +1735,11 @@ def main() -> int:
     )
     parser.add_argument(
         "--training-prior-path",
-        default=str(Path(__file__).resolve().parents[1] /
-                    "agilex_eval_client/tests/fixtures/t2_id2_episode49_frames0_30.json"),
+        default=os.environ.get(
+            "PYRUA_T2_TRAINING_PRIOR",
+            str(Path(__file__).resolve().parents[1] /
+                "agilex_eval_client/tests/fixtures/t2_id2_episode49_frames0_30.json"),
+        ),
     )
     parser.add_argument("--token-file")
     parser.add_argument(

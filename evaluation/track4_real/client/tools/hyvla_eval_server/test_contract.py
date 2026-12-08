@@ -1,10 +1,10 @@
 """Offline pose-contract regressions; never loads model weights or contacts ROS."""
-import json
-from pathlib import Path
 import unittest
 
 import numpy as np
 from scipy.spatial.transform import Rotation
+
+from tools.agilex_eval_client.tests.synthetic_pose_data import pose_rows
 
 from tools.hyvla_eval_server.adapter import (
     native_to_umi, umi_to_native, pose_to_row6d20, posquat16_to_wire,
@@ -32,8 +32,7 @@ def reference_relative(umi):
 
 class ContractTests(unittest.TestCase):
     def setUp(self):
-        fixture=Path(__file__).parents[1]/'agilex_eval_client/tests/fixtures/t2_id2_episode49_frames0_30.json'
-        rows=json.loads(fixture.read_text())['rows']
+        rows = pose_rows()
         self.native=np.asarray([r['leftPoseXyzXyzw']+[r['joint14'][6]]+
                                r['rightPoseXyzXyzw']+[r['joint14'][13]] for r in rows])
 
@@ -42,7 +41,7 @@ class ContractTests(unittest.TestCase):
             np.testing.assert_allclose(transforms(a,i),transforms(b,i),atol=1e-12)
             np.testing.assert_allclose(a[:,i+7],b[:,i+7],atol=1e-12)
 
-    def test_recorded_fixture_roundtrip_and_source_geometry(self):
+    def test_pose_fixture_roundtrip_and_source_geometry(self):
         umi=native_to_umi(self.native)
         np.testing.assert_allclose(umi[:,0],self.native[:,1])
         np.testing.assert_allclose(umi[:,1],-self.native[:,0])

@@ -3,6 +3,7 @@ import json
 import multiprocessing as mp
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import threading
 import time
@@ -33,7 +34,10 @@ class NativeLongDebugTest(unittest.TestCase):
                 validate_native_diagnostic(self.arguments(**bad))
 
     def test_two_native_captures_while_child_holds_gil(self):
-        os.environ.setdefault('COSMOS_PYSPY', './upstream_sources')
+        profiler = os.environ.get('COSMOS_PYSPY') or shutil.which('py-spy')
+        if not profiler:
+            self.skipTest('py-spy is required for native profiler integration')
+        os.environ.setdefault('COSMOS_PYSPY', profiler)
         ctx = mp.get_context('fork')
         parent, child = ctx.Pipe(duplex=False)
         process = ctx.Process(target=_blocked_child, args=(child,))

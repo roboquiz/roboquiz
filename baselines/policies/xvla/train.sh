@@ -15,7 +15,7 @@ gpu_id=$6
 
 POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -n "${XVLA_EE20_PROFILE:-}" ]]; then
-  exec "${XVLA_PYTHON:-./runs" \
+  exec "${XVLA_PYTHON:-${XVLA_ENV_DIR:-./runs/xvla-env}/bin/python}" \
     "$POLICY_DIR/benchmark2027_launch.py" "$@" --profile "$XVLA_EE20_PROFILE"
 fi
 # ckpt_setting is the run directory name; pass it verbatim as ckpt_name to eval.sh.

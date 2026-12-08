@@ -26,11 +26,6 @@ def solver():
 
 
 class IKContinuityRegressionTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.document = json.loads(FIXTURE.read_text())
-        cls.rows = cls.document['rows']
-
     def assert_verified_pose(self, model, result, xyz, rotation):
         """Check actual FK/bounds, independently of optimizer success flags."""
         q = np.asarray(result.joints)
@@ -49,15 +44,17 @@ class IKContinuityRegressionTests(unittest.TestCase):
         self.assertEqual(model.max_rotation_error_rad, math.radians(3))
         return position_error, orientation_error
 
+    @unittest.skipUnless(FIXTURE.is_file(), "site trajectory fixture is excluded from source exports")
     def test_collected_eef_prefix_does_not_make_gratuitous_wrist_branch_changes(self):
         # Previous pose-first IK produced 31.78 / 99.28 degree right-wrist
         # changes at frames 24 / 25. Feasible local solutions under the SAME
         # 5 mm / 3 degree caps exist with < 5 degree adjacent changes.
+        rows = json.loads(FIXTURE.read_text())['rows']
         model = solver()
         for arm, offset in [('left', 0), ('right', 7)]:
-            seed = np.asarray(self.rows[0]['joint14'][offset:offset + 6])
+            seed = np.asarray(rows[0]['joint14'][offset:offset + 6])
             steps = []
-            for row in self.rows:
+            for row in rows:
                 pose = np.asarray(row[arm + 'PoseXyzXyzw'])
                 rotation = Rotation.from_quat(pose[3:]).as_matrix()
                 result = model.solve(pose[:3], rotation, seed)
@@ -67,14 +64,16 @@ class IKContinuityRegressionTests(unittest.TestCase):
             largest, frame = max(steps)
             self.assertLess(largest, 10., f'{arm} frame {frame}: {largest:.3f} degree branch jump')
 
+    @unittest.skipUnless(FIXTURE.is_file(), "site trajectory fixture is excluded from source exports")
     def test_fk_derived_collected_prefix_tracks_continuously(self):
         # Positive control: FK-derived targets remove recorded EEF ambiguity.
         # Do not require exact original q near a singularity: it is the pose
         # tracking and continuity of the chosen solution that matter.
+        rows = json.loads(FIXTURE.read_text())['rows']
         model = solver()
         for offset in (0, 7):
-            seed = np.asarray(self.rows[0]['joint14'][offset:offset + 6])
-            for row in self.rows:
+            seed = np.asarray(rows[0]['joint14'][offset:offset + 6])
+            for row in rows:
                 xyz, rotation = model.forward(row['joint14'][offset:offset + 6])
                 result = model.solve(xyz, rotation, seed)
                 position, orientation = self.assert_verified_pose(model, result, xyz, rotation)

@@ -9,7 +9,7 @@
       "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
       "patch_file": "baselines/policies/g05/upstream.patch",
       "adapter_dir": "baselines/policies/g05",
-      "license_note": "See upstream XPolicyLab and G0.5 licenses."
+      "license_note": "G0.5 Community License Agreement (non-commercial + limited patent license); see upstream G05/NOTICE."
     },
     {
       "name": "hyvla",
@@ -18,7 +18,7 @@
       "pinned_commit": "af57e7507ec5964b52fdf6296741e553cbcd3288",
       "patch_file": "baselines/policies/hyvla/upstream.patch",
       "adapter_dir": "baselines/policies/hyvla",
-      "license_note": "See upstream Hy-Embodied-0.5-VLA license."
+      "license_note": "Apache-2.0 source at the pinned Hy-Embodied-0.5-VLA commit."
     },
     {
       "name": "xvla",
@@ -28,7 +28,7 @@
       "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
       "patch_file": "baselines/policies/xvla/upstream.patch",
       "adapter_dir": "baselines/policies/xvla",
-      "license_note": "See upstream X-VLA / XPolicyLab licenses."
+      "license_note": "Apache-2.0 source at policy/X_VLA/xvla/LICENSE in the pinned XPolicyLab tree."
     },
     {
       "name": "pi05",
@@ -48,7 +48,7 @@
       "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
       "patch_file": "baselines/policies/opendm/upstream.patch",
       "adapter_dir": "baselines/policies/opendm",
-      "license_note": "See upstream OpenDM / DM0.5 license."
+      "license_note": "Apache-2.0 source at policy/OpenDM/opendm/LICENSE in the pinned XPolicyLab tree."
     },
     {
       "name": "openwam",
@@ -59,7 +59,7 @@
       "patch_file": "baselines/policies/openwam/upstream.patch",
       "adapter_dir": "baselines/policies/openwam",
       "extra_upstream_commit": "090c4d41668fcb238d77d3d5a2da9183088b119c",
-      "license_note": "See upstream OpenWAM license."
+      "license_note": "Apache-2.0 source at policy/OpenWAM/OpenWAM/LICENSE in the pinned XPolicyLab tree. Retain embedded component notices."
     },
     {
       "name": "fastwam",
@@ -70,7 +70,7 @@
       "patch_file": null,
       "adapter_dir": "baselines/policies/fastwam",
       "extra_upstream_commit": "7faa71108368fbb3b6885649f112af607427a2d4",
-      "license_note": "See upstream Fast-WAM license."
+      "license_note": "MIT source at policy/FastWAM/FastWAM/LICENSE in the pinned XPolicyLab tree."
     },
     {
       "name": "motus",
@@ -79,7 +79,7 @@
       "pinned_commit": "88f6fe30c62af033874b0a2e48ad1cbdaf12cfdf",
       "patch_file": "baselines/acwm/motus/upstream.patch",
       "adapter_dir": "baselines/acwm/motus",
-      "license_note": "See upstream thu-ml/Motus license."
+      "license_note": "Apache-2.0 source at the pinned Motus commit."
     },
     {
       "name": "ctrl_world",
@@ -88,7 +88,7 @@
       "pinned_commit": "99fb20683fd79dfa6d0c6feb9d49c6c55eecd50d",
       "patch_file": "baselines/acwm/ctrl_world/upstream.patch",
       "adapter_dir": "baselines/acwm/ctrl_world",
-      "license_note": "See upstream Ctrl-World license."
+      "license_note": "MIT source at LICENSE.txt in the pinned Ctrl-World tree."
     },
     {
       "name": "lingbot_va",
@@ -97,7 +97,7 @@
       "pinned_commit": "7c6ffa9bfc4b83582cafc860fab4c82cc7deeeeb",
       "patch_file": "baselines/acwm/lingbot_va/upstream.patch",
       "adapter_dir": "baselines/acwm/lingbot_va",
-      "license_note": "See upstream robbyant/lingbot-va license."
+      "license_note": "Apache-2.0 source at LICENSE.txt in the pinned LingBot-VA tree."
     },
     {
       "name": "irasim",
@@ -106,25 +106,25 @@
       "pinned_commit": "c72b6dade6fcd65971e0aa8ab49ea39b15108c90",
       "patch_file": "baselines/acwm/irasim/vendor_patch.diff",
       "adapter_dir": "baselines/acwm/irasim",
-      "license_note": "See upstream bytedance/IRASim license."
+      "license_note": "Apache-2.0 source at the pinned IRASim commit."
     },
     {
       "name": "pelican_sim",
       "track": "T2",
-      "upstream_url": "https://github.com/ZouShilong1024/Pelican-Sim1.0.git",
-      "pinned_commit": "main",
+      "upstream_url": "https://github.com/Open-X-Humanoid/Pelican-Sim1.0.git",
+      "pinned_commit": "d842715dc8bc463111b25d0e5e47a88c7e7af794",
       "patch_file": null,
       "adapter_dir": "baselines/acwm/pelican_sim",
-      "license_note": "See upstream Pelican-Sim1.0 license."
+      "license_note": "Apache-2.0 source. Model weights and dependent assets have their own terms."
     },
     {
       "name": "anypos_reader",
       "track": "T2-Eval",
       "upstream_url": "https://github.com/CSCSX/AnyPos.git",
-      "pinned_commit": "56f2c89",
+      "pinned_commit": "56f2c89950f0fd974f2d7dda2787dfcb0af4bfe1",
       "patch_file": null,
       "adapter_dir": "baselines/acwm/anypos_reader",
-      "license_note": "See upstream CSCSX/AnyPos license."
+      "license_note": "MPL-2.0 license at the pinned reader revision, verified in the original checkout. A mirror or local checkout with this revision is required when the origin is unavailable."
     }
   ]
 }

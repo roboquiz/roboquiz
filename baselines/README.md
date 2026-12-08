@@ -7,6 +7,8 @@ Following Option C (pinned upstream + first-party RoboExam adapters/patches), th
 bash baselines/setup_baseline.sh <baseline_name>
 ```
 See [`UPSTREAM_MANIFEST.json`](UPSTREAM_MANIFEST.json) for all supported names, pinned commits, and licenses.
+Use `ROBOEXAM_UPSTREAM_REPO` to fetch the same pinned commit from an alternate
+Git checkout or mirror. Existing local copies of the commit can be used offline.
 
 ## Policies (`baselines/policies/`)
 - `g05`, `hyvla`, `xvla`, `pi05`, `opendm`, `openwam`, `fastwam`, and `common/` (shared XPolicyLab server & Mix24 WAM training utilities).

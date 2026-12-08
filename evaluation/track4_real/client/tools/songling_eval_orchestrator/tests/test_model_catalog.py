@@ -14,7 +14,7 @@ from tools.songling_eval_orchestrator.evaluation_groups import evaluation_groups
 class ModelCatalogTests(unittest.TestCase):
     def setUp(self):
         self.catalog=cat.catalog_snapshot()
-        self.config={'a800':{'sshTarget':'root@10.40.0.235','sshPort':4070,'identityFile':'/home/agilex/id_rsa'},
+        self.config={'a800':{'sshTarget':'operator@gpu.example.org','sshPort':4070,'identityFile':'~/.ssh/id_ed25519'},
             'client':{'arguments':['--uri','old','--action-interface','eef','--eef-command-mode','joint-ik',
                 '--chunk-execution-steps','3','--execute-actions','--ros-timeout','4'],
                 'profile':{'episodeHorizon':'5000','maxEpisodeSteps':'5000'},

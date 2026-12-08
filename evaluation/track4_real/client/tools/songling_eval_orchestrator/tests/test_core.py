@@ -121,21 +121,21 @@ class A800TunnelRecoveryTest(unittest.TestCase):
     def test_reattach_match_requires_full_launch_identity(self):
         settings = {
             "modelId": "hyvla",
-            "sshTarget": "root@10.40.0.235",
+            "sshTarget": "operator@gpu.example.org",
             "sshPort": 4070,
-            "identityFile": "/home/agilex/id_rsa",
-            "remoteRepo": "/mnt/world_foundational_model/weixiaobao_file/bmk/baseline_eval_runtime/hyvla",
-            "checkpoint": "/mnt/gyc_ckp/benchmark2027/experiments/training/hyvla_songling3_20261113/checkpoints/best_007500/model",
+            "identityFile": "~/.ssh/id_ed25519",
+            "remoteRepo": "/opt/roboexam/runtime/baseline_eval_runtime/hyvla",
+            "checkpoint": "/opt/roboexam/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model",
             "localPort": 18853,
             "remotePort": 8853,
         }
         command = [
-            "ssh", "-o", "BatchMode=yes", "-p", "4070", "-i", "/home/agilex/id_rsa",
+            "ssh", "-o", "BatchMode=yes", "-p", "4070", "-i", "~/.ssh/id_ed25519",
             "-o", "ExitOnForwardFailure=yes", "-L", "18853:127.0.0.1:8853",
-            "root@10.40.0.235",
-            "cd /mnt/world_foundational_model/weixiaobao_file/bmk/baseline_eval_runtime/hyvla && "
+            "operator@gpu.example.org",
+            "cd /opt/roboexam/runtime/baseline_eval_runtime/hyvla && "
             "exec bash scripts/deploy.sh --ckpt-dir "
-            "/mnt/gyc_ckp/benchmark2027/experiments/training/hyvla_songling3_20261113/checkpoints/best_007500/model "
+            "/opt/roboexam/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model "
             "--device cuda:0 --port 8853",
         ]
         self.assertTrue(EvalOrchestrator._a800_tunnel_matches(command, settings))
@@ -143,7 +143,7 @@ class A800TunnelRecoveryTest(unittest.TestCase):
             command[:-1] + [command[-1].replace("best_007500", "latest_008000")], settings
         ))
         self.assertFalse(EvalOrchestrator._a800_tunnel_matches(
-            ["ssh", "root@10.40.0.235", "-L", "18853:127.0.0.1:8853"], settings
+            ["ssh", "operator@gpu.example.org", "-L", "18853:127.0.0.1:8853"], settings
         ))
 
 
@@ -1831,7 +1831,7 @@ class OrchestratorLifecycleTest(unittest.TestCase):
         with self.assertRaises(EvalError) as caught:
             self.orchestrator.resume_review(package.name, {**payload, "sessionId": "stale"})
         self.assertEqual(caught.exception.code, "session_changed")
-        self.store.save({"a800": {"sshTarget": "root@unit-test.invalid", "remoteRepo": "/test/repo"}})
+        self.store.save({"a800": {"sshTarget": "root@unit-test.invalid", "identityFile": "/test/id", "remoteRepo": "/test/repo"}})
         with patch("core.subprocess.run", side_effect=AssertionError("must not upload unscored data")), self.assertRaises(EvalError) as caught:
             self.orchestrator.upload_recordings([package.name], "/evaluation", confirm=True)
         self.assertEqual(caught.exception.code, "recording_not_finalized")

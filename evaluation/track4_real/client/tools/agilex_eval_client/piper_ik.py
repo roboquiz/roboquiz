@@ -266,9 +266,12 @@ class PiperIK:
                 return (float(np.linalg.norm(xyz-target_xyz)),
                         float((Rotation.from_matrix(rotation).inv()*target_r).magnitude()))
 
+            # Scale the physical slack like the least-squares residual.
+            # Dividing by squared caps produces ill-conditioned gradients
+            # for strict pose tolerances.
             constraints = [
-                {'type': 'ineq', 'fun': lambda q: 1.-(pose_errors(q)[0]/position_cap)**2},
-                {'type': 'ineq', 'fun': lambda q: 1.-(pose_errors(q)[1]/rotation_cap)**2},
+                {'type': 'ineq', 'fun': lambda q: (position_cap-pose_errors(q)[0])/.001},
+                {'type': 'ineq', 'fun': lambda q: (rotation_cap-pose_errors(q)[1])/.01},
             ]
             for label, local_start in (('previous_seed', seed),
                                        ('weighted_least_squares', np.asarray(candidates[0].joints))):

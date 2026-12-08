@@ -2,7 +2,7 @@
 # Submit once on ONE eight-GPU node. Uses the real model and original decoder.
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export WORK_ROOT="${WORK_ROOT:-./upstream_sources"
+export WORK_ROOT="${WORK_ROOT:-./upstream_sources}"
 PYTHON_BIN="${COSMOS_PYTHON:-$WORK_ROOT/venvs/cosmos3-ready-v2/bin/python}"
 export COSMOS_PYSPY="${COSMOS_PYSPY:-$WORK_ROOT/runtimes/robodojo-debug-tools/bin/py-spy}"
 export DEBUG_REPLAY_RANK_BASE="${DEBUG_REPLAY_RANK_BASE:-16}"
@@ -14,7 +14,7 @@ export MIX_STEPS="${MIX_STEPS:-100}" DATA_WORKERS=2
 export COSMOS_DIAGNOSTIC_ONLY=1 COSMOS_TRAIN_ENTRY="$HERE/debug_8gpu_native_entry.py"
 export WANDB_MODE=offline
 export COSMOS_DATALOADER_TIMEOUT=180 COSMOS_WORKER_TRACE_SAMPLES=4096
-export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs} -u +%Y%m%dT%H%M%S)_${HOSTNAME:-node}_$$}"
+export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs}/native-debug_$(date -u +%Y%m%dT%H%M%S)_${HOSTNAME:-node}_$$}"
 if [[ "${DRY_RUN:-0}" != 1 ]]; then
  [[ -x "$COSMOS_PYSPY" ]] || { echo "[STOP] Missing profiler: $COSMOS_PYSPY"; exit 2; }
  mkdir -p "$MIX_OUTPUT/_diagnostics/native"

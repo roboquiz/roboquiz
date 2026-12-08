@@ -5,13 +5,13 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] line=%s exit=%s command=%s\n" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] code=%s log=%s\n" "$rc" "${TRAIN_LOG:-not-created}"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export WORK_ROOT="${WORK_ROOT:-./upstream_sources"
+export WORK_ROOT="${WORK_ROOT:-./upstream_sources}"
 export COSMOS_LEGACY_TRAIN="${COSMOS_LEGACY_TRAIN:-$HERE/legacy}"
 export FASTUNIDIT_ROOT="${FASTUNIDIT_ROOT:-$WORK_ROOT/sources/fastunidit-61612d6}"
 COSMOS_VENV="${COSMOS_VENV:-$WORK_ROOT/venvs/cosmos3-ready-v2}"
 PYTHON_BIN="${COSMOS_PYTHON:-$COSMOS_VENV/bin/python}"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs}}"
 export MIX_MICRO=1 MIX_STEPS="${MIX_STEPS:-70000}"
 export DATA_WORKERS="${DATA_WORKERS:-2}" WANDB_MODE="${WANDB_MODE:-offline}"
 NNODES="${NNODES:-${WORLD_SIZE:-1}}"
@@ -20,7 +20,7 @@ NNODES="${NNODES:-${WORLD_SIZE:-1}}"
 [[ "$MIX_STEPS" =~ ^[1-9][0-9]*$ ]] && (( MIX_STEPS <= 70000 )) || { echo '[STOP] Steps must be between 1 and 70000'; exit 2; }
 (( 48 % (8*MIX_MICRO) == 0 )) || { echo '[STOP] Invalid batch configuration'; exit 2; }
 if [[ -z "${MODEL_ROOT:-}" ]]; then
- for candidate in ./upstream_sources ./pretrained_models/cosmos3 ./pretrained_models/cosmos3 ./pretrained_models/cosmos3 do
+ for candidate in ./upstream_sources ./pretrained_models/cosmos3; do
   if [[ -f "$candidate/Cosmos3-Edge-dcp/model/.metadata" ]]; then MODEL_ROOT="$candidate"; break; fi
  done
 fi
@@ -29,7 +29,7 @@ export MODEL_ROOT
 for f in "$MODEL_ROOT/Cosmos3-Edge-dcp/model/.metadata" "$MODEL_ROOT/Cosmos3-Edge-dcp/model/config.json" "$MODEL_ROOT/Cosmos3-Edge-hf/processor_config.json" "$MODEL_ROOT/Wan2.2-TI2V-5B/Wan2.2_VAE.pth" "$MIX_DATA/COMPLETE.json" "$MIX_DATA/meta/consumption_stats_ee20_affine.v1.json" "$PYTHON_BIN"; do
  [[ -f "$f" ]] || { echo "[STOP] Missing $f"; exit 2; }
 done
-export http_proxy="${COSMOS_HTTP_PROXY:-http://192.168.32.28:18000}" https_proxy="${COSMOS_HTTPS_PROXY:-http://192.168.32.28:18000}"
+export http_proxy="${COSMOS_HTTP_PROXY:-${http_proxy:-${HTTP_PROXY:-}}}" https_proxy="${COSMOS_HTTPS_PROXY:-${https_proxy:-${HTTPS_PROXY:-}}}"
 export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1"; export no_proxy="$NO_PROXY"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
@@ -61,7 +61,7 @@ TRAIN=("$PYTHON_BIN" -m torch.distributed.run --standalone --nnodes=1 --nproc_pe
  --learning-rate 0.00005 --weight-decay 0.05 --action-head-lr-multiplier 5 --lr-schedule lambda_linear
  --lr-cycle-steps 40000 --lr-extension constant_floor_full_run --lr-warmup-steps 1000 --lr-max-factor 1 --lr-min-factor 0.1 --save-every 5000
  --workers "$DATA_WORKERS" --progress-every 10 --seed 42 --wandb-mode "$WANDB_MODE"
- --wandb-key-file "${WANDB_KEY_FILE:-${ROBOEXAM_DATA_ROOT:-./data}" --wandb-project "${WANDB_PROJECT:-cosmos3-uniembodied-policy}"
+ --wandb-key-file "${WANDB_KEY_FILE:-}" --wandb-project "${WANDB_PROJECT:-cosmos3-uniembodied-policy}"
  --wandb-group mix24-full2400-ee20 --wandb-name edge-native-8gpu-gb48-f9-70k-lr40k-floor-seed42)
 if [[ "${COSMOS_DIAGNOSTIC_ONLY:-0}" == 1 ]]; then
  DIAGNOSTIC_LIMIT=100
@@ -88,7 +88,7 @@ export TRITON_CACHE_DIR="$MIX_OUTPUT/_cache/triton-8gpu"
 mkdir -p "$MIX_OUTPUT/_diagnostics"
 export TORCH_FR_DUMP_TEMP_FILE="$MIX_OUTPUT/_diagnostics/nccl_trace_rank_"
 export TORCH_NCCL_DEBUG_INFO_TEMP_FILE="$TORCH_FR_DUMP_TEMP_FILE"
-if [[ "${WANDB_MODE:-online}" == online && ! -s "${WANDB_KEY_FILE:-${ROBOEXAM_DATA_ROOT:-./data}" ]]; then
+if [[ "${WANDB_MODE:-online}" == online && ! -s "${WANDB_KEY_FILE:-}" ]]; then
  echo '[STOP] W&B key file missing or empty'; exit 2
 fi
 "$PYTHON_BIN" "$COSMOS_LEGACY_TRAIN/check_environment.py" --source "$FASTUNIDIT_ROOT" --gpu-count 8

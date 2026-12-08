@@ -1,6 +1,6 @@
 import unittest
 
-from Metrics.goal_sets import GoalSequence, merge_goal_catalog, read_goal_sets
+from .goal_sets import GoalSequence, merge_goal_catalog, read_goal_sets
 
 
 class GoalSequenceTests(unittest.TestCase):

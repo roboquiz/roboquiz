@@ -29,7 +29,7 @@ if __package__:
 else:
     from benchmark2027_data import DATASET, STATS_SHA, STATS_RELATIVE, EE20Dataset, EE20Normalizer, EE20Processor, sha256
 
-BASE = "./runs"
+BASE = os.environ.get("DM05_BASE", "./pretrained_models/dm05")
 BASE_SHA = "8a5f81e751ecb52c018f634ffd3c6a61a420f70f1faa09eadecfb3bb5b1c8226"
 
 if __package__:

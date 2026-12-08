@@ -29,9 +29,11 @@ def select_bundle(release, machine, override=None):
         item = entries.get(name)
         if item is None or not path.is_file():
             raise FileNotFoundError(f'Graphics runtime missing {name}: {root}')
+        digest = hashlib.sha256()
         with path.open('rb') as stream:
-            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        if digest != item.get('sha256'):
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(chunk)
+        if digest.hexdigest() != item.get('sha256'):
             raise RuntimeError(f'Graphics runtime checksum mismatch: {path}')
     return root
 

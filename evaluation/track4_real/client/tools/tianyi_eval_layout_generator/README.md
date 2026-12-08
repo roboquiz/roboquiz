@@ -12,10 +12,10 @@ Behavior OOD（5）和 Failure Recover（3）分组。
 网络链路固定为：
 
 ```bash
-当前开发机 -> ubuntu@10.11.111.226 -> nvidia@192.168.41.2
+当前开发机 -> operator@jump.example.org -> nvidia@tianyi.example.org
 ```
 
-只有中转笔记本 `ubuntu@10.11.111.226` 能访问 Tianyi，因此代码需要同时
+只有中转笔记本 `operator@jump.example.org` 能访问 Tianyi，因此代码需要同时
 同步到：
 
 - 笔记本：`/home/ubuntu/bmk_infra/tools/`
@@ -26,7 +26,7 @@ Behavior OOD（5）和 Failure Recover（3）分组。
 同步后，在中转笔记本执行：
 
 ```bash
-ssh ubuntu@10.11.111.226
+ssh operator@jump.example.org
 cd ~/bmk_infra/tools/tianyi_eval_layout_generator
 ./start.sh
 ```
@@ -41,7 +41,7 @@ cd ~/bmk_infra/tools/tianyi_eval_layout_generator
 如果需要从当前开发机访问，再开启外层隧道：
 
 ```bash
-ssh -N -L 5053:127.0.0.1:5053 ubuntu@10.11.111.226
+ssh -N -L 5053:127.0.0.1:5053 operator@jump.example.org
 ```
 
 然后打开 <http://localhost:5053>。两层 SSH 终端都需要保持运行。
@@ -50,8 +50,8 @@ ssh -N -L 5053:127.0.0.1:5053 ubuntu@10.11.111.226
 
 ## 默认配置
 
-- 中转笔记本：`ubuntu@10.11.111.226`
-- NVIDIA：`nvidia@192.168.41.2`
+- 中转笔记本：`operator@jump.example.org`
+- NVIDIA：`nvidia@tianyi.example.org`
 - ROS：ROS2 Jazzy
 - 实时图：
   `/ob_camera_head/color/image_raw/compressed`
@@ -64,7 +64,7 @@ ssh -N -L 5053:127.0.0.1:5053 ubuntu@10.11.111.226
 可覆盖配置：
 
 ```bash
-TIANYI_EVAL_TARGET=nvidia@192.168.41.2 \
+TIANYI_EVAL_TARGET=nvidia@tianyi.example.org \
 TIANYI_EVAL_LOCAL_PORT=5053 \
 TIANYI_EVAL_REMOTE_PORT=5053 \
 TIANYI_EVAL_LAYOUT_DIR=/home/nvidia/tianyi_eval_layouts \
@@ -82,14 +82,14 @@ Songling 的参考材料误显示为 Tianyi 数据。
 先确认当前机器能访问中转笔记本：
 
 ```bash
-ssh ubuntu@10.11.111.226 'hostname'
+ssh operator@jump.example.org 'hostname'
 ```
 
 再从笔记本确认 NVIDIA 和 ROS2 相机 Topic：
 
 ```bash
-ssh ubuntu@10.11.111.226 \
-  "ssh nvidia@192.168.41.2 \
+ssh operator@jump.example.org \
+  "ssh nvidia@tianyi.example.org \
    'source /opt/ros/jazzy/setup.bash &&
     ros2 topic info /ob_camera_head/color/image_raw/compressed'"
 ```
@@ -97,8 +97,8 @@ ssh ubuntu@10.11.111.226 \
 再确认 Topic 持续有帧：
 
 ```bash
-ssh ubuntu@10.11.111.226 \
-  "ssh nvidia@192.168.41.2 \
+ssh operator@jump.example.org \
+  "ssh nvidia@tianyi.example.org \
    'source /opt/ros/jazzy/setup.bash &&
     timeout 8 ros2 topic hz --window 10 /ob_camera_head/color/image_raw/compressed'"
 ```

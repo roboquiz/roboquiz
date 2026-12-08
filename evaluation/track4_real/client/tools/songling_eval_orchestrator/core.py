@@ -3991,7 +3991,10 @@ class EvalOrchestrator:
                     "PYRUA_CALIBRATION_BUNDLE",
                     str(Path.home() / "Documents/camera_calibration/calibration_bundle_optimized.json"),
                 ),
-                "--training-prior-path", str(TOOL_DIR.parent / "agilex_eval_client" / "tests" / "fixtures" / "t2_id1_episode0_full.json"),
+                "--training-prior-path", os.environ.get(
+                    "PYRUA_T2_TRAINING_PRIOR",
+                    str(TOOL_DIR.parent / "agilex_eval_client" / "tests" / "fixtures" / "t2_id1_episode0_full.json"),
+                ),
             ])
             if self._executes_actions(config) and not session.get("pyruaSmoke"):
                 command.append("--execute-actions")
@@ -4877,7 +4880,13 @@ class EvalOrchestrator:
                     if (client.get("started") is not False
                             or any(client.get(key, 0) != 0 for key in ("launchAttemptCount", "startedCount", "invocationCount"))
                             or any(client.get(key) for key in ("startedAt", "process", "command"))
-                            or any(session.get(key) for key in ("clientStarted",))):
+                            or session.get("clientStarted")
+                            or recording.get("started") is not False
+                            or recording.get("startedAt")
+                            or recording.get("response")
+                            or any(session.get(key) for key in (
+                                "recordingStarted", "recordingCaptured", "recordingSaved",
+                            ))):
                         raise EvalError("Client 或录制已有执行记录，不能作为未开始评测排除", 409, "evaluation_already_started")
                     if (self.client.status()["running"] or self.motion_lock.locked()
                             or self.software_stop_lock.locked() or self._emergency_cleanup_running):
@@ -4886,7 +4895,7 @@ class EvalOrchestrator:
                     if any(package_dir.rglob("*.active")):
                         raise EvalError("仍有活动录制文件，不能归档", 409, "collection_active")
                     invalid_setup_recording = recording.get("stopResponse", {}).get("validation_passed") is False
-                    if ((any(path.is_file() and path.stat().st_size > 0 for path in (package_dir / "raw").rglob("*"))
+                    if ((any(path.is_file() for path in (package_dir / "raw").rglob("*"))
                          and not invalid_setup_recording)
                             or (package_dir / "client.log").exists()
                             or (package_dir / "score.json").exists() or manifest.get("score")):

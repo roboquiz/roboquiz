@@ -71,13 +71,26 @@ def prepare_observation(payload: Mapping[str, Any]) -> tuple[dict[str, Any], dic
     prompt = payload.get("prompt")
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("A nonempty exact evaluation prompt is required")
-    model_prompt = prompt if prompt.startswith(ROBOT_PREFIX) else ROBOT_PREFIX + prompt
     images = payload.get("images")
     if not isinstance(images, Mapping):
         raise ValueError("Three RGB camera images are required")
+    rgb = {source: _decode_rgb(images.get(source), source) for source in IMAGE_MAP}
+    return prepare_rgb_observation(payload.get("state"), rgb, prompt)
+
+
+def prepare_rgb_observation(state, images, prompt):
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("A nonempty exact evaluation prompt is required")
+    model_prompt = prompt if prompt.startswith(ROBOT_PREFIX) else ROBOT_PREFIX + prompt
+    rgb = {}
+    for source, target in IMAGE_MAP.items():
+        image = np.asarray(images[source])
+        if image.ndim != 3 or image.shape[-1] != 3 or not image.size or image.dtype != np.uint8:
+            raise ValueError(f"{source} must be an HWC uint8 RGB image")
+        rgb[target] = image
     observation = {
-        "state": state14_to_canonical16(payload.get("state")),
-        "image": {target: _decode_rgb(images.get(source), source) for source, target in IMAGE_MAP.items()},
+        "state": state14_to_canonical16(state),
+        "image": rgb,
         "image_mask": {target: np.bool_(True) for target in IMAGE_MAP.values()},
         "prompt": model_prompt,
     }
@@ -201,7 +214,12 @@ class Pi05Adapter:
         self.last_prediction_metadata: dict[str, Any] = {}
 
     def predict(self, payload: Mapping[str, Any]) -> np.ndarray:
-        observation, prompts = prepare_observation(payload)
+        return self._predict_observation(*prepare_observation(payload))
+
+    def predict_rgb(self, state, images, prompt):
+        return self._predict_observation(*prepare_rgb_observation(state, images, prompt))
+
+    def _predict_observation(self, observation, prompts):
         original_state = observation["state"].copy()
         result = self._policy.infer(observation)
         if not isinstance(result, Mapping) or "actions" not in result:

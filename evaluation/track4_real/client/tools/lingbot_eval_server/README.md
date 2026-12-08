@@ -48,7 +48,7 @@ The pure tests verify absolute gripper handling, inverse normalization, exact
 once-per-observation joint delta reconstruction, preservation of raw clipping
 evidence and rejection of malformed/nonfinite model outputs. The underlying
 54000 checkpoint also passed this persistent service's supplemental test on
-`root@10.40.1.116:5403` GPU6: ping/reset, two successive50×14 chunks, then reset
+`operator@gpu-alt.example.org:5403` GPU6: ping/reset, two successive50×14 chunks, then reset
 and an identical first prediction (maximum difference0). Calls took1.938,
 .661 and.667seconds, with48/46/48 raw clipping values retained. The same saved
 actual camera/state observation was reused; no hardware actions occurred.

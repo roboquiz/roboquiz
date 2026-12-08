@@ -46,6 +46,7 @@ is reported as is, see ``STRENGTH``):
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 from .prompt_integration import GRASP_ANCHOR, RELEASE_ANCHOR, TURN_ANCHOR, replace_once, sections
@@ -449,7 +450,14 @@ def control_note(variant: str = 'v0', example_delivery: str = 'first_cell') -> s
 
 def example_panels():
     """The v2 example panels as (name, png bytes), in camera order; a real render, never regenerated here."""
-    return [(name, (EXAMPLE_DIR / f'{name}.png').read_bytes()) for name in EXAMPLE_IMAGES]
+    directory = Path(os.environ.get('PYRUA_FORECAST_EXAMPLE_DIR', EXAMPLE_DIR))
+    try:
+        return [(name, (directory / f'{name}.png').read_bytes()) for name in EXAMPLE_IMAGES]
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(
+            'Forecast variant v2 needs the reviewed example panels. '
+            'Set PYRUA_FORECAST_EXAMPLE_DIR to the directory containing them.'
+        ) from exc
 
 
 def _with_knowledge(text: str, additions) -> str:

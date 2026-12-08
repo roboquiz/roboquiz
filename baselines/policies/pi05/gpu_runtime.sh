@@ -2,7 +2,7 @@
 # Re-exec before importing Torch/JAX; no training loop is started here.
 set -euo pipefail
 POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_DIR=${ENV_DIR:-${OPENPI_UV_ENV:-./runs
+ENV_DIR="${ENV_DIR:-${OPENPI_UV_ENV:-./runs}}"
 ulimit -c 0
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
 [[ -x "$ENV_DIR/bin/python" ]] || { echo "Missing Pi05 GPU interpreter" >&2; exit 2; }

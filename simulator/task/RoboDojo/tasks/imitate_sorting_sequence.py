@@ -1,11 +1,22 @@
 import os
+from pathlib import Path
 
 import numpy as np
 
 from env.environment.task_env import TaskEnv
 from env.global_configs import *
 from env.reward_manager.reward_manager import RewardManager
+from utils.episode_context import (
+    read_episode_json,
+    resolve_episode_dir,
+    resolve_episode_instruction,
+    sha256_file,
+)
 from utils.load_file import load_pkl
+
+_DEFAULT_INSTRUCTION = (
+    "Observe the object placement order, remember it, then place the corresponding objects into the basket in the same order."
+)
 
 
 class ImitateSortingSequenceCommon:
@@ -29,6 +40,57 @@ class ImitateSortingSequenceCommon:
         self.support_checked = [False for _ in range(self.num_envs)]
         self.reward_manager.reset()
 
+    def _resolve_support_traj_path(self, env_idx: int) -> str:
+        """Resolve per-case auxiliary demonstration pickle with SHA-256 check when bound."""
+        override_traj = os.environ.get("ROBOEXAM_AUX_TRAJ_PATH")
+        if override_traj and self.num_envs == 1:
+            if not os.path.isfile(override_traj):
+                raise FileNotFoundError(f"ROBOEXAM_AUX_TRAJ_PATH does not exist: {override_traj}")
+            return override_traj
+
+        ep_dir = resolve_episode_dir(self, env_idx)
+        if ep_dir is not None:
+            manifest = read_episode_json(ep_dir, "scene_manifest.json")
+            aux = manifest.get("auxiliary_demonstration")
+            if isinstance(aux, dict):
+                expected_sha = aux.get("sha256")
+                candidates: list[Path] = [ep_dir / "auxiliary_demonstration.pkl"]
+                if aux.get("path"):
+                    aux_path = Path(aux["path"])
+                    candidates.append(ep_dir / aux_path.name)
+                    if aux_path.is_absolute():
+                        candidates.append(aux_path)
+                eval_seed_dir = aux.get("eval_seed_directory")
+                eval_layout_id = aux.get("eval_layout_id")
+                if eval_seed_dir is not None and eval_layout_id is not None:
+                    candidates.append(
+                        Path(
+                            ASSETS_PATH,
+                            "Traj",
+                            f"{BENCHMARK}",
+                            "imitate_sorting_sequence",
+                            str(eval_seed_dir),
+                            f"{eval_layout_id}.pkl",
+                        )
+                    )
+
+                for cand in candidates:
+                    if not cand.is_file():
+                        continue
+                    if not expected_sha or sha256_file(cand) == expected_sha:
+                        return str(cand)
+
+                raise FileNotFoundError(
+                    f"Bound auxiliary demonstration missing or sha256 mismatch in {ep_dir}: "
+                    f"expected sha256={expected_sha}, checked={[str(c) for c in candidates]}"
+                )
+
+        seed = self.get_env_seed(env_idx)
+        eval_seed = getattr(self, "eval_seed", getattr(getattr(self, "seed_manager", None), "eval_seed", 0))
+        return os.path.join(
+            ASSETS_PATH, "Traj", f"{BENCHMARK}", "imitate_sorting_sequence", f"{eval_seed}", f"{seed}.pkl"
+        )
+
     def load_support_arm_traj(self):
         self.traj = {"arm": [], "eef": []}
         self.target_label, self.aim_label, self.target_place_tag = (
@@ -37,10 +99,7 @@ class ImitateSortingSequenceCommon:
             [[] for _ in range(5)],
         )
         for env_idx in range(self.num_envs):
-            seed = self.get_env_seed(env_idx)
-            traj_path = os.path.join(
-                ASSETS_PATH, "Traj", f"{BENCHMARK}", "imitate_sorting_sequence", f"{self.eval_seed}", f"{seed}.pkl"
-            )
+            traj_path = self._resolve_support_traj_path(env_idx)
             data = load_pkl(traj_path)
             arm_position, arm_velocity = ([], [])
             eef_position, eef_velocity = ([], [])
@@ -212,10 +271,8 @@ class ImitateSortingSequenceCommon:
         rm.score(check_list, [5, 15, 30, 50, 100], score_mode="transition")
 
     def gen_instruction(self, env_idx):
-        templates = [
-            "Observe the object placement order, remember it, then place the corresponding objects into the basket in the same order."
-        ]
-        return templates
+        instr = resolve_episode_instruction(resolve_episode_dir(self, env_idx), _DEFAULT_INSTRUCTION)
+        return [instr]
 
 
 class imitate_sorting_sequence(ImitateSortingSequenceCommon, TaskEnv):
