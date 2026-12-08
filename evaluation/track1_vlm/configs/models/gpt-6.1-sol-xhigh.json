@@ -1,0 +1,24 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "gpt-6.1-sol-xhigh",
+ "display": "GPT-6.1 Sol (xhigh)",
+ "profile": {
+  "name": "codex-gpt-6.1-sol-xhigh",
+  "provider": "codex-app-server",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "xhigh",
+  "transport": "json",
+  "timeout_seconds": 900,
+  "codex": {
+   "binary": "codex",
+   "catalog": "configs/models/codex-catalogs/gpt-6.1-sol.json",
+   "home": "~/.e2rua/codex-home",
+   "proxy": null
+  },
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": null
+ },
+ "max_lanes": 9
+}

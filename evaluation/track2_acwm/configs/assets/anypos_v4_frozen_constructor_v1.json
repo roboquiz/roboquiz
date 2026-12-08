@@ -1,0 +1,9 @@
+{
+  "upstream_url": "https://huggingface.co/facebook/dinov2-with-registers-base/resolve/1e6f802b0419e3d55e55221aa9214b84687c555e/config.json",
+  "upstream_commit": "1e6f802b0419e3d55e55221aa9214b84687c555e",
+  "upstream_config_commit_date": "2024-12-20",
+  "config_sha256": "6af60aa760138fc90db0ba37b7701730b140b9bf1742514412d03050e72bf7e0",
+  "config_file": "configs/assets/dinov2_with_registers_base_1e6f802_config.json",
+  "weights_downloaded": false,
+  "reason": "Full AnyPos final.pt already owns trained backbone and head. Missing original public constructor assets; use pinned original model architecture and strict tensor-equal restoration."
+}

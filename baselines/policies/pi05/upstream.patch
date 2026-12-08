@@ -1,0 +1,2428 @@
+diff --git a/policy/Pi_05/openpi/scripts/compute_joint14_chunk_norm_stats.py b/policy/Pi_05/openpi/scripts/compute_joint14_chunk_norm_stats.py
+new file mode 100644
+index 00000000..bc316398
+--- /dev/null
++++ b/policy/Pi_05/openpi/scripts/compute_joint14_chunk_norm_stats.py
+@@ -0,0 +1,129 @@
++"""CPU streaming stats for v2 joint14; no video decode, policy load or training."""
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import time
++
++import numpy as np
++import pyarrow.parquet as pq
++
++from openpi.policies import joint14_policy
++from openpi.shared.normalize import RunningStats
++from openpi.training.joint14_chunk_stats import expected_valid_chunk_rows, iter_chunk_deltas
++
++
++def digest(path):
++    value = hashlib.sha256()
++    with Path(path).open('rb') as stream:
++        for block in iter(lambda: stream.read(4 << 20), b''):
++            value.update(block)
++    return value.hexdigest()
++
++
++def compute(output, progress_every=100):
++    output = Path(output)
++    partial = output.with_suffix(output.suffix + '.partial')
++    if output.exists() or partial.exists():
++        raise FileExistsError('Statistics identities are immutable; choose a fresh output')
++    root = Path(joint14_policy.DATASET)
++    info_path = root / 'meta/info.json'
++    info = json.loads(info_path.read_text())
++    if (info['total_episodes'], info['total_frames'], info['fps']) != (2400, 1437987, 25):
++        raise ValueError('Unexpected mix24 population')
++    meta = []
++    for p in sorted((root / 'meta/episodes').rglob('*.parquet')):
++        meta.extend(pq.read_table(p, columns=['episode_index', 'length', 'data/chunk_index',
++                                             'data/file_index']).to_pylist())
++    meta.sort(key=lambda x: x['episode_index'])
++    if [x['episode_index'] for x in meta] != list(range(info['total_episodes'])):
++        raise ValueError('Episode identity coverage is not exactly 0..2399')
++    state_stats, action_stats = RunningStats(), RunningStats()
++    frames = valid_rows = count = expected = 0
++    files = []
++    started = time.monotonic()
++    columns = ['episode_index', 'observation.joint', 'action.joint', 'action.joint_valid',
++               'action_valid', 'source.terminal_padding']
++    for n, item in enumerate(meta, 1):
++        p = (root / 'data' / f"chunk-{item['data/chunk_index']:03d}"
++             / f"file-{item['data/file_index']:03d}.parquet")
++        before = p.stat()
++        table = pq.read_table(p, columns=columns)
++        if (set(table['episode_index'].to_pylist()) != {item['episode_index']}
++                or len(table) != item['length']):
++            raise ValueError(f'Episode/meta payload differs: {p}')
++        def array(key, dtype):
++            return np.asarray(table[key].combine_chunks().to_pylist(), dtype=dtype)
++        state, actions = array('observation.joint', np.float32), array('action.joint', np.float32)
++        valid = (array('action.joint_valid', bool).reshape(-1)
++                 & array('action_valid', bool).reshape(-1)
++                 & ~array('source.terminal_padding', bool).reshape(-1))
++        chunks = [values for _, values in iter_chunk_deltas(state, actions, valid)]
++        values = np.concatenate(chunks)
++        if not len(values):
++            raise ValueError(f'No valid action windows: {p}')
++        state_stats.update(state.astype(np.float64))
++        action_stats.update(values.astype(np.float64))
++        frames += len(state)
++        valid_rows += int(valid.sum())
++        count += len(values)
++        expected += expected_valid_chunk_rows(valid)
++        sha = digest(p)
++        after = p.stat()
++        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
++            raise RuntimeError(f'Source changed during numeric scan: {p}')
++        files.append(dict(episode_index=item['episode_index'], path=str(p.relative_to(root)),
++                          bytes=after.st_size, sha256=sha))
++        if n % progress_every == 0:
++            print(json.dumps(dict(event='chunk_stats_progress', episodes=n, frames=frames,
++                                  valid_chunk_targets=count, seconds=time.monotonic()-started)), flush=True)
++    if (frames, valid_rows) != (1437987, 1436655) or count != expected:
++        raise ValueError('Incomplete frame/mask/chunk coverage')
++    stats = {}
++    for name, running in [('state', state_stats), ('actions', action_stats)]:
++        value = running.get_statistics()
++        stats[name] = {key: np.asarray(getattr(value, key), dtype=np.float32).tolist()
++                       for key in ['mean', 'std', 'q01', 'q99']}
++    result = dict(schema=joint14_policy.CHUNK_STATS_SCHEMA, dataset_root=str(root),
++                  data_info_sha256=digest(info_path), episodes=len(meta), frames=frames,
++                  state_samples=frames, valid_action_rows=valid_rows,
++                  action_samples=count, expected_action_samples=expected, action_horizon=50, fps=25,
++                  action_definition='A[t+h]-S[t] for joints; absolute grippers',
++                  mask_definition='joint_valid & action_valid & ~terminal & ~episode_tail_pad',
++                  estimator='OpenPI RunningStats,5000 histogram bins; approximate quantiles',
++                  state_population='all real observation rows,14physical dimensions,unweighted by horizon',
++                  action_population='all valid (start,h) pairs,h=0..49,14physical dimensions',
++                  normalization='q01_q99', epsilon=1e-6, norm_stats=stats,
++                  source_parquet_files=files,
++                  producer_sha256=digest(__file__),
++                  estimator_source_sha256=digest(__import__('inspect').getfile(RunningStats)),
++                  created_utc=datetime.now(timezone.utc).isoformat(),
++                  wall_seconds=time.monotonic()-started, training_started=False)
++    parsed = {key: __import__('openpi.shared.normalize', fromlist=['NormStats']).NormStats(
++                  **{k: np.asarray(v, dtype=np.float32) for k,v in entry.items()})
++              for key, entry in stats.items()}
++    joint14_policy.validate_norm_stats(parsed, profile=joint14_policy.CHUNK_QUANTILE_PROFILE)
++    output.parent.mkdir(parents=True, exist_ok=True)
++    with partial.open('x') as stream:
++        json.dump(result, stream, indent=2)
++        stream.flush()
++        os.fsync(stream.fileno())
++    # link is an exclusive atomic publication, unlike replace which can overwrite.
++    os.link(partial, output)
++    partial.unlink()
++    print(json.dumps(dict(event='chunk_stats_complete', path=str(output), sha256=digest(output),
++                          episodes=len(meta), frames=frames, valid_chunk_targets=count,
++                          wall_seconds=result['wall_seconds'], training_started=False)), flush=True)
++    return result
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(__doc__)
++    parser.add_argument('--output', required=True)
++    parser.add_argument('--progress-every', type=int, default=100)
++    args = parser.parse_args()
++    compute(args.output, args.progress_every)
+diff --git a/policy/Pi_05/openpi/scripts/train.py b/policy/Pi_05/openpi/scripts/train.py
+index de23e175..fe755bfe 100644
+--- a/policy/Pi_05/openpi/scripts/train.py
++++ b/policy/Pi_05/openpi/scripts/train.py
+@@ -3,6 +3,8 @@ import functools
+ import logging
+ import os
+ import platform
++import json
++import time
+ from typing import Any
+ 
+ import etils.epath as epath
+@@ -45,6 +47,8 @@ def init_logging():
+ 
+     logger = logging.getLogger()
+     logger.setLevel(logging.INFO)
++    if not logger.handlers:
++        logger.addHandler(logging.StreamHandler())
+     logger.handlers[0].setFormatter(formatter)
+ 
+ 
+@@ -105,7 +109,7 @@ def init_train_state(
+         params = nnx_utils.state_map(params, config.freeze_filter, lambda p: p.replace(p.value.astype(jnp.bfloat16)))
+ 
+         return training_utils.TrainState(
+-            step=0,
++            step=jnp.asarray(0, dtype=jnp.int32),
+             params=params,
+             model_def=nnx.graphdef(model),
+             tx=tx,
+@@ -123,6 +127,12 @@ def init_train_state(
+     partial_params = _load_weights_and_validate(config.weight_loader, train_state_shape.params.to_pure_dict())
+     replicated_sharding = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec())
+ 
++    head_reference = {}
++    if config.model_only_checkpoints:
++        for key, value in traverse_util.flatten_dict(partial_params).items():
++            if any("action_in_proj" in str(k) or "action_out_proj" in str(k) for k in key):
++                head_reference[key] = np.asarray(value).reshape(-1)[:32].copy()
++
+     # Initialize the train state and mix in the partial params.
+     train_state = jax.jit(
+         init,
+@@ -131,6 +141,25 @@ def init_train_state(
+         out_shardings=state_sharding,
+     )(init_rng, partial_params)
+ 
++    if config.model_only_checkpoints:
++        import hashlib
++        import json
++        from pathlib import Path
++        flat = traverse_util.flatten_dict(train_state.params.to_pure_dict())
++        audit = {}
++        for key, expected in head_reference.items():
++            actual = np.asarray(jax.jit(lambda x: x.reshape(-1)[:32],
++                                        out_shardings=replicated_sharding)(flat[key]))
++            if not np.array_equal(actual, expected):
++                raise ValueError(f"Pretrained action head did not take effect: {key}")
++            audit["/".join(map(str, key))] = dict(
++                samples=len(actual), sha256=hashlib.sha256(actual.tobytes()).hexdigest())
++        if not audit:
++            raise ValueError("No pretrained action-head probe was checked")
++        if jax.process_index() == 0:
++            (Path(config.checkpoint_dir).parent / "initialization_audit.json").write_text(json.dumps(
++                dict(strict_parameter_structure_validated=True, action_head_samples=audit,
++                     weight_loader=str(config.weight_loader)), indent=2))
+     return train_state, state_sharding
+ 
+ 
+@@ -148,15 +177,20 @@ def train_step(
+     def loss_fn(
+         model: _model.BaseModel, rng: at.KeyArrayLike, observation: _model.Observation, actions: _model.Actions
+     ):
++        if config.continuity_diagnostics:
++            chunked_loss, diagnostics = model.compute_loss(
++                rng, observation, actions, train=True, return_diagnostics=True)
++            return jnp.mean(chunked_loss), diagnostics
+         chunked_loss = model.compute_loss(rng, observation, actions, train=True)
+-        return jnp.mean(chunked_loss)
++        return jnp.mean(chunked_loss), {}
+ 
+     train_rng = jax.random.fold_in(rng, state.step)
+     observation, actions = batch
+ 
+     # Filter out frozen params.
+     diff_state = nnx.DiffState(0, config.trainable_filter)
+-    loss, grads = nnx.value_and_grad(loss_fn, argnums=diff_state)(model, train_rng, observation, actions)
++    (loss, diagnostics), grads = nnx.value_and_grad(
++        loss_fn, argnums=diff_state, has_aux=True)(model, train_rng, observation, actions)
+ 
+     params = state.params.filter(config.trainable_filter)
+     updates, new_opt_state = state.tx.update(grads, state.opt_state, params)
+@@ -189,12 +223,20 @@ def train_step(
+         "grad_norm": optax.global_norm(grads),
+         "param_norm": optax.global_norm(kernel_params),
+     }
++    info.update(diagnostics)
+     return new_state, info
+ 
+ 
+ def main(config: _config.TrainConfig):
+     init_logging()
+     logging.info(f"Running on: {platform.node()}")
++    full_resume = bool(config.resume_checkpoint)
++    if config.full_state_checkpoints and (not config.model_only_checkpoints or jax.process_count() != 1):
++        raise ValueError("Joint14 full-state mode requires inference export and single-process JAX")
++    if full_resume and not config.full_state_checkpoints:
++        raise ValueError("A resume checkpoint requires full-state persistence")
++    if getattr(config.model, "strict_action_mask", False) and not config.model_only_checkpoints:
++        raise ValueError("EE20 profiles forbid full training-state checkpoint persistence")
+ 
+     if config.batch_size % jax.device_count() != 0:
+         raise ValueError(
+@@ -211,37 +253,67 @@ def main(config: _config.TrainConfig):
+     data_sharding = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec(sharding.DATA_AXIS))
+     replicated_sharding = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec())
+ 
+-    checkpoint_manager, resuming = _checkpoints.initialize_checkpoint_dir(
+-        config.checkpoint_dir,
+-        keep_period=config.keep_period,
+-        overwrite=config.overwrite,
+-        resume=config.resume,
+-    )
+-    init_wandb(config, resuming=resuming, enabled=config.wandb_enabled)
++    if config.model_only_checkpoints:
++        if config.overwrite or config.resume:
++            raise ValueError("EE20 model-only mode forbids overwrite/optimizer resume")
++        if config.save_interval != 5000 or config.num_train_steps % 5000:
++            raise ValueError("Formal EE20 checkpoints require exact 5k optimizer updates")
++        if config.model_only_runtime_cache is None or config.source_snapshot is None:
++            raise ValueError("Model-only export requires runtime cache and frozen source snapshot")
++        from jax.experimental import multihost_utils
++        status = np.int32(0)
++        if jax.process_index() == 0:
++            try:
++                config.checkpoint_dir.mkdir(parents=True, exist_ok=False)
++            except Exception:
++                logging.exception("Cannot create fresh model-only checkpoint root")
++                status = np.int32(1)
++        if int(multihost_utils.broadcast_one_to_all(status)):
++            raise FileExistsError(config.checkpoint_dir)
++        multihost_utils.sync_global_devices("ee20-checkpoint-root-created")
++        checkpoint_manager, resuming = None, full_resume
++    else:
++        checkpoint_manager, resuming = _checkpoints.initialize_checkpoint_dir(
++            config.checkpoint_dir,
++            keep_period=config.keep_period,
++            overwrite=config.overwrite,
++            resume=config.resume,
++        )
++    init_wandb(config, resuming=resuming and not full_resume, enabled=config.wandb_enabled)
+ 
+     data_loader = _data_loader.create_data_loader(
+         config,
+         sharding=data_sharding,
+         shuffle=True,
+     )
+-    data_iter = iter(data_loader)
+-    batch = next(data_iter)
+-    logging.info(f"Initialized data loader:\n{training_utils.array_tree_to_info(batch)}")
++    if not full_resume:
++        data_iter = iter(data_loader)
++        batch = next(data_iter)
++        logging.info(f"Initialized data loader:\n{training_utils.array_tree_to_info(batch)}")
+ 
+     # Log images from first batch to sanity check.
+-    images_to_log = [
+-        wandb.Image(np.concatenate([np.array(img[i]) for img in batch[0].images.values()], axis=1))
+-        for i in range(min(5, len(next(iter(batch[0].images.values())))))
+-    ]
+-    wandb.log({"camera_views": images_to_log}, step=0)
++    if jax.process_index() == 0 and not full_resume:
++        # Only addressable shards can be converted to NumPy on a multi-host mesh.
++        local_images = [np.asarray(img.addressable_shards[0].data) for img in batch[0].images.values()]
++        images_to_log = [wandb.Image(np.concatenate([img[i] for img in local_images], axis=1))
++                         for i in range(min(5, len(local_images[0])))]
++        wandb.log({"camera_views": images_to_log}, step=0)
+ 
+     train_state, train_state_sharding = init_train_state(config, init_rng, mesh, resume=resuming)
++    if full_resume:
++        from openpi.training import full_state
++        train_state, train_rng, host_rng = full_state.restore(
++            config.resume_checkpoint, config, train_state, train_state_sharding,
++            data_loader, replicated_sharding)
++        full_state.restore_host_rng(host_rng)
++        data_iter = iter(data_loader)
++        batch = next(data_iter)
++        logging.info("Restored full optimizer/RNG/loader state at completed update %s", train_state.step)
++    elif resuming:
++        train_state = _checkpoints.restore_state(checkpoint_manager, train_state, data_loader)
+     jax.block_until_ready(train_state)
+     logging.info(f"Initialized train state:\n{training_utils.array_tree_to_info(train_state.params)}")
+ 
+-    if resuming:
+-        train_state = _checkpoints.restore_state(checkpoint_manager, train_state, data_loader)
+-
+     ptrain_step = jax.jit(
+         functools.partial(train_step, config),
+         in_shardings=(replicated_sharding, train_state_sharding, data_sharding),
+@@ -258,24 +330,72 @@ def main(config: _config.TrainConfig):
+     )
+ 
+     infos = []
++    data_wait_seconds = []
++    dispatch_seconds = []
++    log_start = time.monotonic()
++    logged_step = start_step
+     for step in pbar:
++        dispatch_start = time.monotonic()
+         with sharding.set_mesh(mesh):
+             train_state, info = ptrain_step(train_rng, train_state, batch)
++        dispatch_seconds.append(time.monotonic() - dispatch_start)
+         infos.append(info)
++        if step == start_step and config.model_only_checkpoints and jax.process_index() == 0:
++            from pathlib import Path
++            jax.block_until_ready(info)
++            identity_path = Path(config.source_snapshot).parent / "run_identity.json"
++            identity = json.loads(identity_path.read_text())
++            identity.update(training_started=True, first_update_unix_time=time.time(),
++                            first_completed_optimizer_update=step+1)
++            identity_path.write_text(json.dumps(identity, indent=2))
+         if step % config.log_interval == 0:
+             stacked_infos = common_utils.stack_forest(infos)
+             reduced_info = jax.device_get(jax.tree.map(jnp.mean, stacked_infos))
+             info_str = ", ".join(f"{k}={v:.4f}" for k, v in reduced_info.items())
+-            pbar.write(f"Step {step}: {info_str}")
+-            wandb.log(reduced_info, step=step)
++            completed = step + 1
++            now = time.monotonic()
++            if jax.process_index() == 0:
++                pbar.write(f"Completed optimizer updates {completed}: {info_str}")
++                wandb.log(reduced_info, step=completed)
++                if config.model_only_checkpoints:
++                    from pathlib import Path
++                    record = dict(optimizer_updates=completed, unix_time=time.time(),
++                                  seconds_per_update=(now-log_start)/(completed-logged_step),
++                                  global_batch=config.batch_size,
++                                  data_next_wait_host_seconds_per_batch=float(np.mean(data_wait_seconds)) if data_wait_seconds else None,
++                                  data_next_wait_samples=len(data_wait_seconds),
++                                  jax_dispatch_host_seconds_per_update=float(np.mean(dispatch_seconds)),
++                                  loader_workers=config.num_workers,
++                                  loader_batch_size=config.loader_batch_size or config.batch_size//jax.process_count(),
++                                  **{k: float(v) for k, v in reduced_info.items()})
++                    with (Path(config.checkpoint_dir).parent / "metrics.jsonl").open("a") as stream:
++                        stream.write(json.dumps(record) + "\n")
++            log_start, logged_step = now, completed
+             infos = []
++            data_wait_seconds = []
++            dispatch_seconds = []
++        # State and loader cursor must describe the SAME committed optimizer update.
++        # Fetching the next batch first would silently skip that batch after reload.
++        completed = step + 1
++        if config.full_state_checkpoints and completed % config.save_interval == 0:
++            from openpi.training import full_state
++            full_state.save(config, train_state, data_loader, train_rng, completed)
++
++        data_wait_start = time.monotonic()
+         batch = next(data_iter)
+-
+-        if (step % config.save_interval == 0 and step > start_step) or step == config.num_train_steps - 1:
++        data_wait_seconds.append(time.monotonic() - data_wait_start)
++
++        if config.model_only_checkpoints:
++            completed = step + 1
++            if completed % config.save_interval == 0 and not config.full_state_checkpoints:
++                from openpi.training import model_only
++                model_only.save_model_only(train_state, data_loader, config, completed)
++        elif (step % config.save_interval == 0 and step > start_step) or step == config.num_train_steps - 1:
+             _checkpoints.save_state(checkpoint_manager, train_state, data_loader, step)
+ 
+     logging.info("Waiting for checkpoint manager to finish")
+-    checkpoint_manager.wait_until_finished()
++    if checkpoint_manager is not None:
++        checkpoint_manager.wait_until_finished()
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/policy/Pi_05/openpi/src/openpi/models/ee20_masking.py b/policy/Pi_05/openpi/src/openpi/models/ee20_masking.py
+new file mode 100644
+index 00000000..af4e9558
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/models/ee20_masking.py
+@@ -0,0 +1,39 @@
++"""EE20 flow-matching masks. No extra optimization objective is introduced."""
++import math
++import jax.numpy as jnp
++
++
++def physical_mask(value, physical_dim):
++    if physical_dim is None:
++        return value
++    active = jnp.arange(value.shape[-1]) < physical_dim
++    return jnp.where(active, value, 0)
++
++
++def sanitize_training(actions, noise, mask, physical_dim):
++    if mask is None or mask.shape != actions.shape:
++        raise ValueError("Physical-action Pi05 requires action_loss_mask with the full [B,T,32] shape")
++    valid = mask.astype(jnp.bool_) & (jnp.arange(actions.shape[-1]) < physical_dim)
++    return jnp.where(valid, actions, 0), jnp.where(valid, noise, 0), valid
++
++
++def masked_flow_loss(prediction, target, valid):
++    # Native trainer takes mean(B,T). Scale so this is a global valid-cell mean,
++    # including when B is a globally sharded JAX array. Empty validity gives zero.
++    error = jnp.where(valid, prediction.astype(jnp.float32) - target.astype(jnp.float32), 0)
++    count = jnp.maximum(valid.sum(), 1)
++    return jnp.square(error).sum(axis=-1) * (math.prod(error.shape[:-1]) / count)
++
++
++def continuity_diagnostics(clean, noisy, prediction, time, valid):
++    estimate = noisy.astype(jnp.float32) - time.astype(jnp.float32) * prediction.astype(jnp.float32)
++    pairs = valid[..., 1:, :] & valid[..., :-1, :]
++    def rms(value):
++        delta = value[..., 1:, :].astype(jnp.float32) - value[..., :-1, :].astype(jnp.float32)
++        delta = jnp.where(pairs, delta, 0)
++        return jnp.sqrt(jnp.square(delta).sum() / jnp.maximum(pairs.sum(), 1))
++    return {
++        "flow_x0_continuity_rms_normalized": rms(estimate),
++        "target_continuity_rms_normalized": rms(clean),
++        "action_valid_fraction": valid.astype(jnp.float32).mean(),
++    }
+diff --git a/policy/Pi_05/openpi/src/openpi/models/model.py b/policy/Pi_05/openpi/src/openpi/models/model.py
+index 29618b49..0ba20167 100644
+--- a/policy/Pi_05/openpi/src/openpi/models/model.py
++++ b/policy/Pi_05/openpi/src/openpi/models/model.py
+@@ -17,7 +17,6 @@ import orbax.checkpoint as ocp
+ import safetensors
+ import torch
+ 
+-from openpi.models_pytorch import pi0_pytorch
+ from openpi.shared import image_tools
+ import openpi.shared.array_typing as at
+ 
+@@ -105,6 +104,8 @@ class Observation(Generic[ArrayT]):
+     token_ar_mask: at.Int[ArrayT, "*b l"] | None = None
+     # Token loss mask (for FAST autoregressive model).
+     token_loss_mask: at.Bool[ArrayT, "*b l"] | None = None
++    # Optional training-only mask; no learned parameters or future-state input.
++    action_loss_mask: at.Bool[ArrayT, "*b ah ad"] | None = None
+ 
+     @classmethod
+     def from_dict(cls, data: at.PyTree[ArrayT]) -> "Observation[ArrayT]":
+@@ -126,6 +127,7 @@ class Observation(Generic[ArrayT]):
+             tokenized_prompt_mask=data.get("tokenized_prompt_mask"),
+             token_ar_mask=data.get("token_ar_mask"),
+             token_loss_mask=data.get("token_loss_mask"),
++            action_loss_mask=data.get("action_loss_mask"),
+         )
+ 
+     def to_dict(self) -> at.PyTree[ArrayT]:
+@@ -205,6 +207,7 @@ def preprocess_observation(
+         tokenized_prompt_mask=observation.tokenized_prompt_mask,
+         token_ar_mask=observation.token_ar_mask,
+         token_loss_mask=observation.token_loss_mask,
++        action_loss_mask=observation.action_loss_mask,
+     )
+ 
+ 
+@@ -241,6 +244,7 @@ class BaseModelConfig(abc.ABC):
+         return nnx.merge(graphdef, state)
+ 
+     def load_pytorch(self, train_config, weight_path: str):
++        from openpi.models_pytorch import pi0_pytorch
+         logger.info(f"train_config: {train_config}")
+         model = pi0_pytorch.PI0Pytorch(config=train_config.model)
+         safetensors.torch.load_model(model, weight_path)
+@@ -304,6 +308,12 @@ def restore_params(
+     Returns:
+         The restored params.
+     """
++    if not str(params_path).startswith("gs://"):
++        from openpi.training import model_only
++        model_file = model_only.find_model_only(params_path)
++        if model_file is not None:
++            return model_only.restore_parameter_file(
++                model_file, restore_type=restore_type, dtype=dtype, sharding=sharding)
+     params_path = pathlib.Path(params_path).resolve() if not str(params_path).startswith("gs://") else params_path
+ 
+     if restore_type is jax.Array and sharding is None:
+diff --git a/policy/Pi_05/openpi/src/openpi/models/pi0.py b/policy/Pi_05/openpi/src/openpi/models/pi0.py
+index ae7c4590..589dd924 100644
+--- a/policy/Pi_05/openpi/src/openpi/models/pi0.py
++++ b/policy/Pi_05/openpi/src/openpi/models/pi0.py
+@@ -67,6 +67,9 @@ class Pi0(_model.BaseModel):
+     def __init__(self, config: pi0_config.Pi0Config, rngs: nnx.Rngs):
+         super().__init__(config.action_dim, config.action_horizon, config.max_token_len)
+         self.pi05 = config.pi05
++        self.physical_action_dim = config.physical_action_dim
++        self.strict_action_mask = config.strict_action_mask
++        self.image_augmentation = config.image_augmentation
+         paligemma_config = _gemma.get_config(config.paligemma_variant)
+         action_expert_config = _gemma.get_config(config.action_expert_variant)
+         # TODO: rewrite gemma in NNX. For now, use bridge.
+@@ -187,13 +190,20 @@ class Pi0(_model.BaseModel):
+ 
+     @override
+     def compute_loss(
+-        self, rng: at.KeyArrayLike, observation: _model.Observation, actions: _model.Actions, *, train: bool = False
++        self, rng: at.KeyArrayLike, observation: _model.Observation, actions: _model.Actions, *,
++        train: bool = False, return_diagnostics: bool = False
+     ) -> at.Float[at.Array, "*b ah"]:
+         preprocess_rng, noise_rng, time_rng = jax.random.split(rng, 3)
+-        observation = _model.preprocess_observation(preprocess_rng, observation, train=train)
++        from openpi.models import ee20_masking
++        observation = _model.preprocess_observation(
++            preprocess_rng, observation, train=train and getattr(self, "image_augmentation", True))
+ 
+         batch_shape = actions.shape[:-2]
+         noise = jax.random.normal(noise_rng, actions.shape)
++        valid = None
++        if getattr(self, "strict_action_mask", False):
++            actions, noise, valid = ee20_masking.sanitize_training(
++                actions, noise, observation.action_loss_mask, self.physical_action_dim)
+         time = jax.random.beta(time_rng, 1.5, 1, batch_shape) * 0.999 + 0.001
+         time_expanded = time[..., None, None]
+         x_t = time_expanded * noise + (1 - time_expanded) * actions
+@@ -211,7 +221,15 @@ class Pi0(_model.BaseModel):
+         )
+         v_t = self.action_out_proj(suffix_out[:, -self.action_horizon :])
+ 
+-        return jnp.mean(jnp.square(v_t - u_t), axis=-1)
++        if valid is None:
++            loss = jnp.mean(jnp.square(v_t - u_t), axis=-1)
++        else:
++            loss = ee20_masking.masked_flow_loss(v_t, u_t, valid)
++        if return_diagnostics:
++            diagnostics = (ee20_masking.continuity_diagnostics(actions, x_t, v_t, time_expanded, valid)
++                           if valid is not None else {})
++            return loss, diagnostics
++        return loss
+ 
+     @override
+     def sample_actions(
+@@ -222,6 +240,7 @@ class Pi0(_model.BaseModel):
+         num_steps: int | at.Int[at.Array, ""] = 10,
+         noise: at.Float[at.Array, "b ah ad"] | None = None,
+     ) -> _model.Actions:
++        from openpi.models import ee20_masking
+         observation = _model.preprocess_observation(None, observation, train=False)
+         # note that we use the convention more common in diffusion literature, where t=1 is noise and t=0 is the target
+         # distribution. yes, this is the opposite of the pi0 paper, and I'm sorry.
+@@ -229,6 +248,7 @@ class Pi0(_model.BaseModel):
+         batch_size = observation.state.shape[0]
+         if noise is None:
+             noise = jax.random.normal(rng, (batch_size, self.action_horizon, self.action_dim))
++        noise = ee20_masking.physical_mask(noise, getattr(self, "physical_action_dim", None))
+ 
+         # first fill KV cache with a forward pass of the prefix
+         prefix_tokens, prefix_mask, prefix_ar_mask = self.embed_prefix(observation)
+@@ -268,7 +288,8 @@ class Pi0(_model.BaseModel):
+             assert prefix_out is None
+             v_t = self.action_out_proj(suffix_out[:, -self.action_horizon :])
+ 
+-            return x_t + dt * v_t, time + dt
++            v_t = ee20_masking.physical_mask(v_t, getattr(self, "physical_action_dim", None))
++            return ee20_masking.physical_mask(x_t + dt * v_t, getattr(self, "physical_action_dim", None)), time + dt
+ 
+         def cond(carry):
+             x_t, time = carry
+diff --git a/policy/Pi_05/openpi/src/openpi/models/pi0_config.py b/policy/Pi_05/openpi/src/openpi/models/pi0_config.py
+index 584d83f1..42edf4b6 100644
+--- a/policy/Pi_05/openpi/src/openpi/models/pi0_config.py
++++ b/policy/Pi_05/openpi/src/openpi/models/pi0_config.py
+@@ -33,8 +33,16 @@ class Pi0Config(_model.BaseModelConfig):
+     discrete_state_input: bool = None  # type: ignore
+ 
+     pytorch_compile_mode: str | None = "max-autotune"
++    physical_action_dim: int | None = None
++    strict_action_mask: bool = False
++    image_augmentation: bool = True
+ 
+     def __post_init__(self):
++        if self.physical_action_dim is not None:
++            if (self.pi05, self.action_dim, self.action_horizon) != (True, 32, 50) or self.physical_action_dim not in (14, 20):
++                raise ValueError("Physical Pi05 requires 14D joint or 20D EE, internal32/horizon50")
++            if not self.strict_action_mask:
++                raise ValueError("Physical-action Pi05 requires strict action masking")
+         if self.max_token_len is None:
+             object.__setattr__(self, "max_token_len", 200 if self.pi05 else 48)
+         if self.discrete_state_input is None:
+@@ -80,6 +88,8 @@ class Pi0Config(_model.BaseModelConfig):
+                 state=jax.ShapeDtypeStruct([batch_size, self.action_dim], jnp.float32),
+                 tokenized_prompt=jax.ShapeDtypeStruct([batch_size, self.max_token_len], jnp.int32),
+                 tokenized_prompt_mask=jax.ShapeDtypeStruct([batch_size, self.max_token_len], bool),
++                action_loss_mask=(jax.ShapeDtypeStruct([batch_size, self.action_horizon, self.action_dim], bool)
++                                  if self.strict_action_mask else None),
+             )
+         action_spec = jax.ShapeDtypeStruct([batch_size, self.action_horizon, self.action_dim], jnp.float32)
+ 
+diff --git a/policy/Pi_05/openpi/src/openpi/models/tokenizer.py b/policy/Pi_05/openpi/src/openpi/models/tokenizer.py
+index 8a4966d6..39100a9a 100644
+--- a/policy/Pi_05/openpi/src/openpi/models/tokenizer.py
++++ b/policy/Pi_05/openpi/src/openpi/models/tokenizer.py
+@@ -5,20 +5,31 @@ import jax
+ import numpy as np
+ import orbax.checkpoint as ocp
+ import sentencepiece
+-from transformers import AutoProcessor
++from transformers import AutoProcessor, AutoTokenizer
++from pathlib import Path
+ 
+ import openpi.models.utils.fsq_tokenizer as fsq_tokenizer
+ import openpi.shared.download as download
+ 
+ 
+ class PaligemmaTokenizer:
+-    def __init__(self, max_len: int = 48):
++    def __init__(self, max_len: int = 48, tokenizer_path: str | None = None):
+         self._max_len = max_len
+ 
+-        path = download.maybe_download("gs://big_vision/paligemma_tokenizer.model", gs={"token": "anon"})
++        self._hf_tokenizer = None
++        if tokenizer_path is not None and Path(tokenizer_path).is_dir():
++            self._hf_tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True)
++            return
++        path = (Path(tokenizer_path) if tokenizer_path is not None
++                else download.maybe_download("gs://big_vision/paligemma_tokenizer.model", gs={"token": "anon"}))
+         with path.open("rb") as f:
+             self._tokenizer = sentencepiece.SentencePieceProcessor(model_proto=f.read())
+ 
++    def _encode(self, text, *, add_bos=False):
++        if self._hf_tokenizer is not None:
++            return self._hf_tokenizer.encode(text, add_special_tokens=add_bos)
++        return self._tokenizer.encode(text, add_bos=add_bos)
++
+     def tokenize(self, prompt: str, state: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+         cleaned_text = prompt.strip().replace("_", " ").replace("\n", " ")
+         if state is not None:
+@@ -26,11 +37,11 @@ class PaligemmaTokenizer:
+             discretized_state = np.digitize(state, bins=np.linspace(-1, 1, 256 + 1)[:-1]) - 1
+             state_str = " ".join(map(str, discretized_state))
+             full_prompt = f"Task: {cleaned_text}, State: {state_str};\nAction: "
+-            tokens = self._tokenizer.encode(full_prompt, add_bos=True)
++            tokens = self._encode(full_prompt, add_bos=True)
+         else:
+             # This is the Pi0 format, where the state is part of the continuous action expert input.
+             # tokenize "\n" separately as the "start of answer" token
+-            tokens = self._tokenizer.encode(cleaned_text, add_bos=True) + self._tokenizer.encode("\n")
++            tokens = self._encode(cleaned_text, add_bos=True) + self._encode("\n")
+         tokens_len = len(tokens)
+         if tokens_len < self._max_len:
+             padding = [False] * (self._max_len - tokens_len)
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/ee20_bridge.py b/policy/Pi_05/openpi/src/openpi/policies/ee20_bridge.py
+new file mode 100644
+index 00000000..85df1ff5
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/policies/ee20_bridge.py
+@@ -0,0 +1,27 @@
++"""RoboDojo action boundary: physical EE20 to audited wxyz quaternion poses."""
++
++import numpy as np
++
++from .ee20_contract import ee20_to_quaternion_wxyz
++
++
++def prepare_robodojo_chunk(physical_ee20: np.ndarray) -> tuple[np.ndarray, dict]:
++    action = np.asarray(physical_ee20, dtype=np.float32)
++    if action.ndim != 2 or action.shape[-1] != 20 or not np.isfinite(action).all():
++        raise ValueError("RoboDojo expects a finite physical [T,20] chunk")
++    applied = action.copy()
++    raw_gripper = action[:, [9, 19]].copy()
++    applied[:, [9, 19]] = np.clip(raw_gripper, 0.0, 1.0)
++    # Validate every pose before permitting any native controller execution.
++    pose = ee20_to_quaternion_wxyz(applied)
++    return pose, {
++        "input_format": "physical absolute EE20; inverse normalization already applied once",
++        "rotation": "column-major rot6D -> Gram-Schmidt -> proper matrix -> wxyz",
++        "gripper_raw": raw_gripper.tolist(),
++        "gripper_applied": applied[:, [9, 19]].tolist(),
++        "clipped_values": int(np.count_nonzero(raw_gripper != applied[:, [9, 19]])),
++        "target_link": "link6",
++        "frame": "environment-local world axes",
++        "control_hz": 25,
++        "extra_action_shift": 0,
++    }
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/ee20_continuity.py b/policy/Pi_05/openpi/src/openpi/policies/ee20_continuity.py
+new file mode 100644
+index 00000000..74104936
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/policies/ee20_continuity.py
+@@ -0,0 +1,90 @@
++"""Continuity diagnostics in physical EE20 units; never used as a training loss."""
++
++import numpy as np
++
++from .ee20_contract import rot6d_to_matrix
++
++
++def continuity_metrics(
++    action: np.ndarray, valid: np.ndarray, *, control_hz: int = 25, previous_executed_action=None
++) -> dict:
++    action = np.asarray(action, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    if action.ndim != 2 or action.shape[1] != 20 or valid.shape != (action.shape[0],):
++        raise ValueError("expected physical [T,20] action and [T] validity")
++    if control_hz != 25:
++        raise ValueError("current EE20 timing contract is 25 Hz")
++    result = {"valid_rows": int(valid.sum()), "control_hz": control_hz, "arms": {}}
++    pairs = valid[1:] & valid[:-1]
++    triples = valid[2:] & valid[1:-1] & valid[:-2]
++    for offset, arm in ((0, "left"), (10, "right")):
++        pose = action[:, offset : offset + 10]
++        matrices = []
++        degenerate = 0
++        rotation_valid = valid.copy()
++        for i in range(len(pose)):
++            if not valid[i]:
++                matrices.append(np.eye(3))
++                continue
++            try:
++                matrices.append(rot6d_to_matrix(pose[i, 3:9]))
++            except ValueError:
++                matrices.append(np.eye(3))
++                degenerate += 1
++                rotation_valid[i] = False
++        matrices = np.stack(matrices)
++        xyz_delta = np.linalg.norm(np.diff(pose[:, :3], axis=0), axis=-1)[pairs]
++        accel = np.linalg.norm(np.diff(pose[:, :3], n=2, axis=0), axis=-1)[triples] * control_hz**2
++        relative = np.swapaxes(matrices[:-1], -1, -2) @ matrices[1:]
++        angles = np.arccos(np.clip((np.trace(relative, axis1=-2, axis2=-1) - 1) / 2, -1, 1))
++        rotation_pairs = rotation_valid[1:] & rotation_valid[:-1]
++
++        def summary(values):
++            return {
++                "count": len(values),
++                "p50": float(np.median(values)) if len(values) else None,
++                "p95": float(np.quantile(values, 0.95)) if len(values) else None,
++                "max": float(np.max(values)) if len(values) else None,
++            }
++
++        result["arms"][arm] = {
++            "xyz_step_delta_m": summary(xyz_delta),
++            "xyz_acceleration_m_per_s2": summary(accel),
++            "rotation_step_delta_rad": summary(angles[rotation_pairs]),
++            "gripper_step_delta": summary(np.abs(np.diff(pose[:, 9]))[pairs]),
++            "degenerate_rotations": degenerate,
++        }
++        if previous_executed_action is not None and valid[0]:
++            previous = np.asarray(previous_executed_action)[offset : offset + 10]
++            result["arms"][arm]["chunk_boundary_xyz_jump_m"] = float(
++                np.linalg.norm(pose[0, :3] - previous[:3])
++            )
++            try:
++                prior_rotation = rot6d_to_matrix(previous[3:9])
++                relative = prior_rotation.T @ matrices[0]
++                result["arms"][arm]["chunk_boundary_rotation_delta_rad"] = float(
++                    np.arccos(np.clip((np.trace(relative) - 1) / 2, -1, 1))
++                )
++            except ValueError:
++                result["arms"][arm]["chunk_boundary_rotation_delta_rad"] = None
++            result["arms"][arm]["chunk_boundary_gripper_delta"] = float(abs(pose[0, 9] - previous[9]))
++    return result
++
++
++def batch_continuity_metrics(batch):
++    """Audit physical label windows without an extra model forward or loss term."""
++    actions = batch["action"].detach().cpu().numpy()
++    valid = batch["supervision.ee_valid"].detach().cpu().numpy().astype(bool)
++    terminal = batch["source.terminal_padding"].detach().cpu().numpy().astype(bool)
++    if valid.ndim == 3:
++        valid, terminal = valid[..., 0], terminal[..., 0]
++    pad = batch["action_is_pad"].detach().cpu().numpy().astype(bool)
++    valid = valid & ~terminal & ~pad
++    for name in ("source.action_valid", "source.action_mask"):
++        value = batch[name].detach().cpu().numpy().astype(bool)
++        if value.ndim == 3:
++            value = value[..., 0]
++        valid &= value
++    return {
++        "windows": [continuity_metrics(action, mask) for action, mask in zip(actions, valid, strict=True)]
++    }
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/ee20_contract.py b/policy/Pi_05/openpi/src/openpi/policies/ee20_contract.py
+new file mode 100644
+index 00000000..f4545df5
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/policies/ee20_contract.py
+@@ -0,0 +1,117 @@
++"""EE20 absolute rot6D contract and RoboDojo quaternion bridge."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++import numpy as np
++
++
++@dataclass(frozen=True)
++class EE20ActionContract:
++    physical_dim: int = 20
++    internal_dim: int = 32
++    chunk_size: int = 50
++    quaternion_order: str = "wxyz"
++
++    def __post_init__(self):
++        if (self.physical_dim, self.internal_dim) != (20, 32):
++            raise ValueError("EE20 requires physical_dim=20 and internal_dim=32")
++        if self.quaternion_order != "wxyz":
++            raise ValueError("RoboDojo requires wxyz quaternion order")
++
++
++CONTRACT = EE20ActionContract()
++
++
++def _finite(value, width):
++    array = np.asarray(value)
++    if array.ndim < 1 or array.shape[-1] != width:
++        raise ValueError(f"expected (...,{width}), got {array.shape}")
++    if not np.issubdtype(array.dtype, np.floating):
++        raise TypeError(f"expected floating input, got {array.dtype}")
++    array = array.astype(np.float64, copy=False)
++    if not np.isfinite(array).all():
++        raise ValueError("non-finite action")
++    return array
++
++
++def rot6d_to_matrix(rot6d, atol=1e-6):
++    value = _finite(rot6d, 6)
++    first, second = value[..., :3], value[..., 3:]
++    norm = np.linalg.norm(first, axis=-1, keepdims=True)
++    if np.any(norm <= atol):
++        raise ValueError("degenerate first rotation column")
++    u = first / norm
++    residual = second - np.sum(u * second, axis=-1, keepdims=True) * u
++    residual_norm = np.linalg.norm(residual, axis=-1, keepdims=True)
++    if np.any(residual_norm <= np.maximum(atol, atol * np.linalg.norm(second, axis=-1, keepdims=True))):
++        raise ValueError("collinear rotation columns")
++    v = residual / residual_norm
++    matrix = np.stack([u, v, np.cross(u, v)], axis=-1)
++    if not np.allclose(np.swapaxes(matrix, -1, -2) @ matrix, np.eye(3), atol=atol, rtol=0):
++        raise ValueError("rotation orthogonality failure")
++    if not np.allclose(np.linalg.det(matrix), 1.0, atol=atol, rtol=0):
++        raise ValueError("improper rotation")
++    return matrix
++
++
++def _matrix_to_quaternion_wxyz_one(matrix):
++    trace = float(np.trace(matrix))
++    if trace > 0:
++        scale = np.sqrt(trace + 1.0) * 2.0
++        w = 0.25 * scale
++        x = (matrix[2, 1] - matrix[1, 2]) / scale
++        y = (matrix[0, 2] - matrix[2, 0]) / scale
++        z = (matrix[1, 0] - matrix[0, 1]) / scale
++    elif matrix[0, 0] > matrix[1, 1] and matrix[0, 0] > matrix[2, 2]:
++        scale = np.sqrt(max(1 + matrix[0, 0] - matrix[1, 1] - matrix[2, 2], 0)) * 2
++        w = (matrix[2, 1] - matrix[1, 2]) / scale
++        x = 0.25 * scale
++        y = (matrix[0, 1] + matrix[1, 0]) / scale
++        z = (matrix[0, 2] + matrix[2, 0]) / scale
++    elif matrix[1, 1] > matrix[2, 2]:
++        scale = np.sqrt(max(1 + matrix[1, 1] - matrix[0, 0] - matrix[2, 2], 0)) * 2
++        w = (matrix[0, 2] - matrix[2, 0]) / scale
++        x = (matrix[0, 1] + matrix[1, 0]) / scale
++        y = 0.25 * scale
++        z = (matrix[1, 2] + matrix[2, 1]) / scale
++    else:
++        scale = np.sqrt(max(1 + matrix[2, 2] - matrix[0, 0] - matrix[1, 1], 0)) * 2
++        w = (matrix[1, 0] - matrix[0, 1]) / scale
++        x = (matrix[0, 2] + matrix[2, 0]) / scale
++        y = (matrix[1, 2] + matrix[2, 1]) / scale
++        z = 0.25 * scale
++    quaternion = np.asarray([w, x, y, z], dtype=np.float64)
++    return quaternion / np.linalg.norm(quaternion)
++
++
++def ee20_to_quaternion_wxyz(action):
++    value = _finite(action, 20)
++    flat = value.reshape(-1, 20)
++    result = np.empty((flat.shape[0], 16), dtype=np.float64)
++    for row, item in enumerate(flat):
++        for arm in range(2):
++            source = item[arm * 10 : arm * 10 + 10]
++            result[row, arm * 8 : arm * 8 + 3] = source[:3]
++            result[row, arm * 8 + 3 : arm * 8 + 7] = _matrix_to_quaternion_wxyz_one(
++                rot6d_to_matrix(source[3:9])
++            )
++            result[row, arm * 8 + 7] = source[9]
++    return result.reshape(*value.shape[:-1], 16).astype(np.float32)
++
++
++def pad_ee20_to_internal(action):
++    value = _finite(action, 20).astype(np.float32)
++    result = np.zeros((*value.shape[:-1], 32), dtype=np.float32)
++    result[..., :20] = value
++    return result
++
++def quaternion_wxyz_to_rot6d(quaternion):
++    q = _finite(quaternion, 4)
++    norm = np.linalg.norm(q, axis=-1, keepdims=True)
++    if np.any(norm <= 1e-8):
++        raise ValueError("zero quaternion")
++    w, x, y, z = np.moveaxis(q / norm, -1, 0)
++    return np.stack((1-2*(y*y+z*z), 2*(x*y+w*z), 2*(x*z-w*y),
++                     2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x)), axis=-1).astype(np.float32)
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/ee20_policy.py b/policy/Pi_05/openpi/src/openpi/policies/ee20_policy.py
+new file mode 100644
+index 00000000..894051d0
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/policies/ee20_policy.py
+@@ -0,0 +1,141 @@
++"""Prepared LeRobot-v3 EE20 input/output transforms. No controller relabeling."""
++from dataclasses import dataclass
++import json
++from pathlib import Path
++import numpy as np
++from openpi import transforms
++from openpi.shared.normalize import NormStats
++
++ROTATION_DIMS = (3,4,5,6,7,8,13,14,15,16,17,18)
++SEQUENCE_KEYS = ("action", "supervision.ee_valid", "source.action_valid",
++                 "source.action_mask", "source.terminal_padding", "source_index")
++MIX24_SEQUENCE_KEYS = ("action", "action_valid", "action.mask", "source.terminal_padding")
++DATASETS = {
++    "official26": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++    "curated25_v4": "${ROBOEXAM_DATA_ROOT:-./data}/dataset",
++    "mix24_sdk_v1": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}",
++}
++TOKENIZER = "./runs"
++
++
++def validate_norm_stats(stats):
++    if set(stats) != {"state", "actions"}:
++        raise ValueError("EE20 requires state/actions affine statistics")
++    for key, value in list(stats.items()):
++        offset, scale = np.asarray(value.mean), np.asarray(value.std)
++        if offset.shape != (20,) or scale.shape != (20,):
++            raise ValueError("EE20 affine statistics must have width20")
++        if not np.isfinite(offset).all() or not np.isfinite(scale).all() or (scale <= 0).any():
++            raise ValueError("Invalid frozen EE20 affine statistics")
++        if not np.array_equal(offset[list(ROTATION_DIMS)], np.zeros(12)):
++            raise ValueError("rot6D offset must be zero")
++        if not np.array_equal(scale[list(ROTATION_DIMS)], np.ones(12)):
++            raise ValueError("rot6D scale must be identity")
++        stats[key] = NormStats(mean=offset.astype(np.float32), std=scale.astype(np.float32))
++    return stats
++
++
++def load_dataset_stats(root, *, stats_file="meta/stats.json"):
++    root = Path(root)
++    info = json.loads((root / "meta/info.json").read_text())
++    if info["codebase_version"] != "v3.0" or info["fps"] != 25:
++        raise ValueError("EE20 requires canonical LeRobot-v3 / 25Hz")
++    source = json.loads((root / stats_file).read_text())
++    stats = {}
++    for dest, key in (("state", "observation.state"), ("actions", "action")):
++        stats[dest] = NormStats(mean=np.asarray(source[key]["offset"], dtype=np.float32),
++                               std=np.asarray(source[key]["scale"], dtype=np.float32))
++    return validate_norm_stats(stats)
++
++
++def _image(value):
++    image = np.asarray(value)
++    if image.ndim != 3:
++        raise ValueError("Expected a decoded three-channel RGB image")
++    if image.shape[0] == 3 and image.shape[-1] != 3:
++        image = np.moveaxis(image, 0, -1)
++    if image.shape[-1] != 3:
++        raise ValueError("Expected RGB")
++    if np.issubdtype(image.dtype, np.floating):
++        if not np.isfinite(image).all() or image.min() < 0 or image.max() > 1:
++            raise ValueError("Decoded floating RGB must be in [0,1]")
++        image = (image * 255).astype(np.uint8)
++    if image.dtype != np.uint8:
++        raise ValueError("Expected RGB uint8 or [0,1] float")
++    return image
++
++
++@dataclass(frozen=True)
++class EE20Inputs(transforms.DataTransformFn):
++    profile: str = "official26"
++
++    def __call__(self, data):
++        state = np.asarray(data.get("state", data.get("observation.state")), dtype=np.float32)
++        if state.shape != (20,) or not np.isfinite(state).all():
++            raise ValueError("Expected a finite physical EE20 observation")
++        images = data.get("images")
++        if images is None:
++            images = {dest: data[src] for dest, src in (
++                ("cam_high", "observation.images.cam_high" if self.profile == "mix24_sdk_v1" else "observation.images.cam_head"),
++                ("cam_left_wrist", "observation.images.cam_left_wrist"),
++                ("cam_right_wrist", "observation.images.cam_right_wrist"))}
++        prompt = data.get("prompt", data.get("task"))
++        if not isinstance(prompt, str) or not prompt.strip() or prompt.strip().isdigit():
++            raise ValueError("EE20 requires the natural-language task string")
++        result = dict(
++            image={dest: _image(images[src]) for dest, src in (
++                ("base_0_rgb", "cam_high"), ("left_wrist_0_rgb", "cam_left_wrist"),
++                ("right_wrist_0_rgb", "cam_right_wrist"))},
++            image_mask={name: np.True_ for name in ("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb")},
++            state=state, prompt=prompt,
++        )
++        if "action" in data:
++            action = np.asarray(data["action"], dtype=np.float32)
++            if action.ndim != 2 or action.shape[1] != 20:
++                raise ValueError("Expected [T,20] physical control targets")
++            horizon = len(action)
++            def window(key):
++                if key not in data:
++                    raise ValueError(f"Missing time-aligned EE20 flag: {key}")
++                value = np.asarray(data[key])
++                if value.shape == (horizon, 1):
++                    value = value[:, 0]
++                if value.shape != (horizon,) or not np.isin(value, [0, 1]).all():
++                    raise ValueError(f"Invalid EE20 flag window: {key}")
++                return value.astype(bool)
++            if self.profile == "mix24_sdk_v1":
++                valid = window("action_valid") & ~window("source.terminal_padding") & ~window("action_is_pad")
++                coordinates = np.asarray(data["action.mask"])
++                if coordinates.shape != (horizon, 20) or not np.isin(coordinates, [0, 1]).all():
++                    raise ValueError("Expected a [T,20] binary action.mask")
++                valid_coordinates = valid[:, None] & coordinates.astype(bool)
++            else:
++                valid = (window("supervision.ee_valid") & window("source.action_valid")
++                         & window("source.action_mask") & ~window("source.terminal_padding")
++                         & ~window("action_is_pad"))
++                valid_coordinates = np.broadcast_to(valid[:, None], action.shape)
++            if not np.isfinite(action[valid_coordinates]).all():
++                raise ValueError("Nonfinite valid control target")
++            mask = np.zeros((horizon, 32), dtype=bool)
++            mask[:, :20] = valid_coordinates
++            result["actions"] = np.where(valid_coordinates, action, 0)
++            result["action_loss_mask"] = mask
++        return result
++
++
++@dataclass(frozen=True)
++class ZeroInvalidActions(transforms.DataTransformFn):
++    def __call__(self, data):
++        if "actions" in data:
++            mask = data.get("action_loss_mask")
++            if mask is None or mask.shape != data["actions"].shape:
++                raise ValueError("EE20 actions must carry their aligned mask after padding")
++            data["actions"] = np.where(mask, data["actions"], 0)
++        return data
++
++
++@dataclass(frozen=True)
++class PhysicalActions(transforms.DataTransformFn):
++    def __call__(self, data):
++        data["actions"] = np.asarray(data["actions"])[..., :20]
++        return data
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/joint14_policy.py b/policy/Pi_05/openpi/src/openpi/policies/joint14_policy.py
+new file mode 100644
+index 00000000..bf3ff4e6
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/policies/joint14_policy.py
+@@ -0,0 +1,199 @@
++"""Native Pi05 joint14 profile for the selected mix24 LeRobot dataset."""
++from dataclasses import dataclass
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++
++from openpi import transforms
++from openpi.shared.normalize import NormStats
++
++DATASET = "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}"
++STATS = "./runs"
++LEGACY_PROFILE = "joint14_mix24_sdk_v1"
++CHUNK_QUANTILE_PROFILE = "joint14_mix24_chunkquantile_v2"
++PROFILES = (LEGACY_PROFILE, CHUNK_QUANTILE_PROFILE)
++CHUNK_STATS = "./runs"
++CHUNK_STATS_SCHEMA = "pi05_joint14_mix24_chunk_quantile.v2"
++
++
++def stats_path(profile):
++    if profile not in PROFILES:
++        raise ValueError("Unknown joint14 normalization profile")
++    return STATS if profile == LEGACY_PROFILE else CHUNK_STATS
++
++
++def asset_id(profile):
++    if profile not in PROFILES:
++        raise ValueError("Unknown joint14 normalization profile")
++    return ("benchmark2027_joint14_mix24_sdk" if profile == LEGACY_PROFILE
++            else "benchmark2027_joint14_mix24_chunkquantile_v2")
++
++
++TOKENIZER = "./runs"
++SEQUENCE_KEYS = ("action.joint", "action.joint_valid", "action_valid", "source.terminal_padding")
++DELTA_MASK = transforms.make_bool_mask(6, -1, 6, -1)
++
++
++def load_norm_stats(path=STATS):
++    source = json.loads(Path(path).read_text())
++    if source["schema"] != "pi05_joint14_mix24_delta_zscore.v1":
++        raise ValueError("Unknown joint14 normalization contract")
++    root = Path(source["dataset_root"])
++    if str(root) != DATASET:
++        raise ValueError("Joint14 statistics belong to a different population")
++    info = root / "meta/info.json"
++    if hashlib.sha256(info.read_bytes()).hexdigest() != source["data_info_sha256"]:
++        raise ValueError("Joint14 dataset identity changed")
++    metadata = json.loads(info.read_text())
++    if (metadata["codebase_version"], metadata["fps"], metadata["total_episodes"],
++            metadata["total_frames"]) != ("v3.0", 25, 2400, 1437987):
++        raise ValueError("Joint14 population metadata changed")
++    if source["frames"] != metadata["total_frames"] or source["valid_action_rows"] != 1436655:
++        raise ValueError("Joint14 statistics population is incomplete")
++    result = {}
++    for destination, key in (("state", "state"), ("actions", "actions")):
++        value = source[key]
++        mean = np.asarray(value["mean"], dtype=np.float32)
++        std = np.asarray(value["std"], dtype=np.float32)
++        if mean.shape != (14,) or std.shape != (14,):
++            raise ValueError("Joint14 affine statistics must have width 14")
++        if not np.isfinite(mean).all() or not np.isfinite(std).all() or (std <= 0).any():
++            raise ValueError("Invalid joint14 affine statistics")
++        result[destination] = NormStats(mean=mean, std=std)
++    return result
++
++
++def load_profile_stats(profile):
++    if profile == LEGACY_PROFILE:
++        return load_norm_stats()
++    path = Path(stats_path(profile))
++    source = json.loads(path.read_text())
++    info = Path(DATASET) / "meta/info.json"
++    metadata = json.loads(info.read_text())
++    if (source.get("schema") != CHUNK_STATS_SCHEMA
++            or source.get("dataset_root") != DATASET
++            or source.get("data_info_sha256") != hashlib.sha256(info.read_bytes()).hexdigest()
++            or source.get("frames") != metadata["total_frames"]
++            or source.get("episodes") != metadata["total_episodes"]
++            or source.get("state_samples") != 1437987
++            or source.get("valid_action_rows") != 1436655
++            or source.get("action_horizon") != 50
++            or source.get("fps") != 25
++            or source.get("action_definition") != "A[t+h]-S[t] for joints; absolute grippers"
++            or source.get("mask_definition") != "joint_valid & action_valid & ~terminal & ~episode_tail_pad"
++            or source.get("action_samples") != source.get("expected_action_samples")
++            or source.get("action_samples", 0) <= source["valid_action_rows"]):
++        raise ValueError("Joint14 chunk statistics identity/window/mask contract differs")
++    stats = {key: NormStats(**{field: np.asarray(source["norm_stats"][key][field], dtype=np.float32)
++                              for field in ("mean", "std", "q01", "q99")})
++             for key in ("state", "actions")}
++    return validate_norm_stats(stats, profile=profile)
++
++
++def validate_norm_stats(stats, *, profile=LEGACY_PROFILE):
++    if set(stats) != {"state", "actions"}:
++        raise ValueError("Joint14 requires state/actions statistics")
++    for key in stats:
++        mean = np.asarray(stats[key].mean)
++        std = np.asarray(stats[key].std)
++        if mean.shape != (14,) or std.shape != (14,) or not np.isfinite(mean).all():
++            raise ValueError("Invalid joint14 state/action statistics")
++        if not np.isfinite(std).all() or (std <= 0).any():
++            raise ValueError("Invalid joint14 normalization scale")
++        if profile == CHUNK_QUANTILE_PROFILE:
++            q01, q99 = stats[key].q01, stats[key].q99
++            if (q01 is None or q99 is None or np.shape(q01) != (14,) or np.shape(q99) != (14,)
++                    or not np.isfinite(q01).all() or not np.isfinite(q99).all()
++                    or (np.asarray(q99) - np.asarray(q01) <= 1e-7).any()):
++                raise ValueError("Joint14 chunk profile requires finite nondegenerate q01/q99")
++        elif profile != LEGACY_PROFILE:
++            raise ValueError("Unknown joint14 normalization profile")
++    return stats
++
++
++def _image(value):
++    image = np.asarray(value)
++    if image.ndim != 3:
++        raise ValueError("Expected a decoded three-channel RGB image")
++    if image.shape[0] == 3 and image.shape[-1] != 3:
++        image = np.moveaxis(image, 0, -1)
++    if image.shape[-1] != 3:
++        raise ValueError("Expected RGB")
++    if np.issubdtype(image.dtype, np.floating):
++        if not np.isfinite(image).all() or image.min() < 0 or image.max() > 1:
++            raise ValueError("Floating RGB must be within [0,1]")
++        image = (image * 255).astype(np.uint8)
++    if image.dtype != np.uint8:
++        raise ValueError("Expected RGB uint8 or [0,1] float")
++    return image
++
++
++@dataclass(frozen=True)
++class Joint14Inputs(transforms.DataTransformFn):
++    def __call__(self, data):
++        state = np.asarray(data.get("state", data.get("observation.joint")), dtype=np.float32)
++        if state.shape != (14,) or not np.isfinite(state).all():
++            raise ValueError("Expected finite dual-arm joint14 observation")
++        images = data.get("images")
++        if images is None:
++            images = {name: data["observation.images." + name] for name in
++                      ("cam_high", "cam_left_wrist", "cam_right_wrist")}
++        prompt = data.get("prompt", data.get("task"))
++        if not isinstance(prompt, str) or not prompt.strip() or prompt.strip().isdigit():
++            raise ValueError("Joint14 requires natural-language instruction")
++        result = dict(
++            image={destination: _image(images[source]) for destination, source in (
++                ("base_0_rgb", "cam_high"), ("left_wrist_0_rgb", "cam_left_wrist"),
++                ("right_wrist_0_rgb", "cam_right_wrist"))},
++            image_mask={name: np.True_ for name in
++                        ("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb")},
++            state=state, prompt=prompt)
++        if "action.joint" in data:
++            actions = np.asarray(data["action.joint"], dtype=np.float32)
++            if actions.ndim != 2 or actions.shape[1] != 14:
++                raise ValueError("Expected [T,14] joint control targets")
++            horizon = len(actions)
++            def window(key):
++                if key not in data:
++                    raise ValueError(f"Missing aligned joint14 validity: {key}")
++                value = np.asarray(data[key])
++                if value.shape == (horizon, 1):
++                    value = value[:, 0]
++                if value.shape != (horizon,) or not np.isin(value, [0, 1]).all():
++                    raise ValueError(f"Invalid joint14 validity window: {key}")
++                return value.astype(bool)
++            valid = (window("action.joint_valid") & window("action_valid")
++                     & ~window("source.terminal_padding") & ~window("action.joint_is_pad"))
++            if not np.isfinite(actions[valid]).all():
++                raise ValueError("Nonfinite valid joint control target")
++            action_mask = np.zeros((horizon, 32), dtype=bool)
++            action_mask[:, :14] = valid[:, None]
++            safe = np.where(valid[:, None], actions, state[None, :])
++            safe[~valid, 6] = 0
++            safe[~valid, 13] = 0
++            result["actions"] = safe
++            result["action_loss_mask"] = action_mask
++        return result
++
++
++@dataclass(frozen=True)
++class ZeroInvalidActions(transforms.DataTransformFn):
++    def __call__(self, data):
++        if "actions" in data:
++            mask = data.get("action_loss_mask")
++            if mask is None or mask.shape != data["actions"].shape:
++                raise ValueError("Joint14 actions require aligned 32D loss mask")
++            data["actions"] = np.where(mask, data["actions"], 0)
++        return data
++
++
++@dataclass(frozen=True)
++class Joint14Outputs(transforms.DataTransformFn):
++    def __call__(self, data):
++        actions = np.asarray(data["actions"])[..., :14]
++        if not np.isfinite(actions).all():
++            raise ValueError("Nonfinite joint14 policy output")
++        data["actions"] = actions
++        return data
+diff --git a/policy/Pi_05/openpi/src/openpi/policies/policy_config.py b/policy/Pi_05/openpi/src/openpi/policies/policy_config.py
+index 6570df05..98e177ea 100644
+--- a/policy/Pi_05/openpi/src/openpi/policies/policy_config.py
++++ b/policy/Pi_05/openpi/src/openpi/policies/policy_config.py
+@@ -47,7 +47,20 @@ def create_trained_policy(
+ 
+     # Check if this is a PyTorch model by looking for model.safetensors
+     weight_path = os.path.join(checkpoint_dir, "model.safetensors")
+-    is_pytorch = os.path.exists(weight_path)
++    from openpi.training import model_only
++    is_pytorch = os.path.exists(weight_path) and not model_only.is_jax_safetensors(weight_path)
++
++    if getattr(train_config.model, "strict_action_mask", False):
++        import json
++        processor = json.loads((checkpoint_dir / "processor_config.json").read_text())
++        physical_dim = train_config.model.physical_action_dim
++        expected_format = ("benchmark2027_joint14_processor_v1" if physical_dim == 14
++                           else "benchmark2027_ee20_processor_v1")
++        if (processor.get("format") != expected_format
++                or processor.get("profile") != train_config.data.profile
++                or processor.get("physical_action_dim") != physical_dim
++                or processor.get("internal_action_dim") != 32):
++            raise ValueError("Requested physical-action processor/profile differs from checkpoint")
+ 
+     logging.info("Loading model...")
+     if is_pytorch:
+@@ -63,6 +76,18 @@ def create_trained_policy(
+             raise ValueError("Asset id is required to load norm stats.")
+         norm_stats = _checkpoints.load_norm_stats(checkpoint_dir / "assets", data_config.asset_id)
+ 
++    if getattr(train_config.model, "strict_action_mask", False):
++        if train_config.model.physical_action_dim == 14:
++            from openpi.policies.joint14_policy import validate_norm_stats
++        else:
++            from openpi.policies.ee20_policy import validate_norm_stats
++        if train_config.model.physical_action_dim == 14:
++            norm_stats = validate_norm_stats(norm_stats, profile=train_config.data.profile)
++            if data_config.use_quantile_norm and processor.get("normalization") != "q01_q99_after_chunk_joint_delta":
++                raise ValueError("Joint14 checkpoint normalization differs from requested chunk profile")
++        else:
++            norm_stats = validate_norm_stats(norm_stats)
++
+     # Determine the device to use for PyTorch models
+     if is_pytorch and pytorch_device is None:
+         try:
+@@ -78,12 +103,14 @@ def create_trained_policy(
+             *repack_transforms.inputs,
+             transforms.InjectDefaultPrompt(default_prompt),
+             *data_config.data_transforms.inputs,
+-            transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm),
++            transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm,
++                                 epsilon=data_config.normalization_epsilon),
+             *data_config.model_transforms.inputs,
+         ],
+         output_transforms=[
+             *data_config.model_transforms.outputs,
+-            transforms.Unnormalize(norm_stats, use_quantiles=data_config.use_quantile_norm),
++            transforms.Unnormalize(norm_stats, use_quantiles=data_config.use_quantile_norm,
++                                   epsilon=data_config.normalization_epsilon),
+             *data_config.data_transforms.outputs,
+             *repack_transforms.outputs,
+         ],
+diff --git a/policy/Pi_05/openpi/src/openpi/training/config.py b/policy/Pi_05/openpi/src/openpi/training/config.py
+index c6babbc0..db1f6819 100644
+--- a/policy/Pi_05/openpi/src/openpi/training/config.py
++++ b/policy/Pi_05/openpi/src/openpi/training/config.py
+@@ -18,6 +18,7 @@ import openpi.models.pi0_config as pi0_config
+ import openpi.models.pi0_fast as pi0_fast
+ import openpi.models.tokenizer as _tokenizer
+ import openpi.policies.aloha_policy as aloha_policy
++import openpi.policies.joint14_policy as joint14_policy
+ import openpi.policies.droid_policy as droid_policy
+ import openpi.policies.libero_policy as libero_policy
+ import openpi.policies.wuji_policy as wuji_policy
+@@ -90,6 +91,10 @@ class DataConfig:
+     model_transforms: _transforms.Group = dataclasses.field(default_factory=_transforms.Group)
+     # If true, will use quantile normalization. Otherwise, normal z-score normalization will be used.
+     use_quantile_norm: bool = False
++    normalization_epsilon: float = 1e-6
++    dataset_root: str | None = None
++    cache_window_columns: bool = False
++    tokenizer_path: str | None = None
+ 
+     # Names of keys that will be used by the data loader to generate the action sequence. The length of the
+     # sequence is defined by the `action_horizon` field in the model config. This should be adjusted if your
+@@ -234,6 +239,83 @@ class SimpleDataConfig(DataConfigFactory):
+         )
+ 
+ 
++@dataclasses.dataclass(frozen=True)
++class BenchmarkEE20DataConfig(DataConfigFactory):
++    profile: str = "official26"
++    dataset_root: str | None = None
++    tokenizer_path: str | None = None
++
++    @override
++    def create(self, assets_dirs, model_config):
++        from openpi.policies import ee20_policy
++        root = self.dataset_root or ee20_policy.DATASETS[self.profile]
++        tokenizer_path = self.tokenizer_path or ee20_policy.TOKENIZER
++        asset_id = self.assets.asset_id or "benchmark2027_ee20"
++        if self.assets.assets_dir is not None:
++            stats = _normalize.load(pathlib.Path(self.assets.assets_dir) / asset_id)
++            ee20_policy.validate_norm_stats(stats)
++        else:
++            stats = ee20_policy.load_dataset_stats(root, stats_file=(
++                "meta/consumption_stats_ee20_affine.v1.json" if self.profile == "mix24_sdk_v1"
++                else "meta/stats.json"))
++        return DataConfig(
++            repo_id=("UniEmbodied-Bench/clean2400_sdk_ee20" if self.profile == "mix24_sdk_v1"
++                     else f"benchmark2027/pi05_ee20_{self.profile}"), dataset_root=root,
++            asset_id=asset_id, norm_stats=stats, normalization_epsilon=0.0,
++            use_quantile_norm=False, tokenizer_path=tokenizer_path, video_backend="pyav",
++            action_sequence_keys=(ee20_policy.MIX24_SEQUENCE_KEYS if self.profile == "mix24_sdk_v1"
++                                  else ee20_policy.SEQUENCE_KEYS), prompt_from_task=False,
++            data_transforms=_transforms.Group(inputs=[ee20_policy.EE20Inputs(profile=self.profile)]),
++            model_transforms=_transforms.Group(
++                inputs=[
++                    _transforms.ResizeImages(224, 224),
++                    _transforms.PadStatesAndActions(model_config.action_dim),
++                    ee20_policy.ZeroInvalidActions(),
++                    _transforms.TokenizePrompt(
++                        _tokenizer.PaligemmaTokenizer(model_config.max_token_len, tokenizer_path=tokenizer_path),
++                        discrete_state_input=True),
++                ],
++                outputs=[ee20_policy.PhysicalActions()]),
++        )
++
++
++@dataclasses.dataclass(frozen=True)
++class BenchmarkJoint14DataConfig(DataConfigFactory):
++    profile: str = "joint14_mix24_sdk_v1"
++    dataset_root: str = joint14_policy.DATASET
++    tokenizer_path: str = joint14_policy.TOKENIZER
++
++    @override
++    def create(self, assets_dirs, model_config):
++        if self.profile not in joint14_policy.PROFILES or self.dataset_root != joint14_policy.DATASET:
++            raise ValueError("Unknown or moved joint14 mix24 population")
++        asset_id = self.assets.asset_id or joint14_policy.asset_id(self.profile)
++        if self.assets.assets_dir is not None:
++            stats = joint14_policy.validate_norm_stats(
++                _normalize.load(pathlib.Path(self.assets.assets_dir) / asset_id), profile=self.profile)
++        else:
++            stats = joint14_policy.load_profile_stats(self.profile)
++        return DataConfig(
++            repo_id="UniEmbodied-Bench/clean2400_sdk_ee20", dataset_root=self.dataset_root,
++            asset_id=asset_id, norm_stats=stats, normalization_epsilon=1e-6,
++            use_quantile_norm=self.profile == joint14_policy.CHUNK_QUANTILE_PROFILE, tokenizer_path=self.tokenizer_path, video_backend="pyav",
++            action_sequence_keys=joint14_policy.SEQUENCE_KEYS, prompt_from_task=False,
++            cache_window_columns=True,
++            data_transforms=_transforms.Group(
++                inputs=[joint14_policy.Joint14Inputs(), _transforms.DeltaActions(joint14_policy.DELTA_MASK)],
++                outputs=[_transforms.AbsoluteActions(joint14_policy.DELTA_MASK), joint14_policy.Joint14Outputs()]),
++            model_transforms=_transforms.Group(inputs=[
++                _transforms.ResizeImages(224, 224),
++                _transforms.PadStatesAndActions(model_config.action_dim),
++                joint14_policy.ZeroInvalidActions(),
++                _transforms.TokenizePrompt(
++                    _tokenizer.PaligemmaTokenizer(model_config.max_token_len,
++                                                  tokenizer_path=self.tokenizer_path),
++                    discrete_state_input=True),
++            ]),
++        )
++
++
+ @dataclasses.dataclass(frozen=True)
+ class LeRobotAlohaDataConfig(DataConfigFactory):
+     # If true, will convert joint dimensions to deltas with respect to the current state before passing to the model.
+@@ -579,6 +661,8 @@ class TrainConfig:
+     # Number of workers to use for the data loader. Increasing this number will speed up data loading but
+     # will increase memory and CPU usage.
+     num_workers: int = 8
++    # CPU worker batch chunks; concatenate in order before the optimizer sees a batch.
++    loader_batch_size: int | None = None
+     # Number of train steps (batches) to run.
+     num_train_steps: int = 30_000
+ 
+@@ -586,6 +670,13 @@ class TrainConfig:
+     log_interval: int = 100
+     # How often (in steps) to save checkpoints.
+     save_interval: int = 1000
++    model_only_checkpoints: bool = False
++    # Joint14: retain the EMA inference export AND native optimizer/RNG/data state.
++    full_state_checkpoints: bool = False
++    resume_checkpoint: str | None = None
++    model_only_runtime_cache: str | None = None
++    source_snapshot: str | None = None
++    continuity_diagnostics: bool = False
+     # If set, any existing checkpoints matching step % keep_period == 0 will not be deleted.
+     keep_period: int | None = 5000
+ 
+@@ -631,6 +722,36 @@ class TrainConfig:
+ 
+ 
+ # Use `get_config` if you need to get a config by name in your code.
++def _benchmark_joint14_profile(profile=joint14_policy.LEGACY_PROFILE):
++    return TrainConfig(
++        name="pi05_" + profile,
++        model=pi0_config.Pi0Config(
++            pi05=True, action_dim=32, action_horizon=50, physical_action_dim=14,
++            strict_action_mask=True, image_augmentation=True, max_token_len=256),
++        data=BenchmarkJoint14DataConfig(profile=profile),
++        weight_loader=weight_loaders.CheckpointWeightLoader("./data/public"),
++        batch_size=256, fsdp_devices=8, seed=0, num_train_steps=60000,
++        ema_decay=0.99, num_workers=16, loader_batch_size=32, save_interval=5000, keep_period=5000,
++        model_only_checkpoints=True, full_state_checkpoints=True, continuity_diagnostics=True,
++        wandb_enabled=False,
++    )
++
++
++def _benchmark_ee20_profile(profile):
++    return TrainConfig(
++        name=f"pi05_ee20_{profile}", model=pi0_config.Pi0Config(
++            pi05=True, action_dim=32, action_horizon=50, physical_action_dim=20,
++            strict_action_mask=True, image_augmentation=True,
++            max_token_len=256 if profile == "mix24_sdk_v1" else 200),
++        data=BenchmarkEE20DataConfig(profile=profile),
++        weight_loader=weight_loaders.CheckpointWeightLoader("./data/public"),
++        batch_size=256, fsdp_devices=8, seed=0, num_train_steps=60000,
++        ema_decay=0.99, num_workers=4, save_interval=5000, keep_period=5000,
++        model_only_checkpoints=True, continuity_diagnostics=True,
++        wandb_enabled=False,
++    )
++
++
+ _CONFIGS = [
+     TrainConfig(
+         name="pi05_base_aloha_full_sim_arx-x5_seed_0",
+@@ -770,6 +891,8 @@ _CONFIGS = [
+     ),
+ ]
+ 
++_CONFIGS.extend(_benchmark_ee20_profile(p) for p in ("official26", "curated25_v4", "mix24_sdk_v1"))
++_CONFIGS.extend(_benchmark_joint14_profile(profile) for profile in joint14_policy.PROFILES)
+ if len({config.name for config in _CONFIGS}) != len(_CONFIGS):
+     raise ValueError("Config names must be unique.")
+ _CONFIGS_DICT = {config.name: config for config in _CONFIGS}
+diff --git a/policy/Pi_05/openpi/src/openpi/training/data_loader.py b/policy/Pi_05/openpi/src/openpi/training/data_loader.py
+index bf67dd13..e8186398 100644
+--- a/policy/Pi_05/openpi/src/openpi/training/data_loader.py
++++ b/policy/Pi_05/openpi/src/openpi/training/data_loader.py
+@@ -1,3 +1,4 @@
++from __future__ import annotations
+ from collections.abc import Iterator, Sequence
+ import logging
+ import multiprocessing
+@@ -19,9 +20,11 @@ except ModuleNotFoundError as exc:
+ 
+ import openpi.models.model as _model
+ import openpi.training.config as _config
+-from openpi.training.droid_rlds_dataset import DroidRldsDataset
+ import openpi.transforms as _transforms
+ 
++if typing.TYPE_CHECKING:
++    from openpi.training.droid_rlds_dataset import DroidRldsDataset
++
+ T_co = TypeVar("T_co", covariant=True)
+ 
+ 
+@@ -133,6 +136,34 @@ class FakeDataset(Dataset):
+         return self._num_samples
+ 
+ 
++class CachedWindowLeRobotDataset(lerobot_dataset.LeRobotDataset):
++    """Reuse HF column projections; values and query indices stay native."""
++
++    def __getstate__(self):
++        state = self.__dict__.copy()
++        state.pop("_window_column_cache", None)
++        state.pop("_window_dataset_id", None)
++        return state
++
++    def _query_hf_dataset(self, query_indices):
++        if getattr(self, "_window_dataset_id", None) != id(self.hf_dataset):
++            self._window_column_cache = {}
++            self._window_dataset_id = id(self.hf_dataset)
++        result = {}
++        for key, indices in query_indices.items():
++            if key in self.meta.video_keys:
++                continue
++            relative = (indices if self._absolute_to_relative_idx is None else
++                        [self._absolute_to_relative_idx[i] for i in indices])
++            try:
++                if key not in self._window_column_cache:
++                    self._window_column_cache[key] = self.hf_dataset[key]
++                result[key] = torch.stack(self._window_column_cache[key][relative])
++            except (KeyError, TypeError, IndexError):
++                result[key] = torch.stack(self.hf_dataset[relative][key])
++        return result
++
++
+ def create_torch_dataset(
+     data_config: _config.DataConfig, action_horizon: int, model_config: _model.BaseModelConfig
+ ) -> Dataset:
+@@ -143,9 +174,12 @@ def create_torch_dataset(
+     if repo_id == "fake":
+         return FakeDataset(model_config, num_samples=1024)
+ 
+-    dataset_meta = lerobot_dataset.LeRobotDatasetMetadata(repo_id)
+-    dataset = lerobot_dataset.LeRobotDataset(
++    root_kwargs = {} if data_config.dataset_root is None else {"root": data_config.dataset_root}
++    dataset_meta = lerobot_dataset.LeRobotDatasetMetadata(repo_id, **root_kwargs)
++    dataset_type = CachedWindowLeRobotDataset if data_config.cache_window_columns else lerobot_dataset.LeRobotDataset
++    dataset = dataset_type(
+         data_config.repo_id,
++        **root_kwargs,
+         delta_timestamps={
+             key: [t / dataset_meta.fps for t in range(action_horizon)] for key in data_config.action_sequence_keys
+         },
+@@ -165,6 +199,7 @@ def create_rlds_dataset(
+     *,
+     shuffle: bool = False,
+ ) -> Dataset:
++    from openpi.training.droid_rlds_dataset import DroidRldsDataset
+     # At the moment, we only support DROID for RLDS datasets.
+     return DroidRldsDataset(
+         data_dir=data_config.rlds_data_dir,
+@@ -192,7 +227,8 @@ def transform_dataset(dataset: Dataset, data_config: _config.DataConfig, *, skip
+         [
+             *data_config.repack_transforms.inputs,
+             *data_config.data_transforms.inputs,
+-            _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm),
++            _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm,
++                                  epsilon=data_config.normalization_epsilon),
+             *data_config.model_transforms.inputs,
+         ],
+     )
+@@ -220,7 +256,8 @@ def transform_iterable_dataset(
+         [
+             *data_config.repack_transforms.inputs,
+             *data_config.data_transforms.inputs,
+-            _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm),
++            _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm,
++                                  epsilon=data_config.normalization_epsilon),
+             *data_config.model_transforms.inputs,
+         ],
+         is_batched=is_batched,
+@@ -269,6 +306,8 @@ def create_data_loader(
+         shuffle=shuffle,
+         num_batches=num_batches,
+         num_workers=config.num_workers,
++        loader_batch_size=config.loader_batch_size,
++        checkpointable=config.full_state_checkpoints,
+         seed=config.seed,
+         skip_norm_stats=skip_norm_stats,
+         framework=framework,
+@@ -286,6 +325,8 @@ def create_torch_data_loader(
+     shuffle: bool = False,
+     num_batches: int | None = None,
+     num_workers: int = 0,
++    loader_batch_size: int | None = None,
++    checkpointable: bool = False,
+     seed: int = 0,
+     framework: str = "jax",
+ ) -> DataLoader[tuple[_model.Observation, _model.Actions]]:
+@@ -326,7 +367,13 @@ def create_torch_data_loader(
+         else:
+             local_batch_size = batch_size
+     else:
++        if batch_size % jax.process_count():
++            raise ValueError("Global batch must divide evenly across JAX processes")
+         local_batch_size = batch_size // jax.process_count()
++        if jax.process_count() > 1:
++            sampler = torch.utils.data.distributed.DistributedSampler(
++                dataset, num_replicas=jax.process_count(), rank=jax.process_index(),
++                shuffle=shuffle, seed=seed, drop_last=True)
+ 
+     logging.info(f"local_batch_size: {local_batch_size}")
+     data_loader = TorchDataLoader(
+@@ -337,6 +384,8 @@ def create_torch_data_loader(
+         sampler=sampler,
+         num_batches=num_batches,
+         num_workers=num_workers,
++        loader_batch_size=loader_batch_size,
++        checkpointable=checkpointable,
+         seed=seed,
+         framework=framework,
+     )
+@@ -398,6 +447,8 @@ class TorchDataLoader:
+         sampler: torch.utils.data.Sampler | None = None,
+         num_batches: int | None = None,
+         num_workers: int = 0,
++        loader_batch_size: int | None = None,
++        checkpointable: bool = False,
+         seed: int = 0,
+         framework: str = "jax",
+     ):
+@@ -416,8 +467,6 @@ class TorchDataLoader:
+                 execute in the main process.
+             seed: The seed to use for shuffling the data.
+         """
+-        if jax.process_count() > 1:
+-            raise NotImplementedError("Data loading with multiple processes is not supported.")
+ 
+         if len(dataset) < local_batch_size:
+             raise ValueError(f"Local batch size ({local_batch_size}) is larger than the dataset size ({len(dataset)}).")
+@@ -431,6 +480,11 @@ class TorchDataLoader:
+                 jax.sharding.PartitionSpec("B"),
+             )
+         self._num_batches = num_batches
++        self._local_batch_size = local_batch_size
++        self._loader_batch_size = local_batch_size if loader_batch_size is None else loader_batch_size
++        if self._loader_batch_size < 1 or local_batch_size % self._loader_batch_size:
++            raise ValueError("Loader batch size must be a positive divisor of the local optimizer batch")
++        self._loader_chunks = local_batch_size // self._loader_batch_size
+ 
+         mp_context = None
+         if num_workers > 0:
+@@ -438,9 +492,23 @@ class TorchDataLoader:
+ 
+         generator = torch.Generator()
+         generator.manual_seed(seed)
+-        self._data_loader = torch.utils.data.DataLoader(
++        self._checkpointable = checkpointable
++        self._global_batches_yielded = 0
++        self._epoch = 0
++        self._resume_in_epoch = False
++        loader_type = torch.utils.data.DataLoader
++        if checkpointable:
++            if sampler is not None or jax.process_count() != 1:
++                raise NotImplementedError("Exact resume requires the qualified single-process JAX loader")
++            from torchdata.stateful_dataloader import StatefulDataLoader
++            from openpi.training.resume_data import RNGStateDataset, NativeOrderRandomSampler
++            loader_type = StatefulDataLoader
++            dataset = RNGStateDataset(dataset)
++            if shuffle:
++                sampler = NativeOrderRandomSampler(dataset, generator)
++        self._data_loader = loader_type(
+             typing.cast(torch.utils.data.Dataset, dataset),
+-            batch_size=local_batch_size,
++            batch_size=self._loader_batch_size,
+             shuffle=(sampler is None and shuffle),  # Don't shuffle if using sampler
+             sampler=sampler,
+             num_workers=num_workers,
+@@ -457,22 +525,60 @@ class TorchDataLoader:
+         return self._data_loader
+ 
+     def __iter__(self):
+-        num_items = 0
++        num_items = self._global_batches_yielded if self._checkpointable else 0
++        epoch = self._epoch if self._checkpointable else 0
+         while True:
++            if self._resume_in_epoch:
++                self._resume_in_epoch = False
++            elif hasattr(self._data_loader.sampler, "set_epoch"):
++                self._data_loader.sampler.set_epoch(epoch)
++            self._epoch = epoch
+             data_iter = iter(self._data_loader)
++            pending = []
+             while True:
+                 if self._num_batches is not None and num_items >= self._num_batches:
+                     return
+                 try:
+-                    batch = next(data_iter)
++                    piece = next(data_iter)
+                 except StopIteration:
+                     break  # We've exhausted the dataset. Create a new iterator and start over.
++                pending.append(piece)
++                if len(pending) != self._loader_chunks:
++                    continue
++                batch = pending[0] if self._loader_chunks == 1 else jax.tree.map(
++                    lambda *xs: np.concatenate(xs, axis=0), *pending)
++                pending = []
+                 num_items += 1
++                self._global_batches_yielded = num_items
+                 # For JAX, convert to sharded arrays; for PyTorch, return torch tensors
+                 if self._sharding is not None:
+                     yield jax.tree.map(lambda x: jax.make_array_from_process_local_data(self._sharding, x), batch)
+                 else:
+                     yield jax.tree.map(torch.as_tensor, batch)
++            epoch += 1
++
++    def state_dict(self):
++        if not self._checkpointable:
++            raise RuntimeError("Loader was not configured for exact resume")
++        return dict(format="torchdata_global_batch_cursor_v1", epoch=self._epoch,
++                    global_batches_yielded=self._global_batches_yielded,
++                    local_batch_size=self._local_batch_size,
++                    loader_batch_size=self._loader_batch_size,
++                    num_workers=self._data_loader.num_workers,
++                    torchdata=self._data_loader.state_dict())
++
++    def load_state_dict(self, state):
++        if not self._checkpointable or state["format"] != "torchdata_global_batch_cursor_v1":
++            raise ValueError("Exact-resume loader format mismatch")
++        for key, expected in (("local_batch_size", self._local_batch_size),
++                              ("loader_batch_size", self._loader_batch_size),
++                              ("num_workers", self._data_loader.num_workers)):
++            if state[key] != expected:
++                raise ValueError(f"Exact-resume loader topology mismatch: {key}")
++        self._global_batches_yielded = state["global_batches_yielded"]
++        self._epoch = state["epoch"]
++        self._resume_in_epoch = True
++        self._data_loader.load_state_dict(state["torchdata"])
+ 
+ 
+ def _collate_fn(items):
+@@ -545,3 +651,9 @@ class DataLoaderImpl(DataLoader):
+     def __iter__(self):
+         for batch in self._data_loader:
+             yield _model.Observation.from_dict(batch), batch["actions"]
++
++    def state_dict(self):
++        return self._data_loader.state_dict()
++
++    def load_state_dict(self, state):
++        self._data_loader.load_state_dict(state)
+diff --git a/policy/Pi_05/openpi/src/openpi/training/full_state.py b/policy/Pi_05/openpi/src/openpi/training/full_state.py
+new file mode 100644
+index 00000000..a5db51e4
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/training/full_state.py
+@@ -0,0 +1,195 @@
++"""Atomic native JAX training checkpoints plus separate EMA inference exports.
++
++Only load trusted, hash-verified checkpoints: loader state uses Python pickle.
++Model-only files are deliberately rejected as exact-resume inputs.
++"""
++from __future__ import annotations
++
++import dataclasses
++import json
++import os
++from pathlib import Path
++import pickle
++import random
++import shutil
++import time
++
++import jax
++import numpy as np
++import orbax.checkpoint as ocp
++import torch
++
++FORMAT = "openpi_jax_exact_training_state_v1"
++
++
++def _hash(path):
++    from openpi.training.model_only import sha256
++    return sha256(path)
++
++
++def _plain(value):
++    if dataclasses.is_dataclass(value):
++        return {k: _plain(v) for k, v in dataclasses.asdict(value).items()}
++    if isinstance(value, dict):
++        return {str(k): _plain(v) for k, v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [_plain(v) for v in value]
++    if isinstance(value, np.ndarray):
++        return value.tolist()
++    if value is None or isinstance(value, (str, int, float, bool)):
++        return value
++    return str(value)
++
++
++def contract(config, loader):
++    data = loader.data_config()
++    root = Path(data.dataset_root)
++    numerical = os.environ.get("PI05_NUMERICS_DIR")
++    numerical_runtime = (json.loads((Path(numerical) / "runtime_identity.json").read_text())
++                         if numerical else None)
++    return {
++        "model": _plain(config.model), "optimizer": _plain(config.optimizer),
++        "lr_schedule": _plain(config.lr_schedule), "ema_decay": config.ema_decay,
++        "seed": config.seed, "batch_size": config.batch_size,
++        "num_workers": config.num_workers, "loader_batch_size": config.loader_batch_size,
++        "fsdp_devices": config.fsdp_devices, "num_train_steps": config.num_train_steps,
++        "trainable_filter": repr(config.trainable_filter),
++        "dataset_root": str(root), "data_info_sha256": _hash(root / "meta/info.json"),
++        "norm_stats": _plain(data.norm_stats),
++        # Source commit fixes transform implementations; avoid object reprs with
++        # process-specific tokenizer addresses in a cross-process resume contract.
++        "transform_classes": {
++            name: [[type(t).__module__ + "." + type(t).__qualname__ for t in direction]
++                   for direction in (getattr(data, name).inputs, getattr(data, name).outputs)]
++            if hasattr(getattr(data, name), "inputs") else str(getattr(data, name))
++            for name in ("data_transforms", "model_transforms", "repack_transforms")},
++        "data_profile": config.data.profile,
++        "use_quantile_norm": getattr(data, "use_quantile_norm", False),
++        "numerical_execution_policy": os.environ.get("PI05_REPRODUCIBILITY_PROFILE", "legacy_autotune_capture"),
++        "xla_execution_flags": sorted(flag for flag in os.environ.get("XLA_FLAGS", "").split()
++                                      if "autotune_results" not in flag),
++        "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
++        "normalization_epsilon": data.normalization_epsilon,
++        "jax_version": jax.__version__,
++        "torch_version": torch.__version__,
++        "torchdata_version": __import__("torchdata").__version__,
++        "numerical_runtime": numerical_runtime,
++        "device_count": jax.device_count(),
++        "device_kind": [d.device_kind for d in jax.devices()],
++        "source_commit": os.environ.get("SOURCE_COMMIT"),
++    }
++
++
++def _host_rng():
++    return {"python": random.getstate(), "numpy": np.random.get_state(),
++            "torch": torch.get_rng_state()}
++
++
++def restore_host_rng(value):
++    random.setstate(value["python"])
++    np.random.set_state(value["numpy"])
++    torch.set_rng_state(value["torch"])
++
++
++def save(config, state, loader, train_rng, completed_step):
++    if jax.process_count() != 1:
++        raise NotImplementedError("Exact loader resume currently qualifies single-process 8-GPU JAX only")
++    jax.block_until_ready(state)
++    if int(state.step) != completed_step:
++        raise ValueError("Training state and completed optimizer update disagree")
++    output = Path(config.checkpoint_dir).parent / "resume_checkpoints" / f"{completed_step:06d}"
++    stage = output.with_name(output.name + ".partial")
++    if output.exists() or stage.exists():
++        raise FileExistsError(output)
++    stage.mkdir(parents=True)
++    host_rng = _host_rng()
++    try:
++        pipeline = {"loader": loader.state_dict(), "host_rng": host_rng,
++                    "jax_rng_impl": str(jax.random.key_impl(train_rng))}
++        if pipeline["loader"]["global_batches_yielded"] != completed_step:
++            raise ValueError("Save must occur after update and before fetching its successor batch")
++        payload = {"train_state": state, "train_rng_data": jax.random.key_data(train_rng)}
++        # Native sharded serialization: no optimizer all-gather or per-rank full copies.
++        with ocp.PyTreeCheckpointer() as checkpointer:
++            checkpointer.save(stage / "state", payload)
++        with (stage / "pipeline.pkl").open("xb") as stream:
++            pickle.dump(pipeline, stream, protocol=5)
++        from openpi.training import model_only
++        model_only.save_model_only(state, loader, config, completed_step)
++        inference = Path(config.checkpoint_dir) / f"{completed_step:06d}"
++        shutil.copytree(inference / "provenance", stage / "provenance")
++        for name in ("config.json", "train_config.json", "processor_config.json"):
++            shutil.copy2(inference / name, stage / name)
++        shutil.copytree(inference / "assets", stage / "assets")
++        shutil.copytree(inference / "tokenizer", stage / "tokenizer")
++        files = [{"path": str(p.relative_to(stage)), "bytes": p.stat().st_size,
++                  "sha256": _hash(p)} for p in sorted(stage.rglob("*")) if p.is_file()]
++        manifest = {
++            "format": FORMAT, "optimizer_updates": completed_step,
++            "optimizer_resume_supported": True, "contains_raw_params": True,
++            "contains_ema_params": state.ema_params is not None,
++            "contains_optimizer_state": True, "contains_rng_and_loader_state": True,
++            "scheduler_state": "Optax counters plus serialized schedule configuration",
++            "contract": contract(config, loader), "files": files,
++            "total_payload_bytes": sum(f["bytes"] for f in files),
++            "inference_checkpoint": str(inference),
++            "inference_manifest_sha256": _hash(inference / "checkpoint_manifest.json"),
++            "created_unix_time": time.time(),
++            "bitwise_cross_hardware_guarantee": False,
++        }
++        (stage / "resume_manifest.json").write_text(json.dumps(manifest, indent=2))
++        os.replace(stage, output)
++        print(json.dumps({"event": "full_state_checkpoint_committed", "path": str(output),
++                          "step": completed_step, "bytes": manifest["total_payload_bytes"]}), flush=True)
++    finally:
++        # Serialization must not advance the training program's host random streams.
++        restore_host_rng(host_rng)
++
++
++def validate(path, config, loader):
++    path = Path(path).resolve()
++    manifest = json.loads((path / "resume_manifest.json").read_text())
++    if manifest.get("format") != FORMAT or not manifest.get("optimizer_resume_supported"):
++        raise ValueError("Not a complete native exact-resume checkpoint")
++    current = contract(config, loader)
++    if current != manifest["contract"]:
++        mismatches = [k for k in current if current[k] != manifest["contract"].get(k)]
++        raise ValueError(f"Exact-resume contract mismatch: {mismatches}")
++    for item in manifest["files"]:
++        file = (path / item["path"]).resolve()
++        if not file.is_relative_to(path) or not file.is_file():
++            raise ValueError("Missing or escaping resume asset")
++        if file.stat().st_size != item["bytes"] or _hash(file) != item["sha256"]:
++            raise ValueError(f"Resume asset integrity failure: {item['path']}")
++    return manifest
++
++
++def restore(path, config, state_shape, state_sharding, loader, replicated_sharding):
++    manifest = validate(path, config, loader)
++    path = Path(path).resolve()
++    # Build the optimizer/model template from config, never initialize random replacement weights.
++    target_state = jax.tree.map(
++        lambda x, s: jax.ShapeDtypeStruct(x.shape, x.dtype, sharding=s),
++        state_shape, state_sharding)
++    target = {"train_state": target_state,
++              "train_rng_data": jax.ShapeDtypeStruct((2,), np.uint32, sharding=replicated_sharding)}
++    from orbax.checkpoint import checkpoint_utils
++    with ocp.PyTreeCheckpointer() as checkpointer:
++        payload = checkpointer.restore(path / "state", item=target,
++                                      restore_args=checkpoint_utils.construct_restore_args(target))
++    # Weak scalar types affect JAX tracing and must match the fresh program.
++    # The native optimizer counter is explicitly int32 in both paths.
++    for restored, template in zip(jax.tree.leaves(payload["train_state"]),
++                                  jax.tree.leaves(state_shape), strict=True):
++        if (restored.shape != template.shape or restored.dtype != template.dtype
++                or bool(getattr(restored, "weak_type", False)) != bool(getattr(template, "weak_type", False))):
++            raise ValueError("Restored state abstract dtype/weak_type differs from fresh template")
++    with (path / "pipeline.pkl").open("rb") as stream:
++        pipeline = pickle.load(stream)
++    if int(payload["train_state"].step) != manifest["optimizer_updates"]:
++        raise ValueError("Restored optimizer update counter mismatch")
++    loader.load_state_dict(pipeline["loader"])
++    if pipeline["loader"]["global_batches_yielded"] != manifest["optimizer_updates"]:
++        raise ValueError("Restored loader cursor mismatch")
++    train_rng = jax.random.wrap_key_data(payload["train_rng_data"], impl=pipeline["jax_rng_impl"])
++    return payload["train_state"], train_rng, pipeline["host_rng"]
+diff --git a/policy/Pi_05/openpi/src/openpi/training/joint14_chunk_stats.py b/policy/Pi_05/openpi/src/openpi/training/joint14_chunk_stats.py
+new file mode 100644
+index 00000000..54af157b
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/training/joint14_chunk_stats.py
+@@ -0,0 +1,33 @@
++"""Numeric-only statistics over the exact physical joint14 chunk population."""
++from __future__ import annotations
++
++import numpy as np
++
++ARM_DIMS = np.array([0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12])
++
++
++def iter_chunk_deltas(state, targets, valid, horizon=50):
++    """Yield valid A[t+h]-S[t] rows by h, never crossing episode boundaries.
++
++    `valid` is target-frame joint_valid & action_valid & ~terminal. Bounds add
++    precisely the loader's ~action.joint_is_pad mask. Grippers stay absolute.
++    This vectorizes the native DeltaActions transform, not successive deltas.
++    """
++    state = np.asarray(state, dtype=np.float32)
++    targets = np.asarray(targets, dtype=np.float32)
++    valid = np.asarray(valid)
++    if (state.ndim != 2 or state.shape[1] != 14 or targets.shape != state.shape
++            or valid.shape != (len(state),) or valid.dtype != np.bool_ or horizon < 1):
++        raise ValueError("Expected aligned [N,14] episode, boolean [N] validity and positive horizon")
++    if not np.isfinite(state).all() or not np.isfinite(targets[valid]).all():
++        raise ValueError("Nonfinite physical state or valid action target")
++    for h in range(min(horizon, len(state))):
++        delta = targets[h:].copy()
++        delta[:, ARM_DIMS] -= state[:len(state) - h, ARM_DIMS]
++        yield h, delta[valid[h:]]
++
++
++def expected_valid_chunk_rows(valid, horizon=50):
++    """Each valid target j belongs to starts max(0,j-horizon+1)..j."""
++    valid = np.asarray(valid, dtype=bool)
++    return int(np.minimum(np.arange(len(valid)) + 1, horizon)[valid].sum())
+diff --git a/policy/Pi_05/openpi/src/openpi/training/model_only.py b/policy/Pi_05/openpi/src/openpi/training/model_only.py
+new file mode 100644
+index 00000000..29a05fbf
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/training/model_only.py
+@@ -0,0 +1,235 @@
++"""Parameter-only OpenPI export through temporary Orbax shards to safetensors.
++
++Optimizer/scheduler/RNG/train-state are never passed to a serializer.
++Distributed Orbax save remains native; only the completed parameter artifact is
++promoted into the experiment checkpoint directory.
++"""
++from __future__ import annotations
++import dataclasses
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import struct
++import traceback
++
++from flax import nnx, traverse_util
++import jax
++from jax.experimental import multihost_utils
++import numpy as np
++import orbax.checkpoint as ocp
++
++FORMAT = "openpi_jax_params_safetensors_v1"
++
++
++def sha256(path):
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for block in iter(lambda: stream.read(16 * 1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def is_jax_safetensors(path):
++    path = Path(path)
++    if not path.is_file():
++        return False
++    with path.open("rb") as stream:
++        header_size = struct.unpack("<Q", stream.read(8))[0]
++        if header_size > 32 * 1024 * 1024:
++            raise ValueError("Unreasonable safetensors header")
++        header = json.loads(stream.read(header_size))
++    return header.get("__metadata__", {}).get("openpi_format") == FORMAT
++
++
++def find_model_only(params_path):
++    path = Path(params_path)
++    candidates = [path] if path.is_file() else [path / "model.safetensors"]
++    if path.name == "params" and not path.exists():
++        candidates.append(path.parent / "model.safetensors")
++    return next((p for p in candidates if is_jax_safetensors(p)), None)
++
++
++def save_parameter_file(params, path):
++    import ml_dtypes
++    import torch
++    from safetensors.torch import save_file
++    values = {}
++    for key, value in traverse_util.flatten_dict(params).items():
++        array = np.ascontiguousarray(value)
++        if array.dtype == np.dtype(ml_dtypes.bfloat16):
++            tensor = torch.from_numpy(array.view(np.uint16)).view(torch.bfloat16)
++        else:
++            tensor = torch.from_numpy(array)
++        values["/".join(map(str, key))] = tensor
++    save_file(values, str(path), metadata={"openpi_format": FORMAT})
++    return len(values)
++
++
++def restore_parameter_file(path, *, restore_type=jax.Array, dtype=None, sharding=None):
++    import ml_dtypes
++    import torch
++    from safetensors import safe_open
++    path = Path(path)
++    manifest = json.loads((path.parent / "checkpoint_manifest.json").read_text())
++    if manifest["format"] != FORMAT or manifest["model_sha256"] != sha256(path):
++        raise ValueError("Model-only checkpoint identity/hash mismatch")
++    for asset in manifest.get("assets", []):
++        companion = path.parent / asset["path"]
++        if not companion.is_file() or sha256(companion) != asset["sha256"]:
++            raise ValueError(f"Model-only companion asset identity mismatch: {asset['path']}")
++    values = {}
++    with safe_open(str(path), framework="pt", device="cpu") as file:
++        for key in file.keys():
++            tensor = file.get_tensor(key)
++            if tensor.dtype == torch.bfloat16:
++                array = tensor.view(torch.uint16).numpy().view(ml_dtypes.bfloat16)
++            else:
++                array = tensor.numpy()
++            if dtype is not None:
++                array = array.astype(dtype)
++            if restore_type is jax.Array:
++                array = jax.device_put(array, sharding)
++            values[tuple(key.split("/"))] = array
++    return traverse_util.unflatten_dict(values)
++
++
++def _json(value):
++    if dataclasses.is_dataclass(value):
++        return dataclasses.asdict(value)
++    if isinstance(value, np.ndarray):
++        return value.tolist()
++    if isinstance(value, Path):
++        return str(value)
++    return str(value)
++
++
++def save_model_only(state, data_loader, config, completed_step):
++    from openpi.models import model as model_lib
++    from openpi.shared import normalize
++    ema_enabled = config.ema_decay is not None
++    if ema_enabled and state.ema_params is None:
++        raise ValueError("EMA enabled requires initialized ema_params; refusing raw fallback")
++    if not ema_enabled and state.ema_params is not None:
++        raise ValueError("EMA state does not match the disabled EMA configuration")
++    # Match native checkpoints._split_state: deployment uses EMA when enabled.
++    params_for_export = state.ema_params if ema_enabled else state.params
++    parameter_set = "ema" if ema_enabled else "raw"
++    output = Path(config.checkpoint_dir) / f"{completed_step:06d}"
++    temporary = Path(config.model_only_runtime_cache) / f"model_export_{completed_step:06d}"
++    # Rank zero checks shared paths, then broadcasts before any rank creates
++    # them. Independent exists()/mkdir() checks race on a shared filesystem.
++    occupied = np.int32(jax.process_index() == 0 and (
++        output.exists() or temporary.exists() or output.with_name(output.name + ".partial").exists()))
++    if int(multihost_utils.broadcast_one_to_all(occupied)):
++        raise FileExistsError("Refusing to reuse checkpoint/export identity")
++    pure = params_for_export.filter(nnx.Param).to_pure_dict()
++    # This is the only distributed serialization call: parameters alone.
++    with ocp.PyTreeCheckpointer() as checkpointer:
++        checkpointer.save(temporary, {"params": pure})
++    multihost_utils.sync_global_devices(f"model-params-staged-{completed_step}")
++    # Orbax restore includes multi-host barriers even for NumPy targets.
++    # Every rank must finish that collective restore before rank zero exports;
++    # a rank-zero-only restore mismatches the other ranks' status broadcast.
++    print(json.dumps(dict(event="model_only_all_rank_restore_start",
++                          rank=jax.process_index())), flush=True)
++    params = model_lib.restore_params(temporary, restore_type=np.ndarray)
++    print(json.dumps(dict(event="model_only_all_rank_restore_pass",
++                          rank=jax.process_index())), flush=True)
++    status = np.int32(0)
++    if jax.process_index() == 0:
++        stage = output.with_name(output.name + ".partial")
++        try:
++            stage.mkdir(parents=True, exist_ok=False)
++            tensor_count = save_parameter_file(params, stage / "model.safetensors")
++            del params
++            data = data_loader.data_config()
++            normalize.save(stage / "assets" / data.asset_id, data.norm_stats)
++            tokenizer = Path(data.tokenizer_path)
++            (stage / "tokenizer").mkdir()
++            if tokenizer.is_dir():
++                files = [p for p in tokenizer.iterdir() if p.is_file() and p.suffix in (".json", ".model")]
++                if not files:
++                    raise ValueError("No self-contained tokenizer assets")
++                for path in files:
++                    shutil.copy2(path, stage / "tokenizer" / path.name)
++            else:
++                shutil.copy2(tokenizer, stage / "tokenizer" / "paligemma_tokenizer.model")
++            (stage / "config.json").write_text(json.dumps(config.model, default=_json, indent=2))
++            (stage / "train_config.json").write_text(json.dumps(config, default=_json, indent=2))
++            from openpi.policies import joint14_policy
++            if config.data.profile in joint14_policy.PROFILES:
++                processor = dict(
++                    format="benchmark2027_joint14_processor_v1",
++                    profile=config.data.profile,
++                    physical_action_dim=14, internal_action_dim=32, action_horizon=50,
++                    action_type="joint14_absolute_at_controller",
++                    training_transform="12_joint_target_minus_observation; two_grippers_absolute01",
++                    normalization=("q01_q99_after_chunk_joint_delta" if data.use_quantile_norm
++                                   else "zscore_after_joint_delta"), normalization_epsilon=1e-6,
++                    state_padding_before_tokenization=32, tokenizer_max_length=256,
++                    training_invalid_payload="zero_before_x_t_noise_and_loss",
++                    inverse_normalization_count=1, extra_action_shift=0,
++                    image_color_order="RGB",
++                    training_image_augmentation=bool(getattr(config.model, "image_augmentation", False)),
++                    inference_image_augmentation=False,
++                    input_cameras=["cam_high", "cam_left_wrist", "cam_right_wrist"])
++            else:
++                processor = dict(
++                    format="benchmark2027_ee20_processor_v1", profile=config.data.profile,
++                    physical_action_dim=20, internal_action_dim=32, action_horizon=50,
++                    action_type="absolute_EE_column_major_rot6D", quaternion_order="wxyz",
++                    frame="environment-local world axes", target_link="link6",
++                    affine="(value-offset)/scale", normalization_epsilon=0.0,
++                    rotation_offset=0.0, rotation_scale=1.0, state_padding_before_tokenization=32,
++                    training_invalid_payload="zero_before_x_t_noise_and_loss",
++                    inverse_normalization_count=1, extra_action_shift=0,
++                    image_color_order="RGB",
++                    image_augmentation=bool(getattr(config.model, "image_augmentation", False)),
++                    training_image_augmentation=bool(getattr(config.model, "image_augmentation", False)),
++                    inference_image_augmentation=False,
++                    input_cameras=["cam_head", "cam_left_wrist", "cam_right_wrist"])
++            (stage / "processor_config.json").write_text(json.dumps(processor, indent=2))
++            (stage / "provenance").mkdir()
++            numerical = os.environ.get("PI05_NUMERICS_DIR")
++            if numerical:
++                # Capture compiler provenance, never optimizer/scheduler/RNG state.
++                for name in ("bootstrap.json", "runtime_identity.json", "autotune.textproto"):
++                    candidate = Path(numerical) / name
++                    if not candidate.is_file():
++                        raise RuntimeError(f"Missing GPU numerical provenance: {candidate}")
++                    shutil.copy2(candidate, stage / "provenance" / name)
++            snapshot = Path(config.source_snapshot)
++            shutil.copy2(snapshot, stage / "provenance" / "source.tar")
++            provenance = dict(source_commit=os.environ.get("SOURCE_COMMIT"),
++                              source_snapshot_sha256=sha256(snapshot),
++                              data_root=data.dataset_root,
++                              normalization_epsilon=data.normalization_epsilon,
++                              exported_parameter_set=parameter_set, ema_decay=config.ema_decay)
++            (stage / "provenance" / "source.json").write_text(json.dumps(provenance, indent=2))
++            assets = [dict(path=str(p.relative_to(stage)), bytes=p.stat().st_size, sha256=sha256(p))
++                      for p in sorted(stage.rglob("*")) if p.is_file() and p.name != "model.safetensors"]
++            manifest = dict(format=FORMAT, optimizer_updates=completed_step, tensor_count=tensor_count,
++                            model_sha256=sha256(stage / "model.safetensors"),
++                            model_bytes=(stage / "model.safetensors").stat().st_size,
++                            exported_parameter_set=parameter_set, ema_decay=config.ema_decay,
++                            source_commit=os.environ.get("SOURCE_COMMIT"), assets=assets,
++                            optimizer_resume_supported=False, model_only_inference_checkpoint=True,
++                            temporary_model_shards_removed=True)
++            # Drop only this export's temporary parameter shards after final-file hash.
++            shutil.rmtree(temporary)
++            (stage / "checkpoint_manifest.json").write_text(json.dumps(manifest, indent=2))
++            os.replace(stage, output)
++        except Exception:
++            status = np.int32(1)
++            failure = Path(config.model_only_runtime_cache) / f"model_export_{completed_step:06d}.failure.log"
++            failure.parent.mkdir(parents=True, exist_ok=True)
++            failure.write_text(traceback.format_exc())
++    else:
++        # Non-primary ranks participate in restore, but never write artifacts.
++        del params
++    status = multihost_utils.broadcast_one_to_all(status)
++    if int(status):
++        raise RuntimeError("Model-only export failed; original failure evidence is in runtime cache")
++    multihost_utils.sync_global_devices(f"model-only-export-complete-{completed_step}")
+diff --git a/policy/Pi_05/openpi/src/openpi/training/resume_data.py b/policy/Pi_05/openpi/src/openpi/training/resume_data.py
+new file mode 100644
+index 00000000..035abd15
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/training/resume_data.py
+@@ -0,0 +1,95 @@
++"""Worker RNG state for TorchData's official mid-epoch checkpoint protocol."""
++from __future__ import annotations
++
++import random
++import numpy as np
++import torch
++
++
++class NativeOrderRandomSampler(torch.utils.data.Sampler):
++    """Stateful cursor with torch 2.7 RandomSampler's exact RNG consumption.
++
++    TorchData's default sampler eagerly draws its permutation before worker
++    base_seed creation and omits native RandomSampler's empty-tail randperm.
++    That changes the seed-0 order even when all batches have identical shapes.
++    """
++    def __init__(self, dataset, generator):
++        self.length = len(dataset)
++        self.generator = generator
++
++    def __len__(self):
++        return self.length
++
++    def __iter__(self):
++        return _NativeOrderIterator(self)
++
++
++class _NativeOrderIterator:
++    def __init__(self, sampler):
++        self.sampler = sampler
++        self.permutation = None
++        self.start_rng = None
++        self.position = 0
++        self.finished = False
++
++    def __iter__(self):
++        return self
++
++    def __next__(self):
++        if self.permutation is None:
++            self.start_rng = self.sampler.generator.get_state()
++            self.permutation = torch.randperm(self.sampler.length, generator=self.sampler.generator).tolist()
++        if self.position == self.sampler.length:
++            if not self.finished:
++                # Match native num_samples==len(dataset), including the empty tail.
++                torch.randperm(self.sampler.length, generator=self.sampler.generator)
++                self.finished = True
++            raise StopIteration
++        value = self.permutation[self.position]
++        self.position += 1
++        return value
++
++    def state_dict(self):
++        return dict(start_rng=self.start_rng, generator=self.sampler.generator.get_state(),
++                    position=self.position, finished=self.finished)
++
++    def load_state_dict(self, state):
++        self.start_rng = state["start_rng"]
++        self.position = state["position"]
++        self.finished = state["finished"]
++        if self.start_rng is not None:
++            self.sampler.generator.set_state(self.start_rng)
++            self.permutation = torch.randperm(self.sampler.length, generator=self.sampler.generator).tolist()
++        else:
++            self.permutation = None
++        self.sampler.generator.set_state(state["generator"])
++
++
++class RNGStateDataset:
++    """Preserve existing sampling/transforms; make their worker RNG checkpointable."""
++
++    def __init__(self, dataset):
++        self.dataset = dataset
++
++    def __len__(self):
++        return len(self.dataset)
++
++    def __getitem__(self, index):
++        return self.dataset[index]
++
++    def state_dict(self):
++        state = {
++            "python": random.getstate(),
++            "numpy": np.random.get_state(),
++            "torch": torch.get_rng_state(),
++        }
++        if hasattr(self.dataset, "state_dict"):
++            state["dataset"] = self.dataset.state_dict()
++        return state
++
++    def load_state_dict(self, state):
++        if "dataset" in state:
++            self.dataset.load_state_dict(state["dataset"])
++        random.setstate(state["python"])
++        np.random.set_state(state["numpy"])
++        torch.set_rng_state(state["torch"])
+diff --git a/policy/Pi_05/openpi/src/openpi/transforms.py b/policy/Pi_05/openpi/src/openpi/transforms.py
+index b01e9db4..fb290e22 100644
+--- a/policy/Pi_05/openpi/src/openpi/transforms.py
++++ b/policy/Pi_05/openpi/src/openpi/transforms.py
+@@ -118,6 +118,7 @@ class Normalize(DataTransformFn):
+     use_quantiles: bool = False
+     # If true, will raise an error if any of the keys in the norm stats are not present in the data.
+     strict: bool = False
++    epsilon: float = 1e-6
+ 
+     def __post_init__(self):
+         if self.norm_stats is not None and self.use_quantiles:
+@@ -136,13 +137,13 @@ class Normalize(DataTransformFn):
+ 
+     def _normalize(self, x, stats: NormStats):
+         mean, std = stats.mean[..., : x.shape[-1]], stats.std[..., : x.shape[-1]]
+-        return (x - mean) / (std + 1e-6)
++        return (x - mean) / (std + self.epsilon)
+ 
+     def _normalize_quantile(self, x, stats: NormStats):
+         assert stats.q01 is not None
+         assert stats.q99 is not None
+         q01, q99 = stats.q01[..., : x.shape[-1]], stats.q99[..., : x.shape[-1]]
+-        return (x - q01) / (q99 - q01 + 1e-6) * 2.0 - 1.0
++        return (x - q01) / (q99 - q01 + self.epsilon) * 2.0 - 1.0
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -150,6 +151,7 @@ class Unnormalize(DataTransformFn):
+     norm_stats: at.PyTree[NormStats] | None
+     # If true, will use quantile normalization. Otherwise, normal z-score normalization will be used.
+     use_quantiles: bool = False
++    epsilon: float = 1e-6
+ 
+     def __post_init__(self):
+         if self.norm_stats is not None and self.use_quantiles:
+@@ -170,15 +172,15 @@ class Unnormalize(DataTransformFn):
+     def _unnormalize(self, x, stats: NormStats):
+         mean = pad_to_dim(stats.mean, x.shape[-1], axis=-1, value=0.0)
+         std = pad_to_dim(stats.std, x.shape[-1], axis=-1, value=1.0)
+-        return x * (std + 1e-6) + mean
++        return x * (std + self.epsilon) + mean
+ 
+     def _unnormalize_quantile(self, x, stats: NormStats):
+         assert stats.q01 is not None
+         assert stats.q99 is not None
+         q01, q99 = stats.q01, stats.q99
+         if (dim := q01.shape[-1]) < x.shape[-1]:
+-            return np.concatenate([(x[..., :dim] + 1.0) / 2.0 * (q99 - q01 + 1e-6) + q01, x[..., dim:]], axis=-1)
+-        return (x + 1.0) / 2.0 * (q99 - q01 + 1e-6) + q01
++            return np.concatenate([(x[..., :dim] + 1.0) / 2.0 * (q99 - q01 + self.epsilon) + q01, x[..., dim:]], axis=-1)
++        return (x + 1.0) / 2.0 * (q99 - q01 + self.epsilon) + q01
+ 
+ 
+ @dataclasses.dataclass(frozen=True)

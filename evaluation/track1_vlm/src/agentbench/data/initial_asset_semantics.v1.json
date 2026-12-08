@@ -1,0 +1,1455 @@
+{
+  "schema": "agentbench.initial-asset-semantics.v1",
+  "basis": "Independent visual asset audit, current metadata fingerprint; instance visibility is separately qualified on current RGB. Never inherited from prior layout answers.",
+  "assets": [
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 9,
+      "metadata_fingerprint": "56cb59fd66b88e259f12fd7d77e99fea35f66b22636514fd07ca0f6dedd7f825",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 104,
+          "label": "digit_0",
+          "view": "cam_head",
+          "image_sha256": "58d5e6df2b873ffbad2f019e6ca3106b08c4ea10009a2d697ba2b0071c307023"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 8,
+      "metadata_fingerprint": "40b19ae9144a60313b32e029600cb1ec166e5db1f43c678851a041db6eb84506",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 104,
+          "label": "digit_1",
+          "view": "cam_head",
+          "image_sha256": "58d5e6df2b873ffbad2f019e6ca3106b08c4ea10009a2d697ba2b0071c307023"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 2,
+      "metadata_fingerprint": "2ec94eda41300edf1f556468ddb001feda04bfaabbd9f1f948d95cb07d49acfd",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 104,
+          "label": "digit_2",
+          "view": "cam_head",
+          "image_sha256": "58d5e6df2b873ffbad2f019e6ca3106b08c4ea10009a2d697ba2b0071c307023"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 3,
+      "metadata_fingerprint": "a00d00df79610c92b0991e1ddda31866ea498b3cc31a7bd962344f9adf1b1cd2",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 104,
+          "label": "digit_3",
+          "view": "cam_head",
+          "image_sha256": "58d5e6df2b873ffbad2f019e6ca3106b08c4ea10009a2d697ba2b0071c307023"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "block",
+      "category_idx": 0,
+      "metadata_fingerprint": "5e4d8024bcacf9d8b586a379c4e516628192e1f5f6d858dd0fa9c14e44c21e95",
+      "traits": {
+        "kind": "board",
+        "color": "brown"
+      },
+      "evidence": [
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block0",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "block",
+      "category_idx": 4,
+      "metadata_fingerprint": "5aee81738150a9edf18a1aef5648dc2e79a9d5b196f1d34f3c4bde6ee7bf5a71",
+      "traits": {
+        "kind": "board",
+        "color": "brown"
+      },
+      "evidence": [
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block7",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "block",
+      "category_idx": 3,
+      "metadata_fingerprint": "8cb7f9837344c74090ec3d6f63fb71249a55604c1638cd5c6fcd9dd4df9c10a2",
+      "traits": {
+        "color": "green",
+        "shape": "triangular prism"
+      },
+      "evidence": [
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block4",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "block",
+      "category_idx": 1,
+      "metadata_fingerprint": "83a43f6f44b81ef5cb00ff2a60dc988bc56ea71445ad6ce869bd8bbf2803c7a1",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block3",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "block",
+      "category_idx": 2,
+      "metadata_fingerprint": "5f798ae54949014d1738af00267cdbf4ed1c7f8cda9fd21c85d33afe898b0bd1",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block1",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        },
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block2",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        },
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block5",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        },
+        {
+          "task": "build_tower",
+          "layout_id": 110,
+          "label": "block6",
+          "view": "cam_head",
+          "image_sha256": "b1ff9dca33369fbeb5b5e1fa0ddf005eeaac4c0d226550cf98116e6c999876bf"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "basket",
+      "category_idx": 2,
+      "metadata_fingerprint": "1beb87254a2abb96122716bfe7c6b6be2462f956801684b90a0797f89ce8e5c8",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "classify_objects_by_language",
+          "layout_id": 101,
+          "label": "basket0",
+          "view": "cam_head",
+          "image_sha256": "48e6cf4d892c9588e396c770b6fab04e6016489d467ae3793443dd4faa69df91"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "basket",
+      "category_idx": 3,
+      "metadata_fingerprint": "4a77e64d018c59717ab3aa1166d443abe989c3beb720febdb0eb2d845f58704b",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "classify_objects_by_language",
+          "layout_id": 101,
+          "label": "basket1",
+          "view": "cam_head",
+          "image_sha256": "48e6cf4d892c9588e396c770b6fab04e6016489d467ae3793443dd4faa69df91"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "basket",
+      "category_idx": 4,
+      "metadata_fingerprint": "bc5ed384f5c8470542fc731948bfa98a85e208b0bb1290559e73611c08fa2a15",
+      "traits": {
+        "color": "red"
+      },
+      "evidence": [
+        {
+          "task": "classify_objects_by_language",
+          "layout_id": 101,
+          "label": "basket2",
+          "view": "cam_head",
+          "image_sha256": "48e6cf4d892c9588e396c770b6fab04e6016489d467ae3793443dd4faa69df91"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "cube",
+      "category_idx": 5,
+      "metadata_fingerprint": "606f3934e9f398b81bcf6b23d4579cc87fe6242ff3e764a6fa7bb0a9d5674e35",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "cover_blocks",
+          "layout_id": 100,
+          "label": "blue",
+          "view": "cam_head",
+          "image_sha256": "e8277f1e441c0c001b3b6744aa209e2e74304d699d87dabd7164dafcedab2153"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "cube",
+      "category_idx": 6,
+      "metadata_fingerprint": "2b34f05d193a40baa5bab07f807463f76a7f75d3503db5de0f4db9c97680b0fd",
+      "traits": {
+        "color": "green"
+      },
+      "evidence": [
+        {
+          "task": "cover_blocks",
+          "layout_id": 100,
+          "label": "green",
+          "view": "cam_head",
+          "image_sha256": "e8277f1e441c0c001b3b6744aa209e2e74304d699d87dabd7164dafcedab2153"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "cube",
+      "category_idx": 4,
+      "metadata_fingerprint": "90f8e7da99a60b0892a6500d65cde66285270f5ef6ea7c3277f8d93424bf46a8",
+      "traits": {
+        "color": "red"
+      },
+      "evidence": [
+        {
+          "task": "cover_blocks",
+          "layout_id": 100,
+          "label": "red",
+          "view": "cam_head",
+          "image_sha256": "e8277f1e441c0c001b3b6744aa209e2e74304d699d87dabd7164dafcedab2153"
+        }
+      ]
+    },
+    {
+      "kind": "Garment",
+      "category": "Top_Long",
+      "category_idx": 9,
+      "metadata_fingerprint": "240e6c5add7e8ddcc84700c7301180de41af071bce05e646edaa7e8358978a74",
+      "traits": {
+        "garment_type": "long-sleeved top"
+      },
+      "evidence": [
+        {
+          "task": "fold_clothes",
+          "layout_id": 100,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "200aa3737187cad0c9996cf05b6d31e02ceb241f8c2bc9e0da67a996b0881897"
+        },
+        {
+          "task": "fold_clothes",
+          "layout_id": 100000,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "cb6846f3887551a88e8489799621f1ab35029fe42640cff88ae251004a3ff948"
+        },
+        {
+          "task": "fold_clothes",
+          "layout_id": 100003,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "239426fbbd2594413d73b3b4126e00cf6884e5c08270c9461269ad055c06b55e"
+        }
+      ],
+      "visual_variants": [
+        {
+          "visual_usd_path": "Material/Garment/train/Leather020_1K_JPG.usd",
+          "traits": {
+            "color": "pink"
+          },
+          "evidence": [
+            {
+              "task": "fold_clothes",
+              "layout_id": 100000,
+              "label": "target",
+              "view": "cam_head",
+              "image_sha256": "cb6846f3887551a88e8489799621f1ab35029fe42640cff88ae251004a3ff948"
+            }
+          ]
+        },
+        {
+          "visual_usd_path": "Material/Garment/train/GlazedTerracotta001_1K_JPG.usd",
+          "traits": {
+            "color": "orange"
+          },
+          "evidence": [
+            {
+              "task": "fold_clothes",
+              "layout_id": 100003,
+              "label": "target",
+              "view": "cam_head",
+              "image_sha256": "239426fbbd2594413d73b3b4126e00cf6884e5c08270c9461269ad055c06b55e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 6,
+      "metadata_fingerprint": "ffee82318614080e2a41b878f4de0dfb6bfcae063c1576dc764f3b0a73726829",
+      "traits": {
+        "color": "purple"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100,
+          "label": "mug0",
+          "view": "cam_head",
+          "image_sha256": "c2158756115d05be7c0bc813e7586a7e4dd35d4875cb9691eb42bbf1a7ccd81b"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 7,
+      "metadata_fingerprint": "5db8826d033c1a16603364d7e59b8c6a441373780139601335228ebd75d479df",
+      "traits": {
+        "color": "mustard-yellow"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100,
+          "label": "mug1",
+          "view": "cam_head",
+          "image_sha256": "c2158756115d05be7c0bc813e7586a7e4dd35d4875cb9691eb42bbf1a7ccd81b"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 3,
+      "metadata_fingerprint": "e43721271ba2cca42a97a6ac2726c19afeb87bd4fec5b78144f7e7c3234a5b30",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100,
+          "label": "mug2",
+          "view": "cam_head",
+          "image_sha256": "c2158756115d05be7c0bc813e7586a7e4dd35d4875cb9691eb42bbf1a7ccd81b"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "box",
+      "category_idx": 0,
+      "metadata_fingerprint": "d969fb694e761ef0188964bcecda244d9c48390c8625d503c75af4349a4e0f01",
+      "traits": {
+        "color": "brown"
+      },
+      "evidence": [
+        {
+          "task": "pack_objects_into_box",
+          "layout_id": 110,
+          "label": "box",
+          "view": "cam_head",
+          "image_sha256": "b6d9a35cca8c29a220fad4e6f0fd1b6996d83aecad5e66149e742032e2af9c52"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "photo",
+      "category_idx": 7,
+      "metadata_fingerprint": "82e1c98312e1c2e2f3aa82c5d01314e81edb35b5015f780ee7754de8a7c24e10",
+      "traits": {
+        "reference_kind": "figurine"
+      },
+      "evidence": [
+        {
+          "task": "pick_from_conveyor_by_image",
+          "layout_id": 100,
+          "label": "photo",
+          "view": "cam_head",
+          "image_sha256": "962692e839126638bb8b7447e5408321ff22ea063e57855fb2cdeb9286d2457d"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "stackingblocks",
+      "category_idx": 2,
+      "metadata_fingerprint": "f3ad47a31bdb5535bc86350f8096fb9ec1720efe97c174d72f15fa4a6dd52a5f",
+      "traits": {
+        "shape": "rectangular"
+      },
+      "evidence": [
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block0",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block1",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block2",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block3",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "stackingblocks",
+      "category_idx": 1,
+      "metadata_fingerprint": "93aaf7f84328199719af186dc49d2678eb25ea7a4ef9d9a2f15ce924345598db",
+      "traits": {
+        "shape": "square"
+      },
+      "evidence": [
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block4",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block5",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block6",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "stackingblocks",
+      "category_idx": 0,
+      "metadata_fingerprint": "88fd14342e39ae79b51ef91abdbb5d19d33bb9f9284921dd7d78acd1745b5fd2",
+      "traits": {
+        "shape": "star-shaped"
+      },
+      "evidence": [
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block7",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        },
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block8",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "stackingblocks",
+      "category_idx": 3,
+      "metadata_fingerprint": "ae644f844da3c67d30c42a0cd4aec3fcee2267735a6bf207ce064d493d41659c",
+      "traits": {
+        "shape": "circular"
+      },
+      "evidence": [
+        {
+          "task": "play_stacking_toy",
+          "layout_id": 100,
+          "label": "block9",
+          "view": "cam_head",
+          "image_sha256": "d22bb96fc4893321181c07a21e01ccaabd0cb47f292f836e90c47d1155f669ca"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "chessman",
+      "category_idx": 0,
+      "metadata_fingerprint": "b84b291aa278dccffb8b60622498fa7c50378d0e0b7aed429da4a57a4763c55f",
+      "traits": {
+        "shape": "ring_shaped"
+      },
+      "evidence": [
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "player_piece0",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "player_piece1",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "player_piece2",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "player_piece3",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "player_piece4",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "chessman",
+      "category_idx": 1,
+      "metadata_fingerprint": "655fe15a54db6b30f3c4eac524b45963f4f126a0966e06e1f9734fede6202207",
+      "traits": {
+        "shape": "cross_shaped"
+      },
+      "evidence": [
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "opponent_piece0",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "opponent_piece1",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "opponent_piece2",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        },
+        {
+          "task": "play_tic_tac_toe",
+          "layout_id": 100,
+          "label": "opponent_piece3",
+          "view": "cam_head",
+          "image_sha256": "b6fdc1c3edd57f0483f1b703190193755c0dd0fa0f6deff80f7c7d2e991c0299"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "charger",
+      "category_idx": 0,
+      "metadata_fingerprint": "126f10af848ee187f687080c498289db8186bb502e6c612dc9ea6c152321b8d7",
+      "traits": {
+        "shape": "rectangular cuboid"
+      },
+      "evidence": [
+        {
+          "task": "plug_in_charger",
+          "layout_id": 100,
+          "label": "charger",
+          "view": "cam_head",
+          "image_sha256": "639466b12c5cce1c4fd3efebd1abc4f9b03a69efb36a962d48a45153ef095245"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bottle",
+      "category_idx": 2,
+      "metadata_fingerprint": "dfdab43492d67133938ba8e8aefc08875d7f5e7e5639215181542a3017b41367",
+      "traits": {
+        "color": "violet"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bottle_0",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bottle",
+      "category_idx": 0,
+      "metadata_fingerprint": "ba638ba5b5e611d0960d386327a187afe5ca565a654194f924604a75302229bd",
+      "traits": {
+        "color": "red"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bottle_1",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bottle",
+      "category_idx": 1,
+      "metadata_fingerprint": "1cd21cb370c0e939f5f21ee3b40a892ee09123842c1637d63636168115252bf3",
+      "traits": {
+        "color": "turquoise"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bottle_2",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bowl",
+      "category_idx": 0,
+      "metadata_fingerprint": "2de1f21e1b7d721fdffbcae41cd1f27b53d1e45a8df7158b19cb3ab1cb566130",
+      "traits": {
+        "color": "black"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bowl_0",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bowl",
+      "category_idx": 1,
+      "metadata_fingerprint": "a10e22d26343e09cf29657b8c53413f4e6e7d1b5fbed03440bc14d6ba1e56cbd",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bowl_1",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "wine_bowl",
+      "category_idx": 2,
+      "metadata_fingerprint": "83ccc32123fdcf8e50c47355e82df94b71e8a47abe2e70029860c3772dc1eab7",
+      "traits": {
+        "color": "brown"
+      },
+      "evidence": [
+        {
+          "task": "pour_by_language",
+          "layout_id": 110,
+          "label": "bowl_2",
+          "view": "cam_head",
+          "image_sha256": "475650c76b0a7e91077b6da1ff5ab8932d183f5a31f26aca95c1772a247885c9"
+        }
+      ]
+    },
+    {
+      "kind": "Articulation",
+      "category": "SpringButton",
+      "category_idx": 2,
+      "metadata_fingerprint": "b97af9b13178c6c03d199487d034eec7db606cd5745719c1135951fec223a03f",
+      "traits": {
+        "color": "red"
+      },
+      "evidence": [
+        {
+          "task": "press_by_number",
+          "layout_id": 100,
+          "label": "button0",
+          "view": "cam_head",
+          "image_sha256": "4a4cb88afb5ca0ec9bd9dfb14d3d58d2fc9806f78ea7819dbb7efc36bbc183a6"
+        },
+        {
+          "task": "press_by_number",
+          "layout_id": 100,
+          "label": "button1",
+          "view": "cam_head",
+          "image_sha256": "4a4cb88afb5ca0ec9bd9dfb14d3d58d2fc9806f78ea7819dbb7efc36bbc183a6"
+        }
+      ]
+    },
+    {
+      "kind": "Articulation",
+      "category": "SpringButton",
+      "category_idx": 3,
+      "metadata_fingerprint": "4cbebf55206135d71615874cdd7b3771bfe76056f39faf71a8e13af40db08e73",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "press_by_number",
+          "layout_id": 100,
+          "label": "button2",
+          "view": "cam_head",
+          "image_sha256": "4a4cb88afb5ca0ec9bd9dfb14d3d58d2fc9806f78ea7819dbb7efc36bbc183a6"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "bottle",
+      "category_idx": 22,
+      "metadata_fingerprint": "1caa71c2fab33004cab97aaa078adf4b2cb20856cd123b1806530137f072f90a",
+      "traits": {
+        "color": "pink"
+      },
+      "evidence": [
+        {
+          "task": "put_bottles_into_dustbin",
+          "layout_id": 100,
+          "label": "bottle0",
+          "view": "cam_head",
+          "image_sha256": "c1a0afe5b59ff07de1a94ae48809d404bb6c9f795b454bb439c63009583c38b5"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "bottle",
+      "category_idx": 59,
+      "metadata_fingerprint": "346f0f7c20e2d08410cd20026a3fb9acf507ebd8313f768ed4e7309c1b566eb4",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "put_bottles_into_dustbin",
+          "layout_id": 100,
+          "label": "bottle1",
+          "view": "cam_head",
+          "image_sha256": "c1a0afe5b59ff07de1a94ae48809d404bb6c9f795b454bb439c63009583c38b5"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "bottle",
+      "category_idx": 2,
+      "metadata_fingerprint": "e1a25af1920dd5d8aa49022282b72544904e0d52079895c36d49c1cbba2c7e5e",
+      "traits": {
+        "color": "green"
+      },
+      "evidence": [
+        {
+          "task": "put_bottles_into_dustbin",
+          "layout_id": 100,
+          "label": "bottle2",
+          "view": "cam_head",
+          "image_sha256": "c1a0afe5b59ff07de1a94ae48809d404bb6c9f795b454bb439c63009583c38b5"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "bottle",
+      "category_idx": 0,
+      "metadata_fingerprint": "d02a1de59d26f03746a264ea0664f2e97b9b57a458341c0ec8e845a92ba70ea3",
+      "traits": {
+        "color": "brown"
+      },
+      "evidence": [
+        {
+          "task": "put_bottles_into_dustbin",
+          "layout_id": 100,
+          "label": "bottle3",
+          "view": "cam_head",
+          "image_sha256": "c1a0afe5b59ff07de1a94ae48809d404bb6c9f795b454bb439c63009583c38b5"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "bowl",
+      "category_idx": 7,
+      "metadata_fingerprint": "7a0cd1199ab69dbd7108373ccbd6709dbb699bd4d5817ea8556dfe19f9109fd6",
+      "traits": {
+        "interior_color": "white"
+      },
+      "evidence": [
+        {
+          "task": "stack_bowls",
+          "layout_id": 121,
+          "label": "bowl0",
+          "view": "cam_head",
+          "image_sha256": "37cef9f1da43e8c7a58d0ea5adfd889ceb4a4db391a6fd9ee2c1d33c0b7b0eb2"
+        },
+        {
+          "task": "stack_bowls",
+          "layout_id": 121,
+          "label": "bowl1",
+          "view": "cam_head",
+          "image_sha256": "37cef9f1da43e8c7a58d0ea5adfd889ceb4a4db391a6fd9ee2c1d33c0b7b0eb2"
+        },
+        {
+          "task": "stack_bowls",
+          "layout_id": 121,
+          "label": "bowl2",
+          "view": "cam_head",
+          "image_sha256": "37cef9f1da43e8c7a58d0ea5adfd889ceb4a4db391a6fd9ee2c1d33c0b7b0eb2"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 1,
+      "metadata_fingerprint": "c7db735316bf479b760920ebbe1ca5d843d56a4ae466a1092b545148c8a6bf15",
+      "traits": {
+        "color": "cream"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100002,
+          "label": "mug0",
+          "view": "cam_right_wrist",
+          "image_sha256": "6884c1b43470783ad31ab3c393913da1b273fb6e785a9ba324ba6c24decdf03c"
+        },
+        {
+          "task": "hang_mugs",
+          "layout_id": 100004,
+          "label": "mug1",
+          "view": "cam_right_wrist",
+          "image_sha256": "82b60e85c0b76fa724b907697574fa721325a8591e536724fc582e53918b65a1"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 4,
+      "metadata_fingerprint": "4e3281cce81d5fa4a2f376575a91d7206b481c4b7a07aefe7b0952c0a5b8e13d",
+      "traits": {
+        "color": "white"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100001,
+          "label": "mug2",
+          "view": "cam_right_wrist",
+          "image_sha256": "b4b99d6aba74365fb5d59b51383b512aff75c987fe392f49e8e67ff0c1a026af"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 5,
+      "metadata_fingerprint": "c73be6f5defa80bba0bd84f6aeeecdabb746759e0956c4caf37d7beec2470f30",
+      "traits": {
+        "color": "bright yellow"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100000,
+          "label": "mug1",
+          "view": "cam_head",
+          "image_sha256": "c253a047b334549e5ab04d44ab5e106247dd190dd474053c971f31ca17735255"
+        },
+        {
+          "task": "hang_mugs",
+          "layout_id": 100003,
+          "label": "mug1",
+          "view": "cam_left_wrist",
+          "image_sha256": "9834b17cfb6bbeabcaec5362ec1757b9ef11bbdfce78618f1684fbaebb19e114"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 8,
+      "metadata_fingerprint": "34ff71e1baea356daa0f5d4657afc062b4a10a1962c0dd1695c0fbec353da398",
+      "traits": {
+        "color": "white polka-dot"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100000,
+          "label": "mug0",
+          "view": "cam_left_wrist",
+          "image_sha256": "a0f2246ace6e1f1539e5fd0f0f7bad538e9b01201e48ab21dd71fe15df25fcf1"
+        },
+        {
+          "task": "hang_mugs",
+          "layout_id": 100002,
+          "label": "mug2",
+          "view": "cam_left_wrist",
+          "image_sha256": "9765871afc2e51bb2733210235d1982550e8999bbcdcc5f6ca8b674a270c8c07"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "mug",
+      "category_idx": 9,
+      "metadata_fingerprint": "91d0092a1bb7d2379b4cc5eb11ff4e9f1a36654006fb42d70fe1427ab07412f8",
+      "traits": {
+        "color": "wooden brown"
+      },
+      "evidence": [
+        {
+          "task": "hang_mugs",
+          "layout_id": 100004,
+          "label": "mug0",
+          "view": "cam_head",
+          "image_sha256": "63ac449d36e431a8c1cab2a4c612040f4852fa03a4be8413122c6f1debfd3d2b"
+        },
+        {
+          "task": "hang_mugs",
+          "layout_id": 100004,
+          "label": "mug2",
+          "view": "cam_left_wrist",
+          "image_sha256": "679c46a3abad71e0f1c8e876d8379288768d92ebdfcec94b094215b82d9289a4"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 0,
+      "metadata_fingerprint": "14d9bf85ad67050187e0571bb60ef767644b7c782d06128cdfe7f5f88c82a39f",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100000,
+          "label": "digit_3",
+          "view": "cam_left_wrist",
+          "image_sha256": "3fd9ecd5187935729ef80868e0ad3628d9ac195b8f327f8f7be0014a8c14b89f"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100004,
+          "label": "digit_2",
+          "view": "cam_head",
+          "image_sha256": "7437a808100499b238ebb9edc01ebc6a4ccd2ae5da9efad2ad4615f29f585a58"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 1,
+      "metadata_fingerprint": "7885a94b7d26dbb3dd0b654c426f28bb1e59b518bb0a7416bbd2dd318d31d294",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100004,
+          "label": "digit_4",
+          "view": "cam_left_wrist",
+          "image_sha256": "1b802a35a79959211af0886b04351b5320ea07d2388ed42e0e3c967545446697"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 4,
+      "metadata_fingerprint": "598c34213270355618562c7848b70a4519b378bad1630d1e4f4ddbe4d8399746",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100004,
+          "label": "digit_3",
+          "view": "cam_head",
+          "image_sha256": "7437a808100499b238ebb9edc01ebc6a4ccd2ae5da9efad2ad4615f29f585a58"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 6,
+      "metadata_fingerprint": "636858685ad2f63608390b59d54b4444117171b9d1afb8780dda01a8e066bcbb",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100004,
+          "label": "digit_1",
+          "view": "cam_right_wrist",
+          "image_sha256": "b1255bdc2a8612e16238f9bb97d03d401d265eaf6c0171fa4f7f93c5549bf092"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 7,
+      "metadata_fingerprint": "d845b18a4b9e871972bb7ab32e10710053fd03104a4f4572321ca9a298af8a29",
+      "traits": {
+        "color": "blue"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100000,
+          "label": "digit_2",
+          "view": "cam_left_wrist",
+          "image_sha256": "3fd9ecd5187935729ef80868e0ad3628d9ac195b8f327f8f7be0014a8c14b89f"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 20,
+      "metadata_fingerprint": "032faae3aa59b7737f96968321cd21869f7533841e91aefaf3d60473d9b84e2f",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100001,
+          "label": "digit_2",
+          "view": "cam_right_wrist",
+          "image_sha256": "a7d361201c81389b395ae96e08c22a2ac5adc3c43d83ade65867a2935a43a48c"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100002,
+          "label": "digit_4",
+          "view": "cam_left_wrist",
+          "image_sha256": "d4382bd7eb8d8a38754cf9c21c1f9763a6a0ac469a2b2f9406bb9feeb3bc5975"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 21,
+      "metadata_fingerprint": "b621e2454ab8a145acb36dcda11a2f1db87ac84575dd98a2edefb1d3a32f0088",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100001,
+          "label": "digit_0",
+          "view": "cam_left_wrist",
+          "image_sha256": "414886d2f8150d725ca63e8284466fe6b4f6b598426106ed2f932fe7d322d663"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100002,
+          "label": "digit_2",
+          "view": "cam_head",
+          "image_sha256": "dce36e853158b2e1e642689098a9130232c90e868a3896cf3186d689cdc2eba0"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 23,
+      "metadata_fingerprint": "776861649a57f89479ee7aa0d89fb317fca4b28a1b888fda10a5072781f93899",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100001,
+          "label": "digit_3",
+          "view": "cam_head",
+          "image_sha256": "4751cdb5404617f599802ffd4f3c0d1ada393c4e668766831c2a179ca99d2eef"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100002,
+          "label": "digit_1",
+          "view": "cam_left_wrist",
+          "image_sha256": "d4382bd7eb8d8a38754cf9c21c1f9763a6a0ac469a2b2f9406bb9feeb3bc5975"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 24,
+      "metadata_fingerprint": "8df3023df5baa3a53a9119b588925eeeae3284b746e2a85758376c3b05b2f7a9",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100003,
+          "label": "digit_0",
+          "view": "cam_head",
+          "image_sha256": "02c13305012d92141919e2ebac6d92f0d4b1030a511d4e0372d113dbc758e304"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 25,
+      "metadata_fingerprint": "215414a1d5f62ae7c7f9b798c16dc999ecf0b92ff0b4de3ee7a1448d1dcfa068",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100002,
+          "label": "digit_0",
+          "view": "cam_right_wrist",
+          "image_sha256": "46c14ab0dcc5784e50b82dba37c64d61433b9aa32344e2d90bda96c5f1b24adc"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 27,
+      "metadata_fingerprint": "cfb88aba97f18e19d0ef20643855e687c14355b2a22ffd95e0e316e2095c78e6",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100001,
+          "label": "digit_1",
+          "view": "cam_left_wrist",
+          "image_sha256": "414886d2f8150d725ca63e8284466fe6b4f6b598426106ed2f932fe7d322d663"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100003,
+          "label": "digit_3",
+          "view": "cam_left_wrist",
+          "image_sha256": "472936f48640df2cb314f7c217cace010c7d7a5071ff4691955a1a98134aa8b7"
+        }
+      ]
+    },
+    {
+      "kind": "Rigid",
+      "category": "number",
+      "category_idx": 28,
+      "metadata_fingerprint": "02bf3b85abfa483b7d4de54fafdf3abf27b063f3b5e56e7451cf0a0806470669",
+      "traits": {
+        "color": "yellow"
+      },
+      "evidence": [
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100002,
+          "label": "digit_3",
+          "view": "cam_head",
+          "image_sha256": "dce36e853158b2e1e642689098a9130232c90e868a3896cf3186d689cdc2eba0"
+        },
+        {
+          "task": "arrange_largest_number",
+          "layout_id": 100003,
+          "label": "digit_1",
+          "view": "cam_left_wrist",
+          "image_sha256": "472936f48640df2cb314f7c217cace010c7d7a5071ff4691955a1a98134aa8b7"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "photo",
+      "category_idx": 1,
+      "metadata_fingerprint": "ebf3ffd1e3772138378a737ce62cd7cbf6b2b735ff5a0651dfe1e7bbe1cd8b5b",
+      "traits": {
+        "reference_kind": "can"
+      },
+      "evidence": [
+        {
+          "task": "pick_from_conveyor_by_image",
+          "layout_id": 100002,
+          "label": "photo",
+          "view": "cam_head",
+          "image_sha256": "4da1a8e34b6988636b21a58972bc6c751cf2d558cf4b46916f42ebcfc2917b25"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "photo",
+      "category_idx": 5,
+      "metadata_fingerprint": "8c923fe3a46ce23de86e18318182844fad4b4a0558704f3484e355fb9acb8303",
+      "traits": {
+        "reference_kind": "cup"
+      },
+      "evidence": [
+        {
+          "task": "pick_from_conveyor_by_image",
+          "layout_id": 100003,
+          "label": "photo",
+          "view": "cam_head",
+          "image_sha256": "17fddd2cbcd657b22dcbcd7e3e525a13b6e9dad876cb382be031f6a2deca5056"
+        }
+      ]
+    },
+    {
+      "kind": "Geometry",
+      "category": "photo",
+      "category_idx": 15,
+      "metadata_fingerprint": "c5cb1c6902f3ea0ea81df343ed123b53acb394dca4d397992c74dfa00f26784e",
+      "traits": {
+        "reference_kind": "toy"
+      },
+      "evidence": [
+        {
+          "task": "pick_from_conveyor_by_image",
+          "layout_id": 100000,
+          "label": "photo",
+          "view": "cam_head",
+          "image_sha256": "a9e6a44ef24b50250b28d3d3387e552fe21d892218c0a4c2dace6d80183aeec2"
+        },
+        {
+          "task": "pick_from_conveyor_by_image",
+          "layout_id": 100004,
+          "label": "photo",
+          "view": "cam_head",
+          "image_sha256": "6fe757219f5c5497aafb00d550a4e672cb14fae3bd1366ed570d9aa350c0cb19"
+        }
+      ]
+    },
+    {
+      "kind": "Garment",
+      "category": "Top_Long",
+      "category_idx": 4,
+      "metadata_fingerprint": "5d9da9791e025357f6b5b596fe93fdd4881dab79abe85b9936aec64cab57980c",
+      "traits": {
+        "garment_type": "long-sleeved top"
+      },
+      "evidence": [
+        {
+          "task": "fold_clothes",
+          "layout_id": 100001,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "76fb0146e9eb6ba450e41bb3c98fa97d0185da5d7219be36064856c39699e7da"
+        }
+      ],
+      "visual_variants": [
+        {
+          "visual_usd_path": "Material/Garment/train/Leather035A_1K_JPG.usd",
+          "traits": {
+            "color": "cream"
+          },
+          "evidence": [
+            {
+              "task": "fold_clothes",
+              "layout_id": 100001,
+              "label": "target",
+              "view": "cam_head",
+              "image_sha256": "76fb0146e9eb6ba450e41bb3c98fa97d0185da5d7219be36064856c39699e7da"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "Garment",
+      "category": "Top_Long",
+      "category_idx": 1,
+      "metadata_fingerprint": "95fd92c54b6ac2c0deb09d660e91459e6b51e3dbacc2fb80317a8ea87b29c624",
+      "traits": {
+        "garment_type": "long-sleeved top"
+      },
+      "evidence": [
+        {
+          "task": "fold_clothes",
+          "layout_id": 100002,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "a3cae00ea2ba5b4fc37d9f385d534691574e114d38e02728bc6bc06fbb119ba9"
+        },
+        {
+          "task": "fold_clothes",
+          "layout_id": 100004,
+          "label": "target",
+          "view": "cam_head",
+          "image_sha256": "0e6e8a97b054fa81a7a462b978a9c9a32a6b14dc53293850ed615af19b562e5b"
+        }
+      ],
+      "visual_variants": [
+        {
+          "visual_usd_path": "Material/Garment/train/Leather020_1K_JPG.usd",
+          "traits": {
+            "color": "pink"
+          },
+          "evidence": [
+            {
+              "task": "fold_clothes",
+              "layout_id": 100002,
+              "label": "target",
+              "view": "cam_head",
+              "image_sha256": "a3cae00ea2ba5b4fc37d9f385d534691574e114d38e02728bc6bc06fbb119ba9"
+            }
+          ]
+        },
+        {
+          "visual_usd_path": "Material/Garment/train/Carpet015_1K_JPG.usd",
+          "traits": {
+            "color": "peach"
+          },
+          "evidence": [
+            {
+              "task": "fold_clothes",
+              "layout_id": 100004,
+              "label": "target",
+              "view": "cam_head",
+              "image_sha256": "0e6e8a97b054fa81a7a462b978a9c9a32a6b14dc53293850ed615af19b562e5b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

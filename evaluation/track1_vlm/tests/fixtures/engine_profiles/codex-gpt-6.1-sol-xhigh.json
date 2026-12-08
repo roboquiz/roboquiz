@@ -1,0 +1,16 @@
+{
+  "name": "codex-gpt-6.1-sol-xhigh",
+  "provider": "codex-app-server",
+  "model": "gpt-6.1-sol",
+  "transport": "json",
+  "max_output_tokens": null,
+  "reasoning_effort": "xhigh",
+  "timeout_seconds": 900,
+  "retries": 3,
+  "codex": {
+    "home": "~/.config/agentbench/codex-home",
+    "catalog": "configs/models/codex-catalogs/gpt-6.1-sol.json",
+    "proxy": "http://127.0.0.1:7890",
+    "binary": "codex"
+  }
+}

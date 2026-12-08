@@ -1,0 +1,134 @@
+{
+ "schema": "agentbench.robodojo-eval-sim.v1",
+ "purpose": "e\u00b2RUA RSI only: simulator settings for further RoboDojo tasks' own eval scenes, by the rule of robodojo_eval_sim.v1.json (curated episodes' sim block; cuda:N normalized to cuda:0; fluid tasks on the CPU). Tasks without curated episodes use cuda:0 (cpu if the task config declares Fluid objects) and render_interval 5.",
+ "created_utc": "2026-11-04T07:48:56.320377+00:00",
+ "notes": {
+  "align_blocks": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "classify_objects": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "deposit_coin": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "fasten_screws": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "fill_egg_holder": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "fill_pen_holder": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "general_pickup": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "insert_tubes": "curated runtime_resolved_config",
+  "make_kong": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "make_toast": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "match_and_pick_from_conveyor": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "organize_table": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "play_Xylophone": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "play_tic_tac_toe": "curated runtime_resolved_config",
+  "plug_in_charger": "curated runtime_resolved_config",
+  "pour_balls_into_vase": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "pour_liquid_into_cup": "curated runtime_resolved_config",
+  "put_bottles_into_dustbin": "curated runtime_resolved_config",
+  "sort_nesting_dolls_by_size": "curated runtime_resolved_config",
+  "stack_blocks": "curated runtime_resolved_config",
+  "stack_blocks_by_language": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "store_laptop_and_headphones": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "swap_T": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "swap_blocks": "default rule: cuda:0, render_interval 5 (no curated episodes)",
+  "sweep_blocks": "curated runtime_resolved_config"
+ },
+ "tasks": {
+  "align_blocks": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "classify_objects": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "deposit_coin": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "fasten_screws": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "fill_egg_holder": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "fill_pen_holder": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "general_pickup": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "insert_tubes": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "make_kong": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "make_toast": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "match_and_pick_from_conveyor": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "organize_table": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "play_Xylophone": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "play_tic_tac_toe": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "plug_in_charger": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "pour_balls_into_vase": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "pour_liquid_into_cup": {
+   "device": "cpu",
+   "render_interval": 5
+  },
+  "put_bottles_into_dustbin": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "sort_nesting_dolls_by_size": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "stack_blocks": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "stack_blocks_by_language": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "store_laptop_and_headphones": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "swap_T": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "swap_blocks": {
+   "device": "cuda:0",
+   "render_interval": 5
+  },
+  "sweep_blocks": {
+   "device": "cuda:0",
+   "render_interval": 5
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "scripted-smoke",
+ "display": "Scripted smoke test (no model, no API): starts, then holds until the task's control limit",
+ "profile": {
+  "name": "scripted-smoke",
+  "provider": "scripted",
+  "model": "scripted-smoke",
+  "script": [
+   {
+    "vqa": true,
+    "content": "{}"
+   },
+   {
+    "tool_calls": [
+     {
+      "function": {
+       "name": "robodojo_start",
+       "arguments": "$NEXT_CALL"
+      }
+     }
+    ]
+   },
+   {
+    "repeat": true,
+    "tool_calls": [
+     {
+      "function": {
+       "name": "robodojo_act",
+       "arguments": {
+        "$act": {
+         "reason": "Hold still for the zero-API smoke test.",
+         "arm": "left",
+         "mode": "hold",
+         "steps": 25
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "base_url": "http://scripted.invalid/v1"
+ },
+ "max_lanes": 1
+}

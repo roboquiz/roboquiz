@@ -1,0 +1,7 @@
+{
+  "revision": "agentbench.scoring-scope.v1",
+  "excluded_tasks": {
+    "pour_by_language": "user 2026-10-21: removed from scoring for every model",
+    "pack_objects_into_box": "user 2026-10-21: removed from scoring for every model"
+  }
+}

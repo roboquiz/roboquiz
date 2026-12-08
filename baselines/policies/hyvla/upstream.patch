@@ -1,0 +1,2180 @@
+diff --git a/hy_vla/__init__.py b/hy_vla/__init__.py
+index 90f00ee..61fe363 100644
+--- a/hy_vla/__init__.py
++++ b/hy_vla/__init__.py
+@@ -37,6 +37,9 @@ round-trips itself to a single ``model.safetensors`` file via
+ ``safetensors.torch``.
+ """
+ 
++from hy_vla._runtime_cache import configure_runtime_cache
++configure_runtime_cache()
++
+ from hy_vla.configuration_hy_vla import (
+     HyVLAConfig,
+     FeatureType,
+diff --git a/hy_vla/_runtime_cache.py b/hy_vla/_runtime_cache.py
+new file mode 100644
+index 0000000..7c34bfe
+--- /dev/null
++++ b/hy_vla/_runtime_cache.py
+@@ -0,0 +1,23 @@
++"""Process-private Triton tables: DeepSpeed uses a fixed .tmp filename."""
++import os
++from pathlib import Path
++import re
++import socket
++
++
++def configure_runtime_cache():
++    owner = f"{socket.gethostname()}:{os.getpid()}"
++    if os.environ.get("HYVLA_TRITON_CACHE_OWNER") == owner:
++        return Path(os.environ["TRITON_CACHE_DIR"])
++    base = os.environ.get("HYVLA_TRITON_CACHE_BASE") or os.environ.get("TRITON_CACHE_DIR") or \
++        os.environ.get("TRITON_CACHE_DIR", "./cache/triton")
++    os.environ["HYVLA_TRITON_CACHE_BASE"] = base
++    def component(value):
++        return re.sub(r"[^A-Za-z0-9_.-]", "_", str(value)) or "unknown"
++    job = os.environ.get("AIHC_JOB_ID") or os.environ.get("POD_NAME") or "local"
++    path = Path(base) / component(job) / component(socket.gethostname()) / \
++        f"rank{component(os.environ.get('RANK', 'none'))}_pid{os.getpid()}"
++    path.mkdir(parents=True, exist_ok=True)
++    os.environ["TRITON_CACHE_DIR"] = str(path)
++    os.environ["HYVLA_TRITON_CACHE_OWNER"] = owner
++    return path
+diff --git a/hy_vla/benchmark2027_checkpoint.py b/hy_vla/benchmark2027_checkpoint.py
+new file mode 100644
+index 0000000..85a650f
+--- /dev/null
++++ b/hy_vla/benchmark2027_checkpoint.py
+@@ -0,0 +1,121 @@
++"""Native HyVLA model-only persistence, never Accelerator.save_state or DCP."""
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++from omegaconf import OmegaConf
++from hy_vla.data.benchmark2027_ee20 import processor_from_dataset_config, sha256
++
++
++def save_model_view_safe(model, filename):
++    """Detach ZeRO2 flat-buffer views without breaking exact tied-tensor aliases.
++
++    safetensors.save_model requires a complete storage for each shared group.
++    ZeRO2 parameters are views into larger storage; copy each distinct logical
++    tensor to its own CPU storage, then let the native exporter handle aliases.
++    No model/optimizer mutation and no intermediate sharded checkpoint.
++    """
++    import safetensors.torch as st
++    copies, cpu_state = {}, {}
++    for name, value in model.state_dict().items():
++        key = (str(value.device), value.dtype, tuple(value.shape), tuple(value.stride()), value.data_ptr())
++        if not value.numel():
++            key = (name,)
++        if key not in copies:
++            copies[key] = value.detach().to('cpu', copy=True).contiguous()
++        cpu_state[name] = copies[key]
++    class CPUState:
++        def state_dict(self):
++            return cpu_state
++    st.save_model(CPUState(), str(filename))
++
++
++def save_model_only(policy, cfg, step, *, stage_only=False):
++    root = Path(cfg.ckpt_save_dir)
++    final = root/'checkpoints'/f'{step:06d}'
++    stage = final.with_name(final.name+'.partial')
++    if final.exists() or stage.exists():
++        raise FileExistsError(f'Refuse checkpoint overwrite: {final}')
++    stage.mkdir(parents=True)
++    model_dir = stage/'pretrained_model'
++    # Native safetensors exporter only; no optimizer/sharded state API exists here.
++    policy.save_pretrained(model_dir)
++    processor = processor_from_dataset_config(cfg.dataset, cfg.dataset.root)
++    processor.save_pretrained(model_dir, cfg.dataset.img_history_size, cfg.dataset.img_history_interval, cfg.dataset.action_chunk_size)
++    OmegaConf.save(cfg, model_dir/'train_config.yaml')
++    provenance = stage/'provenance'
++    provenance.mkdir()
++    source = Path(__file__).resolve().parents[1]
++    identities = {'upstream': json.loads((source/'UPSTREAM.json').read_text()),
++                  'base': str(cfg.model.vla_model_path), 'dataset': str(cfg.dataset.root),
++                  'training_started': bool(step) and not bool(cfg.get('benchmark2027_qualification', False)),
++                  'formal_training_started': bool(step) and not bool(cfg.get('benchmark2027_qualification', False)),
++                  'qualification_optimizer_updates': step if cfg.get('benchmark2027_qualification', False) else 0,
++                  'optimizer_resume_supported': False,
++                  'model_only_inference_checkpoint': True}
++    for name, parent in [('xpolicylab', source.parents[2]), ('robodojo', source.parents[3])]:
++        r = subprocess.run(['git', '-C', str(parent), 'rev-parse', 'HEAD'], text=True, capture_output=True)
++        identities[name+'_commit'] = r.stdout.strip() if r.returncode == 0 else None
++    import torch, accelerate, transformers
++    identities['environment'] = dict(python=sys.executable, python_version=sys.version,
++                                    torch=torch.__version__, cuda_build=torch.version.cuda,
++                                    accelerate=accelerate.__version__, transformers=transformers.__version__)
++    base_identity = Path(cfg.model.vla_model_path)/'download_identity.json'
++    if not base_identity.is_file():
++        raise FileNotFoundError('Verified base-weight download identity is required')
++    shutil.copy2(base_identity, provenance/'base_weight_identity.json')
++    identities['base_weight_identity_sha256'] = sha256(base_identity)
++    identities['normalization_sha256'] = processor.stats_sha
++    identities['action_representation'] = processor.kind
++    if processor.relative:
++        identities['source_contract_sha256'] = processor.source_sha
++        identities['training_manifest_sha256'] = processor.training_manifest_sha
++    identities['training_eval_held_out'] = False
++    identities['training_eval_scope'] = 'training_pool_eval_mode_diagnostic'
++    identities['qualification'] = bool(cfg.get('benchmark2027_qualification', False))
++    frozen_identity = os.environ.get('HYVLA_FROZEN_SOURCE_IDENTITY')
++    if frozen_identity:
++        identities['frozen_source'] = json.loads(Path(frozen_identity).read_text())
++    (provenance/'identity.json').write_text(json.dumps(identities, indent=2)+'\n')
++    # Keep a small, actual source snapshot, including reader, loss and native trainer.
++    for f in source.rglob('*'):
++        if not f.is_file() or f.suffix not in {'.py', '.yaml', '.yml', '.json', '.toml', '.sh'}:
++            continue
++        dest = provenance/'source'/f.relative_to(source)
++        dest.parent.mkdir(parents=True, exist_ok=True)
++        shutil.copy2(f, dest)
++    for pattern in ['benchmark2027*.py', 'train*.sh', 'deploy.ee20*.yml', 'train_contract*.json']:
++        for f in source.parent.glob(pattern):
++            dest = provenance/'adapter_source'/f.name
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(f, dest)
++    for name in ['UPSTREAM.json', 'pyproject.toml']:
++        shutil.copy2(source/name, provenance/name)
++    files = {str(p.relative_to(stage)): {'sha256': sha256(p), 'bytes': p.stat().st_size}
++             for p in sorted(stage.rglob('*')) if p.is_file()}
++    forbidden = ('training_state', 'optimizer', 'pytorch_model_fsdp', '.distcp')
++    if any(any(word in name for word in forbidden) for name in files):
++        raise RuntimeError('Forbidden training state persistence')
++    manifest = dict(step=step, qualification=bool(cfg.get('benchmark2027_qualification', False)),
++                    formal_training_started=identities['formal_training_started'], optimizer_resume_supported=False, model_only_inference_checkpoint=True,
++                    files=files, total_bytes=sum(v['bytes'] for v in files.values()))
++    (stage/'checkpoint_manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
++    if not stage_only:
++        os.replace(stage, final)
++    return stage if stage_only else final
++
++
++def validate_checkpoint(directory):
++    root = Path(directory)
++    manifest = json.loads((root/'checkpoint_manifest.json').read_text())
++    actual = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
++    if actual != set(manifest['files']) | {'checkpoint_manifest.json'}:
++        raise ValueError('Unexpected checkpoint files')
++    for name, expected in manifest['files'].items():
++        p = root/name
++        if p.stat().st_size != expected['bytes'] or sha256(p) != expected['sha256']:
++            raise ValueError('Checkpoint integrity failure: '+name)
++    return manifest
+diff --git a/hy_vla/benchmark2027_evaluation.py b/hy_vla/benchmark2027_evaluation.py
+new file mode 100644
+index 0000000..e1e328e
+--- /dev/null
++++ b/hy_vla/benchmark2027_evaluation.py
+@@ -0,0 +1,160 @@
++"""Official train-pool eval cadence with EE20-aware diagnostic reductions.
++
++No held-out split: use the same prepared training loader and frozen processor.
++Keep native forward + forward_evaluate, stochastic flow inputs and augmentation.
++"""
++import json
++import math
++from pathlib import Path
++import time
++
++import torch
++import torch.distributed as dist
++
++FREQUENCY = 5000
++MAX_BATCHES = 100
++
++
++def validate_eval_config(training):
++    if (getattr(training, 'eval_held_out', False) is not False
++            or getattr(training, 'eval_scope', 'training_pool_eval_mode_diagnostic') != 'training_pool_eval_mode_diagnostic'):
++        raise ValueError('EE20 evaluation is a training-pool diagnostic with held_out=false')
++    if int(training.eval_frequency) != FREQUENCY:
++        raise ValueError('EE20 train-pool diagnostics require every 5000 completed updates')
++    if not 1 <= int(training.max_evaluation_steps) <= MAX_BATCHES:
++        raise ValueError('EE20 train-pool diagnostics require 1..100 batches per event')
++
++
++def processor_identity(processor):
++    identity = dict(action_representation=processor.kind,
++                    normalization_sha256=processor.stats_sha)
++    if processor.relative:
++        identity['source_contract_sha256'] = processor.source_sha
++        identity['training_manifest_sha256'] = processor.training_manifest_sha
++    return identity
++
++
++def _reduce(value, operation=dist.ReduceOp.SUM):
++    value = value.clone()
++    if dist.is_available() and dist.is_initialized():
++        dist.all_reduce(value, op=operation)
++    return value
++
++
++def _means(numerator, count):
++    return [float(n/c) if c else None for n,c in zip(numerator.cpu().tolist(), count.cpu().tolist())]
++
++
++def _require_all_ranks(condition, message, device):
++    # Fail together before the next collective if one rank has malformed data.
++    bad = torch.tensor(int(not bool(condition)), device=device, dtype=torch.int64)
++    if _reduce(bad, dist.ReduceOp.MAX).item():
++        raise ValueError(message)
++
++
++def train_pool_diagnostic(policy, next_batch, *, max_batches, device, weight_dtype,
++                          step, identity):
++    """All ranks call together; results are global valid-cell means.
++
++    Native HyVLA.forward uses masked_flow_mean: each rank's loss is its local
++    numerator * world_size / global_valid_count. Recover that numerator before
++    summing over uneven masks/batches; averaging batch means would be biased.
++    """
++    if not 1 <= int(max_batches) <= MAX_BATCHES:
++        raise ValueError('At most 100 train-pool diagnostic batches are allowed')
++    if int(step) <= 0 or int(step) % FREQUENCY:
++        raise ValueError('Diagnostic step must be a completed 5000-update boundary')
++    required = ('action_representation', 'normalization_sha256')
++    if any(not identity.get(k) for k in required):
++        raise ValueError('Bind the actual training processor identity')
++    device = torch.device(device)
++    if device.type == 'cuda':
++        torch.cuda.synchronize(device)
++    start = time.perf_counter()
++    world = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1
++    was_training = policy.training
++    flow_num = torch.zeros((), dtype=torch.float64, device=device)
++    count = torch.zeros_like(flow_num)
++    l1_num = torch.zeros_like(flow_num)
++    examples = torch.zeros_like(flow_num)
++    per_chunk_num = per_chunk_count = per_dim_num = per_dim_count = None
++    batches = 0
++    policy.eval()
++    try:
++        with torch.no_grad():
++            for _ in range(int(max_batches)):
++                original = next_batch()
++                batch = {k: v.to(device=device, dtype=weight_dtype)
++                         if torch.is_tensor(v) and v.is_floating_point() and k != 'ee20.reference_state'
++                         else v.to(device=device) if torch.is_tensor(v) else v
++                         for k,v in original.items()}
++                action, mask = batch.get('action'), batch.get('action_mask')
++                mask_ok = (torch.is_tensor(mask) and torch.is_tensor(action) and mask.dtype == torch.bool
++                           and mask.shape == action.shape and action.ndim == 3
++                           and action.shape[-1] == 32 and not mask[...,20:].any())
++                _require_all_ranks(mask_ok, 'Expected explicit EE20 mask with inactive12 excluded', device)
++                _require_all_ranks(torch.isfinite(action[mask]).all(), 'Nonfinite valid flow cell in diagnostic', device)
++                valid = mask[...,:20]
++                local_count = valid.sum().double()
++                global_count = _reduce(local_count)
++                # Native policy retains its pre-noise/pre-x_t mask contract.
++                output = policy(batch)
++                loss = output['loss'].detach().double()
++                _require_all_ranks(loss.numel() == 1 and torch.isfinite(loss).all(),
++                                   'Nonfinite native flow loss in train-pool diagnostic', device)
++                flow_num += loss * global_count / world
++                prediction = policy.forward_evaluate(batch)
++                pred, target = prediction['pred'], prediction['gt']
++                _require_all_ranks(pred.shape == valid.shape and target.shape == valid.shape,
++                                   'Native prediction/target must be physical EE20', device)
++                _require_all_ranks(torch.isfinite(pred[valid]).all() and torch.isfinite(target[valid]).all(),
++                                   'Nonfinite valid EE20 prediction/target', device)
++                # Invalid terminal/padding may contain NaN/Inf. It contributes
++                # neither an error numerator nor a reduction denominator.
++                error = torch.where(valid, (pred.float()-target.float()).abs(), 0).double()
++                chunk_num, chunk_count = error.sum((0,2)), valid.sum((0,2)).double()
++                dim_num, dim_count = error.sum((0,1)), valid.sum((0,1)).double()
++                if per_chunk_num is None:
++                    per_chunk_num, per_chunk_count = chunk_num, chunk_count
++                    per_dim_num, per_dim_count = dim_num, dim_count
++                else:
++                    per_chunk_num += chunk_num; per_chunk_count += chunk_count
++                    per_dim_num += dim_num; per_dim_count += dim_count
++                count += local_count
++                l1_num += error.sum()
++                examples += action.shape[0]
++                batches += 1
++    finally:
++        policy.train(was_training)
++    flow_num, count, l1_num, examples = (_reduce(x) for x in (flow_num,count,l1_num,examples))
++    if not count.item():
++        raise ValueError('Train-pool diagnostic contains no valid physical action cells')
++    per_chunk_num, per_chunk_count, per_dim_num, per_dim_count = (
++        _reduce(x) for x in (per_chunk_num,per_chunk_count,per_dim_num,per_dim_count))
++    if device.type == 'cuda':
++        torch.cuda.synchronize(device)
++    duration = _reduce(torch.tensor(time.perf_counter()-start, device=device, dtype=torch.float64),
++                       dist.ReduceOp.MAX).item()
++    return dict(scope='training_pool_eval_mode_diagnostic', held_out=False, step=int(step),
++                model_eval=True, no_grad=True, data_pool='training',
++                native_full_action_sampling=True, fixed_noise_time_override=False,
++                batches_per_rank=batches, max_batches_per_rank=int(max_batches), world_size=world,
++                examples=int(examples.item()), valid_action_cells=int(count.item()),
++                flow_loss=float((flow_num/count).item()),
++                masked_normalized_action_l1=float((l1_num/count).item()),
++                per_chunk_l1=_means(per_chunk_num,per_chunk_count),
++                per_dimension_l1=_means(per_dim_num,per_dim_count),
++                elapsed_seconds=duration, processor=identity,
++                rollout_started=False, optimizer_updates_performed=0,
++                checkpoint_selection='diagnostic_only; primary remains200000')
++
++
++def append_diagnostic(directory, record):
++    if record.get('held_out') is not False or record.get('scope') != 'training_pool_eval_mode_diagnostic':
++        raise ValueError('Training-pool eval must be explicitly labelled held_out=false')
++    if not math.isfinite(record['elapsed_seconds']) or record['elapsed_seconds'] < 0:
++        raise ValueError('Record actual nonnegative evaluation duration')
++    directory = Path(directory)
++    directory.mkdir(parents=True, exist_ok=True)
++    with (directory/'train_pool_eval.jsonl').open('a') as stream:
++        stream.write(json.dumps(record, allow_nan=False)+'\n')
+diff --git a/hy_vla/benchmark2027_resume.py b/hy_vla/benchmark2027_resume.py
+new file mode 100644
+index 0000000..338289d
+--- /dev/null
++++ b/hy_vla/benchmark2027_resume.py
+@@ -0,0 +1,379 @@
++"""Native Accelerate/ZeRO2 persistence with strict, rank-local data/RNG state.
++
++Full checkpoints are valid only at completed optimizer-update boundaries and
++with the same software, source, data, world size, batch, GA and worker topology.
++Historical model-only checkpoints deliberately cannot enter this restore path.
++"""
++from contextlib import contextmanager
++import copy
++import hashlib
++import json
++import os
++from pathlib import Path
++import random
++import sys
++
++import numpy as np
++import torch
++import torch.distributed as dist
++from omegaconf import OmegaConf
++
++
++def rng_state(include_cuda=True):
++    state = dict(python=random.getstate(), numpy=np.random.get_state(),
++                 torch=torch.get_rng_state())
++    if include_cuda and torch.cuda.is_initialized():
++        state['cuda'] = torch.cuda.get_rng_state_all()
++    module = sys.modules.get('hy_vla.utils.image_corrupt')
++    if module is not None:
++        import imgaug.random as iarandom
++        augmenters = [module.seq] + module.seq.get_all_children(flat=True)
++        state['imgaug'] = dict(global_rng=copy.deepcopy(iarandom.get_global_rng().state),
++            augmenters=[copy.deepcopy(aug.random_state.state) for aug in augmenters])
++    return state
++
++
++def restore_rng(state):
++    random.setstate(state['python'])
++    np.random.set_state(state['numpy'])
++    torch.set_rng_state(state['torch'])
++    if 'cuda' in state:
++        if not torch.cuda.is_available() or len(state['cuda']) != torch.cuda.device_count():
++            raise ValueError('CUDA RNG device topology changed')
++        torch.cuda.set_rng_state_all(state['cuda'])
++    if 'imgaug' in state:
++        from hy_vla.utils import image_corrupt as module
++        import imgaug.random as iarandom
++        augmenters = [module.seq] + module.seq.get_all_children(flat=True)
++        if len(augmenters) != len(state['imgaug']['augmenters']):
++            raise ValueError('Image-augmentation RNG topology changed')
++        iarandom.get_global_rng().state = copy.deepcopy(state['imgaug']['global_rng'])
++        for aug, saved in zip(augmenters, state['imgaug']['augmenters']):
++            aug.random_state.state = copy.deepcopy(saved)
++        # A newly spawned worker may import imgaug during restoration; undo any
++        # process RNG consumption from that import as well.
++        random.setstate(state['python'])
++        np.random.set_state(state['numpy'])
++        torch.set_rng_state(state['torch'])
++
++
++class CheckpointableDataset(torch.utils.data.Dataset):
++    """Let StatefulDataLoader snapshot Python/NumPy/Torch augmentation RNG too."""
++    def __init__(self, dataset):
++        self.dataset = dataset
++
++    def __len__(self):
++        return len(self.dataset)
++
++    def __getitem__(self, index):
++        return self.dataset[index]
++
++    def __getattr__(self, name):
++        if name == 'dataset':
++            raise AttributeError(name)
++        return getattr(self.dataset, name)
++
++    def state_dict(self):
++        cfg = getattr(self.dataset, 'cfg', None)
++        if cfg is not None and bool(cfg.dataset.get('image_aug', False)):
++            # Snapshot even a worker's initial augmentation generator before it
++            # has decoded its first frame. Do not change corruption parameters.
++            from hy_vla.utils import image_corrupt  # noqa: F401
++        return dict(worker_rng=rng_state(include_cuda=False))
++
++    def load_state_dict(self, state):
++        cfg = getattr(self.dataset, 'cfg', None)
++        if cfg is not None and bool(cfg.dataset.get('image_aug', False)) and 'imgaug' not in state['worker_rng']:
++            raise ValueError('Missing independent image-augmentation RNG state')
++        restore_rng(state['worker_rng'])
++
++
++class _BatchIndexIterator:
++    def __init__(self, sampler):
++        self.sampler = sampler
++        self.position = 0
++        self.iterator = iter(sampler.native)
++
++    def __iter__(self):
++        return self
++
++    def __next__(self):
++        value = next(self.iterator)
++        self.position += 1
++        return value
++
++    def state_dict(self):
++        return dict(epoch=self.sampler.epoch, position=self.position)
++
++    def load_state_dict(self, state):
++        self.sampler.set_epoch(int(state['epoch']))
++        self.iterator = iter(self.sampler.native)
++        self.position = 0
++        # Replay integer batch indices ONLY, never images/augmentations. Native
++        # BatchSamplerShard otherwise lacks a stateful iterator, and torchdata's
++        # multiworker fast-forward can restart its RandomSampler permutation.
++        for _ in range(int(state['position'])):
++            next(self)
++
++
++class CheckpointableBatchSampler:
++    def __init__(self, native):
++        self.native = native
++        self.epoch = 0
++
++    def __len__(self):
++        return len(self.native)
++
++    def __getattr__(self, name):
++        if name == 'native':
++            raise AttributeError(name)
++        return getattr(self.native, name)
++
++    def set_epoch(self, epoch):
++        self.epoch = epoch
++        native = self.native
++        while not hasattr(native, 'sampler') and hasattr(native, 'batch_sampler'):
++            native = native.batch_sampler
++        sampler = native.sampler
++        if not hasattr(sampler, 'set_epoch'):
++            raise ValueError('Full resume requires the seedable epoch sampler')
++        sampler.set_epoch(epoch)
++
++    def __iter__(self):
++        self.set_epoch(self.epoch)
++        return _BatchIndexIterator(self)
++
++    def state_dict(self):
++        return dict(epoch=self.epoch)
++
++    def load_state_dict(self, state):
++        self.set_epoch(int(state['epoch']))
++
++
++class StatefulEpochIterator:
++    """One explicit training-pool stream, including eval's consumed batches."""
++    def __init__(self, loader):
++        if not getattr(loader, 'use_stateful_dataloader', False):
++            raise ValueError('Full resume requires a prepared StatefulDataLoader')
++        self.loader = loader
++        # Iterate the already-sharded native StatefulDataLoader directly. The
++        # Accelerate1.10 generator holds one extra batch and does not snapshot
++        # the associated process RNG; recreating it shifts dropout/data RNG.
++        # BatchSamplerShard and official device transfer remain in use.
++        self.raw_loader = loader.base_dataloader
++        self.batch_sampler = CheckpointableBatchSampler(self.raw_loader.batch_sampler)
++        object.__setattr__(self.raw_loader, 'batch_sampler', self.batch_sampler)
++        # Accelerate snapshots its newly prepared loader during construction,
++        # which may have already cached an iterator of the old batch sampler.
++        # Retire only that unused iterator before any training sample is read.
++        initial = getattr(self.raw_loader, '_iterator', None)
++        if initial is not None and hasattr(initial, '_shutdown_workers'):
++            initial._shutdown_workers()
++        self.raw_loader._iterator = None
++        self.raw_loader._initial_iter_for_state_dict = False
++        self.raw_loader.next_iter_state = None
++        self.epoch = 0
++        self.batches = 0
++        self.iterator = None
++
++    def __iter__(self):
++        return self
++
++    def __next__(self):
++        if self.iterator is None:
++            self.loader.set_epoch(self.epoch)
++            self.batch_sampler.set_epoch(self.epoch)
++            self.iterator = iter(self.raw_loader)
++        try:
++            value = next(self.iterator)
++        except StopIteration:
++            self.epoch += 1
++            self.iterator = None
++            return next(self)
++        self.batches += 1
++        from accelerate.utils import send_to_device
++        return send_to_device(value, self.loader.device, non_blocking=self.loader._non_blocking)
++
++    def state_dict(self):
++        return dict(epoch=self.epoch, batches=self.batches,
++                    loader=self.raw_loader.state_dict())
++
++    def load_state_dict(self, state):
++        self.epoch, self.batches = int(state['epoch']), int(state['batches'])
++        self.loader.set_epoch(self.epoch)
++        self.batch_sampler.set_epoch(self.epoch)
++        self.raw_loader.load_state_dict(state['loader'])
++        self.iterator = iter(self.raw_loader)
++
++
++@contextmanager
++def _rank_local_loader_checkpointing(accelerator):
++    # Accelerate1.10 writes all rank's loader state to dl_state_dict.bin.
++    # Keep native model/optimizer/scheduler/scaler persistence, and own ONLY
++    # loader/RNG progress files with unique rank names instead of that race.
++    loaders = accelerator._dataloaders
++    accelerator._dataloaders = []
++    try:
++        yield
++    finally:
++        accelerator._dataloaders = loaders
++
++
++def _main_action(accelerator, action):
++    result = [None]
++    if accelerator.is_main_process:
++        try:
++            result[0] = dict(value=action())
++        except Exception as exc:
++            result[0] = dict(error=f'{type(exc).__name__}: {exc}')
++    if dist.is_available() and dist.is_initialized():
++        dist.broadcast_object_list(result, src=0)
++    if 'error' in result[0]:
++        raise RuntimeError(result[0]['error'])
++    return result[0]['value']
++
++
++def resume_contract(cfg, accelerator, dataset):
++    import accelerate, transformers, torchdata
++    from importlib.metadata import version
++    config = OmegaConf.to_container(cfg, resolve=True)
++    for name in ('ckpt_save_dir', 'resume_ckpt', 'exp_id', 'exp_name',
++                 'wandb_project', 'wandb_entity', 'benchmark2027_qualification_save_at'):
++        config.pop(name, None)
++    # The only permitted qualification difference is the bounded stopping point.
++    if cfg.get('benchmark2027_qualification', False):
++        config['training'].pop('max_training_steps')
++    source = Path(__file__).parent
++    source_hashes = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest()
++                     for p in sorted(source.rglob('*')) if p.is_file()
++                     and p.suffix in {'.py', '.json', '.yaml', '.yml', '.toml'}}
++    processor = dataset.processor
++    ds = getattr(accelerator.state, 'deepspeed_plugin', None)
++    return dict(schema='benchmark2027.hyvla.exact_resume.v1', config=config,
++                source=source_hashes, world_size=accelerator.num_processes,
++                batch=int(cfg.training.batch_size), ga=int(cfg.training.grad_accumulation_steps),
++                backend=str(accelerator.distributed_type),
++                local_world_size=int(os.environ.get('LOCAL_WORLD_SIZE', accelerator.num_processes)),
++                deepspeed_config=ds.deepspeed_config if ds else None,
++                deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
++                cudnn_deterministic=torch.backends.cudnn.deterministic,
++                cudnn_benchmark=torch.backends.cudnn.benchmark,
++                cublas_workspace=os.environ.get('CUBLAS_WORKSPACE_CONFIG'),
++                torch=torch.__version__, cuda=torch.version.cuda,
++                accelerate=accelerate.__version__, transformers=transformers.__version__,
++                torchdata=torchdata.__version__, deepspeed=version('deepspeed'),
++                imgaug=version('imgaug'), numpy=np.__version__,
++                torchvision=version('torchvision'), pillow=version('Pillow'), av=version('av'),
++                python=sys.version.split()[0],
++                GPU=(torch.cuda.get_device_name(accelerator.device) if accelerator.device.type == 'cuda' else None),
++                compute_capability=(list(torch.cuda.get_device_capability(accelerator.device)) if accelerator.device.type == 'cuda' else None),
++                normalization_sha256=processor.stats_sha,
++                source_contract_sha256=getattr(processor, 'source_sha', None),
++                training_manifest_sha256=getattr(processor, 'training_manifest_sha', None),
++                eval_stream='same checkpointable training-pool cursor; held_out=false')
++
++
++def _file_manifest(root):
++    from hy_vla.data.benchmark2027_ee20 import sha256
++    return {str(p.relative_to(root)): dict(bytes=p.stat().st_size, sha256=sha256(p))
++            for p in sorted(root.rglob('*')) if p.is_file()
++            and p.name != 'checkpoint_manifest.json'}
++
++
++def validate_full_checkpoint(root, contract=None, verify_hashes=True):
++    from hy_vla.data.benchmark2027_ee20 import sha256
++    root = Path(root)
++    md = json.loads((root/'checkpoint_manifest.json').read_text())
++    if not md.get('optimizer_resume_supported') or md.get('mode') != 'full':
++        raise ValueError('Not an exact-resume full checkpoint; model-only is unsupported')
++    if not md.get('complete') or int(md['step']) < 1:
++        raise ValueError('Incomplete training checkpoint')
++    expected = set(md['files']) | {'checkpoint_manifest.json'}
++    actual = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
++    if expected != actual:
++        raise ValueError('Missing/unexpected checkpoint file')
++    for name, item in md['files'].items():
++        p = root/name
++        if p.is_symlink() or not p.resolve().is_relative_to(root.resolve()):
++            raise ValueError('Checkpoint member escapes its root')
++        if p.stat().st_size != item['bytes'] or (verify_hashes and sha256(p) != item['sha256']):
++            raise ValueError('Checkpoint integrity failure: '+name)
++    recorded = json.loads((root/'resume_contract.json').read_text())
++    if contract is not None and recorded != contract:
++        raise ValueError('Exact-resume config/source/data/software/topology mismatch')
++    for rank in range(int(recorded['world_size'])):
++        if f'training_state/rank_{rank:05d}.pt' not in md['files']:
++            raise ValueError('Missing rank-local loader/RNG state')
++    if not any('optim' in name.lower() for name in md['files']):
++        raise ValueError('Missing native optimizer state')
++    return md
++
++
++def save_full_checkpoint(accelerator, policy, scheduler, cfg, update, cursor, dataset):
++    """All ranks participate; atomically publish only after all state is hashed."""
++    from hy_vla.benchmark2027_checkpoint import save_model_only
++    ga = int(cfg.training.grad_accumulation_steps)
++    if not accelerator.sync_gradients or accelerator.step % ga:
++        raise ValueError('Full save requires a completed optimizer update, not a partial GA group')
++    if hasattr(policy, 'global_steps') and int(policy.global_steps) != update:
++        raise ValueError('DeepSpeed update counter differs from requested checkpoint step')
++    root = Path(cfg.ckpt_save_dir)/'checkpoints'/f'{update:06d}'
++    stage = root.with_name(root.name+'.partial')
++    before = rng_state()
++    contract = resume_contract(cfg, accelerator, dataset)
++    payload = dict(step=update, microsteps=update*int(cfg.training.grad_accumulation_steps),
++                   accelerator_step=accelerator.step, rng=before,
++                   cursor=cursor.state_dict(), scheduler=scheduler.state_dict())
++    try:
++        _main_action(accelerator, lambda: str(save_model_only(
++            accelerator.unwrap_model(policy), cfg, update, stage_only=True)))
++        state_dir = stage/'training_state'
++        state_dir.mkdir(exist_ok=True)
++        accelerator.wait_for_everyone()
++        with _rank_local_loader_checkpointing(accelerator):
++            accelerator.save_state(str(state_dir))
++        torch.save(payload, state_dir/f'rank_{accelerator.process_index:05d}.pt')
++        accelerator.wait_for_everyone()
++
++        def finalize():
++            (stage/'resume_contract.json').write_text(json.dumps(contract, indent=2)+'\n')
++            identity_path = stage/'provenance/identity.json'
++            identity = json.loads(identity_path.read_text())
++            identity.update(optimizer_resume_supported=True,
++                            model_only_inference_checkpoint=False, checkpoint_mode='full',
++                            resume_topology='same world/batch/GA/workers/software/source/data')
++            identity_path.write_text(json.dumps(identity, indent=2)+'\n')
++            files = _file_manifest(stage)
++            md = dict(step=update, mode='full', complete=True,
++                      qualification=bool(cfg.get('benchmark2027_qualification', False)),
++                      formal_training_started=not bool(cfg.get('benchmark2027_qualification', False)),
++                      optimizer_resume_supported=True, model_only_inference_checkpoint=False,
++                      files=files, total_bytes=sum(v['bytes'] for v in files.values()))
++            (stage/'checkpoint_manifest.json').write_text(json.dumps(md, indent=2)+'\n')
++            validate_full_checkpoint(stage, contract, verify_hashes=False)
++            os.replace(stage, root)
++            return dict(path=str(root), total_bytes=md['total_bytes'], step=update)
++        return _main_action(accelerator, finalize)
++    finally:
++        restore_rng(before)  # Saving itself must not advance the learning RNG.
++
++
++def load_full_checkpoint(accelerator, policy, scheduler, cfg, cursor, dataset):
++    root = Path(cfg.resume_ckpt)
++    contract = resume_contract(cfg, accelerator, dataset)
++    md = _main_action(accelerator, lambda: validate_full_checkpoint(root, contract))
++    with _rank_local_loader_checkpointing(accelerator):
++        accelerator.load_state(str(root/'training_state'))
++    # Trusted, locally produced, hash-validated checkpoint; numpy RNG uses pickle.
++    state = torch.load(root/'training_state'/f'rank_{accelerator.process_index:05d}.pt',
++                       map_location='cpu', weights_only=False)
++    if state['step'] != md['step'] or state['microsteps'] != md['step']*int(cfg.training.grad_accumulation_steps):
++        raise ValueError('Rank progress counters disagree with checkpoint')
++    if hasattr(policy, 'global_steps') and int(policy.global_steps) != md['step']:
++        raise ValueError('DeepSpeed did not restore its optimizer-update counter')
++    scheduler.load_state_dict(state['scheduler'])
++    cursor.load_state_dict(state['cursor'])
++    accelerator.step = state['accelerator_step']
++    restore_rng(state['rng'])  # Strict restore, after iterator/worker recreation.
++    accelerator.wait_for_everyone()
++    return int(md['step'])
+diff --git a/hy_vla/benchmark2027_updates.py b/hy_vla/benchmark2027_updates.py
+new file mode 100644
+index 0000000..e4d3327
+--- /dev/null
++++ b/hy_vla/benchmark2027_updates.py
+@@ -0,0 +1,203 @@
++"""Completed-update EE20 loop inside the native Hy-VLA/Accelerate trainer.
++
++The native entry still constructs the real policy, AdamW, scheduler, dataset and
++DeepSpeed engine. This boundary supports GA while preserving the global valid
++physical-action-cell objective and 5K optimizer-update save/eval semantics.
++"""
++import json
++import math
++from pathlib import Path
++import statistics
++import time
++
++import numpy as np
++import torch
++import torch.distributed as dist
++
++
++def full_update_valid_count(batches, device):
++    count = torch.zeros((), dtype=torch.float32, device=device)
++    for batch in batches:
++        mask = batch['action_mask']
++        if mask.dtype != torch.bool or mask.shape[-1] != 32 or mask[..., 20:].any():
++            raise ValueError('Expected EE20 boolean mask with inactive internal12')
++        count += mask[..., :20].sum().to(device=device, dtype=torch.float32)
++    if dist.is_available() and dist.is_initialized():
++        dist.all_reduce(count)
++    return count
++
++
++def _append(path, record):
++    with Path(path).open('a') as stream:
++        stream.write(json.dumps(record)+'\n')
++
++
++def expected_update_lr(training, update):
++    peak = float(training.optimizer_lr)
++    warmup = max(1, int(training.scheduler_warmup_steps))
++    decay = max(1, int(training.scheduler_decay_steps))
++    floor = float(training.scheduler_decay_lr)
++    if update < warmup:
++        return peak*update/warmup
++    if update < warmup+decay:
++        return floor+(peak-floor)*0.5*(1+math.cos(math.pi*(update-warmup)/decay))
++    return floor
++
++
++def train_ee20_updates(cfg, accelerator, policy, optimizer, lr_scheduler,
++                       dataset, train_iterator, eval_next, weight_dtype,
++                       total_parameters, trainable_parameters):
++    ga = int(cfg.training.grad_accumulation_steps)
++    maximum = int(cfg.training.max_training_steps)
++    qualification = bool(cfg.get('benchmark2027_qualification', False))
++    probe = bool(cfg.get('benchmark2027_performance_probe', False))
++    root = Path(cfg.ckpt_save_dir)
++    root.mkdir(parents=True, exist_ok=True)
++    world = accelerator.num_processes
++    global_batch = int(cfg.training.batch_size)*world*ga
++    device = torch.device(accelerator.device)
++    if global_batch != 128 and not qualification:
++        raise ValueError('Formal EE20 effective batch must remain128')
++    if ga != accelerator.gradient_accumulation_steps:
++        raise ValueError('Native/Accelerate accumulation mismatch')
++    records = []
++    start_update = 0
++    if cfg.get('resume_ckpt'):
++        from hy_vla.benchmark2027_resume import load_full_checkpoint
++        start_update = load_full_checkpoint(accelerator, policy, lr_scheduler, cfg, train_iterator, dataset)
++        print('EE20_EXACT_RESUME', json.dumps(dict(step=start_update, next_update=start_update+1)), flush=True)
++    for update in range(start_update+1, maximum+1):
++        started = time.perf_counter()
++        batches = [next(train_iterator) for _ in range(ga)]
++        input_seconds = time.perf_counter()-started
++        count = full_update_valid_count(batches, device)
++        policy.train()
++        update_loss = torch.zeros((), dtype=torch.float32, device=device)
++        for micro, original in enumerate(batches):
++            batch = {key: value.to(weight_dtype)
++                     if torch.is_tensor(value) and value.is_floating_point()
++                     and key != 'ee20.reference_state' else value
++                     for key, value in original.items()}
++            # Keep this count float32; casting 64K-cell counts to BF16 changes
++            # the objective. No extra payload is sent through dataset/processor.
++            batch.update(_ee20_update_valid_count=count,
++                         _ee20_accumulation_steps=ga,
++                         _ee20_defer_loss_scalar=True)
++            with accelerator.accumulate(policy):
++                output = policy.forward(batch)
++                loss = output['loss']
++                accelerator.backward(loss)
++                boundary = micro == ga-1
++                if bool(accelerator.sync_gradients) != boundary:
++                    raise RuntimeError('Optimizer boundary differs from GA group')
++                if boundary:
++                    accelerator.clip_grad_norm_(policy.parameters(), cfg.training.max_grad_norm)
++                optimizer.step()
++                lr_scheduler.step()
++                optimizer.zero_grad()
++                update_loss += loss.detach().float()/ga
++        if hasattr(policy, 'global_steps') and int(policy.global_steps) != update:
++            raise RuntimeError(f'DeepSpeed completed {policy.global_steps} updates, expected {update}')
++        actual_lr = float(optimizer.param_groups[0]['lr'])
++        expected_lr = expected_update_lr(cfg.training, update)
++        if not math.isclose(actual_lr, expected_lr, rel_tol=1e-6, abs_tol=1e-12):
++            raise RuntimeError(f'Optimizer-update LR mismatch: {actual_lr} != {expected_lr} at {update}')
++        if probe and device.type == 'cuda':
++            torch.cuda.synchronize(device)
++        wall = time.perf_counter()-started
++        if probe:
++            timing = torch.tensor([input_seconds, wall], dtype=torch.float64, device=device)
++            if dist.is_available() and dist.is_initialized():
++                dist.all_reduce(timing, op=dist.ReduceOp.MAX)
++            records.append(dict(update=update, input_wait_s=float(timing[0]), update_s=float(timing[1])))
++        log_now = update == 1 or update % int(cfg.training.train_frequency) == 0 or (qualification and update == maximum)
++        if log_now:
++            report_loss = update_loss.clone()
++            if dist.is_available() and dist.is_initialized():
++                dist.all_reduce(report_loss)
++                report_loss /= world
++            if accelerator.is_main_process:
++                record = dict(step=update, optimizer_updates=update,
++                              microsteps=update*ga, gradient_accumulation_steps=ga,
++                              effective_batch=global_batch, loss=float(report_loss),
++                              loss_scope='global_valid_physical_action_cell_mean',
++                              lr=optimizer.param_groups[0]['lr'], timestamp=time.time(),
++                              phase='performance_probe' if probe else 'qualification' if qualification else 'formal',
++                              formal_training_started=not (qualification or probe),
++                              valid_cells=float(count), video_decode_mode=str(cfg.dataset.get('video_decode_mode','stock')))
++                if not math.isfinite(record['loss']):
++                    raise FloatingPointError(f'Nonfinite EE20 loss at update {update}')
++                _append(root/'progress.jsonl', record)
++                print('EE20_UPDATE', json.dumps(record), flush=True)
++                if update == 1:
++                    identity = dict(total_parameters=total_parameters, trainable_parameters=trainable_parameters,
++                                    strict_base_load=True, pretrained=str(cfg.model.vla_model_path),
++                                    effective_batch=global_batch, optimizer_resume_supported=bool(cfg.get('save_training_state', False)),
++                                    initialization='fresh_original_robotics_pretrained_base')
++                    (root/'initialization_audit.json').write_text(json.dumps(identity, indent=2))
++                if not cfg.debug:
++                    import wandb
++                    wandb.log({'train/loss':float(report_loss),'train/optimizer_update':update,
++                               'train/lr':optimizer.param_groups[0]['lr']})
++        if not probe and update % int(cfg.training.eval_frequency) == 0:
++            from hy_vla.benchmark2027_evaluation import train_pool_diagnostic, processor_identity, append_diagnostic
++            accelerator.wait_for_everyone()
++            result = train_pool_diagnostic(accelerator.unwrap_model(policy), eval_next,
++                        max_batches=cfg.training.max_evaluation_steps, device=device,
++                        weight_dtype=weight_dtype, step=update, identity=processor_identity(dataset.processor))
++            result.update(training_image_augmentation=bool(cfg.dataset.image_aug), dataset_root=str(cfg.dataset.root))
++            if accelerator.is_main_process:
++                append_diagnostic(root, result)
++                print('EE20_TRAIN_POOL_EVAL',json.dumps(result),flush=True)
++            accelerator.wait_for_everyone()
++        save_now = update % int(cfg.training.ckpt_frequency) == 0 or (qualification and update == maximum)
++        if save_now and not probe:
++            accelerator.wait_for_everyone()
++            if cfg.get('save_training_state', False):
++                from hy_vla.benchmark2027_resume import save_full_checkpoint
++                saved = save_full_checkpoint(accelerator, policy, lr_scheduler, cfg, update, train_iterator, dataset)
++                if accelerator.is_main_process:
++                    print('EE20_FULL_CHECKPOINT', json.dumps(saved), flush=True)
++            if accelerator.is_main_process:
++                native = accelerator.unwrap_model(policy)
++                if not cfg.get('save_training_state', False):
++                    from hy_vla.benchmark2027_checkpoint import save_model_only
++                    save_model_only(native, cfg, update)
++                if qualification:
++                    # One fixed sample bounds inference and reference storage,
++                    # independently of the training microbatch being tested.
++                    fixed = {key:value[:1] if torch.is_tensor(value) else value[:1]
++                             if isinstance(value,list) else value for key,value in batches[-1].items()}
++                    fixed = {key:value.to(weight_dtype) if torch.is_tensor(value)
++                             and value.is_floating_point() and key != 'ee20.reference_state'
++                             else value for key,value in fixed.items()}
++                    native.eval()
++                    with torch.inference_mode():
++                        torch.manual_seed(1234);torch.cuda.manual_seed_all(1234)
++                        prediction = native.forward_evaluate(fixed)['pred'].float().cpu().numpy()
++                    arrays = {key:value.detach().float().cpu().numpy()
++                              for key,value in fixed.items() if torch.is_tensor(value)}
++                    arrays.update(task=np.array(fixed['task']),prediction=prediction)
++                    np.savez(root/f'qualification_reference_step{update}.npz', **arrays)
++            accelerator.wait_for_everyone()
++    if probe:
++        warmup = min(5, max(0,len(records)-1))
++        steady = records[warmup:]
++        peak = torch.tensor(torch.cuda.max_memory_allocated(device) if device.type == 'cuda' else 0,
++                            dtype=torch.int64, device=device)
++        if dist.is_available() and dist.is_initialized():
++            dist.all_reduce(peak,op=dist.ReduceOp.MAX)
++        result = dict(status='PASS',formal_training_started=False,
++                      updates=maximum,microsteps=maximum*ga,global_batch=global_batch,
++                      GPU_count=world if device.type=='cuda' else 0,
++                      batch_per_GPU=int(cfg.training.batch_size),gradient_accumulation=ga,
++                      decoder=str(cfg.dataset.get('video_decode_mode','stock')),
++                      workers=int(cfg.dataloader.num_workers),warmup_updates=warmup,
++                      mean_update_s=statistics.mean(row['update_s'] for row in steady),
++                      median_update_s=statistics.median(row['update_s'] for row in steady),
++                      mean_input_wait_s=statistics.mean(row['input_wait_s'] for row in steady),
++                      max_gpu_allocated_bytes=int(peak),records=records,
++                      optimizer_state_written=False,checkpoint_written=False)
++        if accelerator.is_main_process:
++            (root/'performance_probe.json').write_text(json.dumps(result,indent=2))
++            print('EE20_PERFORMANCE_RESULT',json.dumps(result),flush=True)
+diff --git a/hy_vla/config/dataset/benchmark2027_ee20.yaml b/hy_vla/config/dataset/benchmark2027_ee20.yaml
+new file mode 100644
+index 0000000..4a630b5
+--- /dev/null
++++ b/hy_vla/config/dataset/benchmark2027_ee20.yaml
+@@ -0,0 +1,24 @@
++source: benchmark2027_ee20
++root: ./data/ee20_curated25
++stats_sha256: 5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155
++expected_episodes: 2500
++expected_frames: 3035608
++image_aug: true
++camera_randomcrop_aug: true
++cond_mask_prob: 0.0
++cam_ext_mask_prob: -1.0
++img_history_size: 6
++img_history_interval: 20
++img_history_random_sample: false
++action_chunk_size: 25
++state_dim: 32
++num_cameras: 3
++image_size: 224
++auto_adjust_image_brightness: true
++act_type: ee20_absolute_column_major_rot6d
++downsample_rate: 1
++umi_coord_frame: false
++umi_gripper_space: false
++filter_dirty: false
++deterministic: true
++use_video_encoder: true
+diff --git a/hy_vla/config/dataset/benchmark2027_ee20_mix24.yaml b/hy_vla/config/dataset/benchmark2027_ee20_mix24.yaml
+new file mode 100644
+index 0000000..b412aae
+--- /dev/null
++++ b/hy_vla/config/dataset/benchmark2027_ee20_mix24.yaml
+@@ -0,0 +1,36 @@
++source: benchmark2027_ee20
++representation: relative_row_umi
++root: ${oc.env:HYVLA_DATASET_ROOT}
++expected_episodes: ${oc.env:HYVLA_EXPECTED_EPISODES}
++expected_frames: ${oc.env:HYVLA_EXPECTED_FRAMES}
++source_contract_path: ${oc.env:HYVLA_SOURCE_CONTRACT}
++source_contract_sha256: ${oc.env:HYVLA_SOURCE_CONTRACT_SHA256}
++policy_stats_path: ${oc.env:HYVLA_POLICY_STATS}
++policy_stats_sha256: ${oc.env:HYVLA_POLICY_STATS_SHA256}
++image_aug: true
++camera_randomcrop_aug: true
++cond_mask_prob: 0.0
++cam_ext_mask_prob: -1.0
++img_history_size: 6
++img_history_interval: 20
++img_history_random_sample: false
++action_chunk_size: 25
++state_dim: 32
++num_cameras: 3
++image_size: 224
++auto_adjust_image_brightness: true
++act_type: ee20_relative_row_umi
++downsample_rate: 1
++umi_coord_frame: true
++umi_gripper_space: false
++filter_dirty: false
++deterministic: true
++use_video_encoder: true
++
++# Explicit new export bindings; no heuristic camera/mask alias.
++camera_keys: [cam_high, cam_left_wrist, cam_right_wrist]
++validity_key: action_valid
++channel_mask_key: action.mask
++
++# All231 supplied instructions incl assistant suffix fit (observed max111).
++tokenizer_max_length: 128
+diff --git a/hy_vla/config/dataset/benchmark2027_ee20_official26.yaml b/hy_vla/config/dataset/benchmark2027_ee20_official26.yaml
+new file mode 100644
+index 0000000..3eb0982
+--- /dev/null
++++ b/hy_vla/config/dataset/benchmark2027_ee20_official26.yaml
+@@ -0,0 +1,24 @@
++source: benchmark2027_ee20
++root: ./data/ee20_official26
++stats_sha256: 0629a4f59b31dc553accf591d07b96ef04cee93f3ed3495400a28f480f010843
++expected_episodes: 2600
++expected_frames: 1375816
++image_aug: true
++camera_randomcrop_aug: true
++cond_mask_prob: 0.0
++cam_ext_mask_prob: -1.0
++img_history_size: 6
++img_history_interval: 20
++img_history_random_sample: false
++action_chunk_size: 25
++state_dim: 32
++num_cameras: 3
++image_size: 224
++auto_adjust_image_brightness: true
++act_type: ee20_absolute_column_major_rot6d
++downsample_rate: 1
++umi_coord_frame: false
++umi_gripper_space: false
++filter_dirty: false
++deterministic: true
++use_video_encoder: true
+diff --git a/hy_vla/config/dataset/benchmark2027_ee20_relative_pending.yaml b/hy_vla/config/dataset/benchmark2027_ee20_relative_pending.yaml
+new file mode 100644
+index 0000000..b51c3d8
+--- /dev/null
++++ b/hy_vla/config/dataset/benchmark2027_ee20_relative_pending.yaml
+@@ -0,0 +1,28 @@
++source: benchmark2027_ee20
++representation: relative_row_umi
++root: ${oc.env:HYVLA_DATASET_ROOT}
++expected_episodes: ${oc.env:HYVLA_EXPECTED_EPISODES}
++expected_frames: ${oc.env:HYVLA_EXPECTED_FRAMES}
++source_contract_path: ${oc.env:HYVLA_SOURCE_CONTRACT}
++source_contract_sha256: ${oc.env:HYVLA_SOURCE_CONTRACT_SHA256}
++policy_stats_path: ${oc.env:HYVLA_POLICY_STATS}
++policy_stats_sha256: ${oc.env:HYVLA_POLICY_STATS_SHA256}
++image_aug: true
++camera_randomcrop_aug: true
++cond_mask_prob: 0.0
++cam_ext_mask_prob: -1.0
++img_history_size: 6
++img_history_interval: 20
++img_history_random_sample: false
++action_chunk_size: 25
++state_dim: 32
++num_cameras: 3
++image_size: 224
++auto_adjust_image_brightness: true
++act_type: ee20_relative_row_umi
++downsample_rate: 1
++umi_coord_frame: true
++umi_gripper_space: false
++filter_dirty: false
++deterministic: true
++use_video_encoder: true
+diff --git a/hy_vla/configuration_hy_vla.py b/hy_vla/configuration_hy_vla.py
+index 683388f..8758eee 100644
+--- a/hy_vla/configuration_hy_vla.py
++++ b/hy_vla/configuration_hy_vla.py
+@@ -87,6 +87,8 @@ class HyVLAConfig:
+     """Configuration for the Hy-VLA policy."""
+ 
+     # --- Core I/O structure ------------------------------------------------
++    ee20_absolute: bool = False
++    ee20_relative_umi: bool = False
+     chunk_size: int = 50
+     n_action_steps: int = 50
+ 
+@@ -167,6 +169,8 @@ class HyVLAConfig:
+     pretrained_path: str | None = dataclasses.field(default=None, repr=False)
+ 
+     def __post_init__(self) -> None:
++        if self.ee20_absolute and self.ee20_relative_umi:
++            raise ValueError("Choose exactly one EE20 action representation")
+         if self.n_action_steps > self.chunk_size:
+             raise ValueError(
+                 f"The chunk size is the upper bound for the number of action steps per model invocation. Got "
+diff --git a/hy_vla/data/benchmark2027_ee20.py b/hy_vla/data/benchmark2027_ee20.py
+new file mode 100644
+index 0000000..15a5c33
+--- /dev/null
++++ b/hy_vla/data/benchmark2027_ee20.py
+@@ -0,0 +1,301 @@
++"""Prepared LeRobot v3 EE20 input boundary; native Hy-VLA remains the trainer/model.
++
++No target shift. Explicit versioned dispatch to legacy absolute or relative UMI.
++MP4 decoding belongs to LeRobot. XPolicyLab encoded HDF5 bytes never enter here.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import random
++from pathlib import Path
++
++import numpy as np
++import torch
++import torch.distributed as dist
++from torch.utils.data import Dataset
++
++CAMERAS = ('cam_head', 'cam_left_wrist', 'cam_right_wrist')
++MODEL_CAMERAS = ('top_head', 'hand_left', 'hand_right')
++ROT = np.r_[3:9, 13:19]
++CURATED = os.environ.get("ROBOEXAM_DATA_ROOT", "./data/ee20_curated25")
++CURATED_STATS_SHA = '5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155'
++
++
++def sha256(path):
++    with Path(path).open('rb') as f:
++        return hashlib.file_digest(f, 'sha256').hexdigest()
++
++
++class EE20Processor:
++    """Legacy absolute/column affine. New relative checkpoints use a versioned processor."""
++    kind = "absolute_column_major"
++    relative = False
++    def __init__(self, stats_path, expected_sha=None):
++        self.stats_path = Path(stats_path)
++        self.stats_sha = sha256(self.stats_path)
++        if expected_sha and self.stats_sha != expected_sha:
++            raise ValueError('Wrong normalization population SHA256')
++        self.stats = json.loads(self.stats_path.read_text())
++        self.affine = {}
++        for key in ('observation.state', 'action'):
++            s = self.stats[key]
++            offset, scale = (np.asarray(s[k], np.float32) for k in ('offset', 'scale'))
++            if offset.shape != (20,) or scale.shape != (20,) or not np.isfinite([offset, scale]).all() or (scale <= 0).any():
++                raise ValueError('Expected finite positive frozen EE20 affine')
++            if (offset[ROT] != 0).any() or (scale[ROT] != 1).any():
++                raise ValueError('rot6D normalization must be identity')
++            self.affine[key] = (offset, scale)
++
++    def normalize(self, value, key):
++        offset, scale = self.affine[key]
++        return (np.asarray(value, np.float32) - offset) / scale
++
++    def denormalize(self, value):
++        offset, scale = self.affine['action']
++        return np.asarray(value, np.float32)[..., :20] * scale + offset
++
++    def action(self, action, mask):
++        a, m = np.asarray(action, np.float32), np.asarray(mask, bool)
++        if a.shape != m.shape or a.shape[-1] != 20:
++            raise ValueError('Expected matching physical EE20 action/mask')
++        if not np.isfinite(a[m]).all():
++            raise ValueError('Nonfinite supervised action')
++        # Sanitize before affine and before any flow interpolation.
++        clean = np.where(m, a, 0)
++        normalized = np.where(m, self.normalize(clean, 'action'), 0)
++        pad = [(0, 0)] * (a.ndim - 1) + [(0, 12)]
++        return np.pad(normalized, pad), np.pad(m, pad)
++
++    def encode_sample(self, state, action, mask):
++        action, mask = self.action(action, mask)
++        return self.normalize(state, 'observation.state'), action, mask
++
++    def physical_action(self, prediction, reference_state=None, valid=None):
++        value = self.denormalize(prediction)
++        if valid is not None:
++            value = value.copy()
++            for i in (0, 10):
++                value[..., i+3:i+9] = np.where(np.asarray(valid)[..., None], value[..., i+3:i+9], [1,0,0,0,1,0])
++        return value
++
++    def robodojo_actions(self, prediction, reference_state=None, valid=None):
++        return ee20_to_robodojo(self.physical_action(prediction, reference_state, valid))
++
++    def save_pretrained(self, directory, history_size=6, history_interval=20, horizon=25):
++        import shutil
++        p = Path(directory)
++        p.mkdir(parents=True, exist_ok=True)
++        shutil.copy2(self.stats_path, p/'normalization_stats.json')
++        contract = dict(processor_type=self.kind, format='EE20 absolute column-major rot6D', physical_dim=20, internal_dim=32,
++                        fps=25, horizon=horizon, history_size=history_size, history_interval=history_interval,
++                        history_padding='zero_rgb_unavailable',
++                        normalization_sha256=self.stats_sha, normalize='(x-offset)/scale; no clipping; rot6D identity',
++                        frame='environment-local world axes; link6', relative_actions=False, umi_transform=False,
++                        image_color='RGB', image_size=224, state_gripper='past command normalized01',
++                        validity='supervision.ee_valid & !terminal_padding & !action_is_pad',
++                        optimizer_resume_supported=False, model_only_inference_checkpoint=True)
++        (p/'processor_config.json').write_text(json.dumps(contract, indent=2)+'\n')
++
++
++def sanitize_flow(actions, noise, mask):
++    if mask.shape != actions.shape or noise.shape != actions.shape:
++        raise ValueError('Flow action/noise/mask shape mismatch')
++    mask = mask.bool()
++    if not torch.isfinite(actions[mask]).all() or not torch.isfinite(noise[mask]).all():
++        raise ValueError('Nonfinite valid flow cell')
++    return torch.where(mask, actions, 0), torch.where(mask, noise, 0)
++
++
++def masked_flow_mean(losses, mask, update_valid_count=None, accumulation_steps=1):
++    """DDP/ZeRO mean gradient over all valid cells, including unequal rank masks."""
++    mask = mask.bool()
++    if int(accumulation_steps) < 1:
++        raise ValueError('Gradient accumulation must be positive')
++    count = mask.sum().detach().to(torch.float32)
++    world = 1
++    if dist.is_available() and dist.is_initialized():
++        world = dist.get_world_size()
++        if update_valid_count is None:
++            dist.all_reduce(count)
++    if update_valid_count is not None:
++        # A full update's denominator includes every microbatch on every rank.
++        # Accelerate/DeepSpeed divides each backward by GA, DDP/ZeRO averages
++        # ranks. Compensate both to retain the original global valid-cell mean.
++        count = update_valid_count.detach().to(device=losses.device, dtype=torch.float32)
++        if count.numel() != 1:
++            raise ValueError('Expected scalar global valid-cell denominator')
++    elif accumulation_steps != 1:
++        raise ValueError('GA>1 requires the full-update valid-cell denominator')
++    numerator = torch.where(mask, losses.float(), 0).sum()
++    return numerator * world * accumulation_steps / count.clamp_min(1)
++
++
++class EE20Dataset(Dataset):
++    def __init__(self, cfg):
++        from lerobot.datasets.lerobot_dataset import LeRobotDataset
++        self.cfg = cfg
++        d = cfg.dataset
++        self.root = Path(d.root)
++        info = json.loads((self.root/'meta/info.json').read_text())
++        if info['fps'] != 25 or info['features']['action']['shape'] != [20] or info['codebase_version'] != 'v3.0':
++            raise ValueError('Expected prepared 25Hz LeRobot v3 EE20')
++        if info['total_episodes'] != int(d.expected_episodes) or info['total_frames'] != int(d.expected_frames):
++            raise ValueError('Wrong population')
++        self.processor = processor_from_dataset_config(d, self.root)
++        self.cameras = tuple(d.get('camera_keys', CAMERAS))
++        self.validity_key = str(d.get('validity_key', 'supervision.ee_valid'))
++        self.channel_mask_key = d.get('channel_mask_key')
++        if len(self.cameras) != 3 or len(set(self.cameras)) != 3:
++            raise ValueError('Expected three distinct camera keys')
++        declared = [self.validity_key, 'source.terminal_padding', *['observation.images.'+c for c in self.cameras]]
++        if self.channel_mask_key:
++            declared.append(self.channel_mask_key)
++        # Synthetic legacy tests omit feature declarations; real exports declare all.
++        if len(info['features']) > 1 and any(k not in info['features'] for k in declared):
++            raise ValueError('Declared dataset inputs are absent from info features')
++        h = int(d.action_chunk_size)
++        delta = {k: [i / 25 for i in range(h)] for k in ('action', self.validity_key, 'source.terminal_padding')}
++        if self.channel_mask_key:
++            delta[self.channel_mask_key] = [i / 25 for i in range(h)]
++        for cam in self.cameras:
++            delta['observation.images.'+cam] = [-(d.img_history_size-1-i)*d.img_history_interval/25 for i in range(d.img_history_size)]
++        mode = str(d.get('video_decode_mode', 'stock'))
++        if mode == 'stock':
++            reader_class = LeRobotDataset
++        elif mode in ('sparse_rgb', 'selected_rgb'):
++            from hy_vla.data.benchmark2027_video import PreparedVideoDataset
++            reader_class = PreparedVideoDataset
++        else:
++            raise ValueError(f'Unknown prepared MP4 decoder: {mode}')
++        self.reader = reader_class('benchmark2027/prepared_ee20', root=self.root, delta_timestamps=delta, video_backend='pyav')
++        self.reader.video_decode_mode = mode
++
++    def __len__(self):
++        return len(self.reader)
++
++    def __getitem__(self, index):
++        # Fail with the original index: never silently substitute another sample.
++        row = self.reader[index]
++        h = int(self.cfg.dataset.action_chunk_size)
++        valid = row[self.validity_key].reshape(h).bool()
++        valid &= ~row['source.terminal_padding'].reshape(h).bool()
++        valid &= ~row['action_is_pad'].reshape(h).bool()
++        mask = valid[:, None].expand(h, 20).clone()
++        if self.channel_mask_key:
++            mask &= row[self.channel_mask_key].reshape(h, 20).bool()
++        mask = mask.numpy()
++        raw_state = row['observation.state'].numpy()
++        state, action, mask = self.processor.encode_sample(raw_state, row['action'].numpy(), mask)
++        if not np.isfinite(state).all():
++            raise ValueError(f'Nonfinite state at {index}')
++        result = {'action': torch.from_numpy(action), 'action_mask': torch.from_numpy(mask),
++                  'observation.state': torch.from_numpy(np.pad(state, (0, 12))), 'task': row['task']}
++        if self.processor.relative:
++            result['ee20.reference_state'] = torch.from_numpy(raw_state.copy())
++        for cam, model_cam in zip(self.cameras, MODEL_CAMERAS):
++            key = 'observation.images.'+cam
++            rgb = row[key].clone()
++            history_valid = ~row[key+'_is_pad'].bool()
++            rgb[~history_valid] = 0
++            if self.cfg.dataset.image_aug:
++                rgb = self._augment(rgb, model_cam == "top_head", history_valid)
++            result['observation.images.'+model_cam] = rgb
++        return result
++
++    def _augment(self, history, head_camera, history_valid):
++        """Preserve official Hy-VLA image augmentations on decoded RGB frames."""
++        from torchvision import transforms
++        from torchvision.transforms.functional import to_pil_image, pil_to_tensor
++        from hy_vla.utils.image_corrupt import image_corrupt
++        frames = []
++        for slot, image in enumerate(history):
++            valid = bool(history_valid[slot])
++            uint8 = (image*255).round().clamp(0,255).to(torch.uint8)
++            im = transforms.Resize(self.cfg.dataset.image_size)(to_pil_image(uint8))
++            if valid and self.cfg.dataset.auto_adjust_image_brightness and np.asarray(im).mean()/255 <= .15:
++                im = transforms.ColorJitter(brightness=(1.75, 1.75))(im)
++            if valid and random.random() > .5:
++                kind = random.choice(('corrupt', 'color', 'both'))
++                if kind != 'corrupt':
++                    im = transforms.ColorJitter(.3, .4, .5, .05)(im)
++                if kind != 'color':
++                    im = image_corrupt(im)
++                if head_camera and slot == 0 and self.cfg.dataset.camera_randomcrop_aug and random.random() > .5:
++                    w, h = im.size
++                    im = transforms.RandomCrop((int(h*.95), int(w*.95)))(im)
++                    im = transforms.Resize((h, w))(im)
++            frames.append(pil_to_tensor(im).float()/255)
++        return torch.stack(frames)
++
++
++def rot6d_to_wxyz(value):
++    from scipy.spatial.transform import Rotation
++    a = np.asarray(value, np.float64)
++    x, y = a[..., :3], a[..., 3:]
++    nx = np.linalg.norm(x, axis=-1, keepdims=True)
++    if not np.isfinite(a).all() or (nx < 1e-8).any():
++        raise ValueError('Invalid first rot6D column')
++    x = x / nx
++    y = y - (x*y).sum(-1, keepdims=True)*x
++    ny = np.linalg.norm(y, axis=-1, keepdims=True)
++    if (ny < 1e-8).any():
++        raise ValueError('Collinear rot6D columns')
++    y = y / ny
++    matrix = np.stack([x, y, np.cross(x, y)], axis=-1)
++    q = Rotation.from_matrix(matrix.reshape(-1,3,3)).as_quat()[:, [3,0,1,2]]
++    return q.reshape(*a.shape[:-1], 4).astype(np.float32)
++
++
++def ee20_to_robodojo(action):
++    a = np.asarray(action, np.float32)
++    if a.shape[-1] != 20 or not np.isfinite(a).all():
++        raise ValueError('Expected finite physical EE20')
++    parts = []
++    for i in (0, 10):
++        parts.extend([a[..., i:i+3], rot6d_to_wxyz(a[..., i+3:i+9]), np.clip(a[..., i+9:i+10], 0, 1)])
++    return np.concatenate(parts, axis=-1)
++
++
++def processor_from_dataset_config(config, root):
++    root = Path(root)
++    representation = config.get('representation', 'absolute_column_major')
++    if representation == 'absolute_column_major':
++        return EE20Processor(root/'meta/stats.json', config.stats_sha256)
++    if representation != 'relative_row_umi':
++        raise ValueError('Unknown EE20 representation')
++    if not config.get('umi_coord_frame', False) or config.get('umi_gripper_space', False):
++        raise ValueError('Relative-row contract requires UMI rigid frame, with gripper01 unchanged')
++    from .benchmark2027_relative import RelativeEE20Processor, is_sha256
++    if not is_sha256(config.policy_stats_sha256) or not is_sha256(config.source_contract_sha256):
++        raise ValueError('Relative data requires frozen statistics and source contract SHA256')
++    processor = RelativeEE20Processor(config.policy_stats_path, config.source_contract_path,
++                                     config.policy_stats_sha256, config.source_contract_sha256)
++    source = processor.source_contract
++    if Path(source['dataset_root']).resolve() != root.resolve() or source['dataset_info_sha256'] != sha256(root/'meta/info.json'):
++        raise ValueError('Source frame contract is bound to a different dataset')
++    if processor.horizon != int(config.action_chunk_size):
++        raise ValueError('Stats and model horizons differ')
++    return processor
++
++
++def processor_from_pretrained(directory):
++    root = Path(directory)
++    c = json.loads((root/'processor_config.json').read_text())
++    kind = c.get('processor_type', 'absolute_column_major')
++    if kind == 'absolute_column_major':
++        if c.get('relative_actions') or c.get('umi_transform'):
++            raise ValueError('Do not load a relative/UMI checkpoint with the legacy processor')
++        return EE20Processor(root/'normalization_stats.json', c['normalization_sha256'])
++    if kind != 'relative_row_umi' or not c.get('relative_actions') or not c.get('umi_transform') or c.get('umi_gripper_space'):
++        raise ValueError('Unknown or inconsistent checkpoint action contract')
++    expected = dict(physical_dim=20, internal_dim=32, fps=25, source_frame='robodojo_environment_local',
++                    source_rot6d='first_two_columns', model_rot6d='first_two_rows', gripper='normalized01')
++    if any(c.get(k) != v for k,v in expected.items()):
++        raise ValueError('Checkpoint frame, layout or dimension metadata mismatch')
++    from .benchmark2027_relative import RelativeEE20Processor
++    processor = RelativeEE20Processor(root/'normalization_stats.json', root/'ee20_source_contract.json',
++                                     c['normalization_sha256'], c['source_contract_sha256'])
++    if processor.horizon != c['horizon'] or processor.source_contract['pose_reference']['state'] != c['source_pose_reference']:
++        raise ValueError('Checkpoint processor metadata mismatch')
++    return processor
+diff --git a/hy_vla/data/benchmark2027_relative.py b/hy_vla/data/benchmark2027_relative.py
+new file mode 100644
+index 0000000..b72b760
+--- /dev/null
++++ b/hy_vla/data/benchmark2027_relative.py
+@@ -0,0 +1,269 @@
++"""Versioned EE20 boundary: native columns -> UMI/relative rows -> native pose.
++
++This module changes data coordinates, never pretrained tensor weights. Statistics
++are policy-specific and MUST be fitted after these transforms, on valid TRAIN cells.
++"""
++import hashlib
++import json
++from pathlib import Path
++import shutil
++
++import numpy as np
++
++KIND = 'relative_row_umi'
++STATS_SCHEMA = 'hyvla.relative_row_umi.mean_std.v1'
++SOURCE_SCHEMA = 'hyvla.native_ee20_source.v1'
++W = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]], dtype=np.float64)
++P = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], dtype=np.float64)
++
++
++def digest(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def is_sha256(value):
++    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
++
++
++def matrix_from_6d(value, layout):
++    a = np.asarray(value, np.float64)
++    if a.shape[-1] != 6 or not np.isfinite(a).all():
++        raise ValueError('Expected finite rot6D')
++    x, y = a[..., :3], a[..., 3:]
++    nx = np.linalg.norm(x, axis=-1, keepdims=True)
++    if (nx < 1e-8).any():
++        raise ValueError('Degenerate first rot6D vector')
++    x = x / nx
++    y = y - (x * y).sum(-1, keepdims=True) * x
++    ny = np.linalg.norm(y, axis=-1, keepdims=True)
++    if (ny < 1e-8).any():
++        raise ValueError('Collinear rot6D vectors')
++    y = y / ny
++    if layout not in ('columns', 'rows'):
++        raise ValueError('Unknown rot6D layout')
++    return np.stack((x, y, np.cross(x, y)), axis=-1 if layout == 'columns' else -2)
++
++
++def rows(matrix):
++    matrix = np.asarray(matrix)
++    return matrix[..., :2, :].reshape(matrix.shape[:-2] + (6,))
++
++
++def columns_to_rows(value):
++    return rows(matrix_from_6d(value, 'columns')).astype(np.float32)
++
++
++def validate_source_contract(contract):
++    expected = dict(schema_version=SOURCE_SCHEMA, source_format='ee20_absolute_column_major_rot6d',
++                    coordinate_frame='robodojo_environment_local', position_unit='m',
++                    gripper_convention='normalized01', control_hz=25)
++    if any(contract.get(k) != v for k, v in expected.items()):
++        raise ValueError('Source must declare native RoboDojo absolute column-major EE20; refuse implicit/double UMI conversion')
++    ref = contract.get('pose_reference', {})
++    if not isinstance(ref.get('state'), str) or not ref['state'].strip() or ref.get('state') != ref.get('action'):
++        raise ValueError('State and control target must use the SAME calibrated EE link/tool frame')
++    if not contract.get('dataset_root') or not is_sha256(contract.get('dataset_info_sha256')):
++        raise ValueError('Source contract must bind dataset root and info SHA256')
++
++
++class EE20Geometry:
++    def __init__(self, horizon):
++        self.horizon = int(horizon)
++        if self.horizon < 1:
++            raise ValueError('Invalid action horizon')
++
++    @staticmethod
++    def _state(state):
++        state = np.asarray(state, np.float64)
++        if state.shape[-1] != 20 or not np.isfinite(state).all():
++            raise ValueError('Expected finite raw native EE20 reference state')
++        if ((state[..., [9, 19]] < -1e-6) | (state[..., [9, 19]] > 1+1e-6)).any():
++            raise ValueError('Expected normalized01 source gripper')
++        return state
++
++    def state_model_view(self, state):
++        state = self._state(state)
++        out = state.copy()
++        for i in (0, 10):
++            R0 = matrix_from_6d(state[..., i+3:i+9], 'columns')
++            out[..., i:i+3] = state[..., i:i+3] @ W.T
++            out[..., i+3:i+9] = rows(W @ R0 @ P)
++        return out
++
++    def action_model_view(self, state, action, mask):
++        state = self._state(state)
++        action, mask = np.asarray(action, np.float64), np.asarray(mask, bool)
++        if action.shape != mask.shape or action.shape[-2:] != (self.horizon, 20) or action.shape[:-2] != state.shape[:-1]:
++            raise ValueError('Expected matching reference, Hx20 action and mask')
++        if not np.isfinite(action[mask]).all():
++            raise ValueError('Nonfinite supervised control target')
++        out = np.zeros_like(action)
++        for i in (0, 10):
++            pm = mask[..., i:i+9]
++            valid = pm.all(-1)
++            if (pm.any(-1) != valid).any():
++                raise ValueError('A pose needs all xyz/rot6D cells jointly valid')
++            # Invalid pose payload may be NaN. Substitute the observation BEFORE
++            # rotation decoding; masking after NaN geometry would be too late.
++            safe_pose = np.where(valid[..., None], action[..., i:i+9], state[..., None, i:i+9])
++            R0 = W @ matrix_from_6d(state[..., i+3:i+9], 'columns') @ P
++            Rt = W @ matrix_from_6d(safe_pose[..., 3:9], 'columns') @ P
++            p0 = state[..., i:i+3] @ W.T
++            pt = safe_pose[..., :3] @ W.T
++            inv = np.swapaxes(R0, -1, -2)[..., None, :, :]
++            out[..., i:i+3] = np.matmul(inv, (pt-p0[..., None, :])[..., None])[..., 0]
++            out[..., i+3:i+9] = rows(inv @ Rt)
++            gm = mask[..., i+9]
++            g = np.where(gm, action[..., i+9], 0)
++            if ((g < -1e-6) | (g > 1+1e-6)).any():
++                raise ValueError('Expected normalized01 control gripper')
++            out[..., i+9] = g
++        return np.where(mask, out, 0)
++
++
++class RelativeEE20Processor(EE20Geometry):
++    kind = KIND
++    relative = True
++
++    def __init__(self, stats_path, source_contract_path, expected_sha=None, expected_source_sha=None):
++        self.stats_path, self.source_path = Path(stats_path), Path(source_contract_path)
++        self.stats_sha, self.source_sha = digest(self.stats_path), digest(self.source_path)
++        if expected_sha and self.stats_sha != expected_sha:
++            raise ValueError('Wrong relative normalization SHA256')
++        if expected_source_sha and self.source_sha != expected_source_sha:
++            raise ValueError('Wrong source contract SHA256')
++        self.source_contract = json.loads(self.source_path.read_text())
++        validate_source_contract(self.source_contract)
++        self.stats = json.loads(self.stats_path.read_text())
++        if self.stats.get('schema_version') != STATS_SCHEMA or self.stats.get('source_contract_sha256') != self.source_sha:
++            raise ValueError('Statistics must bind this relative-row-UMI source contract')
++        if self.stats.get('population') != 'valid_training_cells_only':
++            raise ValueError('Statistics must exclude validation/test, invalid and padding cells')
++        self.training_manifest_sha = self.stats.get('training_manifest_sha256', self.stats.get('training_split_sha256'))
++        if not is_sha256(self.training_manifest_sha):
++            raise ValueError('Statistics must bind the frozen training data manifest SHA256')
++        if self.stats.get('training_split_sha256', self.training_manifest_sha) != self.training_manifest_sha:
++            raise ValueError('Conflicting training manifest SHA256 aliases')
++        self.horizon = int(self.stats['horizon'])
++        if self.horizon < 1:
++            raise ValueError('Invalid action horizon')
++        self.affine = {}
++        for key, shape, floor in [('observation.state', (20,), 1e-4), ('action', (self.horizon, 20), 1e-5)]:
++            mean, std, count = (np.asarray(self.stats[key][k], np.float64) for k in ('mean', 'std', 'count'))
++            if any(x.shape != shape for x in (mean, std, count)) or not all(np.isfinite(x).all() for x in (mean, std, count)):
++                raise ValueError('Wrong mean/std/count dimensions or nonfinite statistics')
++            if (std < 0).any() or (count < 2).any():
++                raise ValueError('Insufficient valid training cells or negative std')
++            self.affine[key] = (mean, np.maximum(std, floor))
++
++    def normalize(self, value, key):
++        if key != 'observation.state':
++            raise ValueError('Relative action normalization requires reference state and mask')
++        mean, std = self.affine[key]
++        return ((self.state_model_view(value)-mean)/std).astype(np.float32)
++
++    def encode_sample(self, state, action, mask):
++        mask = np.asarray(mask, bool)
++        mean, std = self.affine['action']
++        action = np.where(mask, (self.action_model_view(state, action, mask)-mean)/std, 0)
++        pad = [(0, 0)]*(action.ndim-1)+[(0, 12)]
++        return self.normalize(state, 'observation.state'), np.pad(action.astype(np.float32), pad), np.pad(mask, pad)
++
++    def physical_action(self, prediction, reference_state=None, valid=None):
++        if reference_state is None:
++            raise ValueError('Relative decoding requires CURRENT raw reference state')
++        state = self._state(reference_state)
++        pred = np.asarray(prediction, np.float64)
++        if pred.shape[-2] != self.horizon or pred.shape[-1] not in (20, 32) or pred.shape[:-2] != state.shape[:-1]:
++            raise ValueError('Wrong predicted horizon or reference batch shape')
++        mean, std = self.affine['action']
++        value = pred[..., :20]*std+mean
++        valid = np.ones(value.shape[:-1], bool) if valid is None else np.asarray(valid, bool)
++        if valid.shape != value.shape[:-1] or not np.isfinite(value[valid]).all():
++            raise ValueError('Nonfinite predicted pose or wrong validity shape')
++        identity = np.array([1, 0, 0, 0, 1, 0], np.float64)
++        out = np.zeros_like(value)
++        for i in (0, 10):
++            R0 = W @ matrix_from_6d(state[..., i+3:i+9], 'columns') @ P
++            p0 = state[..., i:i+3] @ W.T
++            dp = np.where(valid[..., None], value[..., i:i+3], 0)
++            dR = matrix_from_6d(np.where(valid[..., None], value[..., i+3:i+9], identity), 'rows')
++            pu = p0[..., None, :]+np.matmul(R0[..., None, :, :], dp[..., None])[..., 0]
++            Ru = R0[..., None, :, :] @ dR
++            Rnative = W.T @ Ru @ P.T
++            out[..., i:i+3] = pu @ W
++            out[..., i+3:i+9] = np.concatenate((Rnative[..., :, 0], Rnative[..., :, 1]), axis=-1)
++            out[..., i+9] = np.where(valid, value[..., i+9], 0)
++        return out.astype(np.float32)
++
++    def robodojo_actions(self, prediction, reference_state=None, valid=None):
++        from .benchmark2027_ee20 import ee20_to_robodojo
++        return ee20_to_robodojo(self.physical_action(prediction, reference_state, valid))
++
++    def save_pretrained(self, directory, history_size=6, history_interval=20, horizon=25):
++        if horizon != self.horizon:
++            raise ValueError('Statistics/model horizon mismatch')
++        p = Path(directory)
++        p.mkdir(parents=True, exist_ok=True)
++        shutil.copy2(self.stats_path, p/'normalization_stats.json')
++        shutil.copy2(self.source_path, p/'ee20_source_contract.json')
++        c = dict(processor_type=KIND, physical_dim=20, internal_dim=32, fps=25, horizon=horizon,
++                 history_size=history_size, history_interval=history_interval, history_padding='zero_rgb_unavailable',
++                 normalization_sha256=self.stats_sha, source_contract_sha256=self.source_sha,
++                 source_pose_reference=self.source_contract['pose_reference']['state'],
++                 source_frame='robodojo_environment_local', model_frame='UMI world and wrist-relative targets',
++                 source_rot6d='first_two_columns', model_rot6d='first_two_rows', relative_actions=True,
++                 umi_transform=True, umi_gripper_space=False, gripper='normalized01',
++                 normalization='(x-mean)/max(std,floor), valid training cells only', image_color='RGB', image_size=224,
++                 optimizer_resume_supported=False, model_only_inference_checkpoint=True)
++        (p/'processor_config.json').write_text(json.dumps(c, indent=2)+'\n')
++
++
++def fit_relative_stats(samples, source_contract_path, destination, horizon, training_split_sha256=None,
++                       *, training_manifest_sha256=None):
++    """Fit from TRAIN-only (raw_state20, raw_target_H20, mask_H20) windows.
++
++    No videos are read here. The caller supplies its frozen training population;
++    the full training-pool manifest SHA is mandatory provenance. The old keyword
++    training_split_sha256 is a compatibility alias, not a holdout requirement.
++    This function is never run implicitly
++    by training, checkpoint loading, or serving.
++    """
++    source = Path(source_contract_path)
++    contract = json.loads(source.read_text())
++    validate_source_contract(contract)
++    manifest_sha = training_manifest_sha256 if training_manifest_sha256 is not None else training_split_sha256
++    if not is_sha256(manifest_sha):
++        raise ValueError('Bind the frozen training data manifest SHA256')
++    if training_manifest_sha256 is not None and training_split_sha256 is not None and training_manifest_sha256 != training_split_sha256:
++        raise ValueError('Conflicting training manifest SHA256 aliases')
++    destination = Path(destination)
++    if destination.exists():
++        raise FileExistsError('Refuse normalization population overwrite')
++    geometry = EE20Geometry(horizon)
++    accum = {k: [np.zeros(shape), np.zeros(shape), np.zeros(shape)]
++             for k,shape in [('observation.state',(20,)),('action',(horizon,20))]}
++    for state, action, mask in samples:
++        mask = np.asarray(mask, bool)
++        values = {'observation.state':geometry.state_model_view(state),
++                  'action':geometry.action_model_view(state,action,mask)}
++        for key,value in values.items():
++            active = np.ones(20,bool) if key == 'observation.state' else mask
++            count, mean, m2 = accum[key]
++            count += active
++            delta = value-mean
++            mean += np.where(active,delta/np.maximum(count,1),0)
++            m2 += np.where(active,delta*(value-mean),0)
++    result = dict(schema_version=STATS_SCHEMA, source_contract_sha256=digest(source),
++                  horizon=int(horizon), population='valid_training_cells_only',
++                  training_manifest_sha256=manifest_sha)
++    for key,(count,mean,m2) in accum.items():
++        if (count < 2).any():
++            raise ValueError('Insufficient valid TRAIN cells in at least one dimension/horizon')
++        floor = 1e-4 if key == 'observation.state' else 1e-5
++        std = np.maximum(np.sqrt(np.maximum(m2,0)/(count-1)),floor)
++        result[key] = dict(mean=mean.tolist(),std=std.tolist(),count=count.astype(int).tolist())
++    destination.parent.mkdir(parents=True,exist_ok=True)
++    with destination.open('x') as stream:
++        json.dump(result,stream,indent=2)
++    return destination
+diff --git a/hy_vla/data/benchmark2027_video.py b/hy_vla/data/benchmark2027_video.py
+new file mode 100644
+index 0000000..6246d49
+--- /dev/null
++++ b/hy_vla/data/benchmark2027_video.py
+@@ -0,0 +1,86 @@
++"""Exact sparse RGB conversion for prepared LeRobot MP4 carriers.
++
++The stock LeRobot metadata, numerical queries, padding and timestamp policy stay
++in use. This is not a decoder for XPolicyLab encoded HDF5 image bits. PyAV and
++its RGB conversion are the same ones used by torchvision's stock VideoReader;
++only unused RGB conversions and decoding between separate seeks are avoided.
++No persistent frames, re-encoding, channel swaps or lossy transforms are used.
++"""
++from __future__ import annotations
++
++from pathlib import Path
++
++import torch
++
++
++def decode_selected_rgb(video_path: Path | str, timestamps, tolerance_s: float,
++                        *, sparse=True, metrics=None):
++    import av
++    from lerobot.datasets.video_utils import FrameTimestampError
++
++    if not timestamps or tolerance_s <= 0:
++        raise ValueError('Expected nonempty timestamps and positive tolerance')
++    first, last = min(timestamps), max(timestamps)
++    frames_by_pts = {}
++    decoded = 0
++    with av.open(str(video_path), metadata_errors='ignore') as container:
++        stream = container.streams.get(video=0)[0]
++        targets = sorted(set(timestamps)) if sparse else [last]
++        for target in targets:
++            # Include the predecessor that can beat the requested PTS. Never
++            # seek earlier than stock's first seek, including episode clamps.
++            seek_ts = max(first, target-tolerance_s*1.1) if sparse else first
++            offset = int(round(max(0, seek_ts)/stream.time_base))
++            container.seek(offset, backward=True, any_frame=False, stream=stream)
++            try:
++                for frame in container.decode(video=0):
++                    pts = float(frame.pts*frame.time_base)
++                    frames_by_pts.setdefault(pts, frame)
++                    decoded += 1
++                    if pts >= target:
++                        break
++            except av.error.EOFError:
++                pass  # Match VideoReader.__next__ EOF semantics.
++        pts = sorted(frames_by_pts)
++        if not pts:
++            raise FrameTimestampError(f'No video frames: {video_path}')
++        # Match stock float32 cdist + first argmin, including repeated queries.
++        query = torch.tensor(timestamps)
++        loaded = torch.tensor(pts)
++        distance, indices = torch.cdist(query[:, None], loaded[:, None], p=1).min(1)
++        if not (distance < tolerance_s).all():
++            raise FrameTimestampError(
++                f'Video timestamps exceed tolerance {tolerance_s}: {video_path}; '
++                f'queries={timestamps}; distances={distance.tolist()}')
++        rgb = {}
++        for index in indices.tolist():
++            if index not in rgb:
++                frame = frames_by_pts[pts[index]]
++                rgb[index] = torch.as_tensor(frame.to_rgb().to_ndarray()).permute(2, 0, 1)
++        result = torch.stack([rgb[index] for index in indices.tolist()]).float()/255
++    if metrics is not None:
++        metrics.update(decoded_frames=decoded, rgb_conversions=len(rgb))
++    return result
++
++
++from lerobot.datasets.lerobot_dataset import LeRobotDataset
++
++
++class PreparedVideoDataset(LeRobotDataset):
++    video_decode_mode = 'sparse_rgb'
++
++    def _query_videos(self, query_timestamps, ep_idx):
++        if self.video_decode_mode == 'stock':
++            return super()._query_videos(query_timestamps, ep_idx)
++        if self.video_decode_mode not in ('sparse_rgb', 'selected_rgb'):
++            raise ValueError(f'Unknown prepared MP4 decoder: {self.video_decode_mode}')
++        episode = self.meta.episodes[ep_idx]
++        result = {}
++        for key, timestamps in query_timestamps.items():
++            offset = episode[f'videos/{key}/from_timestamp']
++            shifted = [offset+timestamp for timestamp in timestamps]
++            path = self.root/self.meta.get_video_file_path(ep_idx, key)
++            result[key] = decode_selected_rgb(
++                path, shifted, self.tolerance_s,
++                sparse=self.video_decode_mode == 'sparse_rgb').squeeze(0)
++        return result
+diff --git a/hy_vla/modeling_hy_vla.py b/hy_vla/modeling_hy_vla.py
+index eac273a..7413815 100644
+--- a/hy_vla/modeling_hy_vla.py
++++ b/hy_vla/modeling_hy_vla.py
+@@ -453,6 +453,11 @@ class HyVLA(nn.Module):
+         )
+ 
+         self.model = HyVLAFlowMatching(config, self.language_tokenizer)
++        if config.ee20_absolute or getattr(config, 'ee20_relative_umi', False):
++            # Native trainer discards this unused expert TEXT LM head after load.
++            # The released UMI artifact already omits it. Remove it before strict
++            # loading instead; all action/state/time projections remain mandatory.
++            self.model.dual_tower.expert.lm_head = None
+ 
+         # Honor the MEM video-encoder switch. Safe to call multiple times;
+         # ``train.py`` re-invokes it after any ``from_pretrained`` that
+@@ -505,7 +510,11 @@ class HyVLA(nn.Module):
+         self.language_tokenizer.save_pretrained(str(save_directory))
+ 
+         model_to_save = self.module if hasattr(self, "module") else self
+-        _st.save_model(model_to_save, str(save_directory / _SAFETENSORS_SINGLE_FILE))
++        if self.config.ee20_absolute or getattr(self.config, 'ee20_relative_umi', False):
++            from hy_vla.benchmark2027_checkpoint import save_model_view_safe
++            save_model_view_safe(model_to_save, save_directory / _SAFETENSORS_SINGLE_FILE)
++        else:
++            _st.save_model(model_to_save, str(save_directory / _SAFETENSORS_SINGLE_FILE))
+ 
+     @classmethod
+     def from_pretrained(
+@@ -696,10 +705,17 @@ class HyVLA(nn.Module):
+         else:
+             lang_token_labels = None
+ 
++        action_mask = None
++        if self.config.ee20_absolute or getattr(self.config, 'ee20_relative_umi', False):
++            if batch.get("action_mask") is None:
++                raise ValueError("EE20 requires explicit action_mask")
++            action_mask = batch["action_mask"].bool()
++            if action_mask.shape != actions.shape or action_mask[..., 20:].any():
++                raise ValueError("Invalid EE20 internal padding mask")
+         loss_dict = {}
+         losses_flow, losses_ntp = self.model.forward(
+             images, img_masks, lang_tokens, lang_masks, state, actions,
+-            noise, time, lang_token_labels,
++            noise, time, lang_token_labels, action_mask=action_mask,
+         )
+         loss_flow = 0
+         loss_ntp = 0
+@@ -707,8 +723,16 @@ class HyVLA(nn.Module):
+         if losses_flow is not None:
+             # Drop padded action dims before reducing.
+             losses_flow = losses_flow[:, :, : self.config.action_feature.shape[0]]
+-            loss_flow = losses_flow.mean()
+-            loss_dict["flow_loss"] = loss_flow.item()
++            if action_mask is None:
++                loss_flow = losses_flow.mean()
++            else:
++                from hy_vla.data.benchmark2027_ee20 import masked_flow_mean
++                loss_flow = masked_flow_mean(
++                    losses_flow, action_mask[..., :20],
++                    update_valid_count=batch.get('_ee20_update_valid_count'),
++                    accumulation_steps=batch.get('_ee20_accumulation_steps', 1))
++            loss_dict["flow_loss"] = (loss_flow.detach() if batch.get('_ee20_defer_loss_scalar', False)
++                                      else loss_flow.item())
+ 
+         if losses_ntp is not None:
+             loss_ntp = losses_ntp.mean()
+@@ -1240,7 +1264,7 @@ class HyVLAFlowMatching(nn.Module):
+                 att_2d_masks[:, idx[:, None], idx[None, :]] = True
+ 
+     def forward(
+-        self, images, img_masks, lang_tokens, lang_masks, state=None, actions=None, noise=None, time=None, lang_token_labels=None,
++        self, images, img_masks, lang_tokens, lang_masks, state=None, actions=None, noise=None, time=None, lang_token_labels=None, action_mask=None,
+     ) -> Tensor:
+         """Do a full training forward pass and compute the loss (batch_size x num_steps x num_motors)"""
+         losses_flow = None
+@@ -1258,6 +1282,9 @@ class HyVLAFlowMatching(nn.Module):
+             if time is None:
+                 time = self.sample_time(actions.shape[0], actions.device)
+ 
++            if action_mask is not None:
++                from hy_vla.data.benchmark2027_ee20 import sanitize_flow
++                actions, noise = sanitize_flow(actions, noise, action_mask)
+             time_expanded = time[:, None, None]
+             x_t = time_expanded * noise + (1 - time_expanded) * actions
+             u_t = noise - actions
+@@ -1362,7 +1389,9 @@ class HyVLAFlowMatching(nn.Module):
+         dt = -1.0 / self.config.num_steps
+         dt = torch.tensor(dt, dtype=torch.float32, device=device)
+ 
+-        x_t = noise
++        x_t = noise.clone()
++        if self.config.ee20_absolute or getattr(self.config, 'ee20_relative_umi', False):
++            x_t[..., 20:] = 0
+         time = torch.tensor(1.0, dtype=torch.float32, device=device)
+         while time >= -dt / 2:
+             expanded_time = time.expand(bsize)
+@@ -1376,6 +1405,8 @@ class HyVLAFlowMatching(nn.Module):
+ 
+             # Euler step
+             x_t += dt * v_t
++            if self.config.ee20_absolute or getattr(self.config, 'ee20_relative_umi', False):
++                x_t[..., 20:] = 0
+             time += dt
+ 
+         if vis_attn:
+diff --git a/hy_vla/train.py b/hy_vla/train.py
+index 51e4107..57f75c9 100644
+--- a/hy_vla/train.py
++++ b/hy_vla/train.py
+@@ -19,6 +19,13 @@ Driven by Hydra (config tree under ``hy_vla/config``); launches under
+ HuggingFace ``accelerate`` with a DeepSpeed ZeRO-2 plugin. See
+ ``hy_vla/config/base.yaml`` and the README for the full launch recipe.
+ """
++# Direct-script training must isolate the cache before Accelerate/DeepSpeed import.
++if __package__:
++    from ._runtime_cache import configure_runtime_cache
++else:
++    from _runtime_cache import configure_runtime_cache
++configure_runtime_cache()
++
+ import os
+ 
+ os.environ["TOKENIZERS_PARALLELISM"] = "false"
+@@ -71,9 +78,23 @@ script_logger = logging.getLogger("train")
+     config_name="base",
+ )
+ def train(cfg: DictConfig) -> None:
++    ee20 = cfg.dataset.source == "benchmark2027_ee20"
++    if ee20:
++        if int(cfg.training.ckpt_frequency) != 5000 or (cfg.resume_ckpt and not cfg.save_training_state):
++            raise ValueError("EE20 saves every5000 updates; exact resume requires full state")
++        if cfg.save_training_state:
++            import torchdata  # Fail before allocating model/GPU state.
++        if int(cfg.training.grad_accumulation_steps) < 1:
++            raise ValueError("Gradient accumulation must be positive")
++        from hy_vla.benchmark2027_evaluation import validate_eval_config
++        validate_eval_config(cfg.training)
+     # for better performance, but reduce reproducibility
+-    torch.backends.cudnn.benchmark = True
+-    torch.backends.cudnn.deterministic = False
++    full_resume = ee20 and bool(cfg.save_training_state)
++    torch.backends.cudnn.benchmark = not full_resume
++    torch.backends.cudnn.deterministic = full_resume
++    if full_resume:
++        os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
++        torch.use_deterministic_algorithms(True)
+ 
+     # Enable TF32 for faster training on Ampere GPUs,
+     # cf https://pytorch.org/docs/stable/notes/cuda.html#tensorfloat-32-tf32-on-ampere-devices
+@@ -91,16 +112,24 @@ def train(cfg: DictConfig) -> None:
+         deepspeed_plugin=DeepSpeedPlugin(hf_ds_config=_ds_cfg),
+         project_config=accelerator_project_config,
+     )
++    if ee20 and int(cfg.training.grad_accumulation_steps) > 1:
++        from accelerate.utils import GradientAccumulationPlugin
++        _accel_kwargs.pop('gradient_accumulation_steps')
++        _accel_kwargs['gradient_accumulation_plugin'] = GradientAccumulationPlugin(
++            num_steps=int(cfg.training.grad_accumulation_steps), sync_with_dataloader=False)
+     if _HAS_DATALOADER_CFG:
+         _accel_kwargs["dataloader_config"] = DataLoaderConfiguration(
+             dispatch_batches=False,
++            use_stateful_dataloader=full_resume,
++            use_seedable_sampler=full_resume,
++            data_seed=int(cfg.seed) if full_resume else None,
+         )
+     else:
+         _accel_kwargs["dispatch_batches"] = False
+     accelerator = Accelerator(**_accel_kwargs)
+     if not cfg.debug:
+         if accelerator.is_main_process:
+-            if cfg.resume_ckpt:
++            if cfg.resume_ckpt and not ee20:
+                 cfg_prev = OmegaConf.load(Path(cfg.resume_ckpt).parent / "base.yaml")
+                 cfg = OmegaConf.merge(cfg_prev, {"resume_ckpt": cfg.resume_ckpt})
+                 cfg.ckpt_save_dir = cfg.resume_ckpt
+@@ -140,6 +169,8 @@ def train(cfg: DictConfig) -> None:
+         )
+ 
+     hy_config = HyVLAConfig(
++        ee20_absolute=ee20 and cfg.dataset.get("representation", "absolute_column_major") == "absolute_column_major",
++        ee20_relative_umi=ee20 and cfg.dataset.get("representation", "absolute_column_major") == "relative_row_umi",
+         vlm_model_path=cfg.model.vlm_model_path,
+         n_action_steps=_model_chunk,
+         chunk_size=_model_chunk,
+@@ -153,6 +184,9 @@ def train(cfg: DictConfig) -> None:
+         resize_imgs_with_padding=(cfg.dataset.image_size, cfg.dataset.image_size),
+         use_video_encoder=getattr(cfg.dataset, 'use_video_encoder', False),
+         visual_segment_isolation=bool(cfg.model.visual_segment_isolation),
++        # Dataset-bound input completeness, not a pretrained tensor change.
++        **({'tokenizer_max_length': int(cfg.dataset.tokenizer_max_length)}
++           if ee20 and cfg.dataset.get('tokenizer_max_length') is not None else {}),
+     )
+     script_logger.info(
+         "[model] image_features=%s n_action_steps=%d",
+@@ -160,10 +194,10 @@ def train(cfg: DictConfig) -> None:
+     )
+ 
+     if cfg.resume_ckpt:
+-        ckpt_model_path = os.path.join(cfg.resume_ckpt, "model")
++        ckpt_model_path = os.path.join(cfg.resume_ckpt, "pretrained_model" if ee20 else "model")
+         accelerator.print(f"Resuming from checkpoint {cfg.resume_ckpt}")
+         accelerator.print(f"Loading model weights from: {ckpt_model_path}")
+-        policy = HyVLA.from_pretrained(ckpt_model_path, local_files_only=True)
++        policy = HyVLA.from_pretrained(ckpt_model_path, config=hy_config, strict=ee20, local_files_only=True)
+     else:
+         # Pretrain loading branches, controlled by ``cfg.model.pretrain_source``:
+         #   * ``vla``     : load a full VLA pretrain via
+@@ -181,7 +215,7 @@ def train(cfg: DictConfig) -> None:
+                     "pretrain_source='vla' requires model.vla_model_path "
+                     "to be set (HF repo id or local directory)."
+                 )
+-            policy = HyVLA.from_pretrained(vla_path, config=hy_config, strict=False)
++            policy = HyVLA.from_pretrained(vla_path, config=hy_config, strict=ee20, local_files_only=ee20)
+             accelerator.print(f"[pretrain=vla] load full VLA model from: {vla_path}")
+         elif pretrain_source == 'vlm':
+             policy = HyVLA(hy_config)
+@@ -263,8 +297,17 @@ def train(cfg: DictConfig) -> None:
+     # resolves to a fixed sample. Combined with accelerate's default
+     # RandomSampler + per-rank sharding this gives an unbiased,
+     # no-repeat / no-miss epoch with a fresh shuffle every iter() rebuild.
+-    train_dataset = VLADataset(config=cfg)
+-    data_collator = VLADataCollator()
++    if ee20:
++        from hy_vla.data.benchmark2027_ee20 import EE20Dataset
++        from torch.utils.data import default_collate
++        train_dataset = EE20Dataset(cfg)
++        data_collator = default_collate
++    else:
++        train_dataset = VLADataset(config=cfg)
++        data_collator = VLADataCollator()
++    if full_resume:
++        from hy_vla.benchmark2027_resume import CheckpointableDataset
++        train_dataset = CheckpointableDataset(train_dataset)
+     train_dataloader = hydra.utils.instantiate(
+         cfg.dataloader, dataset=train_dataset, collate_fn=data_collator
+     )
+@@ -292,7 +335,7 @@ def train(cfg: DictConfig) -> None:
+             f"({num_learnable_params / num_total_params * 100:.2f}% trainable)\n"
+         )
+ 
+-    if cfg.resume_ckpt:
++    if cfg.resume_ckpt and not ee20:
+         accelerator.print(f"Resuming optimizer and scheduler from checkpoint {cfg.resume_ckpt}")
+         accelerator.load_state(os.path.join(cfg.resume_ckpt, "state", "training_state.pth"))
+         accelerator.wait_for_everyone()
+@@ -369,6 +412,16 @@ def train(cfg: DictConfig) -> None:
+             epoch += 1
+             eh[0] = epoch
+ 
++    if full_resume:
++        from hy_vla.benchmark2027_resume import StatefulEpochIterator
++        cursor = StatefulEpochIterator(train_dataloader)
++        from hy_vla.benchmark2027_updates import train_ee20_updates
++        train_ee20_updates(cfg, accelerator, policy, optimizer, lr_scheduler,
++                           train_dataset, cursor, cursor.__next__, weight_dtype,
++                           num_total_params, num_learnable_params)
++        accelerator.end_training()
++        return
++
+     train_loader_iter = infinite_loader(
+         train_dataloader, current_step, steps_per_epoch, epoch_holder,
+     )
+@@ -382,6 +435,14 @@ def train(cfg: DictConfig) -> None:
+             _val_base_iter = iter(train_dataloader)
+             return next(_val_base_iter)
+ 
++    if ee20:
++        from hy_vla.benchmark2027_updates import train_ee20_updates
++        train_ee20_updates(cfg, accelerator, policy, optimizer, lr_scheduler,
++                           train_dataset, train_loader_iter, val_batch_iterator,
++                           weight_dtype, num_total_params, num_learnable_params)
++        accelerator.end_training()
++        return
++
+     progress_bar = tqdm(
+         range(current_step, cfg.training.max_training_steps), ncols=100, disable=not accelerator.is_local_main_process
+     )
+@@ -392,11 +453,18 @@ def train(cfg: DictConfig) -> None:
+         policy.train()
+         with accelerator.accumulate(policy):
+             batch = next(train_loader_iter)
++            if ee20 and n_iter == 0 and accelerator.is_main_process:
++                identities = dict(total_parameters=num_total_params, trainable_parameters=num_learnable_params,
++                                  strict_base_load=True, pretrained=str(cfg.model.vla_model_path),
++                                  action_head_shape=list(accelerator.unwrap_model(policy).model.action_out_proj.weight.shape))
++                import json
++                Path(cfg.ckpt_save_dir).mkdir(parents=True, exist_ok=True)
++                (Path(cfg.ckpt_save_dir)/"initialization_audit.json").write_text(json.dumps(identities, indent=2))
+ 
+             for key in batch.keys():
+                 if "image" in key:
+                     batch[key] = batch[key].to(weight_dtype)
+-                if isinstance(batch[key], torch.Tensor):
++                if isinstance(batch[key], torch.Tensor) and batch[key].is_floating_point() and key != "ee20.reference_state":
+                     batch[key] = batch[key].to(weight_dtype)
+ 
+             output_dict = policy.forward(batch)
+@@ -412,6 +480,14 @@ def train(cfg: DictConfig) -> None:
+             optimizer.zero_grad()
+ 
+             train_loss.append(loss.item())
++            if ee20 and accelerator.is_main_process and (n_iter == 0 or (n_iter+1) % cfg.training.train_frequency == 0):
++                import json, time
++                record = dict(step=n_iter+1, loss=float(loss.detach()), lr=optimizer.param_groups[0]["lr"],
++                              phase='qualification' if cfg.get('benchmark2027_qualification', False) else 'formal',
++                              formal_training_started=not bool(cfg.get('benchmark2027_qualification', False)),
++                              valid_fraction=float(batch["action_mask"].float().mean()), timestamp=time.time())
++                with (Path(cfg.ckpt_save_dir)/"progress.jsonl").open("a") as stream:
++                    stream.write(json.dumps(record)+"\n")
+             if (
+                 (n_iter + 1) % (cfg.training.train_frequency * cfg.training.grad_accumulation_steps) == 0
+                 and accelerator.is_main_process
+@@ -430,8 +506,30 @@ def train(cfg: DictConfig) -> None:
+             progress_bar.update(1)
+             progress_bar.set_postfix({"loss": np.mean(train_loss) if len(train_loss) > 0 else 0})
+ 
+-        # validation
+-        if (n_iter + 1) % (cfg.training.eval_frequency * cfg.training.grad_accumulation_steps) == 0:
++        # Official cadence; EE20 records an explicitly non-held-out diagnostic.
++        if ee20 and (n_iter + 1) % (cfg.training.eval_frequency * cfg.training.grad_accumulation_steps) == 0:
++            from hy_vla.benchmark2027_evaluation import train_pool_diagnostic, processor_identity, append_diagnostic
++            accelerator.wait_for_everyone()
++            diagnostic = train_pool_diagnostic(
++                accelerator.unwrap_model(policy), val_batch_iterator,
++                max_batches=cfg.training.max_evaluation_steps,
++                device=accelerator.device, weight_dtype=weight_dtype,
++                step=n_iter+1, identity=processor_identity(train_dataset.processor))
++            diagnostic['training_image_augmentation'] = bool(cfg.dataset.image_aug)
++            diagnostic['dataset_root'] = str(cfg.dataset.root)
++            if accelerator.is_main_process:
++                append_diagnostic(cfg.ckpt_save_dir, diagnostic)
++                script_logger.info('train-pool eval held_out=false step=%d loss=%.8f duration_s=%.3f batches=%d',
++                                   n_iter+1, diagnostic['flow_loss'], diagnostic['elapsed_seconds'], diagnostic['batches_per_rank'])
++                if not cfg.debug:
++                    wandb.log({'train_pool_eval/flow_loss': diagnostic['flow_loss'],
++                               'train_pool_eval/masked_normalized_action_l1': diagnostic['masked_normalized_action_l1'],
++                               'train_pool_eval/elapsed_seconds': diagnostic['elapsed_seconds'],
++                               'train_pool_eval/held_out': False,
++                               'train_pool_eval/optimizer_update': n_iter+1})
++            accelerator.wait_for_everyone()
++        # Keep the native non-EE20 path unchanged.
++        if not ee20 and (n_iter + 1) % (cfg.training.eval_frequency * cfg.training.grad_accumulation_steps) == 0:
+             accelerator.wait_for_everyone()
+             accelerator.print(f"\n Evaluate at n_iter {n_iter}.")
+             eval_model = accelerator.unwrap_model(policy)
+@@ -452,7 +550,7 @@ def train(cfg: DictConfig) -> None:
+                     for key in batch.keys():
+                         if "image" in key:
+                             batch[key] = batch[key].to(weight_dtype)
+-                        if isinstance(batch[key], torch.Tensor):
++                        if isinstance(batch[key], torch.Tensor) and batch[key].is_floating_point() and key != "ee20.reference_state":
+                             batch[key] = batch[key].to(weight_dtype)
+ 
+                     output_dict = eval_model(batch)
+@@ -524,25 +622,43 @@ def train(cfg: DictConfig) -> None:
+             torch.cuda.empty_cache()
+             accelerator.wait_for_everyone()
+ 
+-        # save checkpoint
+-        if (n_iter + 1) % (cfg.training.ckpt_frequency * cfg.training.grad_accumulation_steps) == 0 and not cfg.debug:
+-            accelerator.wait_for_everyone()
+-            if accelerator.is_main_process:
+-                ckpt_model = accelerator.unwrap_model(policy)
+-                # require copy or clone to avoid shared memory of tensors. https://github.com/huggingface/safetensors/issues/202
+-                model_to_save = copy.deepcopy(ckpt_model)
+-                model_to_save.save_pretrained(os.path.join(cfg.ckpt_save_dir, f"{n_iter}", "model"))
+-                del model_to_save
+-
+-            # also save the state
+-            if cfg.save_training_state:
+-                # if you use deepspeed, recommend to save state via accelerator.save_state
+-                # and no need to use accelerator.is_main_process before saving state.
+-                # ref to https://github.com/huggingface/diffusers/issues/2606
+-                accelerator.save_state(os.path.join(cfg.ckpt_save_dir, f"{n_iter}", "state", "training_state.pth"))
+-                accelerator.print(f"Saved state checkpoint at epoch {n_iter}.")
+-
+-            torch.cuda.empty_cache()
++        # Save names use completed optimizer updates, never the zero-based n_iter.
++        if ee20:
++            if (n_iter+1) % cfg.training.ckpt_frequency == 0 or (cfg.get("benchmark2027_qualification", False) and n_iter+1 == cfg.training.max_training_steps):
++                accelerator.wait_for_everyone()
++                if accelerator.is_main_process:
++                    from hy_vla.benchmark2027_checkpoint import save_model_only
++                    save_model_only(accelerator.unwrap_model(policy), cfg, n_iter+1)
++                    if cfg.get("benchmark2027_qualification", False):
++                        native_model = accelerator.unwrap_model(policy)
++                        native_model.eval()
++                        with torch.inference_mode():
++                            torch.manual_seed(1234); torch.cuda.manual_seed_all(1234)
++                            prediction = native_model.forward_evaluate(batch)["pred"].float().cpu().numpy()
++                        arrays = {k:v.detach().float().cpu().numpy() for k,v in batch.items() if isinstance(v, torch.Tensor)}
++                        arrays.update(task=np.array(batch["task"]), prediction=prediction)
++                        np.savez(Path(cfg.ckpt_save_dir)/f"qualification_reference_step{n_iter+1}.npz", **arrays)
++                accelerator.wait_for_everyone()
++        else:
++            # save checkpoint
++            if (n_iter + 1) % (cfg.training.ckpt_frequency * cfg.training.grad_accumulation_steps) == 0 and not cfg.debug:
++                accelerator.wait_for_everyone()
++                if accelerator.is_main_process:
++                    ckpt_model = accelerator.unwrap_model(policy)
++                    # require copy or clone to avoid shared memory of tensors. https://github.com/huggingface/safetensors/issues/202
++                    model_to_save = copy.deepcopy(ckpt_model)
++                    model_to_save.save_pretrained(os.path.join(cfg.ckpt_save_dir, f"{n_iter}", "model"))
++                    del model_to_save
++
++                # also save the state
++                if cfg.save_training_state:
++                    # if you use deepspeed, recommend to save state via accelerator.save_state
++                    # and no need to use accelerator.is_main_process before saving state.
++                    # ref to https://github.com/huggingface/diffusers/issues/2606
++                    accelerator.save_state(os.path.join(cfg.ckpt_save_dir, f"{n_iter}", "state", "training_state.pth"))
++                    accelerator.print(f"Saved state checkpoint at epoch {n_iter}.")
++
++                torch.cuda.empty_cache()
+     accelerator.end_training()
+ 
+ 

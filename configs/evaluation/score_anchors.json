@@ -1,0 +1,21 @@
+{
+  "description": "Fixed score anchors from Table 9 of the RoboExam paper.",
+  "normalization": {
+    "higher_is_better": "x_plus / (x_plus + a) where x_plus = max(0, x)",
+    "lower_is_better": "a / (x_plus + a) where x_plus = max(0, x)"
+  },
+  "t2_acwm": {
+    "psnr_db": {"direction": "higher", "anchor": 21.495633},
+    "ssim": {"direction": "higher", "anchor": 0.795117},
+    "m_mse": {"direction": "lower", "anchor": 0.031139},
+    "motion_smoothness": {"direction": "higher", "anchor": 1.693104},
+    "subject_consistency": {"direction": "higher", "anchor": 0.606579},
+    "jepa_similarity": {"direction": "higher", "anchor": 0.296947},
+    "ee_position_mm": {"direction": "lower", "anchor": 20.502979},
+    "ee_rotation_deg": {"direction": "lower", "anchor": 10.909786}
+  },
+  "t3_policy": {
+    "neg_sparc": {"direction": "lower", "anchor": 4.520238},
+    "rms_jerk_mps3": {"direction": "lower", "anchor": 4.673600}
+  }
+}

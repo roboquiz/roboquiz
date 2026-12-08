@@ -1,0 +1,52 @@
+# Songling evaluation recording profile.
+# Kept separate from ~/Documents/rosbag_collection.yaml so evaluation evidence
+# is never deleted automatically when validation fails.
+# Record the policy's RGB observations and robot state. Teleoperation master
+# joints and depth streams are not inputs to the evaluation client.
+# Fixed-base evaluation: the chassis is physically locked by the operator.
+# Base telemetry is neither recorded nor required; this does not enable or
+# command the chassis. Keep all camera, arm joint and measured EE checks.
+recording_contract:
+  revision: songling_fixed_base_v1
+  base_mode: physically_locked
+  base_telemetry_required: false
+  excluded_topics:
+    - /odom
+    - /tracer_status
+topics:
+  image:
+    - /camera_l/color/image_raw/compressed
+    - /camera_r/color/image_raw/compressed
+    - /camera_f/color/image_raw/compressed
+  joint:
+    - /puppet/joint_left
+    - /puppet/joint_right
+  pose:
+    - /puppet/end_pose_left
+    - /puppet/end_pose_right
+  odom: []
+
+validation:
+  image_frequency: 30
+  joint_frequency: 200
+  pose_frequency: 200
+  frequency_tolerance: 0.016
+  check_empty_images: true
+  check_zero_joints: true
+  zero_threshold: 1.0e-6
+  # A rollout may start at zero pose, but every joint topic must contain a
+  # finite nonzero sample during the episode; missing/non-finite values fail.
+  zero_joint_check_scope: entire_episode
+
+mcap:
+  enabled: true
+  delete_rosbag_after_convert: false
+  # Selected rollout uploads are handled by the evaluator's A800 transfer.
+  upload_after_convert: false
+  mcap_tool_path: /home/agilex/embodied_data/tools/mcap
+
+validation_failure:
+  action: keep
+  trash_dir: /home/agilex/.local/share/Trash/files/songling_eval_invalid
+  retention_days: 30
+  auto_cleanup: false

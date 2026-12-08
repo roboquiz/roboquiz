@@ -1,0 +1,6 @@
+Flask>=3.0,<4
+mcap>=1.1,<2
+mcap-ros1-support>=0.7,<1
+numpy>=1.24,<3
+opencv-python>=4.8,<5
+scipy>=1.10,<2

@@ -1,0 +1,23 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "example-openai-api",
+ "display": "Any OpenAI-compatible API (template)",
+ "profile": {
+  "name": "example-openai-api",
+  "provider": "openai-compatible",
+  "base_url": "https://api.example.com/v1",
+  "model": "your-vlm-name",
+  "key_env": "EXAMPLE_API_KEY",
+  "reasoning_effort": null,
+  "max_output_tokens": 32768,
+  "output_token_field": "max_tokens",
+  "extra_body": null,
+  "transport": "sse",
+  "timeout_seconds": 900,
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": null
+ },
+ "max_lanes": 4
+}

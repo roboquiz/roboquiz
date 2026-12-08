@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# local machine file and results (never committed)
+configs/machine.json
+results/
+# the data package, when downloaded into the checkout (default data root)
+/data/
+*.providers.env
+.env
+# model keys (configs/models/*.json "secrets_env")
+secrets/

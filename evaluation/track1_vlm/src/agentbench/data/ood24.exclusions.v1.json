@@ -1,0 +1,165 @@
+{
+ "schema": "agentbench.ood24.exclusions.v1",
+ "release": "unibench-ood24-v1",
+ "policy": "User decision 2026-10-28: complete the evaluation without blocking on scene variants that the locked ID24 runtime cannot restore. Excluded cases are listed with the observed failure; they are not scored and do not count as missing. B2/B4 of the same tasks share the recorded variant runtime and are excluded with B1/B3/B5 (verified on B1/B3/B5).",
+ "cases": [
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B1",
+   "reason": "Recorded with the owner's B08 behavioral runtimes (vessel/particle variants, e.g. new7_B08_damped16_formal_00001_20261021_v1 with mug/00001); the locked ID24 runtime cannot initialize the changed vessel or fluid fill.",
+   "evidence": "zero-model capture failed: water particle readback lost identity/count; missing new7_fluid.fill.radius_m",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B2",
+   "reason": "Recorded with the owner's B08 behavioral runtimes (vessel/particle variants, e.g. new7_B08_damped16_formal_00001_20261021_v1 with mug/00001); the locked ID24 runtime cannot initialize the changed vessel or fluid fill.",
+   "evidence": "zero-model capture failed: water particle readback lost identity/count; missing new7_fluid.fill.radius_m",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B3",
+   "reason": "Recorded with the owner's B08 behavioral runtimes (vessel/particle variants, e.g. new7_B08_damped16_formal_00001_20261021_v1 with mug/00001); the locked ID24 runtime cannot initialize the changed vessel or fluid fill.",
+   "evidence": "zero-model capture failed: water particle readback lost identity/count; missing new7_fluid.fill.radius_m",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B4",
+   "reason": "Recorded with the owner's B08 behavioral runtimes (vessel/particle variants, e.g. new7_B08_damped16_formal_00001_20261021_v1 with mug/00001); the locked ID24 runtime cannot initialize the changed vessel or fluid fill.",
+   "evidence": "zero-model capture failed: water particle readback lost identity/count; missing new7_fluid.fill.radius_m",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B5",
+   "reason": "Recorded with the owner's B08 behavioral runtimes (vessel/particle variants, e.g. new7_B08_damped16_formal_00001_20261021_v1 with mug/00001); the locked ID24 runtime cannot initialize the changed vessel or fluid fill.",
+   "evidence": "zero-model capture failed: water particle readback lost identity/count; missing new7_fluid.fill.radius_m",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B1",
+   "reason": "Recorded with the owner's B04 behavioral runtime (new7_B04_behavioral_four_tilt_20261020_v7); the variant has four target polygons / different reference roles. The locked ID24 mirror runtime fails in validate_geometry (polygon_clearance takes 2 polygons) or misses 'reference_block'.",
+   "evidence": "zero-model capture failed: TypeError polygon_clearance / KeyError reference_block",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B2",
+   "reason": "Recorded with the owner's B04 behavioral runtime (new7_B04_behavioral_four_tilt_20261020_v7); the variant has four target polygons / different reference roles. The locked ID24 mirror runtime fails in validate_geometry (polygon_clearance takes 2 polygons) or misses 'reference_block'.",
+   "evidence": "zero-model capture failed: TypeError polygon_clearance / KeyError reference_block",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B3",
+   "reason": "Recorded with the owner's B04 behavioral runtime (new7_B04_behavioral_four_tilt_20261020_v7); the variant has four target polygons / different reference roles. The locked ID24 mirror runtime fails in validate_geometry (polygon_clearance takes 2 polygons) or misses 'reference_block'.",
+   "evidence": "zero-model capture failed: TypeError polygon_clearance / KeyError reference_block",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B4",
+   "reason": "Recorded with the owner's B04 behavioral runtime (new7_B04_behavioral_four_tilt_20261020_v7); the variant has four target polygons / different reference roles. The locked ID24 mirror runtime fails in validate_geometry (polygon_clearance takes 2 polygons) or misses 'reference_block'.",
+   "evidence": "zero-model capture failed: TypeError polygon_clearance / KeyError reference_block",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B5",
+   "reason": "Recorded with the owner's B04 behavioral runtime (new7_B04_behavioral_four_tilt_20261020_v7); the variant has four target polygons / different reference roles. The locked ID24 mirror runtime fails in validate_geometry (polygon_clearance takes 2 polygons) or misses 'reference_block'.",
+   "evidence": "zero-model capture failed: TypeError polygon_clearance / KeyError reference_block",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B4",
+   "reason": "Behavior physical-dynamics variant (bottle mass 0.1125 kg, static/dynamic friction 0.42/1.05). After the saved poses are applied the bottle does not stay within the 3 mm / 3 degree source tolerance in the locked ID24 pour runtime; four zero-model attempts failed the same check.",
+   "evidence": "zero-model capture failed 4/4: rigid_restored_pose_outside_source_tolerance: bottle",
+   "verified_slots": [
+    "B4"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/solve_equation/B1",
+   "reason": "Composition variant with three equations; the locked ID24 solve_equation task scores a single equation (run_reward fails on the three-equation definition).",
+   "evidence": "zero-model capture failed: TypeError list indices must be integers or slices, not str in run_reward",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/solve_equation/B2",
+   "reason": "Composition variant with three equations; the locked ID24 solve_equation task scores a single equation (run_reward fails on the three-equation definition).",
+   "evidence": "zero-model capture failed: TypeError list indices must be integers or slices, not str in run_reward",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/solve_equation/B3",
+   "reason": "Composition variant with three equations; the locked ID24 solve_equation task scores a single equation (run_reward fails on the three-equation definition).",
+   "evidence": "zero-model capture failed: TypeError list indices must be integers or slices, not str in run_reward",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/solve_equation/B4",
+   "reason": "Composition variant with three equations; the locked ID24 solve_equation task scores a single equation (run_reward fails on the three-equation definition).",
+   "evidence": "zero-model capture failed: TypeError list indices must be integers or slices, not str in run_reward",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  },
+  {
+   "case_id": "unibench-ood24-v1/solve_equation/B5",
+   "reason": "Composition variant with three equations; the locked ID24 solve_equation task scores a single equation (run_reward fails on the three-equation definition).",
+   "evidence": "zero-model capture failed: TypeError list indices must be integers or slices, not str in run_reward",
+   "verified_slots": [
+    "B1",
+    "B3",
+    "B5"
+   ]
+  }
+ ]
+}

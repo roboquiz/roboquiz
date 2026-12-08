@@ -1,0 +1,14 @@
+{
+  "schema": "agentbench.snapshot-qa-profile.v3",
+  "temperature": 0,
+  "top_p": 1,
+  "max_generated_tokens_total": 8192,
+  "includes_reasoning_tokens": true,
+  "output_token_field": "max_completion_tokens",
+  "total_token_semantics": "includes_reasoning",
+  "effective_parameter_support": {
+    "temperature": "unknown",
+    "top_p": "unknown",
+    "total_token_budget": "unverified"
+  }
+}

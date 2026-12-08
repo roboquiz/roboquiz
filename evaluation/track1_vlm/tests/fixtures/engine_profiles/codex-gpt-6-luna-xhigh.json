@@ -1,0 +1,16 @@
+{
+ "name": "codex-gpt-6-luna-xhigh",
+ "provider": "codex-app-server",
+ "model": "gpt-6-luna",
+ "transport": "json",
+ "max_output_tokens": null,
+ "reasoning_effort": "xhigh",
+ "timeout_seconds": 900,
+ "retries": 3,
+ "codex": {
+  "home": "/tmp/e2rua-test-codex-home",
+  "catalog": "configs/models/codex-catalogs/gpt-6-luna.json",
+  "proxy": "http://127.0.0.1:17898",
+  "binary": "codex"
+ }
+}

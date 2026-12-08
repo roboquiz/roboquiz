@@ -1,0 +1,5427 @@
+{
+ "schema": "unibench.suite.v1",
+ "name": "roboexam600",
+ "total": 600,
+ "counts": {
+  "ID": 120,
+  "V": 120,
+  "S": 120,
+  "B": 120,
+  "REC": 120
+ },
+ "evaluation_bundle": "simulation/dataset/evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3",
+ "evaluation_index_sha256": "ca85a58e896819669aad277f92a3ccdc54252e011b9a3c0a64b15605a7a70967",
+ "scenes": {
+  "unibench-id24-v1": "contracts/scenes/unibench-id24-v1.json",
+  "unibench-ood24-v1": "contracts/scenes/unibench-ood24-v1.json",
+  "unibench-rec24-v1": "contracts/scenes/unibench-rec24-v1.json"
+ },
+ "budgets": {
+  "max_model_turns": 200,
+  "max_wall_seconds": 14400
+ },
+ "note": "Per-case budgets: 200 model requests, 4 h wall time (quota waits excluded), native control limits of each task.",
+ "exclusions": [],
+ "cases": [
+  {
+   "setting": "ID",
+   "task": "arrange_largest_number",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/arrange_largest_number/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "arrange_largest_number",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/arrange_largest_number/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "arrange_largest_number",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/arrange_largest_number/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "arrange_largest_number",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/arrange_largest_number/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "arrange_largest_number",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/arrange_largest_number/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "build_tower",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/build_tower/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "build_tower",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/build_tower/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "build_tower",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/build_tower/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "build_tower",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/build_tower/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "build_tower",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/build_tower/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "classify_objects_by_language",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/classify_objects_by_language/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "classify_objects_by_language",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/classify_objects_by_language/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "classify_objects_by_language",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/classify_objects_by_language/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "classify_objects_by_language",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/classify_objects_by_language/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "classify_objects_by_language",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/classify_objects_by_language/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/clear_keyboard_then_close_laptop/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/clear_keyboard_then_close_laptop/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/clear_keyboard_then_close_laptop/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/clear_keyboard_then_close_laptop/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/clear_keyboard_then_close_laptop/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "cover_blocks",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/cover_blocks/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "cover_blocks",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/cover_blocks/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "cover_blocks",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/cover_blocks/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "cover_blocks",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/cover_blocks/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "cover_blocks",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/cover_blocks/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "find_category_outlier",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/find_category_outlier/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "find_category_outlier",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/find_category_outlier/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "find_category_outlier",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/find_category_outlier/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "find_category_outlier",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/find_category_outlier/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "find_category_outlier",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/find_category_outlier/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "fold_clothes",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/fold_clothes/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "fold_clothes",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/fold_clothes/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "fold_clothes",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/fold_clothes/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "fold_clothes",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/fold_clothes/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "fold_clothes",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/fold_clothes/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hang_mugs",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/hang_mugs/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hang_mugs",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/hang_mugs/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hang_mugs",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/hang_mugs/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hang_mugs",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/hang_mugs/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hang_mugs",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/hang_mugs/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_button_until_cue",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/hold_button_until_cue/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_button_until_cue",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/hold_button_until_cue/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_button_until_cue",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/hold_button_until_cue/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_button_until_cue",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/hold_button_until_cue/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_button_until_cue",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/hold_button_until_cue/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_water_mug",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/hold_water_mug/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_water_mug",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/hold_water_mug/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_water_mug",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/hold_water_mug/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_water_mug",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/hold_water_mug/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "hold_water_mug",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/hold_water_mug/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "imitate_sorting_sequence",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/imitate_sorting_sequence/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "imitate_sorting_sequence",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/imitate_sorting_sequence/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "imitate_sorting_sequence",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/imitate_sorting_sequence/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "imitate_sorting_sequence",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/imitate_sorting_sequence/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "imitate_sorting_sequence",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/imitate_sorting_sequence/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "insert_key",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/insert_key/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "insert_key",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/insert_key/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "insert_key",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/insert_key/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "insert_key",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/insert_key/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "insert_key",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/insert_key/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/match_and_pick_from_conveyor/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/match_and_pick_from_conveyor/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/match_and_pick_from_conveyor/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/match_and_pick_from_conveyor/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/match_and_pick_from_conveyor/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "mirror_pair_layout",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/mirror_pair_layout/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "mirror_pair_layout",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/mirror_pair_layout/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "mirror_pair_layout",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/mirror_pair_layout/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "mirror_pair_layout",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/mirror_pair_layout/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "mirror_pair_layout",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/mirror_pair_layout/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/pack_mixed_objects_into_box_v1/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/pack_mixed_objects_into_box_v1/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/pack_mixed_objects_into_box_v1/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/pack_mixed_objects_into_box_v1/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/pack_mixed_objects_into_box_v1/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "place_between_references",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/place_between_references/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "place_between_references",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/place_between_references/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "place_between_references",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/place_between_references/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "place_between_references",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/place_between_references/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "place_between_references",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/place_between_references/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "play_stacking_toy",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/play_stacking_toy/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "play_stacking_toy",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/play_stacking_toy/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "play_stacking_toy",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/play_stacking_toy/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "play_stacking_toy",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/play_stacking_toy/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "play_stacking_toy",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/play_stacking_toy/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pour_liquid_into_cup",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/pour_liquid_into_cup/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pour_liquid_into_cup",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/pour_liquid_into_cup/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pour_liquid_into_cup",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/pour_liquid_into_cup/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pour_liquid_into_cup",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/pour_liquid_into_cup/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "pour_liquid_into_cup",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/pour_liquid_into_cup/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "press_by_number",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/press_by_number/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "press_by_number",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/press_by_number/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "press_by_number",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/press_by_number/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "press_by_number",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/press_by_number/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "press_by_number",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/press_by_number/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "push_T",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/push_T/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "push_T",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/push_T/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "push_T",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/push_T/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "push_T",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/push_T/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "push_T",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/push_T/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "set_button_colors",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/set_button_colors/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "set_button_colors",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/set_button_colors/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "set_button_colors",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/set_button_colors/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "set_button_colors",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/set_button_colors/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "set_button_colors",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/set_button_colors/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "solve_equation",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/solve_equation/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "solve_equation",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/solve_equation/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "solve_equation",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/solve_equation/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "solve_equation",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/solve_equation/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "solve_equation",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/solve_equation/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "stack_bowls",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/stack_bowls/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "stack_bowls",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/stack_bowls/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "stack_bowls",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/stack_bowls/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "stack_bowls",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/stack_bowls/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "stack_bowls",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/stack_bowls/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "store_tools_in_toolbox",
+   "slot": "ID1",
+   "layout_id": 0,
+   "case_id": "unibench-id24-v1/store_tools_in_toolbox/ID1",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "store_tools_in_toolbox",
+   "slot": "ID2",
+   "layout_id": 1,
+   "case_id": "unibench-id24-v1/store_tools_in_toolbox/ID2",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "store_tools_in_toolbox",
+   "slot": "ID3",
+   "layout_id": 2,
+   "case_id": "unibench-id24-v1/store_tools_in_toolbox/ID3",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "store_tools_in_toolbox",
+   "slot": "ID4",
+   "layout_id": 3,
+   "case_id": "unibench-id24-v1/store_tools_in_toolbox/ID4",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "ID",
+   "task": "store_tools_in_toolbox",
+   "slot": "ID5",
+   "layout_id": 4,
+   "case_id": "unibench-id24-v1/store_tools_in_toolbox/ID5",
+   "release": "unibench-id24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "arrange_largest_number",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "arrange_largest_number",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "arrange_largest_number",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "arrange_largest_number",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "arrange_largest_number",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "build_tower",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/build_tower/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "build_tower",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/build_tower/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "build_tower",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/build_tower/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "build_tower",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/build_tower/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "build_tower",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/build_tower/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "classify_objects_by_language",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "classify_objects_by_language",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "classify_objects_by_language",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "classify_objects_by_language",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "classify_objects_by_language",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "cover_blocks",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/cover_blocks/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "cover_blocks",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/cover_blocks/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "cover_blocks",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/cover_blocks/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "cover_blocks",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/cover_blocks/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "cover_blocks",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/cover_blocks/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "find_category_outlier",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/find_category_outlier/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "find_category_outlier",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/find_category_outlier/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "find_category_outlier",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/find_category_outlier/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "find_category_outlier",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/find_category_outlier/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "find_category_outlier",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/find_category_outlier/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "fold_clothes",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/fold_clothes/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "fold_clothes",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/fold_clothes/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "fold_clothes",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/fold_clothes/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "fold_clothes",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/fold_clothes/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "fold_clothes",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/fold_clothes/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hang_mugs",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/hang_mugs/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hang_mugs",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/hang_mugs/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hang_mugs",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/hang_mugs/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hang_mugs",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/hang_mugs/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hang_mugs",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/hang_mugs/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_button_until_cue",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_button_until_cue",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_button_until_cue",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_button_until_cue",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_button_until_cue",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_water_mug",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/hold_water_mug/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_water_mug",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/hold_water_mug/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_water_mug",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/hold_water_mug/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_water_mug",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/hold_water_mug/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "hold_water_mug",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/hold_water_mug/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "imitate_sorting_sequence",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "imitate_sorting_sequence",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "imitate_sorting_sequence",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "imitate_sorting_sequence",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "imitate_sorting_sequence",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "insert_key",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/insert_key/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "insert_key",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/insert_key/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "insert_key",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/insert_key/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "insert_key",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/insert_key/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "insert_key",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/insert_key/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "mirror_pair_layout",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "mirror_pair_layout",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "mirror_pair_layout",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "mirror_pair_layout",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "mirror_pair_layout",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "place_between_references",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/place_between_references/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "place_between_references",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/place_between_references/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "place_between_references",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/place_between_references/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "place_between_references",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/place_between_references/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "place_between_references",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/place_between_references/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "play_stacking_toy",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "play_stacking_toy",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "play_stacking_toy",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "play_stacking_toy",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "play_stacking_toy",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pour_liquid_into_cup",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pour_liquid_into_cup",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pour_liquid_into_cup",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pour_liquid_into_cup",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "pour_liquid_into_cup",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "press_by_number",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/press_by_number/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "press_by_number",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/press_by_number/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "press_by_number",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/press_by_number/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "press_by_number",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/press_by_number/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "press_by_number",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/press_by_number/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "push_T",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/push_T/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "push_T",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/push_T/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "push_T",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/push_T/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "push_T",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/push_T/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "push_T",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/push_T/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "set_button_colors",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/set_button_colors/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "set_button_colors",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/set_button_colors/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "set_button_colors",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/set_button_colors/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "set_button_colors",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/set_button_colors/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "set_button_colors",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/set_button_colors/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "solve_equation",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/solve_equation/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "solve_equation",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/solve_equation/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "solve_equation",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/solve_equation/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "solve_equation",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/solve_equation/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "solve_equation",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/solve_equation/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "stack_bowls",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/stack_bowls/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "stack_bowls",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/stack_bowls/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "stack_bowls",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/stack_bowls/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "stack_bowls",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/stack_bowls/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "stack_bowls",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/stack_bowls/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "store_tools_in_toolbox",
+   "slot": "V1",
+   "layout_id": 10,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/V1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "store_tools_in_toolbox",
+   "slot": "V2",
+   "layout_id": 11,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/V2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "store_tools_in_toolbox",
+   "slot": "V3",
+   "layout_id": 12,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/V3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "store_tools_in_toolbox",
+   "slot": "V4",
+   "layout_id": 13,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/V4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "V",
+   "task": "store_tools_in_toolbox",
+   "slot": "V5",
+   "layout_id": 14,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/V5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "arrange_largest_number",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "arrange_largest_number",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "arrange_largest_number",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "arrange_largest_number",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "arrange_largest_number",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "build_tower",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/build_tower/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "build_tower",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/build_tower/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "build_tower",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/build_tower/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "build_tower",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/build_tower/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "build_tower",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/build_tower/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "classify_objects_by_language",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "classify_objects_by_language",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "classify_objects_by_language",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "classify_objects_by_language",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "classify_objects_by_language",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "cover_blocks",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/cover_blocks/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "cover_blocks",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/cover_blocks/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "cover_blocks",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/cover_blocks/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "cover_blocks",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/cover_blocks/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "cover_blocks",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/cover_blocks/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "find_category_outlier",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/find_category_outlier/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "find_category_outlier",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/find_category_outlier/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "find_category_outlier",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/find_category_outlier/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "find_category_outlier",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/find_category_outlier/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "find_category_outlier",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/find_category_outlier/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "fold_clothes",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/fold_clothes/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "fold_clothes",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/fold_clothes/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "fold_clothes",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/fold_clothes/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "fold_clothes",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/fold_clothes/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "fold_clothes",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/fold_clothes/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hang_mugs",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/hang_mugs/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hang_mugs",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/hang_mugs/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hang_mugs",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/hang_mugs/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hang_mugs",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/hang_mugs/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hang_mugs",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/hang_mugs/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_button_until_cue",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_button_until_cue",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_button_until_cue",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_button_until_cue",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_button_until_cue",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_water_mug",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/hold_water_mug/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_water_mug",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/hold_water_mug/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_water_mug",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/hold_water_mug/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_water_mug",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/hold_water_mug/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "hold_water_mug",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/hold_water_mug/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "imitate_sorting_sequence",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "imitate_sorting_sequence",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "imitate_sorting_sequence",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "imitate_sorting_sequence",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "imitate_sorting_sequence",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "insert_key",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/insert_key/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "insert_key",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/insert_key/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "insert_key",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/insert_key/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "insert_key",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/insert_key/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "insert_key",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/insert_key/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "mirror_pair_layout",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "mirror_pair_layout",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "mirror_pair_layout",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "mirror_pair_layout",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "mirror_pair_layout",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "place_between_references",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/place_between_references/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "place_between_references",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/place_between_references/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "place_between_references",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/place_between_references/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "place_between_references",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/place_between_references/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "place_between_references",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/place_between_references/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "play_stacking_toy",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "play_stacking_toy",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "play_stacking_toy",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "play_stacking_toy",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "play_stacking_toy",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pour_liquid_into_cup",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pour_liquid_into_cup",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pour_liquid_into_cup",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pour_liquid_into_cup",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "pour_liquid_into_cup",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "press_by_number",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/press_by_number/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "press_by_number",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/press_by_number/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "press_by_number",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/press_by_number/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "press_by_number",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/press_by_number/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "press_by_number",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/press_by_number/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "push_T",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/push_T/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "push_T",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/push_T/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "push_T",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/push_T/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "push_T",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/push_T/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "push_T",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/push_T/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "set_button_colors",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/set_button_colors/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "set_button_colors",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/set_button_colors/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "set_button_colors",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/set_button_colors/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "set_button_colors",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/set_button_colors/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "set_button_colors",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/set_button_colors/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "solve_equation",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/solve_equation/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "solve_equation",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/solve_equation/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "solve_equation",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/solve_equation/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "solve_equation",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/solve_equation/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "solve_equation",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/solve_equation/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "stack_bowls",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/stack_bowls/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "stack_bowls",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/stack_bowls/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "stack_bowls",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/stack_bowls/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "stack_bowls",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/stack_bowls/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "stack_bowls",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/stack_bowls/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "store_tools_in_toolbox",
+   "slot": "S1",
+   "layout_id": 20,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/S1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "store_tools_in_toolbox",
+   "slot": "S2",
+   "layout_id": 21,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/S2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "store_tools_in_toolbox",
+   "slot": "S3",
+   "layout_id": 22,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/S3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "store_tools_in_toolbox",
+   "slot": "S4",
+   "layout_id": 23,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/S4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "S",
+   "task": "store_tools_in_toolbox",
+   "slot": "S5",
+   "layout_id": 24,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/S5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "arrange_largest_number",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "arrange_largest_number",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "arrange_largest_number",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "arrange_largest_number",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "arrange_largest_number",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/arrange_largest_number/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "build_tower",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/build_tower/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "build_tower",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/build_tower/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "build_tower",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/build_tower/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "build_tower",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/build_tower/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "build_tower",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/build_tower/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "classify_objects_by_language",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "classify_objects_by_language",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "classify_objects_by_language",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "classify_objects_by_language",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "classify_objects_by_language",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/classify_objects_by_language/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/clear_keyboard_then_close_laptop/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "cover_blocks",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/cover_blocks/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "cover_blocks",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/cover_blocks/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "cover_blocks",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/cover_blocks/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "cover_blocks",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/cover_blocks/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "cover_blocks",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/cover_blocks/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "find_category_outlier",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/find_category_outlier/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "find_category_outlier",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/find_category_outlier/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "find_category_outlier",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/find_category_outlier/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "find_category_outlier",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/find_category_outlier/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "find_category_outlier",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/find_category_outlier/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "fold_clothes",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/fold_clothes/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "fold_clothes",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/fold_clothes/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "fold_clothes",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/fold_clothes/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "fold_clothes",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/fold_clothes/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "fold_clothes",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/fold_clothes/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hang_mugs",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/hang_mugs/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hang_mugs",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/hang_mugs/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hang_mugs",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/hang_mugs/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hang_mugs",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/hang_mugs/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hang_mugs",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/hang_mugs/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_button_until_cue",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_button_until_cue",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_button_until_cue",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_button_until_cue",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_button_until_cue",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/hold_button_until_cue/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_water_mug",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/hold_water_mug/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_water_mug",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/hold_water_mug/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_water_mug",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/hold_water_mug/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_water_mug",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/hold_water_mug/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "hold_water_mug",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/hold_water_mug/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "imitate_sorting_sequence",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "imitate_sorting_sequence",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "imitate_sorting_sequence",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "imitate_sorting_sequence",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "imitate_sorting_sequence",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/imitate_sorting_sequence/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "insert_key",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/insert_key/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "insert_key",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/insert_key/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "insert_key",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/insert_key/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "insert_key",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/insert_key/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "insert_key",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/insert_key/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/match_and_pick_from_conveyor/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "mirror_pair_layout",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "mirror_pair_layout",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "mirror_pair_layout",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "mirror_pair_layout",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "mirror_pair_layout",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/mirror_pair_layout/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/pack_mixed_objects_into_box_v1/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "place_between_references",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/place_between_references/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "place_between_references",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/place_between_references/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "place_between_references",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/place_between_references/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "place_between_references",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/place_between_references/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "place_between_references",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/place_between_references/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "play_stacking_toy",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "play_stacking_toy",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "play_stacking_toy",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "play_stacking_toy",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "play_stacking_toy",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/play_stacking_toy/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pour_liquid_into_cup",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pour_liquid_into_cup",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pour_liquid_into_cup",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pour_liquid_into_cup",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "pour_liquid_into_cup",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/pour_liquid_into_cup/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "press_by_number",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/press_by_number/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "press_by_number",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/press_by_number/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "press_by_number",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/press_by_number/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "press_by_number",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/press_by_number/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "press_by_number",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/press_by_number/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "push_T",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/push_T/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "push_T",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/push_T/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "push_T",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/push_T/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "push_T",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/push_T/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "push_T",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/push_T/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "set_button_colors",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/set_button_colors/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "set_button_colors",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/set_button_colors/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "set_button_colors",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/set_button_colors/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "set_button_colors",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/set_button_colors/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "set_button_colors",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/set_button_colors/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "solve_equation",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/solve_equation/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "solve_equation",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/solve_equation/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "solve_equation",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/solve_equation/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "solve_equation",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/solve_equation/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "solve_equation",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/solve_equation/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "stack_bowls",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/stack_bowls/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "stack_bowls",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/stack_bowls/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "stack_bowls",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/stack_bowls/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "stack_bowls",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/stack_bowls/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "stack_bowls",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/stack_bowls/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "store_tools_in_toolbox",
+   "slot": "B1",
+   "layout_id": 30,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/B1",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "store_tools_in_toolbox",
+   "slot": "B2",
+   "layout_id": 31,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/B2",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "store_tools_in_toolbox",
+   "slot": "B3",
+   "layout_id": 32,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/B3",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "store_tools_in_toolbox",
+   "slot": "B4",
+   "layout_id": 33,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/B4",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "B",
+   "task": "store_tools_in_toolbox",
+   "slot": "B5",
+   "layout_id": 34,
+   "case_id": "unibench-ood24-v1/store_tools_in_toolbox/B5",
+   "release": "unibench-ood24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "arrange_largest_number",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/arrange_largest_number/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "arrange_largest_number",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/arrange_largest_number/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "arrange_largest_number",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/arrange_largest_number/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "arrange_largest_number",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/arrange_largest_number/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "arrange_largest_number",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/arrange_largest_number/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "build_tower",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/build_tower/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "build_tower",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/build_tower/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "build_tower",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/build_tower/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "build_tower",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/build_tower/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "build_tower",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/build_tower/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "classify_objects_by_language",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/classify_objects_by_language/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "classify_objects_by_language",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/classify_objects_by_language/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "classify_objects_by_language",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/classify_objects_by_language/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "classify_objects_by_language",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/classify_objects_by_language/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "classify_objects_by_language",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/classify_objects_by_language/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/clear_keyboard_then_close_laptop/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/clear_keyboard_then_close_laptop/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/clear_keyboard_then_close_laptop/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/clear_keyboard_then_close_laptop/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "clear_keyboard_then_close_laptop",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/clear_keyboard_then_close_laptop/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "cover_blocks",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/cover_blocks/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "cover_blocks",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/cover_blocks/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "cover_blocks",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/cover_blocks/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "cover_blocks",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/cover_blocks/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "cover_blocks",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/cover_blocks/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "find_category_outlier",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/find_category_outlier/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "find_category_outlier",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/find_category_outlier/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "find_category_outlier",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/find_category_outlier/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "find_category_outlier",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/find_category_outlier/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "find_category_outlier",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/find_category_outlier/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "fold_clothes",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/fold_clothes/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "fold_clothes",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/fold_clothes/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "fold_clothes",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/fold_clothes/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "fold_clothes",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/fold_clothes/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "fold_clothes",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/fold_clothes/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hang_mugs",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/hang_mugs/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hang_mugs",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/hang_mugs/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hang_mugs",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/hang_mugs/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hang_mugs",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/hang_mugs/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hang_mugs",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/hang_mugs/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_button_until_cue",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/hold_button_until_cue/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_button_until_cue",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/hold_button_until_cue/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_button_until_cue",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/hold_button_until_cue/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_button_until_cue",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/hold_button_until_cue/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_button_until_cue",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/hold_button_until_cue/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_water_mug",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/hold_water_mug/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_water_mug",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/hold_water_mug/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_water_mug",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/hold_water_mug/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_water_mug",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/hold_water_mug/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "hold_water_mug",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/hold_water_mug/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "imitate_sorting_sequence",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/imitate_sorting_sequence/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "imitate_sorting_sequence",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/imitate_sorting_sequence/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "imitate_sorting_sequence",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/imitate_sorting_sequence/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "imitate_sorting_sequence",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/imitate_sorting_sequence/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "imitate_sorting_sequence",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/imitate_sorting_sequence/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "insert_key",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/insert_key/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "insert_key",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/insert_key/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "insert_key",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/insert_key/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "insert_key",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/insert_key/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "insert_key",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/insert_key/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/match_and_pick_from_conveyor/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/match_and_pick_from_conveyor/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/match_and_pick_from_conveyor/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/match_and_pick_from_conveyor/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "match_and_pick_from_conveyor",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/match_and_pick_from_conveyor/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "mirror_pair_layout",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/mirror_pair_layout/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "mirror_pair_layout",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/mirror_pair_layout/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "mirror_pair_layout",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/mirror_pair_layout/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "mirror_pair_layout",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/mirror_pair_layout/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "mirror_pair_layout",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/mirror_pair_layout/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/pack_mixed_objects_into_box_v1/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/pack_mixed_objects_into_box_v1/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/pack_mixed_objects_into_box_v1/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/pack_mixed_objects_into_box_v1/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pack_mixed_objects_into_box_v1",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/pack_mixed_objects_into_box_v1/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "place_between_references",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/place_between_references/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "place_between_references",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/place_between_references/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "place_between_references",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/place_between_references/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "place_between_references",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/place_between_references/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "place_between_references",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/place_between_references/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "play_stacking_toy",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/play_stacking_toy/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "play_stacking_toy",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/play_stacking_toy/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "play_stacking_toy",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/play_stacking_toy/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "play_stacking_toy",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/play_stacking_toy/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "play_stacking_toy",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/play_stacking_toy/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pour_liquid_into_cup",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/pour_liquid_into_cup/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pour_liquid_into_cup",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/pour_liquid_into_cup/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pour_liquid_into_cup",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/pour_liquid_into_cup/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pour_liquid_into_cup",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/pour_liquid_into_cup/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "pour_liquid_into_cup",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/pour_liquid_into_cup/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "press_by_number",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/press_by_number/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "press_by_number",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/press_by_number/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "press_by_number",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/press_by_number/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "press_by_number",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/press_by_number/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "press_by_number",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/press_by_number/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "push_T",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/push_T/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "push_T",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/push_T/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "push_T",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/push_T/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "push_T",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/push_T/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "push_T",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/push_T/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "set_button_colors",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/set_button_colors/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "set_button_colors",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/set_button_colors/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "set_button_colors",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/set_button_colors/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "set_button_colors",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/set_button_colors/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "set_button_colors",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/set_button_colors/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "solve_equation",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/solve_equation/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "solve_equation",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/solve_equation/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "solve_equation",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/solve_equation/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "solve_equation",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/solve_equation/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "solve_equation",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/solve_equation/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "stack_bowls",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/stack_bowls/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "stack_bowls",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/stack_bowls/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "stack_bowls",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/stack_bowls/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "stack_bowls",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/stack_bowls/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "stack_bowls",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/stack_bowls/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "store_tools_in_toolbox",
+   "slot": "REC1",
+   "layout_id": 40,
+   "case_id": "unibench-rec24-v1/store_tools_in_toolbox/REC1",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "store_tools_in_toolbox",
+   "slot": "REC2",
+   "layout_id": 41,
+   "case_id": "unibench-rec24-v1/store_tools_in_toolbox/REC2",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "store_tools_in_toolbox",
+   "slot": "REC3",
+   "layout_id": 42,
+   "case_id": "unibench-rec24-v1/store_tools_in_toolbox/REC3",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "store_tools_in_toolbox",
+   "slot": "REC4",
+   "layout_id": 43,
+   "case_id": "unibench-rec24-v1/store_tools_in_toolbox/REC4",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  },
+  {
+   "setting": "REC",
+   "task": "store_tools_in_toolbox",
+   "slot": "REC5",
+   "layout_id": 44,
+   "case_id": "unibench-rec24-v1/store_tools_in_toolbox/REC5",
+   "release": "unibench-rec24-v1",
+   "fallback_layouts": []
+  }
+ ]
+}

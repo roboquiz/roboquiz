@@ -1,0 +1,28 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "minimax-m3.1-flash-high",
+ "display": "MiniMax-M3.1 Flash (high)",
+ "profile": {
+  "name": "minimax-official-m31-flash-high-512k",
+  "provider": "openai-compatible",
+  "base_url": "https://api.minimax.cn/v1",
+  "model": "MiniMax-M3.1-Flash",
+  "key_env": "MINIMAX_API_KEY",
+  "reasoning_effort": "high",
+  "max_output_tokens": 524288,
+  "output_token_field": "max_completion_tokens",
+  "extra_body": {
+   "reasoning_split": true,
+   "thinking": {
+    "type": "adaptive"
+   }
+  },
+  "transport": "json",
+  "timeout_seconds": 900,
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": null
+ },
+ "max_lanes": 6
+}

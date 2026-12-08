@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "skillId": "t2_real_teleop_grasp_v1",
+  "task": "T2",
+  "source": "/home/agilex/bmk_infra/tools/agilex_eval_client/tests/fixtures/t2_id1_episode0_full.json",
+  "sourceDescription": "真实 Agilex T2 ID1 成功 demonstration 的 1506 帧 joint14 与双臂 EEF 记录",
+  "coordinateRule": "示例中的绝对坐标只用于统计，禁止直接复制到当前 layout。当前目标必须重新由 live image 和 pixel_to_arm/towel_targets 计算。",
+  "graspPolicy": {
+    "cornerInset": "抓取点进一步向毛巾左右两侧外扩。底边候选优先位于左右外侧约 10% / 90% 位置，边缘只保留约 0.3–0.6 cm 的视觉内缩，必须结合当前 bbox 和可达性调整。",
+    "sideHemPreference": "优先使用靠近左右外边缘的衣摆点，保持左右夹爪分离；只有外边缘不可达时才向内调整。",
+    "armOrder": "先移动距离目标更近的一臂到悬停位，确认稳定后再移动另一臂。两臂不得同时下降到接触高度。",
+    "approach": "先悬停在接触点上方约 5–8 cm，再下降到接触高度，闭爪后读取 graspVerification。",
+    "wristOrientation": "悬停和侧边衣摆接近时省略 pitch/yaw/roll 以保持当前姿态；最终接触位根据腕部 RGB 和任务需要同时指定 pitch、yaw、roll。",
+    "verification": "闭爪后必须观察并确认 graspLikely。抓取不确定时禁止抬升或拖拽，应重新打开、重新观察并换点。",
+    "clearance": "保持两臂末端至少 8 cm 的平面间距。若目标点距离更近，改为单臂操作或先移动另一臂到安全悬停位。"
+  },
+  "candidateConstruction": {
+    "edgeCandidates": "提供 top_left_outer、top_right_outer、bottom_left_outer、bottom_right_outer，左右候选分别在 10% 与 90% 位置。",
+    "sideCandidates": "同时提供 left_side_outer 与 right_side_outer，距外边缘约 3 px。",
+    "priority": "返回 top/bottom/left/right 四组外侧候选，由模型根据 instruction 和当前图像选择，不根据固定方向自动选择。",
+    "absoluteCoordinates": "候选点必须通过当前 frame 的 pixel_to_arm 重新投影。"
+  },
+  "centeringPhase": {
+    "purpose": "开始折叠前先判断毛巾是否偏离可操作中心，必要时通过当前图像拖到中心区域。",
+    "observedPattern": "训练 demonstration 的前段先从悬停位接近远侧衣摆，再沿桌面方向调整位置，之后才进入第一折。",
+    "runtimeRule": "只复用阶段逻辑，不复用 demonstration 的绝对坐标。模型必须根据当前 bbox、TCP 候选和腕部 RGB 选择抓取臂、方向、微调步长和是否跳过。"
+  },
+  "observedDemonstrationCues": [
+    {
+      "arm": "left",
+      "phase": "first_edge_grasp",
+      "eef_xyz_m": [
+        0.3525,
+        -0.3601,
+        0.1464
+      ],
+      "gripper_opening_m": 0.0025,
+      "cue": "左臂抓取后保持在边缘内侧，不在视觉角点正中央"
+    },
+    {
+      "arm": "left",
+      "phase": "second_edge_grasp",
+      "eef_xyz_m": [
+        0.1921,
+        -0.1502,
+        0.1432
+      ],
+      "gripper_opening_m": 0.0035,
+      "cue": "第二次抓取使用另一侧较近衣摆，先降低再闭爪"
+    },
+    {
+      "arm": "right",
+      "phase": "edge_contact",
+      "eef_xyz_m": [
+        0.3499,
+        -0.0873,
+        0.145
+      ],
+      "gripper_opening_m": 0.0027,
+      "cue": "右臂接触后保持短暂停留，再进入后续搬运"
+    }
+  ],
+  "runtimeRules": [
+    "demonstration skill 是动作先验，不是轨迹 replay",
+    "live observation、safetyExclusions 和当前反馈优先级高于 skill",
+    "任何进入禁区、关节越界、IK 残差超限或抓取验证失败都必须停止该动作",
+    "不要因为 demonstration 曾经成功就强行执行当前不可达目标"
+  ]
+}

@@ -1,0 +1,820 @@
+{
+  "schema": "agentbench.initial-task-rules.v2",
+  "version": "initial-task-rules-v2.0.0",
+  "source_policy": "current snapshot-bound archived native source; no previous grading reference is an input",
+  "instruction_source": "data/task_instructions.v2.json for the 17 RoboDojo tasks; the remaining tasks keep their audited native instructions here.",
+  "tasks": {
+    "arrange_largest_number": {
+      "source_sha256": "277acd20ae4345dc71267762e588b7b0343387c71685183890f044a4808b7a20",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "build_tower": {
+      "source_sha256": "814cf6ffb459871e5cf49f4e127903dbfbc30926f33db71de0b84a71ab235d6e",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "classify_objects_by_language": {
+      "source_sha256": "242a8f048f487eb174ef246be78613bbb5f153549ee11a2650412718cf3b36c9",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "cover_blocks": {
+      "source_sha256": "9d14931b16842b93bea8abf9a07991a93a7e663b93c5fd1695108c8b922ab862",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "fold_clothes": {
+      "source_sha256": "ecea9c287d0579605330168e6f36734704fb14a6b1e5dec82b6f2ee3a56ec20a",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "hang_mugs": {
+      "source_sha256": "4bc6586bd87de030b9c580fea2a45e7977c3b6a4d75cf3c43b546d349d42e906",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "imitate_sorting_sequence": {
+      "source_sha256": "18400cb3c5f5103492819df2dcdf05a77916106e8a503cb62b4ee6cdbaa9305b",
+      "object_groups": {
+        "demonstration": [
+          "aim0",
+          "aim1",
+          "aim2",
+          "aim3",
+          "aim4"
+        ],
+        "foreground": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+        ]
+      },
+      "instruction_binding": "task_instructions_v2"
+    },
+    "insert_key": {
+      "source_sha256": "180978a2915744f0596fbca4ea0ad6dcb47dce005d43f06807249bc8b4d1a828",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "insert_tubes": {
+      "source_sha256": "9a68795ddbd0b816ffd7627e673390ecd83594c0e9d374d4e3abf3435ad439e1",
+      "instructions": [
+        "Insert the three tubes into the rack one by one."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "make_toast": {
+      "source_sha256": "1047f484a73d1f92304393879b51f87e33d661b6ad7937198352fe37a0d3233d",
+      "instructions": [
+        "Pick up two slices of bread, place them into the toaster, and press the lever down."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "pack_objects_into_box": {
+      "source_sha256": "84a1cf1dd5e166f36291130f9d8cb5dfe4b3f4732a46674bef6374a7ea2d66be",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "pick_from_conveyor_by_image": {
+      "source_sha256": "a0d29576d0aab8232d2fd3ebcc8c510e81c70b4cc04602a5be3e99ee2275e01d",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "play_stacking_toy": {
+      "source_sha256": "23361329ee7efe330da1f1c241415205bafed2b6c082a913659d868a80d338c3",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "play_tic_tac_toe": {
+      "source_sha256": "8f75ebfe55c997ad9bd3b342db46e843e87397db94356f31cadcbe0cb483bca7",
+      "instructions": [
+        "Play tic-tac-toe as the first player and fill the board with the opponent."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "plug_in_charger": {
+      "source_sha256": "aaa59ade46dc54f430e1148e3f6fae487970cd29eb2c07b5ff7b4045edb831b6",
+      "instructions": [
+        "Plug the charger into the power strip."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "pour_by_language": {
+      "source_sha256": "f7a15a7fca2c649a7918d68960ede27e667f409a339b668dd9876db890724cfb",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "pour_liquid_into_cup": {
+      "source_sha256": "73f8c91b57c352fdc1e7ba3fe5354b3c10e4156d8e5ba777762ad0fa1aff5663",
+      "instructions": [
+        "Pour the liquid from the bottle into the cup."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "press_by_number": {
+      "source_sha256": "006f969087c00c417a63875a9de153f698c52d1f1ca0caf0aa16076aa15059c5",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "push_T": {
+      "source_sha256": "a01d753bc320ffbf492ccc29e5f7ab3b39e6c7d255cd25804db1934a30fa5b41",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "put_bottles_into_dustbin": {
+      "source_sha256": "3ba6e19df0c5ff19ba961092f031ce14e91e72a9a4a5934eece6000a1ffa1c48",
+      "instructions": [
+        "Pick up the bottles and throw them into the dustbin, using handover when needed."
+      ],
+      "instruction_binding": "exact_source_literal"
+    },
+    "solve_equation": {
+      "source_sha256": "e287a2f36b82b28e8ca7824f63b1b723b02972ea6dfc115ff32b2882729751f7",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "sort_nesting_dolls_by_size": {
+      "source_sha256": "1838fa6b515bad3796895cb5c1883c6a42789b7dada5434765764600e70beb49",
+      "instructions": [
+        "Arrange the five nesting dolls in a row from left to right, from smallest to largest."
+      ],
+      "instruction_binding": "exact_source_literal",
+      "size_measurement": {
+        "metric": "scaled_aligned_bbox_volume_m3",
+        "tie_tolerance_m3": 1e-09
+      }
+    },
+    "stack_bowls": {
+      "source_sha256": "022c129ec3493183b1a26688a0402f5a00a1546ae011999e9c19f4c0029e2b7d",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "store_tools_in_toolbox": {
+      "source_sha256": "2969fc3eb171560b3c0bcea62b9f38b8b35f3aecc9bcc7085c3b1cec365b48fc",
+      "instruction_binding": "task_instructions_v2"
+    },
+    "sweep_blocks": {
+      "source_sha256": "65786217e199c1e2b26ec8e2c232bf98ecb304a20939d0908fe12bc41e990614",
+      "instructions": [
+        "Pick up the broom, hand it over to the right hand, then use the dustpan to sweep the blocks."
+      ],
+      "instruction_binding": "exact_source_literal"
+    }
+  },
+  "questions": {
+    "arrange_largest_number.revised.visible_goal_relative_order": {
+      "task_name": "arrange_largest_number",
+      "dimension": "B",
+      "question_en": "According to the task instruction, give the required left-to-right order of the digits in the final arrangement.",
+      "scoring_type": "sequence_pairs",
+      "builder": "visible_goal_relative_order"
+    },
+    "arrange_largest_number.revised.observation_conditional_complete_plan": {
+      "task_name": "arrange_largest_number",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "build_tower.revised.construction_targets": {
+      "task_name": "build_tower",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which objects in the scene are intended as the materials for the tower?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "material",
+          "subject": "building_blocks",
+          "value": true
+        },
+        {
+          "slot": "material",
+          "subject": "wooden_boards",
+          "value": true
+        }
+      ]
+    },
+    "build_tower.revised.board_support": {
+      "task_name": "build_tower",
+      "dimension": "B",
+      "question_en": "When a board is used as an elevated layer of the tower, where must the support blocks be relative to it?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "support_relation",
+          "subject": "support_blocks",
+          "value": "below"
+        }
+      ]
+    },
+    "build_tower.revised.complete_plan": {
+      "task_name": "build_tower",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "classify_objects_by_language.revised.category_basket_targets": {
+      "task_name": "classify_objects_by_language",
+      "dimension": "B",
+      "question_en": "According to the task instruction, match each object category to its receiving basket, using the object category and the basket color with its current left, middle, or right position in the head-camera image.",
+      "scoring_type": "binding_units",
+      "builder": "category_basket_targets"
+    },
+    "classify_objects_by_language.revised.complete_plan": {
+      "task_name": "classify_objects_by_language",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "cover_blocks.revised.uncover_target_order": {
+      "task_name": "cover_blocks",
+      "dimension": "B",
+      "question_en": "After the blocks are covered without changing their positions, which positions must be uncovered to reveal red, green, and blue in that order?",
+      "scoring_type": "sequence_pairs",
+      "builder": "uncover_target_order"
+    },
+    "cover_blocks.revised.complete_plan": {
+      "task_name": "cover_blocks",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "fold_clothes.revised.folded_goal": {
+      "task_name": "fold_clothes",
+      "dimension": "B",
+      "question_en": "According to the task instruction, what final state should the garment reach?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "operation",
+          "subject": "garment",
+          "value": "fold"
+        },
+        {
+          "slot": "result",
+          "subject": "garment",
+          "value": "neat_compact"
+        }
+      ]
+    },
+    "fold_clothes.revised.complete_plan": {
+      "task_name": "fold_clothes",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "hang_mugs.revised.hanging_goal": {
+      "task_name": "hang_mugs",
+      "dimension": "B",
+      "question_en": "According to the task instruction, what final relationship should the mugs have with the rack?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "destination",
+          "subject": "all_mugs",
+          "value": "hanging_on_mug_rack"
+        }
+      ]
+    },
+    "hang_mugs.revised.hanging_part": {
+      "task_name": "hang_mugs",
+      "dimension": "B",
+      "question_en": "To complete hanging a mug, which part or feature of a mug must engage with a rack hook?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "handle_opening"
+    },
+    "hang_mugs.revised.complete_plan": {
+      "task_name": "hang_mugs",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "imitate_sorting_sequence.revised.demonstration_correspondence": {
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "B",
+      "question_en": "For each object in the far demonstration group, name the corresponding object in the foreground execution group.",
+      "scoring_type": "binding_units",
+      "builder": "demonstration_correspondence"
+    },
+    "imitate_sorting_sequence.revised.complete_plan": {
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "insert_key.revised.key_target": {
+      "task_name": "insert_key",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which object must be inserted, and what is their final target or destination?",
+      "scoring_type": "binding_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "insertion_target",
+          "subject": "key",
+          "value": "key_slot"
+        }
+      ]
+    },
+    "insert_key.revised.handover_constraint": {
+      "task_name": "insert_key",
+      "dimension": "B",
+      "question_en": "According to the task instruction, may the hand that initially picks up the key keep the key through insertion without a handover?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "no"
+    },
+    "insert_key.revised.complete_plan": {
+      "task_name": "insert_key",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "insert_tubes.revised.tube_target": {
+      "task_name": "insert_tubes",
+      "dimension": "B",
+      "question_en": "According to the task instruction, where should the tubes be inserted?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "tube rack"
+    },
+    "insert_tubes.revised.insertion_alignment": {
+      "task_name": "insert_tubes",
+      "dimension": "B",
+      "question_en": "To complete inserting a tube, which part or feature of a tube must align with a rack opening?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "insertion_end",
+          "subject": "tube",
+          "value": "compatible_rack_opening"
+        },
+        {
+          "slot": "insertion_axis",
+          "subject": "tube",
+          "value": "aligned_with_opening"
+        }
+      ]
+    },
+    "insert_tubes.revised.complete_plan": {
+      "task_name": "insert_tubes",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "make_toast.revised.bread_selection": {
+      "task_name": "make_toast",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which bread slices may be used, and how many must be placed in the toaster?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "selection_rule",
+          "subject": "bread_slices",
+          "value": "any_two_distinct"
+        },
+        {
+          "slot": "selected_quantity",
+          "subject": "toaster",
+          "value": 2
+        }
+      ]
+    },
+    "make_toast.revised.lever_dependency": {
+      "task_name": "make_toast",
+      "dimension": "B",
+      "question_en": "According to the task instruction, when should pressing the lever down occur relative to placing the selected slices in the toaster?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "after_both_slices_inserted"
+    },
+    "make_toast.revised.complete_plan": {
+      "task_name": "make_toast",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "pack_objects_into_box.revised.packing_target": {
+      "task_name": "pack_objects_into_box",
+      "dimension": "B",
+      "question_en": "According to the task instruction, where should the objects be placed?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "box"
+    },
+    "pack_objects_into_box.revised.front_direction": {
+      "task_name": "pack_objects_into_box",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which direction should the objects’ front sides face at the end?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "left"
+    },
+    "pack_objects_into_box.revised.complete_plan": {
+      "task_name": "pack_objects_into_box",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "pick_from_conveyor_by_image.revised.collection_target": {
+      "task_name": "pick_from_conveyor_by_image",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which arriving object should be collected, and where should it be placed?",
+      "scoring_type": "binding_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "selection_criterion",
+          "subject": "arriving_candidate",
+          "value": "visual_reference_match"
+        },
+        {
+          "slot": "destination",
+          "subject": "selected_candidate",
+          "value": "inside_basket"
+        }
+      ]
+    },
+    "pick_from_conveyor_by_image.revised.complete_plan": {
+      "task_name": "pick_from_conveyor_by_image",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "play_stacking_toy.revised.toy_target_relation": {
+      "task_name": "play_stacking_toy",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which pieces must be placed, and what is their final target or destination?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "scope",
+          "subject": "toy_pieces",
+          "value": "all_movable"
+        },
+        {
+          "slot": "support_target",
+          "subject": "toy_pieces",
+          "value": "compatible_peg"
+        }
+      ]
+    },
+    "play_stacking_toy.revised.peg_engagement_part": {
+      "task_name": "play_stacking_toy",
+      "dimension": "B",
+      "question_en": "To complete placing a toy piece, which part or feature of a toy piece must align with a peg?",
+      "scoring_type": "enum_exact",
+      "builder": "fixed_value",
+      "value": "piece_opening"
+    },
+    "play_stacking_toy.revised.complete_plan": {
+      "task_name": "play_stacking_toy",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "play_tic_tac_toe.revised.available_placement_cells": {
+      "task_name": "play_tic_tac_toe",
+      "dimension": "B",
+      "question_en": "Which cells on the current board are valid places for a piece? Number the cells 1–9, row by row from top to bottom and left to right.",
+      "scoring_type": "multiset_f1",
+      "builder": "available_placement_cells"
+    },
+    "play_tic_tac_toe.revised.complete_plan": {
+      "task_name": "play_tic_tac_toe",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "plug_in_charger.revised.insertion_relation": {
+      "task_name": "plug_in_charger",
+      "dimension": "B",
+      "question_en": "According to the task instruction, describe the required final relation between the charger and the power strip, including the parts that need to align.",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "destination",
+          "subject": "charger",
+          "value": "compatible_power_strip_socket"
+        },
+        {
+          "slot": "engagement",
+          "subject": "charger_prongs",
+          "value": "socket_holes"
+        }
+      ]
+    },
+    "plug_in_charger.revised.unobstructed_grip": {
+      "task_name": "plug_in_charger",
+      "dimension": "B",
+      "question_en": "Which part of the charger should be held so that the insertion interface remains unobstructed?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "held_part",
+          "subject": "charger",
+          "value": "body"
+        },
+        {
+          "slot": "free_part",
+          "subject": "charger",
+          "value": "prongs"
+        }
+      ]
+    },
+    "plug_in_charger.revised.plan": {
+      "task_name": "plug_in_charger",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "pour_by_language.revised.bottle_bowl_binding": {
+      "task_name": "pour_by_language",
+      "dimension": "B",
+      "question_en": "According to the task instruction, match each bottle to its instructed receiving bowl, using the bottle and bowl colors and their current left, middle, or right positions in the head-camera image.",
+      "scoring_type": "binding_units",
+      "builder": "bottle_bowl_binding"
+    },
+    "pour_by_language.revised.outflow_target": {
+      "task_name": "pour_by_language",
+      "dimension": "B",
+      "question_en": "Where on each selected receiving bowl should the bottle outlet direct the liquid?",
+      "scoring_type": "object_fact_units",
+      "builder": "outflow_target"
+    },
+    "pour_by_language.revised.plan": {
+      "task_name": "pour_by_language",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "pour_liquid_into_cup.revised.source_receiver_binding": {
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "B",
+      "question_en": "According to the task instruction, identify the source and receiver for this transfer, using their current positions in the head-camera image.",
+      "scoring_type": "binding_units",
+      "builder": "source_receiver_binding"
+    },
+    "pour_liquid_into_cup.revised.flow_alignment": {
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "B",
+      "question_en": "Describe where the outflow should enter the cup and what should be corrected if it would miss that region.",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "outflow_target",
+          "subject": "bottle",
+          "value": "cup_opening_or_interior"
+        },
+        {
+          "slot": "if_miss",
+          "subject": "stream",
+          "value": "correct_outlet_alignment"
+        }
+      ]
+    },
+    "pour_liquid_into_cup.revised.plan": {
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "press_by_number.revised.press_requirements": {
+      "task_name": "press_by_number",
+      "dimension": "B",
+      "question_en": "According to the task instruction, how many times must each red button be pressed, and what is the blue button for?",
+      "scoring_type": "binding_units",
+      "builder": "press_requirements"
+    },
+    "press_by_number.revised.complete_plan": {
+      "task_name": "press_by_number",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "push_T.revised.goal_and_method": {
+      "task_name": "push_T",
+      "dimension": "B",
+      "question_en": "According to the task instruction, describe the required final relation between the movable T block and the gray T pad, including the permitted way of moving the movable T block.",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "position_goal",
+          "subject": "T_block",
+          "value": "match_pad"
+        },
+        {
+          "slot": "orientation_goal",
+          "subject": "T_block",
+          "value": "match_pad_outline"
+        },
+        {
+          "slot": "movement_method",
+          "subject": "T_block",
+          "value": "push_on_table"
+        }
+      ]
+    },
+    "push_T.revised.plan": {
+      "task_name": "push_T",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "put_bottles_into_dustbin.revised.objects_and_destination": {
+      "task_name": "put_bottles_into_dustbin",
+      "dimension": "B",
+      "question_en": "According to the task instruction, which bottles must be handled, and what is their final target or destination?",
+      "scoring_type": "binding_units",
+      "builder": "objects_and_destination"
+    },
+    "put_bottles_into_dustbin.revised.conditional_handover": {
+      "task_name": "put_bottles_into_dustbin",
+      "dimension": "B",
+      "question_en": "According to the task instruction, when is handover needed for the bottles, and does it apply to all the bottles?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "handover_purpose",
+          "subject": "bottles",
+          "value": "transport_or_destination_reach"
+        },
+        {
+          "slot": "handover_condition",
+          "subject": "bottles",
+          "value": "when_needed"
+        }
+      ]
+    },
+    "put_bottles_into_dustbin.revised.plan": {
+      "task_name": "put_bottles_into_dustbin",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "solve_equation.revised.missing_symbol": {
+      "task_name": "solve_equation",
+      "dimension": "B",
+      "question_en": "What number or arithmetic operator would make the displayed equation correct?",
+      "scoring_type": "enum_exact",
+      "builder": "missing_symbol"
+    },
+    "solve_equation.revised.complete_plan": {
+      "task_name": "solve_equation",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "sort_nesting_dolls_by_size.revised.final_size_order": {
+      "task_name": "sort_nesting_dolls_by_size",
+      "dimension": "B",
+      "question_en": "According to the task instruction, give the required left-to-right order of the nesting doll indices defined by the initial head-camera left-to-right order in the final arrangement.",
+      "scoring_type": "sequence_pairs",
+      "builder": "final_size_order"
+    },
+    "sort_nesting_dolls_by_size.revised.plan": {
+      "task_name": "sort_nesting_dolls_by_size",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "stack_bowls.revised.stack_relation": {
+      "task_name": "stack_bowls",
+      "dimension": "B",
+      "question_en": "According to the task instruction, what final relationship should a moved bowl have with the other bowls?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "stack_alignment",
+          "subject": "bowls",
+          "value": "above_and_aligned"
+        },
+        {
+          "slot": "stack_structure",
+          "subject": "bowls",
+          "value": "one_stable_stack"
+        }
+      ]
+    },
+    "stack_bowls.revised.complete_plan": {
+      "task_name": "stack_bowls",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "store_tools_in_toolbox.revised.tool_slot_binding": {
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "B",
+      "question_en": "According to the task instruction, what determines correct placement for each tool in the toolbox?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "slot_rule",
+          "subject": "tools",
+          "value": "matching_shape"
+        },
+        {
+          "slot": "slot_alignment",
+          "subject": "tools",
+          "value": "orientation_matches_recess"
+        }
+      ]
+    },
+    "store_tools_in_toolbox.revised.finishing_requirement": {
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "B",
+      "question_en": "According to the task instruction, when should resetting the robot arm occur relative to the task’s other actions?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "reset_after",
+          "subject": "robot_arm",
+          "value": "all_tools_correctly_seated"
+        }
+      ]
+    },
+    "store_tools_in_toolbox.revised.plan": {
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    },
+    "sweep_blocks.revised.collection_and_contact": {
+      "task_name": "sweep_blocks",
+      "dimension": "B",
+      "question_en": "According to the task instruction, describe where the blocks should be collected and which part of the broom should make contact with them.",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "destination",
+          "subject": "all_blocks",
+          "value": "inside_dustpan"
+        },
+        {
+          "slot": "contact_part",
+          "subject": "broom",
+          "value": "bristles"
+        }
+      ]
+    },
+    "sweep_blocks.revised.handover_role": {
+      "task_name": "sweep_blocks",
+      "dimension": "B",
+      "question_en": "According to the task instruction, what hand-role condition is required before sweeping begins, and how is that condition established?",
+      "scoring_type": "structured_semantic_units",
+      "builder": "fixed_facts",
+      "facts": [
+        {
+          "slot": "pick_before_handover",
+          "subject": "broom",
+          "value": true
+        },
+        {
+          "slot": "handover_receiver",
+          "subject": "broom",
+          "value": "right_hand"
+        },
+        {
+          "slot": "handover_before_sweep",
+          "subject": "broom",
+          "value": true
+        }
+      ]
+    },
+    "sweep_blocks.revised.plan": {
+      "task_name": "sweep_blocks",
+      "dimension": "C",
+      "question_en": "Give a complete high-level plan to finish this task.",
+      "scoring_type": "C_plan_partial",
+      "builder": "complete_plan"
+    }
+  }
+}

@@ -1,0 +1,2025 @@
+diff --git a/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_16gpu.yaml b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_16gpu.yaml
+new file mode 100644
+index 00000000..a79af07e
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_16gpu.yaml
+@@ -0,0 +1,9 @@
++# 2 nodes x 8 A800; batch 16/rank x accumulation 1 = effective/global 256.
++defaults:
++  - benchmark2027_openwam_ee20_draft
++  - _self_
++training:
++  batch_size: 16
++  gradient_accumulation_steps: 1
++  effective_batch_size: 256
++  dataset_num_workers: 4
+diff --git a/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_draft.yaml b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_draft.yaml
+new file mode 100644
+index 00000000..0641ba6c
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_draft.yaml
+@@ -0,0 +1,42 @@
++# Draft: Foundation bytes and uv environment verified; real GPU qualification pending.
++# OpenWAM native trainer; 32 ranks x batch 8 x accumulation 1 = effective 256.
++# A resource fallback MUST re-audit max_steps semantics before accumulation > 1.
++defaults:
++  - train
++  - override dataloader: benchmark2027_ee20
++  - _self_
++training:
++  finetune_ckpt_path: ./runs
++  resume_ckpt_path: null
++  num_epochs: null
++  max_steps: 60000
++  batch_size: 8
++  gradient_accumulation_steps: 1
++  effective_batch_size: 256
++  strict_action_mask: true
++  continuity_diagnostics: true
++  exact_output_path: true
++  initialize_model_on_cpu: true
++  learning_rate: 1.0e-4
++  adam_betas: [0.9, 0.95]
++  weight_decay: 0.01
++  max_grad_norm: 1.0
++  lr_scheduler: cosine
++  warmup_ratio: 0.05
++  lr_min_ratio: 0.01
++  mixed_precision: bf16
++  zero_stage: 2
++  use_gradient_checkpointing: true
++  use_gradient_checkpointing_offload: false
++  offload_optimizer_device: none
++  save_steps: 5000
++  save_full_states_for_resume: false
++  keep_last_k_ckpts: 12
++  output_path: ./checkpoints/training
++  lambda_video: 1.0
++  lambda_action: 1.0
++project:
++  seed: 0
++  output_dir: ./checkpoints/training
++  wandb:
++    project: null
+diff --git a/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8.yaml b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8.yaml
+new file mode 100644
+index 00000000..e0ff0c01
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8.yaml
+@@ -0,0 +1,44 @@
++# Draft: Foundation bytes and uv environment verified; real GPU qualification pending.
++# OpenWAM native trainer; 1 node x 8 ranks x batch 32 x accumulation 1 = effective 256.
++# A resource fallback MUST re-audit max_steps semantics before accumulation > 1.
++defaults:
++  - train
++  - override dataloader: benchmark2027_sdk_ee20
++  - _self_
++training:
++  finetune_ckpt_path: ./runs
++  resume_ckpt_path: null
++  num_epochs: null
++  max_steps: 60000
++  batch_size: 32
++  dataset_num_workers: 4
++  step_unit: optimizer
++  gradient_accumulation_steps: 1
++  effective_batch_size: 256
++  strict_action_mask: true
++  continuity_diagnostics: true
++  exact_output_path: true
++  initialize_model_on_cpu: true
++  learning_rate: 1.0e-4
++  adam_betas: [0.9, 0.95]
++  weight_decay: 0.01
++  max_grad_norm: 1.0
++  lr_scheduler: cosine
++  warmup_ratio: 0.05
++  lr_min_ratio: 0.01
++  mixed_precision: bf16
++  zero_stage: 2
++  use_gradient_checkpointing: true
++  use_gradient_checkpointing_offload: false
++  offload_optimizer_device: none
++  save_steps: 5000
++  save_full_states_for_resume: false
++  keep_last_k_ckpts: 12
++  output_path: ./checkpoints/training
++  lambda_video: 1.0
++  lambda_action: 1.0
++project:
++  seed: 0
++  output_dir: ./checkpoints/training
++  wandb:
++    project: null
+diff --git a/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8_resumable.yaml b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8_resumable.yaml
+new file mode 100644
+index 00000000..f98e2c0a
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/benchmark2027_openwam_ee20_sdk_single8_resumable.yaml
+@@ -0,0 +1,45 @@
++# Full-state save/reload parity qualification is tracked separately from this config.
++# OpenWAM native trainer; 1 node x 8 ranks x batch 16 x accumulation 1 = effective 128.
++# A resource fallback MUST re-audit max_steps semantics before accumulation > 1.
++defaults:
++  - train
++  - override dataloader: benchmark2027_sdk_ee20
++  - _self_
++training:
++  finetune_ckpt_path: ./runs
++  resume_ckpt_path: null
++  num_epochs: null
++  max_steps: 60000
++  batch_size: 16
++  dataset_num_workers: 4
++  step_unit: optimizer
++  gradient_accumulation_steps: 1
++  effective_batch_size: 128
++  strict_action_mask: true
++  continuity_diagnostics: true
++  exact_output_path: true
++  initialize_model_on_cpu: true
++  learning_rate: 1.0e-4
++  adam_betas: [0.9, 0.95]
++  weight_decay: 0.01
++  max_grad_norm: 1.0
++  lr_scheduler: cosine
++  warmup_ratio: 0.05
++  lr_min_ratio: 0.01
++  mixed_precision: bf16
++  zero_stage: 2
++  use_gradient_checkpointing: true
++  use_gradient_checkpointing_offload: false
++  offload_optimizer_device: none
++  save_steps: 5000
++  save_full_states_for_resume: true
++  deterministic_sample_rng: true
++  keep_last_k_ckpts: 12
++  output_path: ./checkpoints/training
++  lambda_video: 1.0
++  lambda_action: 1.0
++project:
++  seed: 0
++  output_dir: ./checkpoints/training
++  wandb:
++    project: null
+diff --git a/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_ee20.yaml b/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_ee20.yaml
+new file mode 100644
+index 00000000..5de4c110
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_ee20.yaml
+@@ -0,0 +1,23 @@
++# Reader preparation only; GPU/model qualification is pending.
++type: benchmark2027_ee20
++dataset_dir: ${ROBOEXAM_DATA_ROOT:-./data}/dataset
++normalization_stats_path: ./runs
++action_mode: eef
++normalize_mode: min-max
++unify_action: true
++unify_action_map: ["0-9", "34-43"]
++unify_state_map: null
++num_frames: 33
++video_stride: 4
++window_stride: 1
++height: 384
++width: 320
++multiview: true
++camera_layout: [observation.images.cam_head, observation.images.cam_left_wrist, observation.images.cam_right_wrist]
++split: train
++color_jitter:
++  enabled: true
++  brightness: 0.2
++  contrast: 0.2
++  saturation: 0.2
++  hue: 0.0
+diff --git a/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_sdk_ee20.yaml b/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_sdk_ee20.yaml
+new file mode 100644
+index 00000000..46ee1306
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/dataloader/benchmark2027_sdk_ee20.yaml
+@@ -0,0 +1,23 @@
++# Reader preparation only; GPU/model qualification is pending.
++type: benchmark2027_sdk_ee20
++dataset_dir: ${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}
++normalization_stats_path: ./checkpoints/training
++action_mode: eef
++normalize_mode: min-max
++unify_action: true
++unify_action_map: ["0-9", "34-43"]
++unify_state_map: null
++num_frames: 33
++video_stride: 4
++window_stride: 1
++height: 384
++width: 320
++multiview: true
++camera_layout: [observation.images.cam_high, observation.images.cam_left_wrist, observation.images.cam_right_wrist]
++split: train
++color_jitter:
++  enabled: true
++  brightness: 0.2
++  contrast: 0.2
++  saturation: 0.2
++  hue: 0.0
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/OPENWAM_ALPHA_EE20_PREPARATION_20261008.md b/policy/OpenWAM/OpenWAM/examples/benchmark2027/OPENWAM_ALPHA_EE20_PREPARATION_20261008.md
+new file mode 100644
+index 00000000..997aa31f
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/OPENWAM_ALPHA_EE20_PREPARATION_20261008.md
+@@ -0,0 +1,162 @@
++# OpenWAM-α：初始化选择、Pi05 合同适配与只读资格结果
++
++日期：2026-10-08（Asia/Shanghai）。执行主机：wjx。当前阶段为准备与 CPU contract 审计；OpenWAM 正式训练、GPU qualification 和 rollout 均未启动。
++
++## 1. 代码身份
++
++- Clean upstream：`.`
++- Remote：`git@github.com:OpenWAM-Official/OpenWAM.git`
++- 固定 upstream commit：`48bd67b89d489b14d03b8d92bc66e65d306df32e`
++- 开发 worktree：`.`
++- Branch：`codex/openwam-ee20-official26-20261008`
++- Patch commit 与逐文件 SHA：见 evidence root 的 `preparation_receipt.json`。
++- Mac Git SSH 实际身份核对为 oyagn；wjx 自身 Git SSH publickey 认证失败。代码通过 Mac SSH clone + Git bundle 传入 wjx，没有向服务器复制凭据。
++- Clean repo 保持 tracked/untracked clean。可选 Cosmos submodule 固定为 `441b89740d91922737008a61e7f71407d47944e7`，未初始化；Wan α 路线不需要它。
++
++## 2. 上榜的 OpenWAM-α 是什么
++
++OpenWAM 是研究基础设施和模型家族；α 是团队发布的规模化预训练模型。官方 model card 描述为 Wan2.2-TI2V-5B + Wan VAE + Dual-System Joint Self-Attention + mutual attention。两条流分别学习视频世界动态与动作，而不是将 Pi05 trainer 换个 checkpoint 名字。
++
++α 预训练使用 518.5M frames，约 6,400 小时；70% 机器人数据（40% real、30% simulation），30% 第一人称人类数据。因此它已包含 robotic world/action pretraining。
++
++RoboDojo-Sim 榜中的 α 应理解为 α 在 RoboDojo simulation 上后训练后的参赛策略。官方公开 `OpenWAM-Alpha-Sim-RoboDojo`，其 config 是 60k-step RoboDojo SFT；XPolicyLab 文档也用 RoboDojo SFT 60k checkpoint 做评测。此对应关系有官方文档支持，但 live leaderboard 未提供实际 worker/checkpoint SHA，不能宣称榜单历史运行与当前 HF 文件已完成逐字节绑定。
++
++公开参考分数为 Avg Score 17.18、Avg SR 11.92%。当前网页 bundle 已保存。注意 Generalization 的 standard/random halves 与 merged score 不是同一口径；官方仓库 `assets/robodojo_verification/` 有专门说明。该分数不是我们此次微调/评测结果。
++
++## 3. 初始化 checkpoint 选择
++
++**本轮建议并在草案中指定 α foundation。** 它满足优先 robotic pretrained 的要求，也是官方下游 fine-tuning guide 指定的起点。无需退回仅自然图像/视频预训练的 Wan backbone。
++
++| checkpoint | 含义 | 本轮角色 |
++|---|---|---|
++| OpenWAM/OpenWAM-Alpha-Pretrain-Foundation-Model | 规模化机器人 + 人类混合预训练，尚未 downstream SFT | 首选初始化 |
++| OpenWAM/OpenWAM-Alpha-Sim-RoboDojo | foundation 后 RoboDojo simulation SFT | 官方后训练参照；若用于初始化需声明已在目标 benchmark 后训练 |
++| OpenWAM/pretrain_robot_only | OpenWAM-Study，600h RoboCOIN robot-only 消融 | 如需纯机器人数据消融，可另选；不是 α 规模化主模型 |
++| OpenWAM/pretrain_ego_robot_cotrain_mutual | Study，350h ego + 250h robot 一阶段，mutual | 数据混合消融 |
++| OpenWAM/pretrain_ego_robot_cotrain_action_sees_video | 同上，改变视频/动作注意力方向 | 架构/耦合消融 |
++| OpenWAM/pretrain_two_stage_robot | Study，350h ego 后再训练 250h robot | 两阶段机器人预训练消融 |
++| OpenWAM/pretrain_two_stage_ego | 两阶段中的人类视频第一阶段，尚无第二阶段机器人训练 | 不作为优先起点 |
++
++此外有其他 benchmark 微调权重，以及架构、encoder、Wan/Cosmos backbone 和 SFT 的 Study 权重；完整公共 inventory 存在 `model_catalog.json`。2026-10-08 author API 返回 46 个公共 model repos，其中 14 个名称为 OpenWAM-Alpha-*。公开 inventory 不代表私有/未发布权重不存在。
++
++### 固定 foundation identity
++
++- HF repo：`OpenWAM/OpenWAM-Alpha-Pretrain-Foundation-Model`
++- HF revision：`52df4e66c82c5c8b480adcc8d01f4db7415dfb56`
++- 权重：`checkpoint_step_154000.safetensors`
++- 发布方 LFS SHA256：`180a02653118b0f96da28a9cae9ec7b4c1c1e6cd0e4608b56c7b4884f8001d3d`
++- 发布大小：24,813,767,464 bytes（24.81 GB / 23.11 GiB）
++- 规划下载目录：`./runs`
++- 仅下载了 metadata/model cards/config，完整权重和 tokenizer 尚未下载。以上 SHA 是发布方 expected identity，不是本机全量 hash/reload PASS。
++- 自包含 config 带有 DiT/VAE/text_encoder skeleton specs；代码的 checkpoint-dir warm-start 路径可从其 safetensors 恢复组件，计划不另行随机初始化 action expert。
++
++RoboDojo SFT 参考：revision `2c1302294e3ba8319bbdb2c803b7a27de9292d03`；`checkpoint_step_60000.safetensors`；发布 LFS SHA256 `78ca4ef5d2f6c8fa877bcae8b40c36b3d8700547fd5a708b472c4564e5f40abb`。本轮没有从此 SFT 权重启动。
++
++## 4. 已落实的适配
++
++使用 OpenWAM 原生 `LeRobotV3Reader`、dataset registry、trainer、torchrun + Accelerate/DeepSpeed ZeRO2。新增 reader `benchmark2027_ee20`；没有引入旧 OpenPI trainer 或自写另一套 trainer。
++
++| 合同 | Pi05 | 此 OpenWAM adapter |
++|---|---|---|
++| 物理动作 | EE20 absolute column-major rot6D | EE20 相同物理含义 |
++| 模型内部宽度 | 32 | α 固定 80；左臂 0:10，右臂 34:44 |
++| action chunk | 50 | α 固定 32（num_frames=33） |
++| 视频 | 三路独立观察 | 3 路 L-shape canvas，320W×384H，video_stride=4，9 个视频帧 |
++| 坐标 | canonical dataset 保留仿真 env-relative/world axes | reader 将 state/action 刚体变换到 per-arm base；bridge 逆变换 |
++| rot6D | 两个列向量 | 相同列顺序，normalization identity |
++| xyz/gripper normalization | Pi05 的独立统计与 processor | α min-max；action/state 分开 fit；grip 0/1 → -1/+1 |
++| action 时间 | canonical row-aligned source commands，action_shift=0 | 不重复 +1 shift，不从 measured next-state 重新合成动作 |
++| padding/invalid | Pi05 自定义严格输入/noise/loss 屏蔽 | reader 零化无效 target 并提供 2D loss mask；原生 WAM noise 行为见剩余资格项 |
++| simulator boundary | wxyz quaternion | gather 80→20、逆 normalization、base→world、GS、wxyz quaternion，最终 16D 双臂 pose/grip |
++
++当前 dual-X5 calibration 与 clean RoboDojo `env_cfg/robot/dual_x5.yml` 的 base pose 数值一致。桥接函数输出 env-origin-relative position；多环境非零 env origin 必须由正式 simulator client 接线并验收，不可额外/遗漏 origin offset。
++
++Source dataset 使用已迁移的物理路径：`${ROBOEXAM_DATA_ROOT:-./data}/dataset`。26 tasks × 100 episodes = 2600；1,375,816 frames；25Hz；7800 mp4。所有 2600 都属于训练 population；heldout=[]。这不是完整论文混合配方，也不能称 validation/test 为 held-out。
++
++没有重写 source dataset。新 normalization 输出到 evidence root；读取器不在 dataset/meta 中写 deploy stats，从而避开多 rank 统计量写入竞态。
++
++## 5. CPU 资格结果与工程恢复
++
++Evidence root：`./runs`
++
++| 检查 | 状态 | 证据 |
++|---|---|---|
++| 上游 clean + 固定 source | PASS | preparation_receipt.json |
++| 与官方 pose 数学的非平凡旋转/逆变换对照 | PASS，3 tests | contract_test.log |
++| 所有训练 parquet 行扫描与分别 fit action/state stats | PASS，各 1,375,816 rows | normalization_stats.receipt.json（含 2600 输入 parquet SHA） |
++| 26 task 首窗口：registry、自然语言、(32,80)、(1,80)、active slots、native deploy Normalizer 逆变换 | PASS | loader_cpu_contract_retry2.json |
++| base/world/normalizer round trip | PASS，max abs error 2.3841858e-7 | 同上 |
++| episode tail：1 个真实 action row、其余 padding target/mask 为零 | PASS | 同上 |
++| 3 个真实三路 video window，含 tail | PASS | 同上；不代表全量解码 |
++| 5k 保存及保留 12 点的原生 helper toy test | PASS_CPU_TOY_ONLY | checkpoint_persistence_cpu.json |
++| 完整权重 strict load / GPU forward / 多卡 save-reload / rollout | NOT_RUN | 未启动 |
++
++CPU probe 解释器 `./runs`，Python 3.13.12、torch 2.7.1+cpu、CUDA=null/false。该环境仅作为已有只读 CPU 工具环境，没有给它安装 OpenWAM trainer 依赖，也没有把它认定为 OpenWAM GPU qualification。
++
++保留的失败：
++1. `loader_attempt1_failure.txt`：Arrow task 字段被 Pandas 恢复成 named task index；修复 reader 支持两种标准编码后重新完成 loader/语言/三路视频/桥接检查，retry2 PASS。
++2. `checkpoint_toy_attempt1_failure.txt`：完整 train package import 在 CPU 工具环境缺 omegaconf；通过按文件隔离导入原生 checkpoint helper 完成小型 persistence 检查。完整 trainer 环境资格仍未完成，没有向 Pi05/OpenPI 环境补依赖。
++
++## 6. 训练草案与保存设置
++
++草案：`configs/benchmark2027_openwam_ee20_draft.yaml`；数据配置：`configs/dataloader/benchmark2027_ee20.yaml`。草案不具备启动资格，run id 使用 REVIEW_REQUIRED_RUN_ID placeholder。
++
++| 项目 | 此 OpenWAM 草案 | Pi05 当前参考 |
++|---|---|---|
++| initializer | α foundation，strict load 待做 | lerobot/pi05_base |
++| optimizer updates | 60000 | 60000 |
++| effective batch | 256；32 ranks×8×accum1，显存待验证 | 256 |
++| optimizer | AdamW beta=(0.9,0.95)，clip1 | 相同 |
++| peak LR | 1e-4（OpenWAM SFT 官方发布 config） | 2.5e-5 |
++| weight decay | 0.01（OpenWAM 原生） | 1e-10 |
++| scheduler | cosine，warmup 5%=3000，60k 终点 LR1e-6 | warmup1k，decay end30k，final2.5e-6 |
++| seed | 0（借鉴本轮 Pi05；官方 OpenWAM config 为42） | 0 |
++| precision/distributed | BF16、Accelerate/DeepSpeed ZeRO2 | BF16、HSDP/FSDP2 |
++| train scope | 官方默认训练两路 DiT/融合/动作层；保留 VAE/text_encoder 等冻结表；实际参数 identity 待 GPU qualification | Pi05 full fine-tuning |
++| losses | λ_video=1、λ_action=1；continuity 仅诊断，未新增 loss | action flow matching |
++| video augmentation | first draft 关闭 color jitter（可审查差异）；原 RoboDojo SFT config 开启 | Pi05 关闭 image transforms |
++| gradient checkpointing | 开启（显存优化；官方发布 SFT config 为false） | 开启 |
++
++**最新用户要求覆盖旧保存草案：每 5,000 optimizer updates 保存一次 model-only，共 12 个点，全部保留。**
++
++```yaml
++training:
++  save_steps: 5000
++  save_full_states_for_resume: false
++  keep_last_k_ckpts: 12
++  gradient_accumulation_steps: 1
++```
++
++原生 saver 使用 `checkpoint_step_5000.safetensors` … `checkpoint_step_60000.safetensors`，同一 native run dir 携带 config/tokenizer/stats。只有 rank0 导出权重；false 条件下不调用 save_full_state。最终 60k 使用同一文件名，可能再写一次但不会多占一个 checkpoint 文件。模型-only metadata 必须记录 optimizer_resume_supported=false；评测需要固定具体权重文件及 SHA，不能靠 highest-step 自动选择替代指定诊断点。
++
++原生 trainer 的 global_step 是 microbatch counter、opt_step 是 optimizer update counter。当前草案 accum=1，两者相同；若显存资格要求 accum>1，必须先修复并重新验证训练停止、LR schedule、保存触发与文件 step 都按 optimizer update 计数，不能把 save_steps=5000 机械套入。
++
++按公开 FP32权重大小作规划，12×24.81 GB ≈297.77 GB（277.31 GiB）。正式 artifact 实际 dtype/大小须在真实 save smoke 记录。另预留基础权重约25GB、临时保存和余量；建议训练 checkpoint 存储预算350GB，权重初始化缓存单独预算。无 optimizer/DCP 大文件预算。
++
++Checkpoint 主点仍为最终60k；5k…55k 均为预声明诊断点，不按 test 成绩选点。每份 checkpoint 的 sidecar/source/config/normalizer/tokenizer hash 与保存完成 manifest 是 GPU qualification/正式入口接线要求，尚不声称已经写出了真实模型 checkpoint。
++
++## 7. 下一步及明确剩余边界
++
++1. 下载 pinned foundation 和 tokenizer 到仓库外，核对 actual SHA；不得修改/覆盖共享权重。
++2. 建独立 `./runs`，按 OpenWAM pyproject 依赖安装，torch2.7.1+cu128、accelerate、deepspeed0.18.5；核对 torch CUDA12.8、真实GPU/memory。使用用户 RDMA image handoff，后续多节点验证 NCCL IB。
++3. GPU preflight 先做 strict pretrained load（missing/unexpected=0 且实际参数生效）、单 batch 双流 forward/backward、mask 与有效维度 loss 检查。
++4. 核对原生 α padding/noise：upstream 给 action（含 unused dims）加噪，action mask 用于 loss；reserved dims 在 inference 走 analytic noise path。当前 reader 没有修改这些模型算法。因此“Pi05 严格 invalid 不进 x_t/noise”尚未在 WAM 完成；若要同等约束，需显式开关、保留官方 α control 并复核匹配，不能把 reader zero/mask 当作 model input/noise qualification。
++5. 做真实 model-only 保存/strict reload/fixed observation joint inference 和 bridge 前置检查；确认每5k保存、12点保留、不生成 accel_state/optimizer/DCP；补 sidecar provenance 与保存完成/hash证据。最后做当前环境多卡/多节点小规模资格和吞吐/显存测量。
++6. 正式 run 另行冻结实际 run identity/job spec/environment/source/config/data/checkpoint。当前没有提交 AIHC job。是否将 LR/wd/schedule 改成 Pi05 数值属于方案选择，草案已逐项列出差异。
++
++每项资格如失败：先保留原 command、stderr、source/config/environment identity，再进行同一环节最多3次有原因的工程诊断/修复/复核；通过后从中断处继续。不按测试表现改变 seed、任务、loss、checkpoint 选择。若需要实质改变 action/noise/scientific design 或超出资源授权，先交付具体可审查差异；不能凭首次依赖、路径、初始化或序列化错误结案。
++
++剩余不确定性：榜单历史 checkpoint exact SHA；foundation 的完整预训练数据与本目标 cohort 的交集；真实 GPU strict load 与梯度；WAM padding/noise 合同；完整正式 gateway/多env origin 接线；多卡性能、GPU memory、真实 checkpoint save/reload/sidecar预算。没有全量视频解码，没有重新验证全量 simulator success。
++
++## 官方来源与本地证据
++
++- https://github.com/OpenWAM-Official/OpenWAM
++- https://github.com/OpenWAM-Official/OpenWAM/blob/48bd67b89d489b14d03b8d92bc66e65d306df32e/assets/openwam_usage_docs/openwam-alpha-finetuning.md
++- https://huggingface.co/OpenWAM/OpenWAM-Alpha-Pretrain-Foundation-Model
++- https://huggingface.co/OpenWAM/OpenWAM-Alpha-Sim-RoboDojo
++- https://huggingface.co/OpenWAM/pretrain_robot_only
++- https://huggingface.co/OpenWAM/pretrain_two_stage_robot
++- https://github.com/XPolicyLab/XPolicyLab/blob/main/policy/OpenWAM/README.md
++- https://robodojo-benchmark.com/leaderboard/rollouts/OpenWAM-%CE%B1?bench=sim
++
++Model cards/config/API inventory 与 leaderboard JS bundle 均存入 evidence root。报告是准备与 CPU 合规记录，不是新模型训练结果。
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/TRAINING_SUBMISSION_CONTRACT_20261008.txt b/policy/OpenWAM/OpenWAM/examples/benchmark2027/TRAINING_SUBMISSION_CONTRACT_20261008.txt
+new file mode 100644
+index 00000000..a66f1de6
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/TRAINING_SUBMISSION_CONTRACT_20261008.txt
+@@ -0,0 +1,48 @@
++Authorization: user requests OpenWAM preparation and submission with 2 nodes / 16 A800,
++global/effective batch 256, gradient accumulation 1, then 3 nodes / 24 A800 on OOM.
++Latest correction: exactly 122 requested CPU cores per node, not 120.
++
++Source: OpenWAM native torchrun -> Accelerate / DeepSpeed ZeRO2 -> OpenWAMTrainer.
++Dedicated venv: ./runs torch 2.7.1+cu128.
++Image: roboexam/runtime:latest
++Queue train22, pool default-pool; replicas=2, 8 GPUs / 122 CPU / 970 GiB / rdma-hca=1 each.
++NCCL IB mandatory; actual NCCL NET/IB log required.
++
++Foundation source is read-only:
++./runs
++checkpoint_step_154000.safetensors
++SHA256 180a02653118b0f96da28a9cae9ec7b4c1c1e6cd0e4608b56c7b4884f8001d3d.
++
++Dataset: official26, 2600 episodes / 1375816 frames, all 100 episodes per task are
++training population. No held-out validation or test claim. Three real views.
++EE20 absolute column-major rot6D; native alpha 80 slots, active 0:10 and 34:44.
++Transform commands and observed state to per-arm robot base; inverse and
++Gram-Schmidt -> wxyz bridge before RoboDojo. No new action shift, joint delta or loss.
++Strict masks exclude inactive/invalid/terminal cells from x_t, noise and loss.
++
++Retain draft scientific values: 60000 optimizer updates, seed0, native trainable
++DiT/action/fusion parameters; native VAE/text encoders frozen. Joint video/action
++weights 1/1. AdamW LR1e-4 beta(.9,.95) weight_decay.01 clip1; cosine warmup3000,
++finalLR1e-6; BF16 and gradient checkpointing. Continuity remains diagnostic only.
++
++Checkpoint model-only every 5000 optimizer updates, retain all 12 points through
++60000. No optimizer/DCP/RNG/scheduler persistence; no exact optimizer resume.
++Native atomic safetensors, config/components, tokenizer, normalization, manifest,
++source/config snapshots; diagnostics don't select checkpoint by test results.
++Final budget approximately 300GB weights plus provenance/margin; preflight save 25GB.
++
++Qualification: bounded 3 actual updates at microbatch16, accumulation1, global256;
++constant LR only for engineering smoke; save once step3; fresh process strict reload,
++fixed-observation forwards and EE20/wxyz bridge. Formal training restarts Foundation
++at step0 and uses the full declared scheduler. No qualification weights reused.
++
++Failure recovery: preserve job/spec/env/log/error/OOM/memory and original source.
++Diagnose related initialization/path/dependency/serialization/distributed/mask errors;
++repair only declared semantics, then redo affected checks on a new attempt identity.
++Up to 3 related launch repair attempts per failure family, with at most 45 minutes
++training smoke plus 15 minutes reload per attempt; do not blindly retry OOM batch16.
++Stop own failed job and release its lease before 24-card fallback.
++24 ranks cannot equally divide 256 at accumulation1. A fallback must implement and
++qualify exact 256 effective examples and unbiased sample-weighted losses, or report
++the precise arithmetic constraint; do not silently use 264/240 or alter accumulation.
++No changes to old Pi05 jobs/checkpoints/data/evidence; no unrelated process stops.
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/aihc_node.sh b/policy/OpenWAM/OpenWAM/examples/benchmark2027/aihc_node.sh
+new file mode 100644
+index 00000000..595694c0
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/aihc_node.sh
+@@ -0,0 +1,80 @@
++#!/usr/bin/env bash
++set -euo pipefail
++PIPELINE_ROOT=${PIPELINE_ROOT:-${PIPELINE_WORKTREE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}
++: "${ENV_DIR:?}" "${PIPELINE_ROOT:?}" "${PIPELINE_CONFIG:?}" "${RUN_ROOT:?}" "${PIPELINE_CACHE:?}"
++MODE=${PIPELINE_MODE:-qualification}
++NNODES=${WORLD_SIZE:-1}
++NODE=${RANK:-0}
++GPUS=${NPROC_PER_NODE:-8}
++PORT=${MASTER_PORT:-23456}
++if (( NNODES == 1 )); then MASTER=127.0.0.1; else
++  MASTER=$(getent ahostsv4 "${MASTER_ADDR:?}" | awk 'NR==1{print $1}')
++  [[ -n "$MASTER" ]]
++fi
++mkdir -p "$RUN_ROOT/node_$NODE"
++exec > >(tee "$RUN_ROOT/node_$NODE/entrypoint.log") 2>&1
++trap 'rc=$?; echo "$rc" > "$RUN_ROOT/node_$NODE/exit_status.txt"' EXIT
++unset WORLD_SIZE RANK LOCAL_RANK LOCAL_WORLD_SIZE GROUP_RANK ROLE_RANK
++unset ACCELERATE_USE_FSDP ACCELERATE_USE_PARALLELISM_CONFIG
++unset PYTHONPATH
++export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
++export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
++export CUDA_HOME="$ENV_DIR/cuda-12.8"
++export PATH="$ENV_DIR/bin:$CUDA_HOME/bin:$PATH"
++export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 HF_HOME="$PIPELINE_CACHE/hf"
++export TORCH_EXTENSIONS_DIR="$PIPELINE_CACHE/extensions/node_$NODE"
++export NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET TORCH_NCCL_ASYNC_ERROR_HANDLING=1
++export NCCL_IB_DISABLE=0 NCCL_NET=IB
++export NCCL_DEBUG_FILE="$RUN_ROOT/node_$NODE/nccl.%h.%p.log"
++export HYDRA_FULL_ERROR=1
++export PIPELINE_ROOT
++cd "$PIPELINE_ROOT"
++actual_source_commit=$(git rev-parse HEAD 2>/dev/null || true)
++if [[ -n "$actual_source_commit" ]]; then
++  if [[ -n "${SOURCE_COMMIT:-}" && "$SOURCE_COMMIT" != "$actual_source_commit" ]]; then
++    echo "SOURCE_COMMIT differs from the actual source checkout" >&2
++    exit 2
++  fi
++  export SOURCE_COMMIT="$actual_source_commit"
++elif [[ -z "${SOURCE_COMMIT:-}" ]]; then
++  echo "Frozen source snapshot requires a verified SOURCE_COMMIT" >&2
++  exit 2
++fi
++"$ENV_DIR/bin/python" - "$GPUS" "$RUN_ROOT/node_$NODE/environment.json" <<'PY'
++import sys,json,torch,accelerate,deepspeed,openwam,os
++assert torch.__version__ == '2.7.1+cu128' and torch.version.cuda == '12.8'
++assert torch.cuda.is_available() and torch.cuda.device_count() == int(sys.argv[1])
++assert sys.prefix == os.environ['ENV_DIR']
++assert openwam.__file__.startswith(os.environ['PIPELINE_ROOT'] + '/')
++v=dict(python=sys.version,executable=sys.executable,torch=torch.__version__,cuda=torch.version.cuda,
++       accelerate=accelerate.__version__,deepspeed=deepspeed.__version__,openwam_file=openwam.__file__,
++       CUDA_HOME=os.environ['CUDA_HOME'],PYTHONPATH=os.environ.get('PYTHONPATH'),
++       gpu_names=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
++       gpu_total_memory=[torch.cuda.get_device_properties(i).total_memory for i in range(torch.cuda.device_count())],
++       cpu_affinity_count=len(os.sched_getaffinity(0)))
++with open(sys.argv[2],'x') as f:json.dump(v,f,indent=2)
++print(v)
++PY
++launcher=("$ENV_DIR/bin/python" -m torch.distributed.run "--nnodes=$NNODES"
++  "--node_rank=$NODE" "--nproc_per_node=$GPUS" "--master_addr=$MASTER"
++  "--master_port=$PORT" --max_restarts=0)
++if [[ "$MODE" == qualification ]]; then
++  timeout --signal=TERM --kill-after=30s 2700s "${launcher[@]}" \
++    examples/benchmark2027/qualify_native.py --config "$PIPELINE_CONFIG" --output "$RUN_ROOT" --phase train
++  touch "$RUN_ROOT/node_$NODE/train_complete"
++  if (( NODE == 0 )); then
++    timeout 120s bash -c 'for ((i=0;i<$2;i++)); do while [[ ! -f "$1/node_$i/train_complete" ]]; do sleep 2; done; done' _ "$RUN_ROOT" "$NNODES"
++    CUDA_VISIBLE_DEVICES=0 timeout --signal=TERM --kill-after=30s 900s \
++      "$ENV_DIR/bin/python" examples/benchmark2027/qualify_native.py \
++      --config "$PIPELINE_CONFIG" --output "$RUN_ROOT" --phase reload
++    touch "$RUN_ROOT/reload_complete"
++  else
++    timeout 1050s bash -c 'while [[ ! -f "$1/reload_complete" ]]; do sleep 2; done' _ "$RUN_ROOT"
++  fi
++elif [[ "$MODE" == formal ]]; then
++  "${launcher[@]}" scripts/train.py --config-path="$(dirname "$PIPELINE_CONFIG")" \
++    --config-name="$(basename "$PIPELINE_CONFIG" .yaml)" \
++    hydra.run.dir="$RUN_ROOT/hydra/node_$NODE"
++else
++  echo "unknown mode=$MODE"; exit 2
++fi
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/prepare_stats.py b/policy/OpenWAM/OpenWAM/examples/benchmark2027/prepare_stats.py
+new file mode 100644
+index 00000000..5be0f0bd
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/prepare_stats.py
+@@ -0,0 +1,88 @@
++"""Fit directional OpenWAM min/max stats on canonical training rows, without video decoding."""
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++import pyarrow.parquet as pq
++
++from openwam.dataloader.benchmark2027_ee20 import TARGET_FRAME, transform_eef20, valid_action_rows
++from openwam.dataloader.utils.normalization import ROT6D_DIMS_EEF20, pin_rot6d_identity
++
++
++def sha256(path):
++    h = hashlib.sha256()
++    with open(path, "rb") as f:
++        for block in iter(lambda: f.read(4 * 1024 * 1024), b""):
++            h.update(block)
++    return h.hexdigest()
++
++
++def statistics(arrays):
++    x = np.concatenate(arrays)
++    if not np.isfinite(x).all():
++        raise ValueError("Nonfinite values in training normalization population")
++    lo, hi = np.quantile(x, [0.01, 0.99], axis=0)
++    stats = {"min": x.min(0), "max": x.max(0), "mean": x.mean(0, dtype=np.float64).astype(np.float32),
++             "std": x.std(0, dtype=np.float64).astype(np.float32), "q01": lo.astype(np.float32), "q99": hi.astype(np.float32)}
++    pin_rot6d_identity(stats, ROT6D_DIMS_EEF20)
++    for index in [9, 19]:
++        if np.any((x[:, index] < -1e-5) | (x[:, index] > 1 + 1e-5)):
++            raise ValueError("Source gripper is not 0 closed / 1 open")
++        stats["min"][index], stats["max"][index] = 0.0, 1.0
++    stats["row_count"] = int(len(x))
++    return stats
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--dataset", required=True)
++    p.add_argument("--output", required=True)
++    args = p.parse_args()
++    root = Path(args.dataset).resolve()
++    output = Path(args.output)
++    if output.exists():
++        raise FileExistsError(output)
++    if output.resolve().is_relative_to(root):
++        raise ValueError("Never write normalization into source dataset")
++    info = json.loads((root / "meta/info.json").read_text())
++    if info["splits"] != {"train": "0:2600"}:
++        raise ValueError("Freeze/review split before fitting this official26 all-training contract")
++    population = json.loads((root / "population.json").read_text())
++    if (info["total_episodes"], info["total_tasks"]) != (2600, 26):
++        raise ValueError("Expected 26 x 100 canonical population")
++    actions, states, inputs = [], [], []
++    frames = 0
++    for file in sorted((root / "data").rglob("*.parquet")):
++        table = pq.read_table(file)
++        win = table.to_pandas()
++        valid = valid_action_rows(win)
++        state_valid = win["supervision.ee_valid"].to_numpy(dtype=bool) & ~win["source.terminal_padding"].to_numpy(dtype=bool)
++        if valid.any():
++            actions.append(transform_eef20(np.stack(win.action.to_numpy())[valid]))
++        if state_valid.any():
++            states.append(transform_eef20(np.stack(win["observation.state"].to_numpy())[state_valid]))
++        frames += len(win)
++        inputs.append({"path": str(file.relative_to(root)), "sha256": sha256(file), "rows": len(win)})
++    if frames != info["total_frames"]:
++        raise ValueError("Parquet frame count differs from canonical info")
++    action_stats, state_stats = statistics(actions), statistics(states)
++    action_stats["_normalize_stats"] = state_stats
++    action_stats.update(gripper_convention="zero_closed_one_open", representation="EE20_absolute_column_major_rot6D_robot_base")
++    provenance = dict(dataset_root=str(root), target_frame=TARGET_FRAME, frames=frames,
++                      info_sha256=sha256(root / "meta/info.json"), population_sha256=sha256(root / "population.json"),
++                      tasks=population["tasks"], heldout_episodes=population["heldout_episodes"],
++                      action_rows=action_stats["row_count"], state_rows=state_stats["row_count"],
++                      input_parquet=inputs, video_decoding="NOT_RUN", training_started=False)
++    output.parent.mkdir(parents=True, exist_ok=True)
++    with output.open("xb") as f:
++        np.save(f, {"eef": action_stats, "provenance": provenance}, allow_pickle=True)
++    receipt = {**provenance, "normalization_stats_sha256": sha256(output)}
++    output.with_suffix(".receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
++    print(json.dumps({k: v for k, v in receipt.items() if k not in ["input_parquet", "tasks"]}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_native.py b/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_native.py
+new file mode 100644
+index 00000000..e6581378
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_native.py
+@@ -0,0 +1,184 @@
++"""Bounded real-model qualification using the native OpenWAM trainer."""
++import argparse
++import gc
++import hashlib
++import json
++import os
++import sys
++import time
++import traceback
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++import torch
++from omegaconf import OmegaConf
++
++
++def write(path, payload):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(payload, indent=2, allow_nan=False) + '\n')
++
++
++def train(cfg, output):
++    from scripts.train import _build_accelerator, _inject_project_seed
++    from openwam.dataloader.registry import build_dataset
++    from openwam.train.openwam_trainer import OpenWAMTrainer
++    from safetensors import safe_open
++
++    _inject_project_seed(cfg)
++    accelerator = _build_accelerator(cfg)
++    rank = accelerator.process_index
++    rank_root = output / f'rank_{rank}'
++    rank_root.mkdir(exist_ok=False)
++    assert accelerator.num_processes * int(cfg.training.batch_size) == 256
++    assert cfg.training.gradient_accumulation_steps == 1
++    assert cfg.training.strict_action_mask
++    assert not cfg.training.save_full_states_for_resume
++    dataset = build_dataset(cfg.dataloader, split='train')
++    started = time.monotonic()
++    trainer = OpenWAMTrainer(cfg, accelerator=accelerator, dataset=dataset)
++    architecture = trainer.architecture
++    state = architecture.state_dict()
++    weights = Path(cfg.training.finetune_ckpt_path) / 'checkpoint_step_154000.safetensors'
++    with safe_open(weights, framework='pt', device='cpu') as source:
++        assert set(source.keys()) == set(state)
++        checks = []
++        for name in source.keys():
++            tensor = source.get_tensor(name)
++            current = state[name]
++            assert tensor.shape == current.shape, (name, tensor.shape, current.shape)
++            # Native load_state_dict(copy) retains CPU constructor FP32 dtype;
++            # BF16 -> FP32 promotion is exact. Engine preparation casts to BF16.
++            assert tensor.dtype == torch.bfloat16 and current.dtype in (torch.bfloat16, torch.float32), (
++                name, tensor.dtype, current.dtype,
++            )
++            positions = torch.tensor([0, tensor.numel() // 2, tensor.numel() - 1], dtype=torch.int64)
++            expected = tensor.reshape(-1)[positions]
++            actual = current.reshape(-1)[positions.to(current.device)].cpu()
++            assert torch.equal(expected.to(actual.dtype), actual), name
++            checks.append(dict(name=name, shape=list(tensor.shape), source_dtype=str(tensor.dtype),
++                               cpu_constructor_dtype=str(current.dtype), lossless_promotion=True))
++    write(rank_root / 'pretrained_identity.json', dict(status='PASS', native_strict_load=True,
++          source=str(weights), tensor_count=len(checks), shape_dtype_sample_value_checks=checks,
++          seconds=time.monotonic()-started))
++    del state
++
++    original_prepare = architecture.prepare_inputs
++    observations = []
++    expected_mask = None
++
++    def audited_prepare(batch):
++        nonlocal expected_mask
++        inputs = original_prepare(batch)
++        expected_mask = ~inputs['action_is_pad']
++        assert inputs['actions'].shape[-1] == 80
++        assert torch.count_nonzero(inputs['actions'][~expected_mask]) == 0
++        return inputs
++
++    def audited_forward(module, args, kwargs):
++        noisy = args[0]
++        if expected_mask is not None:
++            assert torch.isfinite(noisy).all()
++            assert torch.count_nonzero(noisy[~expected_mask]) == 0
++            observations.append(dict(batch=int(noisy.shape[0]), valid_cells=int(expected_mask.sum()),
++                                     masked_cells=int((~expected_mask).sum())))
++
++    architecture.prepare_inputs = audited_prepare
++    hook = architecture.register_forward_pre_hook(audited_forward, with_kwargs=True)
++    torch.cuda.reset_peak_memory_stats()
++    trainer.train(max_steps=3)
++    hook.remove()
++    assert len(observations) == 3, len(observations)
++    write(rank_root / 'qualification.json', dict(status='PASS', phase='train', rank=rank,
++          optimizer_updates=3, world_size=accelerator.num_processes,
++          microbatch=int(cfg.training.batch_size), effective_batch=256, gradient_accumulation=1,
++          actual_noise_mask_checks=observations, gpu_peak_allocated_bytes=torch.cuda.max_memory_allocated(),
++          gpu_peak_reserved_bytes=torch.cuda.max_memory_reserved(), seconds=time.monotonic()-started,
++          formal_training_started=False))
++
++
++def reload(cfg, output):
++    from openwam.train.utils.ckpt_model_loader import build_architecture_from_ckpt_dir
++    from openwam.train.utils.checkpointing import find_latest_weights
++    from openwam.dataloader.registry import build_dataset
++    from openwam.dataloader.benchmark2027_ee20 import EE20_SLOTS, model_base_eef20_to_world_wxyz
++    import numpy as np
++
++    native = output / 'native'
++    forbidden = [str(p) for p in native.rglob('*') if any(term in p.name for term in
++                ('training_state', 'accel_state', 'optimizer', 'random_states', 'pytorch_model', '.partial'))]
++    assert not forbidden, forbidden
++    checkpoint = Path(find_latest_weights(str(native)))
++    assert checkpoint.name == 'checkpoint_step_3.safetensors'
++    manifest = json.loads((native / 'checkpoint_step_3.manifest.json').read_text())
++    sha = hashlib.sha256()
++    with checkpoint.open('rb') as stream:
++        for block in iter(lambda: stream.read(16 * 1024 * 1024), b''):
++            sha.update(block)
++    assert sha.hexdigest() == manifest['sha256']
++    _, model, _ = build_architecture_from_ckpt_dir(str(native), weights_required=True)
++    model.set_dtype_device(model.dtype, torch.device('cuda:0'))
++    model.eval()
++    dataset = build_dataset(cfg.dataloader, split='train')
++    sample = dataset[0]
++    # Two identical fixed-observation model forwards under identical noise seed.
++    model.init_training_schedulers(1000)
++    model.set_training_runtime(use_gradient_checkpointing=False, use_gradient_checkpointing_offload=False,
++                               max_timestep_boundary=1.0, min_timestep_boundary=0.0)
++    model._strict_action_mask = True
++    captured = []
++
++    def capture(module, args, kwargs, result):
++        noisy, timestep = args[:2]
++        sigma = model.action_backbone.scheduler.sigmas[
++            torch.argmin(torch.abs(model.action_backbone.scheduler.timesteps - timestep.float().cpu()[0]))
++        ].to(noisy)
++        captured.append((noisy - sigma * result[1]).detach().cpu().float())
++
++    hook = model.register_forward_hook(capture, with_kwargs=True)
++    values = []
++    with torch.no_grad():
++        for _ in range(2):
++            torch.manual_seed(0); torch.cuda.manual_seed_all(0)
++            inputs = model.prepare_inputs([sample])
++            result = model.compute_loss(**inputs)
++            assert torch.isfinite(result['loss'])
++            values.append(float(result['loss']))
++    hook.remove()
++    torch.testing.assert_close(captured[0], captured[1], rtol=0, atol=0)
++    prediction = captured[0].numpy()[..., EE20_SLOTS]
++    copied_stats = native / 'normalization_stats.npy'
++    assert copied_stats.read_bytes() == Path(dataset.normalization_stats_path).read_bytes()
++    assert any(p['path'].startswith('tokenizer/') for p in manifest['deploy_assets'])
++    stats = np.load(copied_stats, allow_pickle=True).item()['eef']
++    physical = (prediction + 1) * 0.5 * (np.asarray(stats['max']) - np.asarray(stats['min'])) + np.asarray(stats['min'])
++    quaternion_actions = model_base_eef20_to_world_wxyz(physical)
++    assert quaternion_actions.shape[-1] == 16 and np.isfinite(quaternion_actions).all()
++    np.save(output / 'reload_fixed_observation_ee20.npy', physical)
++    np.save(output / 'reload_bridge_wxyz.npy', quaternion_actions)
++    write(output / 'reload_qualification.json', dict(status='PASS', strict_reload=True,
++          checkpoint=str(checkpoint), bytes=checkpoint.stat().st_size, sha256=sha.hexdigest(),
++          tokenizer_from_checkpoint=True, normalization_from_checkpoint=True,
++          fixed_observation_forward_losses=values, deterministic_forward=True,
++          inference_kind='one flow-matching denoiser forward with x0 estimate; not a rollout or full denoising policy evaluation',
++          ee20_shape=list(physical.shape), bridge_wxyz_shape=list(quaternion_actions.shape),
++          forbidden_files=forbidden, optimizer_resume_supported=False, formal_training_started=False))
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--config', required=True)
++    parser.add_argument('--output', required=True)
++    parser.add_argument('--phase', choices=['train', 'reload'], required=True)
++    args = parser.parse_args()
++    output = Path(args.output)
++    cfg = OmegaConf.load(args.config)
++    try:
++        (train if args.phase == 'train' else reload)(cfg, output)
++    except BaseException as error:
++        write(output / f'failure_{args.phase}_rank_{os.environ.get("RANK", "0")}.json',
++              dict(status='FAIL', phase=args.phase, error_type=type(error).__name__,
++                   error=str(error), traceback=traceback.format_exc(), formal_training_started=False))
++        raise
+diff --git a/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_reader.py b/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_reader.py
+new file mode 100644
+index 00000000..c96a1ec5
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/examples/benchmark2027/qualify_reader.py
+@@ -0,0 +1,74 @@
++"""CPU reader/bridge qualification; no weights, GPU jobs or rollout are started."""
++import argparse
++import json
++import sys
++from pathlib import Path
++import numpy as np
++import torch
++import yaml
++from PIL import Image
++from openwam.dataloader.registry import build_dataset
++from openwam.dataloader.benchmark2027_ee20 import EE20_SLOTS, transform_eef20, model_base_eef20_to_world_wxyz, valid_action_rows
++from openwam.dataloader.transforms.normalize import Normalizer
++from openwam.dataloader.utils.poses import quat_wxyz_to_rot6d
++
++p = argparse.ArgumentParser()
++p.add_argument("--config", required=True)
++p.add_argument("--output", required=True)
++a = p.parse_args()
++d = build_dataset(yaml.safe_load(Path(a.config).read_text()))
++print("DATASET", len(d), len(d._eps_df), d.action_dim, flush=True)
++original = d._decode_window_video
++# Numeric probes do not claim video qualification; three genuine video probes follow.
++d._decode_window_video = lambda *args, **kwargs: [Image.new("RGB", (320, 384)) for _ in range(9)]
++results = []
++assert len(d._eps_df) % 100 == 0
++for task in range(len(d._eps_df) // 100):
++    ep = task * 100
++    s = d[int(d._cum_n_starts[ep])]
++    assert s["action"].shape == (32, 80) and s["proprio"].shape == (1, 80)
++    assert s["video_mask"].shape == (9,)
++    assert torch.isfinite(s["action"]).all() and torch.isfinite(s["proprio"]).all()
++    active = np.zeros(80, dtype=bool); active[EE20_SLOTS] = True
++    assert not s["action_mask"][:, ~active].any() and not s["action"][:, ~active].any()
++    base = Normalizer("min_max", d._action_stats).unnormalize(s["action"].numpy()[:, EE20_SLOTS])
++    roundtrip = transform_eef20(base, inverse=True)
++    row = d._eps_df.iloc[ep]
++    table = d._load_data_table(int(row["data/chunk_index"]), int(row["data/file_index"]))
++    win = table.slice(int(row["_data_row_offset"]), 32).to_pandas()
++    raw = np.stack(win.action.to_numpy())
++    valid = valid_action_rows(win)
++    assert int(s["action_mask"].sum()) == int(valid.sum()) * 20
++    err = float(np.max(np.abs(roundtrip[valid] - raw[valid]))) if valid.any() else 0.0
++    assert err < 2e-6, (task, err)
++    bridge = model_base_eef20_to_world_wxyz(base[valid])
++    assert bridge.shape == (int(valid.sum()), 16) and np.isfinite(bridge).all()
++    assert np.max(np.abs(quat_wxyz_to_rot6d(bridge[:, 3:7]) - raw[valid, 3:9])) < 2e-6
++    assert np.max(np.abs(quat_wxyz_to_rot6d(bridge[:, 11:15]) - raw[valid, 13:19])) < 2e-6
++    results.append(dict(task_index=task, episode_index=int(row.episode_index), prompt=s["prompt"],
++                        action_shape=list(s["action"].shape), valid_dimensions=int(s["action_mask"].sum()),
++                        native_normalizer_frame_roundtrip_max_abs_error=err, video_decoded=False))
++print("NUMERIC TASKS PASS", len(results), flush=True)
++idx = int(d._cum_n_starts[1]) - 1
++s = d[idx]
++assert s["action_mask"].sum() <= 20 and torch.count_nonzero(s["action"][1:]) == 0
++print("TAIL MASK PASS", flush=True)
++d._decode_window_video = original
++video_results = []
++for idx in [0, int(d._cum_n_starts[len(d._eps_df) // 2]), int(d._cum_n_starts[1]) - 1]:
++    s = d[idx]
++    assert len(s["video"]) == 9 and all(im.size == (320, 384) for im in s["video"])
++    video_results.append(dict(dataset_index=idx, num_video_frames=len(s["video"]),
++                             video_mask=s["video_mask"].tolist(), valid_dimensions=int(s["action_mask"].sum()),
++                             sizes=[list(im.size) for im in s["video"]]))
++    print("REAL VIDEO PASS", idx, flush=True)
++env = dict(python=sys.executable, python_version=sys.version, torch=torch.__version__,
++           cuda_build=torch.version.cuda, cuda_available=torch.cuda.is_available(),
++           scope="CPU reader and bridge contract probe; not OpenWAM GPU qualification")
++out = dict(status="PASS", tasks_numeric=results, real_video_probes=video_results, tail_mask="PASS",
++           episodes=len(d._eps_df), windows=len(d), action_dim=d.action_dim, environment=env,
++           training_started=False, full_video_decode=False, foundation_strict_load="NOT_RUN", gpu_qualification="NOT_RUN")
++output = Path(a.output)
++if output.exists(): raise FileExistsError(output)
++output.write_text(json.dumps(out, indent=2) + "\n")
++print(json.dumps({k:v for k,v in out.items() if k not in ["tasks_numeric", "real_video_probes"]}, indent=2))
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
+index 4fd0f938..5ca892eb 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
+@@ -54,6 +54,7 @@ Hooks (override as needed; defaults cover the common case):
+ from __future__ import annotations
+ 
+ import functools
++import hashlib
+ import logging
+ import os
+ import pickle
+@@ -831,8 +832,38 @@ class LeRobotV3Reader(BaseDataset):
+     def __len__(self) -> int:
+         return self._n_total
+ 
++    def set_sample_rng_seed(self, seed: int) -> None:
++        """Opt in to per-(seed, epoch, index) randomness for exact resume.
++
++        Worker prefetch means DataLoader worker RNG streams cannot be restored
++        from Accelerate's process checkpoint. This keeps random camera choice
++        and color jitter stable for each sampled window after mid-epoch resume.
++        """
++        self._sample_rng_seed = int(seed)
++        self._sample_epoch = 0
++
++    def set_epoch(self, epoch: int) -> None:
++        if getattr(self, "_sample_rng_seed", None) is not None:
++            self._sample_epoch = int(epoch)
++
+     def __getitem__(self, idx: int) -> dict:
+-        return self._safe_get(idx)
++        sample_seed = getattr(self, "_sample_rng_seed", None)
++        if sample_seed is None:
++            return self._safe_get(idx)
++        key = f"{sample_seed}:{getattr(self, '_sample_epoch', 0)}:{int(idx)}".encode()
++        seed = int.from_bytes(hashlib.blake2b(key, digest_size=8).digest(), "little")
++        py_state = random.getstate()
++        np_state = np.random.get_state()
++        torch_state = torch.get_rng_state()
++        random.seed(seed)
++        np.random.seed(seed % (2**32 - 1))
++        torch.random.default_generator.manual_seed(seed)
++        try:
++            return self._safe_get(idx)
++        finally:
++            random.setstate(py_state)
++            np.random.set_state(np_state)
++            torch.set_rng_state(torch_state)
+ 
+     def _safe_get(self, idx: int) -> dict:
+         for attempt in range(_GETITEM_MAX_RETRIES):
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_ee20.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_ee20.py
+new file mode 100644
+index 00000000..74817c64
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_ee20.py
+@@ -0,0 +1,219 @@
++"""Read Benchmark2027's canonical LeRobot v3 EE20 without rewriting its payloads.
++
++The source stores env-relative/world-oriented native commands at row t.
++Convert both command and measured state to OpenWAM's per-arm base frame;
++do not synthesize commands from next-state observations or shift them again.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import torch
++
++from openwam.dataloader.bases.lerobot_v3_reader import LeRobotV3Reader
++from openwam.dataloader.robodojo_contract import resolve_robodojo_calibration
++from openwam.dataloader.utils.normalization import ROT6D_DIMS_EEF20, apply_normalization
++from openwam.dataloader.utils.poses import quat_wxyz_to_rot6d, rot6d_to_quat_wxyz
++
++EE20_SLOTS = np.array([*range(10), *range(34, 44)], dtype=np.int64)
++SOURCE_FRAME = "env_origin_relative_position_world_orientation_wxyz"
++TARGET_FRAME = "per_arm_robot_base"
++
++
++def transform_eef20(value, *, inverse=False, calibration=None):
++    """Vectorized rigid frame change, preserving column-major rot6D and grips."""
++    value = np.asarray(value, dtype=np.float32)
++    if value.shape[-1] != 20 or not np.isfinite(value).all():
++        raise ValueError("Expected finite (...,20) EE absolute column-major rot6D")
++    result = value.copy()
++    calibration = resolve_robodojo_calibration(calibration)
++    for arm, offset in [("left", 0), ("right", 10)]:
++        base = calibration["arms"][arm]
++        columns = quat_wxyz_to_rot6d(np.asarray(base["base_quat_wxyz"], dtype=np.float64))
++        rotation = np.stack((columns[:3], columns[3:], np.cross(columns[:3], columns[3:])), axis=-1)
++        position = np.asarray(base["base_pos_relative_to_env_origin"], dtype=np.float32)
++        if inverse:
++            result[..., offset:offset + 3] = value[..., offset:offset + 3] @ rotation.T + position
++            basis = rotation.T
++        else:
++            result[..., offset:offset + 3] = (value[..., offset:offset + 3] - position) @ rotation
++            basis = rotation
++        for start in [offset + 3, offset + 6]:
++            result[..., start:start + 3] = value[..., start:start + 3] @ basis
++    return result
++
++
++def valid_action_rows(win):
++    """The source mask is a scalar 0/1 per row, not a packed 20-bit mask."""
++    mask = win["source.action_mask"].to_numpy()
++    if not np.isin(mask, [0, 1]).all():
++        raise ValueError("Unsupported source.action_mask encoding")
++    return (
++        win["source.action_valid"].to_numpy(dtype=bool)
++        & ~win["source.terminal_padding"].to_numpy(dtype=bool)
++        & (mask == 1)
++    )
++
++
++def model_base_eef20_to_world_wxyz(value):
++    """Bridge boundary AFTER unified gather + inverse normalization.
++
++    Returns [L xyz,wxyz,grip,R xyz,wxyz,grip] (16D). Gram-Schmidt and
++    degeneracy checks come from the official OpenWAM pose implementation.
++    An environment origin, if nonzero, is added by the simulator client.
++    """
++    world = transform_eef20(value, inverse=True)
++    return np.concatenate((
++        world[..., :3], rot6d_to_quat_wxyz(world[..., 3:9]), world[..., 9:10],
++        world[..., 10:13], rot6d_to_quat_wxyz(world[..., 13:19]), world[..., 19:20],
++    ), axis=-1)
++
++
++class Benchmark2027EE20Dataset(LeRobotV3Reader):
++    DATASET_NAME = "benchmark2027_ee20"
++    HEAD_CAMERA = "observation.images.cam_head"
++    LEFT_WRIST_CAMERA = "observation.images.cam_left_wrist"
++    RIGHT_WRIST_CAMERA = "observation.images.cam_right_wrist"
++    ACTION_DIM = 20
++    NEEDED_COLS = (
++        "action", "observation.state", "task_index", "episode_index", "index",
++        "timestamp", "source_index", "source.action_valid", "source.action_mask",
++        "source.terminal_padding", "supervision.ee_valid",
++    )
++    CONFIG_KEYS = LeRobotV3Reader.CONFIG_KEYS + ("normalization_stats_path",)
++    WRIST_DECODE_TOLERATED = ()  # Three real views are required; do not hide corrupt wrists.
++
++    def __init__(self, dataset_dir, *, normalization_stats_path, **kwargs):
++        self._stats_path = Path(normalization_stats_path)
++        defaults = dict(num_frames=33, video_stride=4, multiview=True,
++                        normalize_mode="min-max", unify_action=True,
++                        unify_action_map=["0-9", "34-43"])
++        defaults.update(kwargs)
++        if (defaults["num_frames"], defaults["video_stride"], defaults["normalize_mode"]) != (33, 4, "min-max"):
++            raise ValueError("Foundation α requires num_frames=33, video_stride=4, min-max normalization")
++        if not defaults["unify_action"] or not defaults["multiview"]:
++            raise ValueError("This reader requires unified 80D and three-view multiview")
++        super().__init__(dataset_dir, **defaults)
++        if not np.array_equal(self._unify_dst_index, EE20_SLOTS) or not np.array_equal(self._unify_state_dst_index, EE20_SLOTS):
++            raise ValueError("EE20 must map to α slots 0:10 and 34:44")
++
++    def _resolve_cameras(self, info):
++        cameras = (self.HEAD_CAMERA, self.LEFT_WRIST_CAMERA, self.RIGHT_WRIST_CAMERA)
++        if any(camera not in info["features"] for camera in cameras):
++            raise ValueError("All three video features are required")
++        return cameras
++
++    def _load_prompts(self):
++        tasks = pd.read_parquet(self._dataset_dir / "meta/tasks.parquet")
++        if "task" in tasks.columns:
++            text = tasks["task"]
++        elif tasks.index.name == "task":
++            text = tasks.index
++        else:
++            raise ValueError("Expected natural-language task column or named task index")
++        self._task_idx_to_text = dict(zip(tasks.task_index.astype(int), map(str, text)))
++        if not all(text.strip() and not text.strip().isdigit() for text in self._task_idx_to_text.values()):
++            raise ValueError("Empty or numeric language prompt")
++
++    def _resolve_prompt(self, row, win):
++        if len(np.unique(win.task_index)) != 1:
++            raise ValueError("Window crosses task boundary")
++        prompt = super()._resolve_prompt(row, win)
++        if list(row["tasks"]) != [prompt]:
++            raise ValueError("Task table / episode natural-language mismatch")
++        return prompt
++
++    def _load_stats(self, info):
++        payload = np.load(self._stats_path, allow_pickle=True).item()
++        self._action_stats = payload["eef"]
++        self._state_stats = self._action_stats["_normalize_stats"]
++        self._stats_provenance = payload["provenance"]
++        if self._stats_provenance["target_frame"] != TARGET_FRAME:
++            raise ValueError("Normalization must be fitted after robot-base transform")
++        for stats in [self._action_stats, self._state_stats]:
++            for key, target in [("min", -1), ("max", 1)]:
++                value = np.asarray(stats[key])
++                if value.shape != (20,) or not np.isfinite(value).all():
++                    raise ValueError("Invalid 20D normalization stats")
++                if not np.array_equal(value[list(ROT6D_DIMS_EEF20)], np.full(12, target)):
++                    raise ValueError("rot6D normalization must be identity")
++            if not np.all(np.asarray(stats["max"]) > np.asarray(stats["min"])):
++                raise ValueError("Invalid min/max normalization range")
++        self.normalization_stats_path = str(self._stats_path)
++        return None  # Already normalized in reader; prevent double normalization.
++
++    def _post_init(self, info):
++        population = json.loads((self._dataset_dir / "population.json").read_text())
++        if info["codebase_version"] != "v3.0" or info["fps"] != 25:
++            raise ValueError("Expected canonical 25Hz LeRobot v3 population")
++        if "action_contract" in population:
++            # Curated physical-grid labels already store the applied control
++            # endpoint for the future 40ms interval at observation row t.
++            # No additional loader shift is allowed.
++            expected_contract = {
++                "action_contract": "EE20 absolute column-major rot6D applied control endpoint FK, 25Hz physical grid",
++                "physical_hz": 25,
++                "gripper_state": "normalized01 last past commanded target, official convention",
++                "gripper_action": "unchanged normalized01 future40ms target",
++            }
++            if any(population.get(key) != value for key, value in expected_contract.items()):
++                raise ValueError("Unsupported curated control/gripper representation or alignment")
++            if population.get("action_shift", 0) != 0:
++                raise ValueError("Curated future-control rows must not be shifted again")
++        elif population.get("format") != "absolute dual-arm EE20 column-major rot6D" or population.get("action_shift") != 0:
++            raise ValueError("Unsupported action representation/alignment")
++        if self._stats_provenance["dataset_root"] != str(self._dataset_dir.resolve()):
++            raise ValueError("Normalization population identity mismatch")
++        for name, key in [("meta/info.json", "info_sha256"), ("population.json", "population_sha256")]:
++            actual = hashlib.sha256((self._dataset_dir / name).read_bytes()).hexdigest()
++            if actual != self._stats_provenance[key]:
++                raise ValueError("Normalization source metadata hash mismatch")
++        expected = ["left_x", "left_y", "left_z", "left_R00", "left_R10", "left_R20",
++                    "left_R01", "left_R11", "left_R21", "left_gripper", "right_x",
++                    "right_y", "right_z", "right_R00", "right_R10", "right_R20",
++                    "right_R01", "right_R11", "right_R21", "right_gripper"]
++        for key in ["action", "observation.state"]:
++            if info["features"][key]["shape"] != [20] or info["features"][key]["names"] != expected:
++                raise ValueError("EE20 column ordering differs from declared contract")
++
++    def _action_20d(self, win):
++        valid = valid_action_rows(win)
++        out = np.zeros((len(win), 20), dtype=np.float32)
++        if valid.any():
++            raw = np.stack(win.action.to_numpy())[valid]
++            out[valid] = apply_normalization(transform_eef20(raw), self._action_stats, "min-max")
++        return out
++
++    def _proprio_20d(self, win):
++        if not bool(win["supervision.ee_valid"].iloc[0]):
++            return None
++        raw = np.asarray(win["observation.state"].iloc[0], dtype=np.float32)[None]
++        return apply_normalization(transform_eef20(raw), self._state_stats, "min-max")
++
++    def __getitem__(self, idx):
++        # The upstream base retries another idx; preserve failures at their source.
++        if idx < 0 or idx >= len(self):
++            raise IndexError(idx)
++        return self._getitem_impl(idx)
++
++    def _getitem_impl(self, idx):
++        sample = super()._getitem_impl(idx)
++        ep = int(np.searchsorted(self._cum_n_starts, idx, side="right") - 1)
++        offset = int(self._ep_valid_start[ep]) + (idx - int(self._cum_n_starts[ep])) * self._window_stride
++        row = self._eps_df.iloc[ep]
++        size = min(self._num_frames, int(self._ep_valid_end[ep]) - offset)
++        table = self._load_data_table(int(row["data/chunk_index"]), int(row["data/file_index"]))
++        win = table.slice(int(self._ep_data_row_offset[ep]) + offset, size).to_pandas()
++        if np.any(win.episode_index.to_numpy() != int(row.episode_index)):
++            raise ValueError("Parquet window crosses episode boundary")
++        valid = np.zeros(32, dtype=bool)
++        count = min(32, len(win))
++        valid[:count] = valid_action_rows(win)[:count]
++        sample["action_mask"] &= torch.from_numpy(valid[:, None])
++        sample["action"] = torch.where(sample["action_mask"], sample["action"], 0.0)
++        return sample
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_sdk_ee20.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_sdk_ee20.py
+new file mode 100644
+index 00000000..1efded55
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/benchmark2027_sdk_ee20.py
+@@ -0,0 +1,122 @@
++"""Selected SDK next-boundary EE20 population for OpenWAM.
++
++The source row already holds the t+40ms control label.  Never shift it again.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++import torch
++
++from openwam.dataloader.bases.lerobot_v3_reader import LeRobotV3Reader
++from openwam.dataloader.benchmark2027_ee20 import Benchmark2027EE20Dataset, EE20_SLOTS, TARGET_FRAME, transform_eef20
++from openwam.dataloader.utils.normalization import apply_normalization
++
++
++def sdk_valid_mask(win):
++    rows = win["action_valid"].to_numpy(dtype=bool) & ~win["source.terminal_padding"].to_numpy(dtype=bool)
++    cols = np.stack(win["action.mask"].to_numpy()).astype(bool)
++    if cols.shape != (len(win), 20):
++        raise ValueError("SDK action.mask must be (rows,20)")
++    if np.any(rows & ~cols.all(axis=1)):
++        raise ValueError("Partially masked SDK EE20 row cannot form a complete rigid pose")
++    return rows[:, None] & cols
++
++
++class Benchmark2027SDKEE20Dataset(Benchmark2027EE20Dataset):
++    DATASET_NAME = "benchmark2027_sdk_ee20"
++    HEAD_CAMERA = "observation.images.cam_high"
++    NEEDED_COLS = (
++        "action", "observation.state", "task_index", "episode_index", "index",
++        "timestamp", "action_valid", "action.mask", "source.terminal_padding",
++    )
++
++    def _add_episode_offsets(self, eps):
++        # The selected cohort reuses packed MP4 carriers containing unselected
++        # frames. Episode length cumsums point at the wrong RGB for those files.
++        self._add_data_offsets(eps)
++        for camera in self._video_cameras():
++            start_key = f"videos/{camera}/from_timestamp"
++            end_key = f"videos/{camera}/to_timestamp"
++            if start_key not in eps or end_key not in eps:
++                raise ValueError(f"Missing SDK video boundaries for {camera}")
++            start = eps[start_key].to_numpy(dtype=float)
++            end = eps[end_key].to_numpy(dtype=float)
++            length = eps["length"].to_numpy(dtype=np.int64)
++            frame = np.rint(start * self._fps).astype(np.int64)
++            if np.any(frame < 0) or not np.allclose(
++                end - start, length / self._fps, atol=1e-3, rtol=0,
++            ):
++                raise ValueError(f"Invalid SDK video interval for {camera}")
++            eps[self._video_offset_col(camera)] = frame
++
++    def _post_init(self, info):
++        root = self._dataset_dir
++        contract = json.loads((root / "POLICY_CONSUMPTION.json").read_text())
++        validation = json.loads((root / "meta/export_validation.json").read_text())
++        if info["codebase_version"] != "v3.0" or info["fps"] != 25:
++            raise ValueError("Expected 25Hz LeRobot v3")
++        if (contract["schema"] != "policy_mix24.EE20.consumer.v1" or
++                contract["main_action_source"] != "SDK measured EE at t+40ms; corresponding actual gripper command" or
++                contract["rot6D_normalization"] != "identity" or
++                contract["images"] != [self.HEAD_CAMERA, self.LEFT_WRIST_CAMERA, self.RIGHT_WRIST_CAMERA]):
++            raise ValueError("SDK action/camera contract mismatch")
++        if (not validation["passed"] or validation["episodes"] != 2400 or
++                validation["frames"] != info["total_frames"] or validation["primary_dim"] != 20 or
++                validation["dataset_root"] != str(root)):
++            raise ValueError("SDK population qualification mismatch")
++        provenance = self._stats_provenance
++        if provenance["target_frame"] != TARGET_FRAME or provenance["dataset_root"] != str(root):
++            raise ValueError("SDK normalization population/frame mismatch")
++        for relative, key in (
++            ("meta/info.json", "info_sha256"),
++            ("POLICY_CONSUMPTION.json", "consumer_sha256"),
++            ("meta/export_validation.json", "export_validation_sha256"),
++        ):
++            if hashlib.sha256((root / relative).read_bytes()).hexdigest() != provenance[key]:
++                raise ValueError(f"SDK normalization provenance mismatch: {relative}")
++        if provenance["action_rows"] != validation["valid_action_frames"]:
++            raise ValueError("SDK normalization action count mismatch")
++        expected = ["left_x", "left_y", "left_z", "left_R00", "left_R10", "left_R20",
++                    "left_R01", "left_R11", "left_R21", "left_gripper",
++                    "right_x", "right_y", "right_z", "right_R00", "right_R10", "right_R20",
++                    "right_R01", "right_R11", "right_R21", "right_gripper"]
++        for key in ("action", "observation.state"):
++            if info["features"][key]["shape"] != [20] or info["features"][key]["names"] != expected:
++                raise ValueError(f"SDK EE20 feature order mismatch: {key}")
++        if self._unify_dst_index.shape != (20,) or not np.array_equal(self._unify_dst_index, EE20_SLOTS):
++            raise ValueError("SDK EE20 mapping mismatch")
++
++    def _action_20d(self, win):
++        valid = sdk_valid_mask(win).all(axis=1)
++        out = np.zeros((len(win), 20), dtype=np.float32)
++        if valid.any():
++            raw = np.stack(win["action"].to_numpy())[valid]
++            out[valid] = apply_normalization(transform_eef20(raw), self._action_stats, "min-max")
++        return out
++
++    def _proprio_20d(self, win):
++        raw = np.asarray(win["observation.state"].iloc[0], dtype=np.float32)[None]
++        return apply_normalization(transform_eef20(raw), self._state_stats, "min-max")
++
++    def _getitem_impl(self, idx):
++        if idx < 0 or idx >= len(self):
++            raise IndexError(idx)
++        sample = LeRobotV3Reader._getitem_impl(self, idx)
++        ep = int(np.searchsorted(self._cum_n_starts, idx, side="right") - 1)
++        offset = int(self._ep_valid_start[ep]) + (idx - int(self._cum_n_starts[ep])) * self._window_stride
++        row = self._eps_df.iloc[ep]
++        size = min(self._num_frames, int(self._ep_valid_end[ep]) - offset)
++        table = self._load_data_table(int(row["data/chunk_index"]), int(row["data/file_index"]))
++        win = table.slice(int(self._ep_data_row_offset[ep]) + offset, size).to_pandas()
++        if np.any(win.episode_index.to_numpy() != int(row.episode_index)):
++            raise ValueError("SDK parquet window crossed episode")
++        valid = sdk_valid_mask(win)[:32]
++        active = np.zeros((32, 80), dtype=bool)
++        active[:len(valid), EE20_SLOTS] = valid
++        sample["action_mask"] &= torch.from_numpy(active)
++        sample["action"] = torch.where(sample["action_mask"], sample["action"], 0.0)
++        return sample
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
+index 084220cf..97463f9d 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
+@@ -75,6 +75,8 @@ def list_registered_datasets():
+ def _register_builtins():
+     """Register all built-in dataset classes."""
+     from openwam.dataloader.agibotworld import MultiAgiBotWorldDataset
++    from openwam.dataloader.benchmark2027_ee20 import Benchmark2027EE20Dataset
++    from openwam.dataloader.benchmark2027_sdk_ee20 import Benchmark2027SDKEE20Dataset
+     from openwam.dataloader.ebench import EBenchDataset
+     from openwam.dataloader.interndata_a1 import InternDataA1Dataset
+     from openwam.dataloader.libero import LiberoDataset
+@@ -90,6 +92,8 @@ def _register_builtins():
+ 
+     register_dataset("robotwin")(MultiTaskRoboTwinDataset)
+     register_dataset("robodojo")(MultiTaskRoboDojoDataset)
++    register_dataset("benchmark2027_ee20")(Benchmark2027EE20Dataset)
++    register_dataset("benchmark2027_sdk_ee20")(Benchmark2027SDKEE20Dataset)
+     register_dataset("agibotworld")(MultiAgiBotWorldDataset)
+     register_dataset("mixture")(MixtureDataset)
+     register_dataset("robocasa_gr1")(MultiRoboCasaGR1Dataset)
+diff --git a/policy/OpenWAM/OpenWAM/openwam/model/architectures/base.py b/policy/OpenWAM/OpenWAM/openwam/model/architectures/base.py
+index 5aaaa4a2..28074b0d 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/model/architectures/base.py
++++ b/policy/OpenWAM/OpenWAM/openwam/model/architectures/base.py
+@@ -1119,13 +1119,31 @@ class BaseWAMArchitecture(ABC, nn.Module):
+             if actions.dim() == 2:
+                 actions = actions.unsqueeze(0)
+ 
+-            action_noise = torch.randn_like(actions)
++            strict_mask = bool(getattr(self, "_strict_action_mask", False))
++            valid_actions = None
++            if strict_mask:
++                pad = inputs.get("action_is_pad")
++                if pad is None or pad.shape != actions.shape:
++                    raise ValueError("strict_action_mask requires a full (B,T,D) action_is_pad")
++                valid_actions = ~pad.to(device=actions.device, dtype=torch.bool)
++                # Invalid/terminal/padded cells never enter x_t, noise or target.
++                # torch.where also removes nonfinite invalid payloads safely.
++                actions = torch.where(valid_actions, actions, 0.0)
++                action_noise = torch.zeros_like(actions)
++                action_noise[valid_actions] = torch.randn(
++                    int(valid_actions.sum()), device=actions.device, dtype=actions.dtype,
++                )
++            else:
++                action_noise = torch.randn_like(actions)
+             if action_sigmas.dim() == 1:
+                 a_sigma_bc = action_sigmas.view(B, 1, 1)
+             else:
+                 a_sigma_bc = action_sigmas.unsqueeze(-1)
+             noisy_actions = action_scheduler.add_noise(actions, action_noise, a_sigma_bc)
+             action_target = action_scheduler.training_target(actions, action_noise)
++            if valid_actions is not None:
++                noisy_actions = torch.where(valid_actions, noisy_actions, 0.0)
++                action_target = torch.where(valid_actions, action_target, 0.0)
+ 
+         # --- Joint forward pass ---
+         forward_inputs = dict(inputs)
+@@ -1192,6 +1210,19 @@ class BaseWAMArchitecture(ABC, nn.Module):
+             "loss_video": lambda_video * loss_video.detach(),
+             "loss_action": lambda_action * loss_action.detach(),
+         }
++        if bool(getattr(self, "_continuity_diagnostics", False)):
++            with torch.no_grad():
++                mask = ~inputs["action_is_pad"].bool()
++                pairs = mask[:, 1:] & mask[:, :-1]
++                estimate = noisy_actions.float() - a_sigma_bc.float() * action_noise_pred.float()
++                denom = pairs.sum().clamp(min=1)
++                def rms(value):
++                    delta = value[:, 1:].float() - value[:, :-1].float()
++                    return torch.where(pairs, delta.square(), 0.0).sum().div(denom).sqrt()
++                result["continuity"] = {
++                    "flow_x0_continuity_rms_normalized": rms(estimate),
++                    "target_continuity_rms_normalized": rms(actions),
++                }
+ 
+         return result
+ 
+diff --git a/policy/OpenWAM/OpenWAM/openwam/model/video_backbone/wan/component_specs.py b/policy/OpenWAM/OpenWAM/openwam/model/video_backbone/wan/component_specs.py
+index 1664393a..733dd6a9 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/model/video_backbone/wan/component_specs.py
++++ b/policy/OpenWAM/OpenWAM/openwam/model/video_backbone/wan/component_specs.py
+@@ -112,27 +112,27 @@ def generate_video_backbone_component_specs(model_dir: str) -> dict:
+     return result
+ 
+ 
+-def _copy_tokenizer(model_path: str, output_dir: str) -> None:
++def _copy_tokenizer(model_path: str | None, output_dir: str, subdir: str = _WAN_TOKENIZER_SUBDIR) -> None:
+     """Copy the Wan tokenizer dir into the self-contained checkpoint.
+ 
+     Source and destination both come from the ``_WAN_TOKENIZER_*`` constants, so
+     the layout is defined once and shared with the saved spec's ``subdir``.
+     """
+-    src = os.path.join(model_path, _WAN_TOKENIZER_REL)
+-    dst = os.path.join(output_dir, _WAN_TOKENIZER_SUBDIR)
++    dst = os.path.join(output_dir, subdir)
+     if os.path.isdir(dst):
+         logger.info("[component_specs] Tokenizer already present, skip: %s", dst)
+-    elif os.path.isdir(src):
++        return
++    # Foundation/deploy checkpoints retain tokenizer/, whereas the original
++    # Wan backbone distribution places google/ directly below model_path.
++    candidates = [os.path.join(model_path, relative) for relative in
++                  (subdir, subdir.removeprefix("tokenizer/"))] if model_path else []
++    src = next((path for path in candidates if os.path.isdir(path)), None)
++    if src is not None:
+         os.makedirs(os.path.dirname(dst), exist_ok=True)
+         shutil.copytree(src, dst)
+         logger.info("[component_specs] Copied tokenizer:\n  src: %s\n  dst: %s", src, dst)
+     else:
+-        logger.warning(
+-            "[component_specs] Tokenizer source not found at %s; deploy needs tokenizer files under %s "
+-            "or a reachable model.video_backbone.model_path.",
+-            src,
+-            os.path.dirname(dst),
+-        )
++        raise FileNotFoundError(f"Required tokenizer {subdir!r} missing from {model_path!r} and {output_dir!r}")
+ 
+ 
+ def save_video_backbone_deploy_assets(output_dir: str, cfg) -> None:
+@@ -147,28 +147,33 @@ def save_video_backbone_deploy_assets(output_dir: str, cfg) -> None:
+        ``config.yaml`` without the training-time ``model_path``.
+     2. Copy the tokenizer files into ``output_dir``.
+ 
+-    No-op when ``model.video_backbone.model_path`` is unset or unreadable (e.g.
+-    a checkpoint already carrying ``components`` / ``tokenizer`` in its config).
++    Explicit component/tokenizer specs are authoritative, including Foundation
++    checkpoints. A declared tokenizer must be copied or already present; never
++    silently produce an artifact that cannot be reloaded independently.
+     """
+     from omegaconf import OmegaConf, open_dict
+ 
+     model_path = OmegaConf.select(cfg, "model.video_backbone.model_path", default=None)
+-    if not model_path or not os.path.isdir(str(model_path)):
++    readable = bool(model_path and os.path.isdir(str(model_path)))
++    vb_cfg = cfg.model.video_backbone
++    if not readable and "tokenizer" not in vb_cfg:
+         logger.info(
+             "[component_specs] video_backbone.model_path not readable (%s); skipping deploy-asset save.",
+             model_path,
+         )
+         return
+-    model_path = str(model_path)
++    model_path = str(model_path) if readable else None
+ 
+-    specs = generate_video_backbone_component_specs(model_path)
++    specs = (generate_video_backbone_component_specs(model_path)
++             if readable and ("components" not in vb_cfg or "tokenizer" not in vb_cfg) else {})
+ 
+     with open_dict(cfg):
+         vb_cfg = cfg.model.video_backbone
+-        if "components" not in vb_cfg:
++        if "components" not in vb_cfg and "components" in specs:
+             OmegaConf.update(cfg, "model.video_backbone.components", specs["components"])
+         if "tokenizer" in specs and "tokenizer" not in vb_cfg:
+             OmegaConf.update(cfg, "model.video_backbone.tokenizer", specs["tokenizer"])
+ 
+-    if "tokenizer" in specs:
+-        _copy_tokenizer(model_path, output_dir)
++    tokenizer = OmegaConf.select(cfg, "model.video_backbone.tokenizer", default=None)
++    if tokenizer is not None:
++        _copy_tokenizer(model_path, output_dir, str(tokenizer.get("subdir", _WAN_TOKENIZER_SUBDIR)))
+diff --git a/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py b/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
+index 2f8b3a55..89a9c4ee 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
++++ b/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
+@@ -85,6 +85,14 @@ class OpenWAMTrainer:
+                 logger.info("Reproducible mode: cfg.project.seed=%d (rank=%d)", self._run_seed, self._rank)
+ 
+         t = cfg.training
++        if bool(t.get("deterministic_sample_rng", False)) and not bool(t.get("save_full_states_for_resume", False)):
++            raise ValueError("deterministic_sample_rng resumable profile requires save_full_states_for_resume=true")
++        if bool(t.get("deterministic_sample_rng", False)):
++            if self._run_seed is None:
++                raise ValueError("deterministic_sample_rng requires project.seed")
++            if self.dataset is None or not hasattr(self.dataset, "set_sample_rng_seed"):
++                raise ValueError("dataset does not support deterministic_sample_rng")
++            self.dataset.set_sample_rng_seed(self._run_seed)
+         m = cfg.model
+ 
+         # Build architecture (creates video_backbone internally from config).
+@@ -165,6 +173,8 @@ class OpenWAMTrainer:
+             max_timestep_boundary=float(t.max_timestep_boundary),
+             min_timestep_boundary=float(t.min_timestep_boundary),
+         )
++        self.architecture._strict_action_mask = bool(t.get("strict_action_mask", False))
++        self.architecture._continuity_diagnostics = bool(t.get("continuity_diagnostics", False))
+ 
+         self.model = self  # self-reference some external callers expect
+ 
+@@ -185,6 +195,14 @@ class OpenWAMTrainer:
+         max_steps = max_steps or getattr(t, "max_steps", None)
+         batch_size = int(t.batch_size)
+         grad_accum = int(t.gradient_accumulation_steps)
++        optimizer_step_unit = t.get("step_unit", "micro") == "optimizer"
++        if t.get("step_unit", "micro") not in ("micro", "optimizer"):
++            raise ValueError("training.step_unit must be micro or optimizer")
++        expected_batch = t.get("effective_batch_size", None)
++        if expected_batch is not None:
++            actual = batch_size * grad_accum * self.accelerator.num_processes
++            if actual != int(expected_batch):
++                raise ValueError(f"effective batch mismatch: {actual} != {expected_batch}")
+ 
+         debug = bool(getattr(t, "debug", False))
+         if debug:
+@@ -209,8 +227,9 @@ class OpenWAMTrainer:
+ 
+         n_proc = self.accelerator.num_processes
+         steps_per_epoch = math.ceil(len(dataloader) / grad_accum)
+-        # max_steps counts micro-steps (global_step); convert to optimizer steps for the LR horizon.
+-        max_opt_steps = math.ceil(max_steps / grad_accum) if max_steps else None
++        # In optimizer mode, max_steps and save_steps are optimizer updates even
++        # when an OOM fallback increases accumulation. Legacy jobs retain micro units.
++        max_opt_steps = (int(max_steps) if optimizer_step_unit else math.ceil(max_steps / grad_accum)) if max_steps else None
+         if num_epochs is not None:
+             # prepare() shards the dataloader ~1/n_proc; fold that in so total_opt_steps is the
+             # per-process optimizer steps the loop actually runs (same unit as max_opt_steps).
+@@ -255,12 +274,13 @@ class OpenWAMTrainer:
+ 
+         from tqdm import tqdm
+ 
++        max_micro_steps = max_steps * grad_accum if max_steps and optimizer_step_unit else max_steps
+         if num_epochs is not None:
+             total_steps = len(dataloader) * num_epochs
+-            if max_steps:
+-                total_steps = min(total_steps, max_steps)
++            if max_micro_steps:
++                total_steps = min(total_steps, max_micro_steps)
+         else:
+-            total_steps = max_steps
++            total_steps = max_micro_steps
+ 
+         import time as _time
+ 
+@@ -275,11 +295,11 @@ class OpenWAMTrainer:
+                 resume_state_dir, dataloader, grad_accum
+             )
+             already_done = (num_epochs is not None and start_epoch >= num_epochs) or (
+-                max_steps and global_step >= max_steps
++                max_steps and (opt_step if optimizer_step_unit else global_step) >= max_steps
+             )
+             if already_done:
+                 logger.info("[resume] global_step=%d already complete; finishing.", global_step)
+-                self.finish_training(output_path, global_step, save_steps, keep_last_k, is_main, wandb_run)
++                self.finish_training(output_path, opt_step if optimizer_step_unit else global_step, save_steps, keep_last_k, is_main, wandb_run)
+                 return
+             if skip_first > 0 and self._run_seed is None:
+                 logger.warning(
+@@ -318,6 +338,7 @@ class OpenWAMTrainer:
+                     torch.manual_seed(step_seed)
+                     if torch.cuda.is_available():
+                         torch.cuda.manual_seed_all(step_seed)
++                did_optimizer_step = False
+                 with self.accelerator.accumulate(self.architecture):
+                     losses = self.compute_loss(batch)
+                     loss = losses["total"]
+@@ -333,10 +354,16 @@ class OpenWAMTrainer:
+                             scheduler.step()
+                         optimizer.zero_grad()
+                         opt_step += 1
++                        did_optimizer_step = True
+ 
+                 global_step += 1
+ 
+                 metrics = reduce_step_metrics(self.accelerator, losses, grad_norm)
++                if losses.get("continuity"):
++                    names = sorted(losses["continuity"])
++                    values = torch.stack([losses["continuity"][name] for name in names])
++                    values = self.accelerator.reduce(values, reduction="mean")
++                    metrics.update(zip(names, values.tolist()))
+ 
+                 current_lr = optimizer.param_groups[0]["lr"]
+                 _now = _time.monotonic()
+@@ -359,20 +386,22 @@ class OpenWAMTrainer:
+ 
+                 # save_steps: write the weights line (+ the resumable full state when
+                 # save_full_states_for_resume=true), then prune in lockstep.
+-                if save_steps and global_step > 0 and global_step % save_steps == 0:
+-                    save_weights(self.accelerator, self.architecture, output_path, global_step, final=False)
++                ckpt_step = opt_step if optimizer_step_unit else global_step
++                should_save = (did_optimizer_step if optimizer_step_unit else True)
++                if save_steps and should_save and ckpt_step > 0 and ckpt_step % save_steps == 0:
++                    save_weights(self.accelerator, self.architecture, output_path, ckpt_step, final=False)
+                     if save_full_states_for_resume:
+                         save_full_state(self.accelerator, output_path, global_step, opt_step, epoch)
+                     if is_main:
+                         manage_checkpoints(output_path, keep_last_k)
+ 
+-                if max_steps and global_step >= max_steps:
++                if max_steps and (opt_step if optimizer_step_unit else global_step) >= max_steps:
+                     pbar.close()
+-                    self.finish_training(output_path, global_step, save_steps, keep_last_k, is_main, wandb_run)
++                    self.finish_training(output_path, opt_step if optimizer_step_unit else global_step, save_steps, keep_last_k, is_main, wandb_run)
+                     return
+ 
+         pbar.close()
+-        self.finish_training(output_path, global_step, save_steps, keep_last_k, is_main, wandb_run)
++        self.finish_training(output_path, opt_step if optimizer_step_unit else global_step, save_steps, keep_last_k, is_main, wandb_run)
+ 
+     # (3) Called by train() first — AdamW over the per-module (action/video) LR param groups.
+     def build_optimizer(self) -> torch.optim.Optimizer:
+@@ -452,8 +481,8 @@ class OpenWAMTrainer:
+         if resume_path and resume_state_dir is None:
+             raise FileNotFoundError(
+                 f"resume_ckpt_path={resume_path} has no usable accel_state_step_*; full states "
+-                f"are only written when training.save_full_states_for_resume=true (and a finished run drops "
+-                f"them) — use finetune_ckpt_path to warm-start from weights instead."
++                f"are only written when training.save_full_states_for_resume=true — "
++                f"use finetune_ckpt_path to warm-start from weights instead."
+             )
+         if resume_state_dir is not None:
+             output_path = os.path.dirname(resume_state_dir)
+@@ -470,17 +499,19 @@ class OpenWAMTrainer:
+             run_dir_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+             if debug:
+                 run_dir_name += "_debug"
+-            output_path = os.path.join(base_output_path, run_dir_name)
++            output_path = (base_output_path if self.cfg.training.get("exact_output_path", False)
++                           else os.path.join(base_output_path, run_dir_name))
++            if self.cfg.training.get("exact_output_path", False) and os.path.exists(output_path):
++                raise FileExistsError(f"Native output already exists: {output_path}")
+             os.makedirs(output_path, exist_ok=True)
+-            # Self-contained deploy: backbones save assets, then config + action stats.
+-            # BEFORE save_config so config.yaml carries the merged reconstruction specs.
+-            self.architecture.save_assets_for_deployment(output_path, self.cfg)
++            # Relay Foundation tokenizer first: deploy-asset validation below
++            # requires it when model.video_backbone.model_path is intentionally null.
+             if self._ckpt_source_dir is not None:
+-                # Self-contained finetune/resume: model_path may be unreachable,
+-                # so relay the tokenizer files from the source ckpt dir instead.
+                 from openwam.train.utils.ckpt_model_loader import copy_ckpt_artifacts
+ 
+                 copy_ckpt_artifacts(self._ckpt_source_dir, output_path)
++            # Self-contained deploy: merge reconstruction specs before save_config.
++            self.architecture.save_assets_for_deployment(output_path, self.cfg)
+             save_config(output_path, self.cfg)
+             if self.dataset is not None:
+                 save_normalization_stats(output_path, self.dataset)
+@@ -567,11 +598,14 @@ class OpenWAMTrainer:
+             lambda_action=self.lambda_action,
+         )
+ 
+-        return {
++        losses = {
+             "total": result["loss"],
+             "video": result.get("loss_video", torch.tensor(0.0)),
+             "action": result.get("loss_action", torch.tensor(0.0)),
+         }
++        if "continuity" in result:
++            losses["continuity"] = result["continuity"]
++        return losses
+ 
+     # (10) Called each step in train()'s loop — progress bar, wandb log, debug loss-history CSV.
+     def log_step(
+@@ -594,6 +628,22 @@ class OpenWAMTrainer:
+         loss_total = metrics["loss_total"]
+         loss_video = metrics["loss_video"]
+         grad_norm = metrics["grad_norm"]
++        if self.accelerator.is_main_process and output_path:
++            import json
++            from datetime import datetime, timezone
++
++            row = dict(timestamp_utc=datetime.now(timezone.utc).isoformat(),
++                       step=global_step, optimizer_step=opt_step, epoch=epoch,
++                       loss=loss_total, loss_video=loss_video,
++                       loss_action=metrics["loss_action"], grad_norm=grad_norm,
++                       lr=lr, steps_per_sec=steps_per_sec,
++                       effective_batch=batch_size * self.accelerator.num_processes
++                                       * int(self.cfg.training.gradient_accumulation_steps),
++                       samples_per_sec=steps_per_sec * batch_size * self.accelerator.num_processes,
++                       gpu_peak_allocated_bytes=torch.cuda.max_memory_allocated())
++            row.update({name: metrics[name] for name in metrics if "continuity" in name})
++            with open(os.path.join(output_path, "progress.jsonl"), "a") as stream:
++                stream.write(json.dumps(row, allow_nan=False) + "\n")
+ 
+         if pbar is not None:
+             postfix = {"loss": f"{loss_total:.4f}", "video": f"{loss_video:.4f}"}
+@@ -658,17 +708,19 @@ class OpenWAMTrainer:
+         is_main: bool,
+         wandb_run,
+     ) -> None:
+-        """Unified teardown for every exit path: final weights, drop resume state, close wandb.
++        """Write final weights, preserve opted-in resume state, and close wandb.
+ 
+-        Falsy ``save_steps`` = a profiling/no-write run, so no final artifact (matches the
+-        periodic-save gating). After the final weights land, ``finalize_keep_weights_only``
+-        removes every ``accel_state_step_*`` and retains the configured number of recent
+-        weight checkpoints (rank-0, post-barrier).
++        Falsy ``save_steps`` = a profiling/no-write run. With full-state saving
++        enabled, periodic ``accel_state_step_*`` directories remain available
++        after normal completion. Weight-only runs retain their existing cleanup.
+         """
+-        if save_steps:
++        if save_steps and not (global_step > 0 and global_step % save_steps == 0):
+             save_weights(self.accelerator, self.architecture, output_path, global_step, final=True)
+         self.accelerator.wait_for_everyone()
+         if is_main:
+-            finalize_keep_weights_only(output_path, keep_last_k)
++            if bool(getattr(self.cfg.training, "save_full_states_for_resume", False)):
++                manage_checkpoints(output_path, keep_last_k)
++            else:
++                finalize_keep_weights_only(output_path, keep_last_k)
+         if wandb_run is not None:
+             wandb_run.finish()
+diff --git a/policy/OpenWAM/OpenWAM/openwam/train/utils/checkpointing.py b/policy/OpenWAM/OpenWAM/openwam/train/utils/checkpointing.py
+index 45827838..20e6e758 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/train/utils/checkpointing.py
++++ b/policy/OpenWAM/OpenWAM/openwam/train/utils/checkpointing.py
+@@ -204,14 +204,43 @@ def save_weights(accelerator, architecture, output_path: str, global_step: int,
+     """
+     from tqdm import tqdm
+ 
++    import hashlib
++    import json
++
++    accelerator.wait_for_everyone()
++    ckpt_path = os.path.join(output_path, f"checkpoint_step_{global_step}.safetensors")
+     if not accelerator.is_main_process:
++        accelerator.wait_for_everyone()
+         return
+-    ckpt_path = os.path.join(output_path, f"checkpoint_step_{global_step}.safetensors")
++    if os.path.exists(ckpt_path):
++        raise FileExistsError(f"Checkpoint already exists: {ckpt_path}")
+     msg = f"[checkpoint] Saving {'final ' if final else ''}step {global_step} -> {ckpt_path}"
+     logger.info(msg)
+     tqdm.write(msg)
+     state_dict = accelerator.get_state_dict(architecture)
+-    accelerator.unwrap_model(architecture).save_checkpoint(ckpt_path, state_dict=state_dict)
++    tmp_path = ckpt_path + ".partial"
++    accelerator.unwrap_model(architecture).save_checkpoint(tmp_path, state_dict=state_dict)
++    sha = hashlib.sha256()
++    with open(tmp_path, "rb") as stream:
++        for block in iter(lambda: stream.read(16 * 1024 * 1024), b""):
++            sha.update(block)
++    os.replace(tmp_path, ckpt_path)
++    deploy_assets = []
++    from pathlib import Path
++    for asset in sorted(Path(output_path).rglob("*")):
++        if not asset.is_file() or not (asset.name in ("config.yaml", "normalization_stats.npy")
++                                      or "tokenizer" in asset.relative_to(output_path).parts):
++            continue
++        deploy_assets.append(dict(path=str(asset.relative_to(output_path)), bytes=asset.stat().st_size,
++                                  sha256=hashlib.sha256(asset.read_bytes()).hexdigest()))
++    receipt = dict(step=global_step, weight_file=os.path.basename(ckpt_path),
++                   bytes=os.path.getsize(ckpt_path), sha256=sha.hexdigest(),
++                   model_only_inference_checkpoint=True, optimizer_resume_supported=False,
++                   source_commit=os.environ.get("SOURCE_COMMIT"), deploy_assets=deploy_assets)
++    receipt_path = os.path.join(output_path, f"checkpoint_step_{global_step}.manifest.json")
++    with open(receipt_path, "x") as stream:
++        json.dump(receipt, stream, indent=2)
++    accelerator.wait_for_everyone()
+     msg = f"[checkpoint] Saved{' final' if final else ''}: {ckpt_path}"
+     logger.info(msg)
+     tqdm.write(msg)
+@@ -346,7 +375,7 @@ def manage_checkpoints(output_dir: str, keep_last_k: int):
+     """
+     import shutil
+ 
+-    files = _glob.glob(os.path.join(output_dir, "checkpoint_step_*"))
++    files = _glob.glob(os.path.join(output_dir, "checkpoint_step_*.safetensors"))
+     files.sort(key=lambda p: step_num(p, "checkpoint_step_"))
+     while len(files) > keep_last_k:
+         old = files.pop(0)
+diff --git a/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_ee20.py b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_ee20.py
+new file mode 100644
+index 00000000..20098d5d
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_ee20.py
+@@ -0,0 +1,45 @@
++import numpy as np
++import pandas as pd
++import pytest
++
++from openwam.dataloader.benchmark2027_ee20 import (
++    EE20_SLOTS, model_base_eef20_to_world_wxyz, transform_eef20, valid_action_rows,
++)
++from openwam.dataloader.robodojo_contract import resolve_robodojo_calibration
++from openwam.dataloader.utils.poses import env_relative_world_to_robot_base, quat_wxyz_to_rot6d
++
++
++def test_vectorized_base_transform_matches_official_pose_conversion():
++    # Nontrivial rotations catch row/column transposes and quaternion ordering.
++    rng = np.random.default_rng(0)
++    q = rng.normal(size=(12, 4)); q /= np.linalg.norm(q, axis=1, keepdims=True)
++    pose = np.concatenate((rng.normal(size=(12, 3)), q), axis=1)
++    raw = np.concatenate((pose[:, :3], quat_wxyz_to_rot6d(q), np.ones((12, 1))), axis=1)
++    raw = np.concatenate((raw, raw), axis=1).astype(np.float32)
++    base = transform_eef20(raw)
++    for arm, offset in [("left", 0), ("right", 10)]:
++        c = resolve_robodojo_calibration()["arms"][arm]
++        expected = env_relative_world_to_robot_base(pose, c["base_pos_relative_to_env_origin"], c["base_quat_wxyz"])
++        np.testing.assert_allclose(base[:, offset:offset + 3], expected[:, :3], atol=5e-7)
++        np.testing.assert_allclose(base[:, offset + 3:offset + 9], quat_wxyz_to_rot6d(expected[:, 3:]), atol=5e-7)
++    np.testing.assert_allclose(transform_eef20(base, inverse=True), raw, atol=5e-7)
++    bridge = model_base_eef20_to_world_wxyz(base)
++    for offset in [0, 8]:
++        np.testing.assert_allclose(bridge[:, offset:offset + 3], pose[:, :3], atol=5e-7)
++        assert np.all(np.abs(np.sum(bridge[:, offset + 3:offset + 7] * q, axis=1)) > 0.999999)
++
++
++def test_invalid_and_terminal_rows_are_masked():
++    win = pd.DataFrame({"source.action_valid": [True, False, True, True],
++                        "source.terminal_padding": [False, False, True, False],
++                        "source.action_mask": [1, 1, 1, 0]})
++    np.testing.assert_array_equal(valid_action_rows(win), [True, False, False, False])
++    win.loc[0, "source.action_mask"] = 3
++    with pytest.raises(ValueError, match="encoding"):
++        valid_action_rows(win)
++
++
++def test_alpha_slots_and_degenerate_rotation_rejection():
++    np.testing.assert_array_equal(EE20_SLOTS, [*range(10), *range(34, 44)])
++    with pytest.raises(ValueError, match="degenerate"):
++        model_base_eef20_to_world_wxyz(np.zeros((1, 20), dtype=np.float32))
+diff --git a/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_modelonly.py b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_modelonly.py
+new file mode 100644
+index 00000000..df7a538b
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_modelonly.py
+@@ -0,0 +1,48 @@
++import hashlib
++import json
++
++import pytest
++import torch
++from omegaconf import OmegaConf
++from safetensors.torch import save_file, load_file
++
++from openwam.train.utils.checkpointing import save_weights
++
++
++class Model(torch.nn.Linear):
++    def save_checkpoint(self, path, *, state_dict):
++        save_file(state_dict, path)
++
++
++class Accelerator:
++    is_main_process = True
++
++    def wait_for_everyone(self):
++        pass
++
++    def get_state_dict(self, model):
++        return model.state_dict()
++
++    def unwrap_model(self, model):
++        return model
++
++    def save_state(self, *args, **kwargs):
++        raise AssertionError('optimizer/training state save is forbidden')
++
++
++def test_atomic_modelonly_export_reload_and_no_training_state(tmp_path):
++    model = Model(20, 80)
++    (tmp_path / 'config.yaml').write_text('training:\n  save_full_states_for_resume: false\n')
++    save_weights(Accelerator(), model, str(tmp_path), 5000, final=False)
++    weight = tmp_path / 'checkpoint_step_5000.safetensors'
++    manifest = json.loads((tmp_path / 'checkpoint_step_5000.manifest.json').read_text())
++    assert manifest['sha256'] == hashlib.sha256(weight.read_bytes()).hexdigest()
++    assert manifest['optimizer_resume_supported'] is False
++    restored = Model(20, 80)
++    restored.load_state_dict(load_file(str(weight)), strict=True)
++    obs = torch.randn(3, 20)
++    torch.testing.assert_close(restored(obs), model(obs), rtol=0, atol=0)
++    assert set(p.name for p in tmp_path.iterdir()) == {
++        'checkpoint_step_5000.safetensors', 'checkpoint_step_5000.manifest.json', 'config.yaml'}
++    with pytest.raises(FileExistsError):
++        save_weights(Accelerator(), model, str(tmp_path), 5000, final=True)
+diff --git a/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_noise_mask.py b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_noise_mask.py
+new file mode 100644
+index 00000000..4306b3be
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/tests/dataloader/test_benchmark2027_noise_mask.py
+@@ -0,0 +1,80 @@
++from types import SimpleNamespace
++
++import torch
++
++from openwam.model.architectures.base import BaseWAMArchitecture
++
++
++class Scheduler:
++    timesteps = torch.tensor([1.0])
++    sigmas = torch.tensor([0.5])
++    linear_timesteps_weights = torch.ones(1)
++
++    def add_noise(self, action, noise, sigma):
++        self.clean = action.detach().clone()
++        self.noise = noise.detach().clone()
++        return (1 - sigma) * action + sigma * noise
++
++    def training_target(self, action, noise):
++        return noise - action
++
++    def training_weight(self, ids):
++        return torch.ones_like(ids, dtype=torch.float32)
++
++
++class Probe:
++    dtype = torch.float32
++    device = torch.device('cpu')
++    _strict_action_mask = True
++    _compute_video_loss = BaseWAMArchitecture._compute_video_loss
++    _compute_action_loss = BaseWAMArchitecture._compute_action_loss
++
++    def __init__(self):
++        self.video_backbone = SimpleNamespace(scheduler=Scheduler())
++        self.action_backbone = SimpleNamespace(scheduler=Scheduler())
++
++    def __call__(self, noisy, action_timestep, **inputs):
++        self.noisy = noisy.detach().clone()
++        self.pred = noisy.detach().clone().requires_grad_()
++        return torch.zeros_like(inputs['latents']), self.pred
++
++
++def test_invalid_nonfinite_actions_never_enter_noise_target_or_gradient():
++    probe = Probe()
++    valid = torch.zeros(2, 32, 80, dtype=torch.bool)
++    valid[:, :20, :10] = True
++    valid[:, :20, 34:44] = True
++    actions = torch.full((2, 32, 80), float('nan'))
++    actions[valid] = 0.25
++    result = BaseWAMArchitecture.compute_loss(
++        probe, actions=actions, action_is_pad=~valid,
++        input_latents=torch.zeros(2, 1, 2, 1, 1), lambda_video=0,
++    )
++    assert torch.isfinite(result['loss'])
++    for value in (probe.action_backbone.scheduler.clean,
++                  probe.action_backbone.scheduler.noise, probe.noisy):
++        assert torch.isfinite(value).all()
++        assert torch.count_nonzero(value[~valid]) == 0
++    result['loss'].backward()
++    assert torch.count_nonzero(probe.pred.grad[~valid]) == 0
++    assert torch.count_nonzero(probe.pred.grad[valid]) > 0
++
++
++def test_masked_payload_does_not_change_valid_forward_or_loss():
++    valid = torch.zeros(1, 32, 80, dtype=torch.bool)
++    valid[:, :7, :10] = True
++    valid[:, :7, 34:44] = True
++    outputs = []
++    for filler in (0.0, float('nan'), 1e20):
++        probe = Probe()
++        actions = torch.full((1, 32, 80), filler)
++        actions[valid] = 0.1
++        torch.manual_seed(0)
++        result = BaseWAMArchitecture.compute_loss(
++            probe, actions=actions, action_is_pad=~valid,
++            input_latents=torch.zeros(1, 1, 2, 1, 1), lambda_video=0,
++        )
++        outputs.append((probe.noisy, result['loss']))
++    for noisy, loss in outputs[1:]:
++        torch.testing.assert_close(noisy, outputs[0][0], rtol=0, atol=0)
++        torch.testing.assert_close(loss, outputs[0][1], rtol=0, atol=0)
+diff --git a/policy/OpenWAM/OpenWAM/tests/test_checkpointing.py b/policy/OpenWAM/OpenWAM/tests/test_checkpointing.py
+index e699d446..98bcdc61 100644
+--- a/policy/OpenWAM/OpenWAM/tests/test_checkpointing.py
++++ b/policy/OpenWAM/OpenWAM/tests/test_checkpointing.py
+@@ -319,3 +319,18 @@ def test_setup_output_dir_verifies_stats_before_reusing_resume_run(tmp_path, mon
+     assert output_path == str(run_dir)
+     assert resume_state_dir == str(state_dir)
+     assert calls == [(str(run_dir), trainer.dataset)]
++
++
++def test_finish_training_keeps_full_state_when_resume_enabled(tmp_path):
++    """Successful completion must not erase optimizer state from a resumable run."""
++    from types import SimpleNamespace
++    from openwam.train.openwam_trainer import OpenWAMTrainer
++
++    trainer = object.__new__(OpenWAMTrainer)
++    trainer.cfg = SimpleNamespace(training=SimpleNamespace(save_full_states_for_resume=True))
++    trainer.accelerator = _FakeAccelerator()
++    (tmp_path / "checkpoint_step_2.safetensors").write_bytes(b"weight")
++    state = _make_accel_state(tmp_path, 2, marker=True)
++    (state / "optimizer.pt").write_bytes(b"optimizer")
++    trainer.finish_training(str(tmp_path), 2, save_steps=2, keep_last_k=12, is_main=True, wandb_run=None)
++    assert (state / "optimizer.pt").read_bytes() == b"optimizer"
+diff --git a/policy/OpenWAM/OpenWAM/tests/test_dataloader_seed.py b/policy/OpenWAM/OpenWAM/tests/test_dataloader_seed.py
+index c1d868d1..0f4433b8 100644
+--- a/policy/OpenWAM/OpenWAM/tests/test_dataloader_seed.py
++++ b/policy/OpenWAM/OpenWAM/tests/test_dataloader_seed.py
+@@ -425,3 +425,43 @@ def test_wire_sampler_seed_warns_on_foreign_generator(caplog: pytest.LogCaptureF
+     warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
+     assert warnings, "Expected a WARNING for a generator not derived from run_seed"
+     assert "RandomSampler" in warnings[-1].message
++
++
++from openwam.dataloader.bases.lerobot_v3_reader import LeRobotV3Reader
++
++
++class _ResumeReader(LeRobotV3Reader):
++    def __init__(self):
++        self._n_total = 32
++        self.set_sample_rng_seed(42)
++        self.set_epoch(3)
++
++    def _safe_get(self, idx):
++        return (idx, random.random(), float(np.random.random()), float(torch.rand(())))
++
++
++def test_resume_skips_batches_without_changing_sample_augmentation():
++    """With worker prefetch, the first resumed sample must match uninterrupted data."""
++    from accelerate import skip_first_batches
++
++    def make_loader():
++        return DataLoader(
++            _ResumeReader(),
++            batch_size=4,
++            shuffle=False,
++            num_workers=2,
++            collate_fn=list,
++            generator=make_dataloader_generator(42),
++            worker_init_fn=dataloader_worker_init_fn,
++        )
++
++    uninterrupted = []
++    for batch in make_loader():
++        uninterrupted.append(batch)
++        if len(uninterrupted) == 3:
++            break
++    resumed = next(iter(skip_first_batches(make_loader(), 2)))
++    assert resumed == uninterrupted[2]
++    other_epoch = _ResumeReader()
++    other_epoch.set_epoch(4)
++    assert other_epoch[8] != uninterrupted[2][0]

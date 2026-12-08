@@ -1,0 +1,258 @@
+# SUPERSEDED: use train_16gpu_ib.sh (GB384 / 40k / full valid windows).
+# Historical reviewed experiment specification, NOT a launch file.
+# No training has been submitted. The existing 3500/joint/EE16 loaders cannot
+# consume this dataset unchanged. Do not pass this YAML to their launchers.
+schema: cosmos3_edge_policy_mix24_recipe.v1
+experiment: edge_native_policy_mix24_full2400_sdk_ee20_f9_gb128_150k_seed42
+reviewed_on: '2026-11-06'
+ready_for_training: false
+remaining_gates:
+  - Verify the base checkpoint meets the user's no-previous-policy-training requirement.
+  - Implement and test a dedicated native EE20 LeRobot v3 data/action adapter.
+  - Pin the base HF revision, converted DCP checksum, framework commit, and VAE checksum.
+  - Complete a forward/backward/EMA/save-and-resume capacity smoke on the assigned GPU type.
+  - Verify GT EE20 replay through the target SDK EE controller at 25Hz; measured next poses are not proven equivalent to applied control targets.
+
+initialization:
+  architecture: official_cosmos3_edge_native
+  external_qwen: false
+  resume_previous_policy: false
+  require_no_previous_policy_training: true
+  paper_pt_init_provenance_verified: false
+  policy_training_history_verified: false
+  # This is a candidate source, NOT proof of strict paper PT-init provenance.
+  public_candidate_repo: nvidia/Cosmos3-Edge
+  public_candidate_revision: 344d602b128d1bbdacb43b08d0a3626f46343e29
+  approved_local_base_dcp: null
+  provenance_receipt: null
+  forbidden_initializations: [Cosmos3-Edge-Policy-DROID, RoboDojo-SFT, P02, T10, memory600]
+  fresh_action_heads: [action2llm, llm2action, action_modality_embed, action_pos_embed]
+  skip_loading: [net_ema.]
+  ema_warm_start: copy_loaded_regular_network_after_action_head_initialization
+
+data:
+  root: ${ROBOEXAM_DATA_ROOT:-./data}
+  format: lerobot_v3_video
+  split: full2400
+  physical_scenes: 24
+  episodes_per_scene: 100
+  episode_records: 2400
+  independently_fingerprinted_physical_groups: 2384
+  instruction_texts: 319
+  fps: 25
+  frames: 1437987
+  valid_action_anchors: 1436655
+  instruction_lookup: task_index_to_meta_tasks_parquet
+  scene_lookup: frozen_inventory_mix_episode_index_to_task
+  # Do not group sampling by task_index: 319 instructions describe 24 scenes.
+  sampler: uniform_scene_then_uniform_episode_then_uniform_valid_anchor
+  sample_with_replacement: true
+  seed: 42
+  extra_instruction_views_or_test_data_in_training: false
+  action_feature: action
+  state_feature: observation.state
+  action_width: 20
+  action_representation: absolute_xyz_rotation6d_gripper
+  coordinate_frame: environment_local_world_axes
+  rotation6d_order: [R00, R10, R20, R01, R11, R21]
+  gripper: absolute_applied_command_0_1
+  action_label_time: observed_at_t_to_measured_pose_at_t_plus_40ms
+  action_chunk: 'action[t:t+32]; do not shift once more to t+1'
+  auxiliary_action_joint: unused
+  auxiliary_action_ee_relative: unused
+  no_joint_fk_no_quaternion_reconversion: true
+  action_horizon_steps: 32
+  action_horizon_seconds: 1.28
+  action_mask: action_valid_AND_action_mask_AND_NOT_chunk_padding
+  tail_policy: repeat_last_valid_label_for_shape_only_and_mask_all_padding_from_loss
+  video_tail_policy: repeat_last_available_frame_for_shape_only_and_mask_unavailable_future_times
+  cross_episode_windows: false
+  preserve_real_idle_wait_demonstration_and_hold_intervals: true
+  # DROID's idle filter is not valid for these memory/hold/cue tasks.
+  droid_keep_range_filter: false
+  video_timestamp_rule: episode_video_from_timestamp_plus_episode_local_timestamp
+  additional_rgb_state_shift: false
+  source_meta_info_sha256: 7bbda260baa60935f5d3471caf887a3c0182bd9fde8df64cd32a78bf277eeef3
+  source_meta_tasks_sha256: 1ea52e4252c42db06d3975423806f7a33839820be7613952282a6eb32c59c0b3
+  path_rebind:
+    from: ${ROBOEXAM_DATA_ROOT:-./data}
+    to: ${ROBOEXAM_DATA_ROOT:-./data}
+    rule: explicit_prefix_only_no_home_dependencies
+
+normalization:
+  compute_from: all2400_training_members_only
+  state_and_action_stats: separate
+  xyz: affine_q01_q99_to_minus1_plus1
+  xyz_half_range_floor_m: 0.001
+  rotation6d: identity
+  gripper: two_times_x_minus_one
+  clip_action_targets: false
+  clip_state: false
+  # Existing full-set consumption stats implement mean/std for xyz/grippers;
+  # do not claim they already implement this quantile recipe.
+  ready_stats_path: null
+  snapshot_exact_stats_and_member_hashes_with_every_checkpoint: true
+
+inputs:
+  cameras: [cam_high, cam_left_wrist, cam_right_wrist]
+  source_camera_hwc: [480, 640, 3]
+  # Explicitly reuse the historical low-resolution engineering baseline.
+  # This is NOT an exact reproduction of the official 480p DROID recipe.
+  composition: front_above_left_and_right_wrist
+  front_resize_hw: [256, 320]
+  wrist_resize_hw: [128, 160]
+  composed_canvas_hw: [384, 320]
+  current_visual_observation_frames: 1
+  visual_history: false
+  state_condition: clean_current_EE20_prefix_token
+  action_sequence_length: 33  # clean current state + 32 noisy future actions
+  packed_action_width: 64
+  real_action_slots: [0, 20]
+  padding_action_slots: [20, 64]
+  reserved_embodiment_domain_id: 31
+  future_video_frames: 9
+  video_offsets: [0, 4, 8, 12, 16, 20, 24, 28, 32]
+  conditioning_fps: 25
+  future_video_sampling_fps: 6.25
+  prompt_format: action_json_horizon_v1
+  prompt_describes_action_seconds: 1.28
+  prompt_describes_video_fps: 6.25
+  text_max_tokens: 4096
+  # The dataset's 256-token/193-token receipt used a PaliGemma tokenizer,
+  # not the native Edge tokenizer. Re-check native tokenization separately.
+  cfg_dropout_rate: 0.1
+  task_mode: wam
+  random_fd_id_policy_mode_mixture: false
+  decode_rotation6d: gram_schmidt_then_unit_wxyz_for_sdk_ee_controller
+  image_augmentation:
+    crop: none
+    horizontal_flip: false
+    color_jitter: {brightness: 0.2, contrast: 0.2, saturation: 0.2, hue: 0.0}
+    temporal_consistency: same_draw_for_all_frames_in_the_sample
+    rationale: Preserve small digits, button cues, and left/right spatial relations.
+
+optimization:
+  optimizer: AdamW
+  precision: bfloat16
+  master_weights_and_optimizer_state: float32
+  betas: [0.9, 0.99]
+  eps: 0.00000001
+  weight_decay: 0.05
+  gradient_clip_norm: 1.0
+  generator_peak_lr: 0.00005
+  action_head_lr_multiplier: 5.0
+  action_head_peak_lr: 0.00025
+  trainable_keys: [moe_gen, time_embedder, vae2llm, llm2vae, action2llm, llm2action, action_modality_embed, action_pos_embed]
+  freeze: [language_expert, visual_encoder, vae]
+  scheduler:
+    type: LambdaLinear
+    warmup_optimizer_steps: 3000
+    cycle_optimizer_steps: 150000
+    f_start: 0.0
+    f_max: 1.0
+    f_min: 0.1
+    note: Effective generator LR peaks at 5e-5 and ends at 5e-6; no extra hidden 0.4 multiplier.
+  ema: {enabled: true, type: official_power, rate: 0.1, iteration_shift: 0}
+  loss:
+    video_flow_scale: 10.0
+    action_loss_weight: 10.0
+    exclude_clean_state_prefix_from_action_target_loss: true
+    exclude_invalid_and_temporal_padding: true
+    reduce_over_valid_elements_not_padded_width: true
+    no_valid_future_video_behavior: zero_video_contribution_without_nan
+
+resources:
+  assumed_gpu: A800_80GB
+  nodes: 1
+  gpus_per_node: 8
+  global_batch: 128
+  initial_micro_batch_per_gpu: 8
+  gradient_accumulation: 2
+  micro_batch_is_capacity_target_not_a_measured_guarantee: true
+  if_micro8_does_not_fit: {micro_batch_per_gpu: 4, gradient_accumulation: 4}
+  activation_checkpointing: none_after_capacity_smoke_otherwise_selective
+  data_workers_per_rank_initial: 4
+  persistent_workers: true
+  prefetch_factor: 2
+  sequential_decode_or_episode_cache: true
+  rank_and_worker_aware_random_streams: true
+  multi_node_if_later_used: require_verified_RDMA_and_recompute_accumulation_to_keep_global_batch
+
+training:
+  optimizer_updates: 150000
+  counted_steps_are_optimizer_updates_not_microsteps: true
+  sample_draws: 19200000
+  valid_window_equivalent_exposure: 13.36437766896019
+  estimated_convergence_range_optimizer_steps: [100000, 200000]
+  estimate_status: engineering_budget_not_an_observed_convergence_claim
+  task_balancing_caveat: At 150k, each scene gets about 800k window draws; the longest classify scene receives about 3.72 exposures per valid anchor, much less than the global 13.36 reference. Inspect per-scene convergence before stopping.
+  log_every_optimizer_steps: 10
+  checkpoint_every_optimizer_steps: 10000
+  save_final_checkpoint: true
+  checkpoint_contents: [model, EMA, optimizer, scheduler, global_step, RNG, sampler_position, data_stats_and_hashes, provenance]
+  resume: complete_state_only_no_warmup_restart
+  checkpoint_auto_deletion: false
+  extend_only_after_review: complete_state_resume_to_200k_at_existing_terminal_lr_not_silent_scheduler_rewrite
+  output: ${OUTPUT_DIR:-./outputs}
+  estimate_comparison:
+    historical_memory600: {initialization: P02, valid_windows: 328375, global_batch: 384, steps: 10000, sample_draws: 3840000, exposure_approx: 11.69}
+    interpretation: The old 10k run used a different initialization, action space, batch and task set; its low loss is not evidence this new policy will converge in 10k.
+
+monitoring:
+  wandb_mode: online
+  wandb_project: cosmos3-uniembodied-policy
+  wandb_group: edge-native-mix24-full2400-sdk-ee20
+  wandb_key_file: ${ROBOEXAM_DATA_ROOT:-./data}
+  progress: optimizer_step_elapsed_eta_and_sample_draws
+  scalar_metrics: [loss_total, loss_video, loss_action, action_xyz, action_rotation6d, action_gripper, grad_norm, lr_generator, lr_action_heads, valid_action_fraction, data_seconds, update_seconds, samples_per_second, peak_gpu_memory]
+  per_scene_metrics: [action_xyz_error, action_rotation_error_degrees, gripper_error, sample_draws, valid_anchor_exposure]
+  fixed_training_diagnostics:
+    every_optimizer_steps: 5000
+    window_selection: fixed_first_middle_tail_per_scene_with_fixed_noise
+    holdout: false
+    allow_label_validation_metrics: false
+    note: All 2400 episodes are training; never call their diagnostic loss validation loss.
+  closed_loop_development:
+    every_optimizer_steps: 10000
+    simulator_hardware: Pro6000
+    layouts: independently_reserved_development_layouts_not_final_test
+    layouts_ready: false
+    metrics: [scene_macro_success_rate, scene_macro_process_score, per_scene_scores, premature_action_failures, gripper_failures]
+  final600_test:
+    use_for_early_stopping_or_hyperparameters: false
+    revalidate_current_test_index_and_controlled_overlap_annotations_before_use: true
+  plateau_review:
+    compare_at_least_last_three_saved_checkpoints: true
+    diagnostic_action_plateau_threshold_relative: 0.02
+    closed_loop_score_change_threshold_points: 2.0
+    note: Heuristics require sufficient rollout counts and uncertainty; single-image memory-task ceilings are not cured by extra updates.
+
+runtime:
+  http_proxy: http://192.168.32.28:18000
+  https_proxy: http://192.168.32.28:18000
+  no_proxy: localhost,127.0.0.1
+  downloads_and_environment_installation_during_training: false
+  home_directory_dependency: false
+  local_dataset_mount_read_only: true
+  write_model_and_logs_only_on_cloud_writable_output_mount: true
+
+optional_33_frame_ablation:
+  enabled: false
+  changes:
+    future_video_frames: 33
+    video_offsets: integers_0_through_32_inclusive
+    future_video_sampling_fps: 25
+    prompt_describes_video_fps: 25
+    tokenizer_encode_exact_durations: [33]
+    max_num_tokens_after_packing: -1
+    output_suffix: f33_independent_run
+  unchanged: [initialization_policy, members, global_batch, action_chunk_length, action_horizon_seconds, optimizer_update_budget]
+  note: Separate from the 9f experiment; reprofile memory and do not resume across frame settings.
+
+references:
+  dataset_readme: ${ROBOEXAM_DATA_ROOT:-./data}
+  audit: audit_20261106.json
+  official_base: https://huggingface.co/nvidia/Cosmos3-Edge
+  official_policy_guide: https://github.com/NVIDIA/cosmos-framework/blob/main/docs/action_policy_droid_posttrain.md
+  official_droid_optimizer_ema: https://github.com/NVIDIA/cosmos-framework/blob/main/cosmos_framework/configs/base/experiment/action/posttrain_config/action_policy_droid_nano.py
+  official_simulation_lr_reference: https://github.com/NVIDIA/cosmos-framework/blob/main/cosmos_framework/configs/base/experiment/action/posttrain_config/action_policy_libero_nano.py

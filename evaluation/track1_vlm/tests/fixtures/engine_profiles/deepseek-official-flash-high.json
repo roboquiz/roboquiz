@@ -1,0 +1,18 @@
+{
+  "name": "deepseek-official-flash-high",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "key_env": "DEEPSEEK_API_KEY",
+  "transport": "json",
+  "max_output_tokens": 65536,
+  "output_token_field": "max_tokens",
+  "temperature": null,
+  "reasoning_effort": "high",
+  "extra_body": {
+    "thinking": {
+      "type": "enabled"
+    }
+  },
+  "timeout_seconds": 900,
+  "retries": 3
+}

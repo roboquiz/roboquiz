@@ -1,0 +1,51 @@
+{
+  "protocol": "native_observation_actions.v3",
+  "subtask_events": [
+    "completed",
+    "lost"
+  ],
+  "subtask_loss_dwell_s": 1.0,
+  "actions": [
+    "grasp",
+    "release",
+    "grasp_invalid",
+    "drop",
+    "rotate",
+    "tip",
+    "push"
+  ],
+  "max_sample_gap_s": 0.1,
+  "contact_enter_n": 0.1,
+  "contact_exit_n": 0.02,
+  "grasp_opposition_deg": 120.0,
+  "garment_contact_enter_m": 0.012,
+  "garment_contact_exit_m": 0.024,
+  "grasp_closed_max": 0.95,
+  "grasp_dwell_s": 0.08,
+  "loss_dwell_s": 0.08,
+  "opening_delta": 0.002,
+  "closure_delta": 0.15,
+  "closure_window_s": 1.0,
+  "invalid_closed_dwell_s": 0.12,
+  "rotate_deg": 15.0,
+  "rotate_dwell_s": 0.08,
+  "tip_enter_deg": 60.0,
+  "tip_exit_deg": 45.0,
+  "tip_enter_dwell_s": 0.12,
+  "tip_exit_dwell_s": 0.16,
+  "tip_local_axis": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "finger_links_by_robot": {
+    "x5": [
+      "link7",
+      "link8"
+    ]
+  },
+  "push_contact_n": 0.1,
+  "push_step_m": 0.0001,
+  "push_displacement_m": 0.002,
+  "push_dwell_s": 0.3
+}

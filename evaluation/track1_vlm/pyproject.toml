@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "e2rua"
+version = "1.0.0"
+description = "RoboQuiz Track 1: the e²RUA benchmark of VLM robot-use agents on the 600 shared RoboExam cases"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "Pillow"]
+
+[project.optional-dependencies]
+# simulator-side runtime (install into the RoboExam simulator environment)
+sim = ["msgpack", "scipy", "imageio", "imageio-ffmpeg", "h5py", "PyYAML", "opencv-python-headless"]
+test = ["pytest"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+e2rua = "e2rua.cli:main"
+agentbench = "agentbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agentbench = ["data/*.json", "e2rua/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["src/agentbench/data", "vendor"]
+
+[tool.ruff.lint]
+select = ["F"]

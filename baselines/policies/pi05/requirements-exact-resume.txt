@@ -1,0 +1,2 @@
+# Optional persistence dependency; install with --no-deps in the existing GPU env.
+torchdata==0.11.0

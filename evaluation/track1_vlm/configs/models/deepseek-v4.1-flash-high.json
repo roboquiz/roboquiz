@@ -1,0 +1,27 @@
+{
+ "schema": "e2rua.model.v1",
+ "slug": "deepseek-v4.1-flash-high",
+ "display": "DeepSeek-V4.1 Flash (high)",
+ "profile": {
+  "name": "deepseek-official-flash-high",
+  "provider": "openai-compatible",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "key_env": "DEEPSEEK_API_KEY",
+  "reasoning_effort": "high",
+  "max_output_tokens": 65536,
+  "output_token_field": "max_tokens",
+  "extra_body": {
+   "thinking": {
+    "type": "enabled"
+   }
+  },
+  "transport": "json",
+  "timeout_seconds": 900,
+  "image_quality": 90,
+  "replay_reasoning": true,
+  "retries": 3,
+  "temperature": null
+ },
+ "max_lanes": 6
+}

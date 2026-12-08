@@ -1,0 +1,14 @@
+{
+ "name": "codex-gpt-6-astra-max",
+ "model": "gpt-6-astra",
+ "provider": "codex-app-server",
+ "reasoning_effort": "max",
+ "timeout_seconds": 3600,
+ "retries": 4,
+ "codex": {
+  "home": "/tmp/e2rua-test-codex-home",
+  "catalog": "configs/models/codex-catalogs/gpt-6-astra.json",
+  "proxy": "http://127.0.0.1:17919",
+  "binary": "codex"
+ }
+}

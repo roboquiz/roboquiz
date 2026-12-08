@@ -1,0 +1,24 @@
+{
+  "schema": "agentbench.initial-state-facts.v1",
+  "basis": "Initial states fixed by each task's initialization. The reviewed legacy reference (vqa-reference-v2.0.0) gives the same value in 20/20 selected layouts per task; representative head images were checked on 2026-10-18.",
+  "tasks": {
+    "fold_clothes": [
+      {"select": {"kind": "Garment"}, "traits": {"folding_state": "spread out"}}
+    ],
+    "hang_mugs": [
+      {"select": {"category": "mug"}, "traits": {"handle_visible": true}}
+    ],
+    "make_toast": [
+      {"select": {"label": "bread_shelf"}, "traits": {"bread_support_state": "bread rack"}}
+    ],
+    "pack_objects_into_box": [
+      {"select": {"label": "box"}, "traits": {"opening_state": "open"}}
+    ]
+  },
+  "evidence": [
+    {"task": "fold_clothes", "question_id": "fold_clothes.revised.garment_initial_state", "legacy_reference": "spread out (20/20)", "checked_layout": 100},
+    {"task": "hang_mugs", "question_id": "hang_mugs.revised.visible_handle", "legacy_reference": "yes (20/20); only the near-center mug is queried", "checked_layout": 100},
+    {"task": "make_toast", "question_id": "make_toast.revised.bread_initial_state", "legacy_reference": "bread rack (20/20)", "checked_layout": 100},
+    {"task": "pack_objects_into_box", "question_id": "pack_objects_into_box.revised.box_initial_state", "legacy_reference": "open (20/20)", "checked_layout": 110}
+  ]
+}

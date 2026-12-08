@@ -1,0 +1,248 @@
+{
+  "revision": "agentbench.gateway-pure-vlm.v2",
+  "model": "example-vlm-pro",
+  "temperature_sent": true,
+  "max_completion_tokens_applies_to": "every model request including analysis and tool-input corrections",
+  "evaluation_method": "gpt_only",
+  "credential_label": "user-provided-test-script-default",
+  "prompt_sha256": "3f05c7d638b12dcfe578efb5194ba65f5402043e2b24bb1242ee80732532d577",
+  "prompt_sources": {
+    "/checkout/vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/SKILL.md": {
+      "original_sha256": "999513d63e474e20e9523523b774ce970efbe91f9d41465f9eca0a1d72d1f2eb",
+      "adapted_sha256": "c9d3d21c957f30406f0316ec91616a16590edb11a8855cb79b8140d54dee2d0d"
+    },
+    "/checkout/vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/teacher_context.md": {
+      "original_sha256": "fe9c9801764fa972eaf21365717d6425d1955206d3e7999805bd6bb0a67de326",
+      "adapted_sha256": "d3709cb3cd7ce18add8e29ae327e31da11e1bd39da4518299ad7a515b6421152"
+    },
+    "/checkout/vendor/gpt_as_policy/hybrid_rollout/robodojo/robodojo-gpt-only-rollout/context/eef_control.md": {
+      "original_sha256": "f6282af9ac5772adbf53b83dd8c5ee675185f20f688db0e5e75cff9d99d9492c",
+      "adapted_sha256": "f6282af9ac5772adbf53b83dd8c5ee675185f20f688db0e5e75cff9d99d9492c"
+    }
+  },
+  "model_identity_substitution": {
+    "revision": "agentbench.gateway-pure-vlm.v2",
+    "substituted": {
+      "MODEL": "example-vlm-pro",
+      "EFFORT": "provider_default",
+      "PROVIDER": "user-supplied-openai-compatible-gateway"
+    },
+    "scope": "process-local identity; common goal executor and public geometry"
+  },
+  "persistent_same_episode_text_history": true,
+  "text_history_truncation": true,
+  "context_compaction_revision": "minimax-context-compaction-v2",
+  "context_compaction_config": {
+    "transaction_trigger": 32,
+    "nonimage_trigger_bytes": 131072,
+    "provider_prompt_token_trigger": 128000,
+    "nonimage_hard_bytes": 8388608,
+    "retained_transactions": 8,
+    "retained_image_batches": 3,
+    "images_per_batch": 3,
+    "summary_method": "deterministic_public_state",
+    "extra_model_requests": 0,
+    "private_reasoning_archive": false
+  },
+  "bounded_visual_history": true,
+  "visual_history_revision": "minimax-context-compaction-v2",
+  "visual_attachment_batch_limit": 3,
+  "max_images_per_batch": 3,
+  "local_wire_byte_limit": 60000000,
+  "wire_limit_is_provider_claim": false,
+  "provider_documented_request_limit": null,
+  "physical_action_replay": false,
+  "early_stop_revision": "public-evidence-early-stop-v2",
+  "action_interface_revision": "host-action-interface-v3",
+  "host_managed_output_dir": true,
+  "categorized_input_rejections": true,
+  "early_stop_thresholds": {
+    "consecutive_action_rejections": 6,
+    "requests_without_native_progress": 20,
+    "stationary_executed_actions": 12,
+    "joint_rad": 0.002,
+    "gripper_command": 0.01,
+    "eef_position_m": 0.001,
+    "image_mean_255": 1.0,
+    "voluntary_min_native_steps": 5
+  },
+  "early_stop_truth_source": "public observations and tool audit only",
+  "image_resize": false,
+  "model_images": "Source RGB preserved; diagnostic image encoding recorded per transmission",
+  "transport_timeout_seconds": 600,
+  "transport_attempts": 1,
+  "reasoning_content_handling": "Opaque original API fields are retained only in the private controller-context archive for permitted client-visible continuation; saved public model logs withhold reasoning. No server-only hidden state is captured.",
+  "analysis_sandbox": {
+    "enabled": false,
+    "status": "not_exposed_in_goal_interface",
+    "host_analysis_available": false
+  },
+  "analysis_tools": [
+    "read_file",
+    "list_files",
+    "write_file",
+    "view_image",
+    "calculate",
+    "geometry_project",
+    "geometry_ray",
+    "geometry_plane_intersect",
+    "geometry_triangulate_correspondence",
+    "geometry_axes_to_quaternion",
+    "geometry_transform_point",
+    "geometry_pose_errors",
+    "goal_check_reachability",
+    "goal_preview_pose"
+  ],
+  "upstream_native_tools_replaced_by": "scoped file/image/notes/arithmetic; shared goal execution and deterministic public geometry",
+  "parallel_tool_calls": false,
+  "temperature": 0,
+  "tool_choice": "required",
+  "tool_contract_revision": "agentbench.serial-actions-readonly-views.v1",
+  "legacy_input_feedback": null,
+  "legacy_quaternion_adapter": null,
+  "controller_context_archive": {
+    "schema": "agentbench.controller-context-archive.v1",
+    "path": "/runs/mimo/campaigns/134/episodes/stack_bowls/episode_134/private/controller_context",
+    "control_protocol": "agentbench.goal-motion.v1",
+    "archive_config_sha256": "1999caeb3c69b0fb79ea54cf34c64ddf3a549ac2f34928e84463f1c736d11ff8",
+    "request_representation": "ordered JSON template and content-addressed actual media",
+    "responses": "private opaque bytes; excluded from their own request snapshot"
+  },
+  "provider": "user-supplied-openai-compatible-gateway",
+  "endpoint": "https://api-router.evad.mioffice.cn:18444/v1/chat/completions",
+  "accepted_response_models": [
+    "mimo-v2.6-pro"
+  ],
+  "pilot_only": true,
+  "flow_smoke_single_action": false,
+  "omit_output_token_limit": true,
+  "diagnostic_only": true,
+  "image_transport": {
+    "format": "jpeg",
+    "quality": 90
+  },
+  "stop_on_output_truncation": true,
+  "exposed_tool_names": [
+    "robodojo_start",
+    "robodojo_act",
+    "read_file",
+    "list_files",
+    "write_file",
+    "view_image",
+    "calculate",
+    "robodojo_stop"
+  ],
+  "configured_generation_parameters": {
+    "parallel_tool_calls": false,
+    "temperature": 0,
+    "tool_choice": "required"
+  },
+  "actual_request_generation_audit": "each model response transport.actual_generation_parameters",
+  "candidate_config_sha256": "0852a6fab652754f2d004fd0d5cbdf81bd34a5be9c072332e2d4241ead55abea",
+  "candidate_identity_receipt": {
+    "schema": "agentbench.candidate-identity.v1",
+    "model": "example-vlm-pro",
+    "provider": "gateway-chat-completions",
+    "endpoint": "https://api-router.evad.mioffice.cn:18444/v1/chat/completions",
+    "accepted_response_models": [
+      "mimo-v2.6-pro"
+    ],
+    "version": {}
+  },
+  "context_capacity_policy": {
+    "nonimage_hard_bytes": 8388608,
+    "revision": "complete-transactions-capacity-v1",
+    "schema": "agentbench.context-capacity.v1",
+    "policy_sha256": "c3800e837016b3d41bb5cbeee5537679291d2bebfc5eef390fdc8e80b8711fff",
+    "effective_config": {
+      "transaction_trigger": 32,
+      "nonimage_trigger_bytes": 131072,
+      "provider_prompt_token_trigger": 128000,
+      "nonimage_hard_bytes": 8388608,
+      "retained_transactions": 8,
+      "retained_image_batches": 3,
+      "images_per_batch": 3,
+      "summary_method": "deterministic_public_state",
+      "extra_model_requests": 0,
+      "private_reasoning_archive": false
+    },
+    "effective_config_sha256": "6dd53a33ed381b3dbccabcb42c608c7421897af908b4d4c224c16af450f5867e",
+    "base_projection_revision": "minimax-context-compaction-v2",
+    "base_config_sha256": "1cb35cb4e9268d2cc2514f31c87facbc6934ba3b2dde9769c5a249c9650bdae2",
+    "implementation_sha256": "a3564ba860c53aeaa95e202c58ab275637849c64b6193502648721a032a08855",
+    "vendor_context_sha256": "8d181a855908a9d6480b05d8f61de2fe323502ce711741931c84579bedb2a627",
+    "vendor_backend_sha256": "ee06b85b9e3e3c73f5dbfadb4eaceeafd5120923e3fb043ab53b3acfb0496b68",
+    "scope": "one_policy_per_process; original aliases restored on exit",
+    "projection_algorithm_changed": false,
+    "physical_action_replay": false,
+    "additional_model_requests": 0
+  },
+  "control_protocol": {
+    "schema": "agentbench.control-protocol.v1",
+    "revision": "shared-goal-execution-public-geometry-v1",
+    "motion_version": "agentbench.goal-motion.v1",
+    "geometry_version": "agentbench.public-geometry.v1",
+    "goal_config": {
+      "max_command_steps": 200,
+      "native_control_step_limit": 500,
+      "max_fallback_segments": 8,
+      "fallback_segment_m": 0.1,
+      "max_corrections": 2,
+      "position_tolerance_m": 0.003,
+      "rotation_tolerance_rad": 0.03,
+      "settle_steps": 2,
+      "max_planner_calls_per_command": 12,
+      "max_planner_calls_per_episode": 64,
+      "stall_steps": 12,
+      "stall_min_progress_m": 0.0001,
+      "max_fine_steps": 5,
+      "max_gripper_steps": 5,
+      "fine_translation_limit_m": 0.05,
+      "fine_rotation_limit_rad": 0.35,
+      "quaternion_norm_tolerance": 0.001
+    },
+    "goal_config_sha256": "1deadeef631ed8b21c9c18f658be840d5ebc30754c0f74247bbf82b7f25977ff",
+    "tools_sha256": "d3077372faf6bd52b9e00daebfc5820765ceab66ba153ab117695a737c8a14c1",
+    "tool_contract_revision": "agentbench.serial-actions-readonly-views.v1",
+    "public_geometry_names": [
+      "geometry_project",
+      "geometry_ray",
+      "geometry_plane_intersect",
+      "geometry_triangulate_correspondence",
+      "geometry_axes_to_quaternion",
+      "geometry_transform_point",
+      "geometry_pose_errors"
+    ],
+    "reachability_tool": "goal_check_reachability",
+    "pose_preview_tool": "goal_preview_pose",
+    "task_planning_owner": "candidate_model",
+    "executor_inputs": "candidate_goal_and_robot_proprioception_with_declared_planner_coverage",
+    "private_object_truth_access": false,
+    "arbitrary_code_execution": false,
+    "model_feedback": "command_return_or_native_terminal; per-physics-step evidence retained",
+    "current_candidate_manual_sha256": {
+      "SKILL.md": "4021b34d882dca68de64b759433e5f3abc714987ab241943aa9e4382d73de369",
+      "context/eef_control.md": "4021b34d882dca68de64b759433e5f3abc714987ab241943aa9e4382d73de369",
+      "context/teacher_context.md": "4021b34d882dca68de64b759433e5f3abc714987ab241943aa9e4382d73de369"
+    }
+  },
+  "tools_sha256": "d3077372faf6bd52b9e00daebfc5820765ceab66ba153ab117695a737c8a14c1",
+  "arbitrary_code_execution": false,
+  "episode_resources": {
+    "max_requests": 1000,
+    "max_elapsed_seconds": 21600,
+    "max_input_tokens": 400000000,
+    "max_output_tokens": null,
+    "input_tokens_per_request_reservation": 20000,
+    "max_input_tokens_per_request": 8464384,
+    "image_tokens_per_image_ceiling": 8192,
+    "image_max_pixels": 1048576,
+    "request_framing_token_allowance": 2048,
+    "input_token_ceiling_verified": false,
+    "diagnostic_without_prices": true,
+    "max_cost": null,
+    "currency": null,
+    "input_rate_ceiling_per_million": null,
+    "output_rate_ceiling_per_million": null
+  }
+}

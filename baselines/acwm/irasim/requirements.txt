@@ -1,0 +1,21 @@
+# Reconstructed compatibility target, not the deleted server's recovered lockfile.
+# Install torch==2.5.1 and torchvision==0.20.1 with the appropriate CUDA index first.
+numpy==1.26.4
+scipy==1.14.1
+diffusers==0.24.0
+transformers==4.35.2
+huggingface-hub==0.25.2
+timm==0.9.16
+einops==0.8.0
+einops-exts==0.0.4
+rotary-embedding-torch==0.8.6
+omegaconf==2.3.0
+pyarrow==18.1.0
+av==13.1.0
+imageio==2.36.1
+imageio-ffmpeg==0.5.1
+opencv-python-headless==4.10.0.84
+beautifulsoup4==4.12.3
+ftfy==6.3.1
+accelerate==1.1.1
+PyYAML==6.0.2

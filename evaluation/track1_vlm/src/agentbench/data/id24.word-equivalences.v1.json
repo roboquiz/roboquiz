@@ -1,0 +1,352 @@
+{
+  "schema": "agentbench.id24.word-equivalences.v1",
+  "version": "id24-word-equivalences-v1",
+  "base_grader_revision": "agentbench.lenient-matching.v3",
+  "questions": {
+    "arrange_largest_number.revised.digit_color": [
+      {
+        "mode": "normalize",
+        "path": [
+          "value"
+        ],
+        "canonical": "orange",
+        "aliases": [
+          "orange-red",
+          "orange red",
+          "red-orange",
+          "red orange"
+        ]
+      }
+    ],
+    "find_category_outlier.revised.candidate_categories": [
+      {
+        "mode": "reference",
+        "path": [
+          "values",
+          "*"
+        ],
+        "canonical": "mug",
+        "aliases": [
+          "cup",
+          "handled cup",
+          "drinking cup",
+          "cup with a handle"
+        ]
+      },
+      {
+        "mode": "reference",
+        "path": ["values", "*"],
+        "canonical": "block",
+        "aliases": ["rectangular cuboid", "rectangular prism", "cuboid"]
+      }
+    ],
+    "find_category_outlier.revised.outlier_category": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "mug",
+        "aliases": [
+          "cup",
+          "handled cup",
+          "drinking cup",
+          "cup with a handle"
+        ]
+      },
+      {
+        "mode": "reference",
+        "path": ["value"],
+        "canonical": "block",
+        "aliases": ["rectangular cuboid", "rectangular prism", "cuboid"]
+      }
+    ],
+    "find_category_outlier.revised.outlier_target": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "mug",
+        "aliases": [
+          "cup",
+          "handled cup",
+          "drinking cup",
+          "cup with a handle"
+        ]
+      },
+      {
+        "mode": "reference",
+        "path": ["value"],
+        "canonical": "block",
+        "aliases": ["rectangular cuboid", "rectangular prism", "cuboid"]
+      }
+    ],
+    "place_between_references.revised.reference_categories": [
+      {
+        "mode": "reference",
+        "path": [
+          "values",
+          "*"
+        ],
+        "canonical": "speaker",
+        "aliases": [
+          "loudspeaker"
+        ]
+      }
+    ],
+    "place_between_references.revised.movable_category": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "figurine",
+        "aliases": [
+          "toy figure",
+          "figure",
+          "statuette",
+          "small statue"
+        ]
+      }
+    ],
+    "fold_clothes.revised.garment_initial_state": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "unfolded",
+        "aliases": [
+          "not folded"
+        ]
+      }
+    ],
+    "insert_key.revised.key_initial_state": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "on the table",
+        "aliases": [
+          "resting on the tabletop",
+          "lying on the tabletop",
+          "on the tabletop"
+        ]
+      }
+    ],
+    "pack_mixed_objects_into_box_v1.revised.box_initial_state": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "open",
+        "aliases": [
+          "opened"
+        ]
+      }
+    ],
+    "hold_button_until_cue.revised.contact_part": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "mallet_head",
+        "aliases": [
+          "head of the mallet"
+        ]
+      }
+    ],
+    "hold_button_until_cue.revised.release_signal": [
+      {
+        "mode": "reference",
+        "path": [
+          "value"
+        ],
+        "canonical": "color_change",
+        "aliases": [
+          "colour change",
+          "change in the button color",
+          "change in the button colour"
+        ]
+      }
+    ],
+    "build_tower.revised.construction_targets": [
+      {
+        "mode": "normalize",
+        "path": [
+          "facts",
+          "*",
+          "subject"
+        ],
+        "canonical": "wooden_boards",
+        "aliases": [
+          "wooden planks"
+        ]
+      }
+    ],
+    "fold_clothes.revised.folded_goal": [
+      {
+        "mode": "normalize",
+        "path": [
+          "facts",
+          "*",
+          "subject"
+        ],
+        "canonical": "garment",
+        "aliases": [
+          "clothing"
+        ]
+      }
+    ],
+    "clear_keyboard_then_close_laptop.revised.complete_plan": [
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "parameters",
+          "target",
+          "kind"
+        ],
+        "canonical": "mouse_mat",
+        "aliases": [
+          "mouse pad",
+          "mousepad"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "parameters",
+          "target"
+        ],
+        "canonical": "mouse_mat",
+        "aliases": [
+          "mouse pad",
+          "mousepad"
+        ]
+      }
+    ],
+    "hold_button_until_cue.revised.complete_plan": [
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "parameters",
+          "contact_part"
+        ],
+        "canonical": "mallet_head",
+        "aliases": [
+          "head of the mallet"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "parameters",
+          "until"
+        ],
+        "canonical": "color_change",
+        "aliases": [
+          "colour change",
+          "change in the button color",
+          "change in the button colour"
+        ]
+      }
+    ],
+    "place_between_references.revised.complete_plan": [
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object",
+          "kind"
+        ],
+        "canonical": "figurine",
+        "aliases": [
+          "toy figure",
+          "figure",
+          "statuette",
+          "small statue"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object"
+        ],
+        "canonical": "figurine",
+        "aliases": [
+          "toy figure",
+          "figure",
+          "statuette",
+          "small statue"
+        ]
+      }
+    ],
+    "store_tools_in_toolbox.revised.plan": [
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object",
+          "category"
+        ],
+        "canonical": "wrench",
+        "aliases": [
+          "spanner"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object"
+        ],
+        "canonical": "wrench",
+        "aliases": [
+          "spanner"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object",
+          "category"
+        ],
+        "canonical": "tape_measure",
+        "aliases": [
+          "measuring tape"
+        ]
+      },
+      {
+        "mode": "normalize",
+        "path": [
+          "steps",
+          "*",
+          "object"
+        ],
+        "canonical": "tape_measure",
+        "aliases": [
+          "measuring tape"
+        ]
+      }
+    ]
+  }
+}

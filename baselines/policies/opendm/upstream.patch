@@ -1,0 +1,74 @@
+diff --git a/policy/OpenDM/opendm/UPSTREAM.md b/policy/OpenDM/opendm/UPSTREAM.md
+index 7f787b26..a9644abf 100644
+--- a/policy/OpenDM/opendm/UPSTREAM.md
++++ b/policy/OpenDM/opendm/UPSTREAM.md
+@@ -12,3 +12,7 @@ The upstream Apache-2.0 license is preserved in [LICENSE](LICENSE).
+ The XPolicyLab adapter entry points and RoboDojo-specific robot metadata live in
+ the parent `policy/OpenDM/` directory. Retain this provenance file when
+ refreshing the vendored OpenDM source.
++
++## Benchmark2027 local patch
++
++`opendm/model/dm05/dm05_arch.py` adds masked diffusion input/loss helpers and applies them in the native forward path. Invalid NaNs and inactive dimensions are sanitized before interpolation/noise/target construction; all-invalid samples produce finite zero loss. Model layers, learned parameter names, pretrained contents and the native training/inference algorithms otherwise remain upstream. Adapter-owned experiment/data/export code lives outside this vendor directory.
+diff --git a/policy/OpenDM/opendm/opendm/model/dm05/dm05_arch.py b/policy/OpenDM/opendm/opendm/model/dm05/dm05_arch.py
+index ae1284ca..6f9553d9 100644
+--- a/policy/OpenDM/opendm/opendm/model/dm05/dm05_arch.py
++++ b/policy/OpenDM/opendm/opendm/model/dm05/dm05_arch.py
+@@ -48,6 +48,31 @@ from opendm.model.dm05.dm05_utils import (
+ logger = logging.getLogger(__name__)
+ 
+ 
++def masked_flow_inputs(action, action_mask, noise, time):
++    """EE20: invalid values never enter noise, interpolation, targets or loss."""
++    mask = action_mask.to(device=action.device, dtype=torch.bool)
++    if mask.shape != action.shape:
++        raise ValueError("action_mask must match every action timestep/dimension")
++    clean = torch.where(mask, action, torch.zeros_like(action))
++    if not torch.isfinite(clean).all():
++        raise ValueError("Nonfinite supervised action")
++    noise = torch.where(mask, noise, torch.zeros_like(noise))
++    mixed = time[:, None, None] * noise + (1-time[:, None, None]) * clean
++    target = torch.where(mask, noise-clean, torch.zeros_like(clean))
++    return mixed, target, mask
++
++
++def masked_flow_loss(prediction, target, mask):
++    # Native F.mse_loss is FP32 under CUDA autocast. Cast before subtraction,
++    # retaining that precision while removing invalid entries before arithmetic.
++    prediction = torch.where(mask, prediction.float(), 0.0)
++    target = torch.where(mask, target.float(), 0.0)
++    error = F.mse_loss(prediction, target, reduction="none")
++    count = mask.sum(dim=(1, 2)).clamp_min(1)
++    # An all-invalid sample contributes zero, as in the confirmed DM05 contract.
++    return (error.sum(dim=(1, 2)) / count).mean()
++
++
+ def _linear_fp32(x: torch.Tensor, linear: nn.Linear) -> torch.Tensor:
+     """Run action-path linear layers in FP32, matching dexbotic training."""
+     with torch.autocast(device_type=x.device.type, enabled=False):
+@@ -818,10 +843,7 @@ class DM05ForConditionalGeneration(DMPreTrainedModel):
+             * 0.999
+             + 0.001
+         )
+-        time_expanded = time[:, None, None]
+-        x_t = time_expanded * noise + (1 - time_expanded) * action
+-        x_t = x_t * action_mask
+-        u_t = noise - action
++        x_t, u_t, action_mask = masked_flow_inputs(action, action_mask, noise, time)
+ 
+         # Build suffix embeddings and per-layer time conditioning.
+         suffix_embeds = self._action_linear(self.model.action_in_proj, x_t)
+@@ -865,12 +887,7 @@ class DM05ForConditionalGeneration(DMPreTrainedModel):
+         )
+         u_t = u_t.to(dtype=v_t.dtype)
+ 
+-        elem_mse = F.mse_loss(v_t, u_t, reduction="none")  # [B, T, D]
+-
+-        per_sample_fm = (elem_mse * action_mask).sum(dim=(1, 2)) / action_mask.sum(
+-            dim=(1, 2)
+-        )
+-        fm_loss = per_sample_fm.mean()
++        fm_loss = masked_flow_loss(v_t, u_t, action_mask)
+ 
+         return DM05OutputWithPast(
+             loss=fm_loss,

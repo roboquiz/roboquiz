@@ -1,0 +1,45 @@
+{
+  "schema": "agentbench.id24.legal-plan-equivalences.v1",
+  "version": "agentbench.id24.legal-plan-equivalences.v1",
+  "base_grader_revision": "agentbench.lenient-matching.v3",
+  "scope": "Explicitly opted-in ID24 NEW7 C1 items only; finite typed plan semantics, not physical executability or runtime qualification.",
+  "rules": {
+    "duration_s": {"relation": "at_least", "minimum_exclusive": 0},
+    "closed_angle_max_deg": {"relation": "at_most", "minimum": 0, "maximum": 180},
+    "base_displacement_max_m": {"relation": "at_most", "minimum": 0},
+    "height_delta_m": {"relation": "at_least", "minimum_exclusive": 0},
+    "other_objects_displacement_max_m": {"relation": "at_most", "minimum": 0},
+    "contact_center_tolerance_m": {"relation": "at_most", "minimum": 0},
+    "within_s": {"relation": "at_most", "minimum_exclusive": 0},
+    "height_delta_min_m": {"relation": "at_least", "minimum_exclusive": 0},
+    "height_delta_max_m": {"relation": "at_most", "minimum_exclusive": 0},
+    "tilt_max_deg": {"relation": "at_most", "minimum": 0, "maximum": 180},
+    "tilt_constraint_starts_at_height_m": {"relation": "at_most", "minimum": 0},
+    "effective_retained_fraction_min": {"relation": "at_least", "minimum": 0, "maximum": 1},
+    "ignored_scattered_fraction_max": {"relation": "at_most", "minimum": 0, "maximum": 1},
+    "position_tolerance_m": {"relation": "at_most", "minimum": 0},
+    "reference_displacement_max_m": {"relation": "at_most", "minimum": 0},
+    "reference_rotation_max_deg": {"relation": "at_most", "minimum": 0, "maximum": 180},
+    "axis_tolerance_deg": {"relation": "at_most", "minimum": 0, "maximum": 180},
+    "midpoint_radius_m": {"relation": "at_most", "minimum": 0},
+    "reference_clearance_min_m": {"relation": "at_least", "minimum": 0},
+    "count": {"relation": "positive_integer_modulo", "modulus": 3}
+  },
+  "tasks": {
+    "clear_keyboard_then_close_laptop": ["duration_s", "closed_angle_max_deg", "base_displacement_max_m"],
+    "find_category_outlier": ["height_delta_m", "duration_s", "other_objects_displacement_max_m"],
+    "hold_button_until_cue": ["contact_center_tolerance_m", "within_s", "duration_s"],
+    "hold_water_mug": ["height_delta_min_m", "height_delta_max_m", "tilt_max_deg", "tilt_constraint_starts_at_height_m", "duration_s", "effective_retained_fraction_min", "ignored_scattered_fraction_max"],
+    "mirror_pair_layout": ["position_tolerance_m", "reference_displacement_max_m", "reference_rotation_max_deg", "axis_tolerance_deg", "duration_s"],
+    "place_between_references": ["midpoint_radius_m", "reference_clearance_min_m", "reference_displacement_max_m", "duration_s"],
+    "set_button_colors": ["count", "duration_s"]
+  },
+  "limits": [
+    "Numbers must be finite; booleans are not numbers. Count must be an integer greater than zero.",
+    "Both ends of a declared height interval must form a nonempty subset of the instructed interval.",
+    "No parameter is inferred from an omitted stopping condition, target, release, preservation, or comparison requirement.",
+    "Full color cycles on an initially correct button are explicit alternative reference plans; omission is also legal.",
+    "No arbitrary duration or count horizon is invented when the public instruction does not specify one.",
+    "The frozen v3 spelling and matching tables remain unchanged. This additive policy has its own byte hash and implementation hash."
+  ]
+}

@@ -1,0 +1,17 @@
+policy_name: OpenDM
+protocol: ws
+host: localhost
+port: null
+bench_name: null
+task_name: null
+ckpt_name: null
+env_cfg_type: arx_x5
+seed: 0
+action_type: ee
+gpu_id: null
+eval_batch: false
+model_path: null
+action_chunk_size: 50
+action_steps: 10
+diffusion_noise_seed: null
+history_enabled: false

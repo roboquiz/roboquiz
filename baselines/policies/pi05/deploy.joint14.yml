@@ -1,0 +1,16 @@
+policy_name: Pi_05
+protocol: ws
+host: localhost
+port: 6000
+bench_name: null
+task_name: null
+env_cfg_type: arx_x5
+seed: 0
+eval_batch: true
+checkpoint_num: 60000
+result_dir: ./runs
+obs_transform_pipeline: xspark-v1.0
+action_type: joint
+policy_uv_env_path: ./runs
+train_config_name: pi05_joint14_mix24_sdk_v1
+repo_id: null

@@ -1,0 +1,21 @@
+schema_version: 1
+storage: mcap
+description: Tianyi evaluation evidence profile; records every published ROS2 topic
+record_all_topics: true
+required_topics:
+  - /ob_camera_head/color/image_raw/compressed
+  - /ob_camera_left_hand/color/image_raw/compressed
+  - /ob_camera_right_hand/color/image_raw/compressed
+  - /ob_camera_head/color/camera_info
+  - /ob_camera_left_hand/color/camera_info
+  - /ob_camera_right_hand/color/camera_info
+topics:
+  image:
+    - /ob_camera_head/color/image_raw/compressed
+    - /ob_camera_left_hand/color/image_raw/compressed
+    - /ob_camera_right_hand/color/image_raw/compressed
+  joint: []
+  camera_info:
+    - /ob_camera_head/color/camera_info
+    - /ob_camera_left_hand/color/camera_info
+    - /ob_camera_right_hand/color/camera_info

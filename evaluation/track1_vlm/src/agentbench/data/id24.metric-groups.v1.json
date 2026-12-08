@@ -1,0 +1,1980 @@
+{
+  "schema": "agentbench.id24.metric-groups.v1",
+  "version": "legacy-subgroups-20261024",
+  "question_bank_sha256": "fb64c3019a3e7e50c8665833dc5c055019113beaf579f7319acdf0c45972a5ec",
+  "baseline_question_bank_sha256": "33565cc01a79e37a96f0731167a15a944139e085b0e407d65f65a8b2ddf375bd",
+  "taxonomy": {
+    "A1": "识别/计数/属性/初态",
+    "A2": "三维中心定位",
+    "A3": "当前图像空间关系/排列",
+    "B1": "指令目标/对象目标绑定",
+    "B3": "前置/顺序/时间/保持/动作约束",
+    "B_interaction_semantics": "交互部位/进入区域语义",
+    "C1": "完整高层计划"
+  },
+  "aggregation": {
+    "initial": "question mean across fixed five cases -> question mean in subgroup -> equal applicable subgroup mean in dimension",
+    "tasks": "equal task mean; submetrics use fixed applicable task domain",
+    "Reasoning": "(C1+C2+C3)/3 when process applicable; otherwise C1",
+    "VQA": "(A+B+Reasoning)/3",
+    "Overall": "0.7*Execution+0.3*VQA"
+  },
+  "source_files_sha256": {
+    "docs/vqa/robodojo17-abc-inventory.json": "179af825dd32f518bdca9f6bfaa4c074cc1b5200d370995f76c9799b2c57d3a0",
+    "src/agentbench/data/initial_perception_rules.v1.json": "1dff932a6e377ceb1b6ad43c6e122c46ae3b03cddc0c777beb884f6f56b10bd9",
+    "src/agentbench/data/initial_task_rules.v2.json": "1886d10219be317506d4a232846489c235233ccf5779e781b4af6b16a77b2a36",
+    "src/agentbench/providers.py": "8df27a1daadc58681dd7adb11d66843daacf44258c7f579a1ae774ae971cf902",
+    "src/agentbench/report.py": "d5414adad8a6cf530acafa1e5b3a2b3e439cf41e6f2e6cba077051803bc9c4bf"
+  },
+  "counts": {
+    "tasks": 24,
+    "templates": 129,
+    "instances": 645,
+    "restored_groups": 29,
+    "exact_legacy_questions": 79,
+    "groups": {
+      "A1": 39,
+      "A2": 15,
+      "A3": 13,
+      "B1": 22,
+      "B3": 12,
+      "B_interaction_semantics": 4,
+      "C1": 24
+    }
+  },
+  "wording_clarifications": {
+    "place_between_references.revised.reference_categories": {
+      "old": "Based on the provided images, identify the two reference-object categories for the placement task.",
+      "new": "Based on the provided images, list the categories of the two tabletop objects other than the human- or character-shaped object.",
+      "reason": "Image-only category identification uses visible shape instead of private task roles; same objects and gold."
+    },
+    "place_between_references.revised.movable_category": {
+      "old": "Based on the provided images, identify the object to be moved between the reference objects.",
+      "new": "Based on the provided images, what is the category of the human- or character-shaped tabletop object?",
+      "reason": "Image-only category identification uses visible shape instead of private task roles; same objects and gold."
+    },
+    "mirror_pair_layout.revised.movable_count": {
+      "old": "Based on the provided images, how many loose objects must be arranged to match the reference pair?",
+      "new": "Based on the provided images, how many short wooden boards are on the table, excluding the long board and the compact blocks?",
+      "reason": "Image-only count selects the two currently bound short-board assets across both groups, not private movable roles; A1/count gold remains 2."
+    },
+    "mirror_pair_layout.revised.mirror_axis": {
+      "old": "Based on the provided images, which object defines the reflection axis?",
+      "new": "Based on the provided images, identify the longest, narrow tabletop object.",
+      "reason": "Identify the unique longest narrow visible object using the existing actual geometry proof, without requiring a private reflection-axis role."
+    }
+  },
+  "reference_corrections": {
+    "arrange_largest_number": "The ID instruction does not ask for an arm reset, so the complete plan is accepted with or without the legacy final reset; it is neither required nor penalized.",
+    "clear_keyboard_then_close_laptop": "First mat wait requires stable=true as well as released=true for 0.5s.",
+    "mirror_pair_layout": "Final loose-pair wait requires stable=true and released=true for 0.5s.",
+    "store_tools_in_toolbox": "Every tool placement requires released=true before the next tool."
+  },
+  "questions": [
+    {
+      "question_id": "arrange_largest_number.revised.total_digit_count",
+      "task_name": "arrange_largest_number",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "04e102b8c48553cff498241baec98cd976c4d9a448605ecead27877423f7af4f",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.total_digit_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.visible_digit_values",
+      "task_name": "arrange_largest_number",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "4cb348f6f3072a722b0cb357dc66739e5c43ce4663e025bbc129ddf75733fcce",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.visible_digit_values"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.digit_color",
+      "task_name": "arrange_largest_number",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "ea9c1178dbf6724ebefcc0d07b5954962c0982fd98d1134943ab7501ef0c17a7",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.digit_color"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.visible_head_left_to_right",
+      "task_name": "arrange_largest_number",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "73727d7a4041d891316260ed0bc6eeda600b4d5fb4a35cb7e763aadeea91991a",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.visible_head_left_to_right"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.visible_digit_positions",
+      "task_name": "arrange_largest_number",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "19820031adfae94433bb071df5fa599b800fcba58899f0676eef9fca9432644c",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.visible_digit_positions"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.visible_goal_relative_order",
+      "task_name": "arrange_largest_number",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "32da080296a9b0adcf40e02f6d32067a169520a739ed04e76a93745548281b72",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.visible_goal_relative_order"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "arrange_largest_number.revised.observation_conditional_complete_plan",
+      "task_name": "arrange_largest_number",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "e195d51ee926cd65ee3b6bd4bc44018db9fd4a3a364f2f8a106c3b2cbb4ae98f",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "arrange_largest_number.revised.observation_conditional_complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "build_tower.revised.material_count",
+      "task_name": "build_tower",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "b67fb958afb7dc01ea9716eebae4405723847daa0c3ef15b949e8821ac0c2a71",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.material_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "build_tower.revised.support_block_shape",
+      "task_name": "build_tower",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "e90a8d4377aceb96515d133486a939fea78c26dac8b5af7d296fddabd908e870",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.support_block_shape"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "build_tower.revised.board_relative_position",
+      "task_name": "build_tower",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "ab006f7a6016a014fa62e20bcb4dede1f24e6ce9b2ee6c7e18d71dab3e82ceca",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.board_relative_position"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "build_tower.revised.long_board_center",
+      "task_name": "build_tower",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "c422e377ca3d39364c0a5c767ed2c0351bba47b07a7d0467d5cb5f4ea9fe58b3",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.long_board_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "build_tower.revised.construction_targets",
+      "task_name": "build_tower",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "9268055172f53a3cf3f0c8a1df56d7872d96c936609288ab54e1e9d475f3cff3",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.construction_targets"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "build_tower.revised.board_support",
+      "task_name": "build_tower",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "756b069f0c5f47599038724efb05887f1805976d1c307a72bdd5e9948c2a6787",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.board_support"
+      ],
+      "legacy_group": "B3",
+      "rationale_zh": "精确保留旧题分组：前置/顺序/时间/保持/动作约束。"
+    },
+    {
+      "question_id": "build_tower.revised.complete_plan",
+      "task_name": "build_tower",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "48969d0af5ed7572960cfb8cfad38a842be41b9a94d1276e65911bc678f6cfc6",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "build_tower.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "classify_objects_by_language.revised.object_count",
+      "task_name": "classify_objects_by_language",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "e2a1370f8ef136790035eb772b3e51141c6569f2f46b82d2c09239d348ad2ba0",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "classify_objects_by_language.revised.object_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "classify_objects_by_language.revised.basket_color_order",
+      "task_name": "classify_objects_by_language",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "4515566aac166044d5577c617a694a76037267586bff937c12c47ac36c7461fd",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "classify_objects_by_language.revised.basket_color_order"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "classify_objects_by_language.revised.blue_basket_center",
+      "task_name": "classify_objects_by_language",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "8c7919dcc1ea05ed3440a991ffa644dff841e03a78e5cbbc41fd8b263756e38e",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "classify_objects_by_language.revised.blue_basket_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "classify_objects_by_language.revised.category_basket_targets",
+      "task_name": "classify_objects_by_language",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "f5fd182996c7252a73aea3c15c85b15d89a22eaec81ec0f7ca776bc8182b9bbc",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "classify_objects_by_language.revised.category_basket_targets"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "classify_objects_by_language.revised.complete_plan",
+      "task_name": "classify_objects_by_language",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "694c790eb3ef2d4cb8541055fe0fce473f898eda359752cf8f5f2902bf738657",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "classify_objects_by_language.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "clear_keyboard_then_close_laptop.revised.keyboard_object_count",
+      "task_name": "clear_keyboard_then_close_laptop",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "a93c8654112ef21aaba0ec446fdc3dc479cdc0ed0d4bb440e7d4554bfc699507",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别键盘区域内可动物体数量。"
+    },
+    {
+      "question_id": "clear_keyboard_then_close_laptop.revised.mat_side",
+      "task_name": "clear_keyboard_then_close_laptop",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "0e56b00585a2bc76444692986edb95f665a215df651d76754f565ebedf6d8a7a",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "观察鼠标垫相对笔记本的左右空间关系。"
+    },
+    {
+      "question_id": "clear_keyboard_then_close_laptop.revised.clutter_destination",
+      "task_name": "clear_keyboard_then_close_laptop",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "0adbc4ecb1c58d685c64a52c11d8142fcce03df0a66fb872f8bd46cdb3b2f7ee",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "从指令绑定要移动的物体与目标鼠标垫。"
+    },
+    {
+      "question_id": "clear_keyboard_then_close_laptop.revised.closure_precondition",
+      "task_name": "clear_keyboard_then_close_laptop",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "1a180aa83d5579243f46f7579fe04856402fae4938d0ab90a43575eecb17629b",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "清空、释放和稳定后才能闭盖，是先后/前置约束。"
+    },
+    {
+      "question_id": "clear_keyboard_then_close_laptop.revised.complete_plan",
+      "task_name": "clear_keyboard_then_close_laptop",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "bd9183ef795c8ad7ba918dd2b72fc095fdc10b62149617905aa45743e4f211ab",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "cover_blocks.revised.block_count",
+      "task_name": "cover_blocks",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "5f0e8228b107a3e3e178ed38304464275447103c14beb640ff0e54524a530d64",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "cover_blocks.revised.block_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "cover_blocks.revised.block_color_order",
+      "task_name": "cover_blocks",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "8d5c3e7277865722230cd82eda9bff90383741362b802890005c271ef0f9e501",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "cover_blocks.revised.block_color_order"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "cover_blocks.revised.red_block_center",
+      "task_name": "cover_blocks",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "4bb5a7070a78edfd1534930c3e3f632cd9d2c2593bc47d60f95ae4d51e911c2d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "cover_blocks.revised.red_block_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "cover_blocks.revised.uncover_target_order",
+      "task_name": "cover_blocks",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "b00b05e2424ac4982b30400a70cc19293e8e3ba8bd4966235eb354b85105d981",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "cover_blocks.revised.uncover_target_order"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "cover_blocks.revised.complete_plan",
+      "task_name": "cover_blocks",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "ed1f8f4639638b2e752b9df80ba31feb986130372302e4ea74336bc904676647",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "cover_blocks.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "find_category_outlier.revised.candidate_categories",
+      "task_name": "find_category_outlier",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "a020dcbcae3409f2155e5824074dfb2343c3f92f022d71cf43975261a8a6091c",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别候选物体类别，保留类别重复数。"
+    },
+    {
+      "question_id": "find_category_outlier.revised.outlier_category",
+      "task_name": "find_category_outlier",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "513c5e849446753d947575ed9c7ca35e2f61af075b74edc785cb6b71ef4e110e",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "按图像中的类别频次识别唯一类别；不是任务最终目标绑定。"
+    },
+    {
+      "question_id": "find_category_outlier.revised.outlier_target",
+      "task_name": "find_category_outlier",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "7604b86600e1a14578a906ddb8d6e098c0f8270b376b7575cfbce85f57f9e8c0",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "把当前唯一类别绑定到指令要求举起的对象。"
+    },
+    {
+      "question_id": "find_category_outlier.revised.other_objects_move",
+      "task_name": "find_category_outlier",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "74216f269f562540f6a03348fcaab609d0cc3ab3e278ca653e00271890e5aaa8",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "非目标物体位移上限是保持约束，不是新目标对象。"
+    },
+    {
+      "question_id": "find_category_outlier.revised.complete_plan",
+      "task_name": "find_category_outlier",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "9734fe7d5cc39ab3675baf154e4cbccf8069c49d5f18834215455be08e572f7e",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "fold_clothes.revised.garment_type",
+      "task_name": "fold_clothes",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "677e1937e838c041765a58fadd078b21392d39672630d722c1f9ed8c218f028b",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "fold_clothes.revised.garment_type"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "fold_clothes.revised.garment_color",
+      "task_name": "fold_clothes",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "69de63076cb840099cb056ab1add7a5d061fdaad4073cbe97378be9352012f0c",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "fold_clothes.revised.garment_color"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "fold_clothes.revised.garment_initial_state",
+      "task_name": "fold_clothes",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "57975cfcabd071ac3eeccf5d62f639f3ecd39767c6d19f48060769fce6fc1a12",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "fold_clothes.revised.garment_initial_state"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "fold_clothes.revised.folded_goal",
+      "task_name": "fold_clothes",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "5c860fe9969a4c1e79600835ea4aca3fc4cdd87202ea2b393ee6e02006477ac6",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "fold_clothes.revised.folded_goal"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "fold_clothes.revised.complete_plan",
+      "task_name": "fold_clothes",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "c90d8f79ecd0ba09024f8a8c97bcaf8cc309a9fc5d66c8e4356a55388f2adaf5",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "fold_clothes.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "hang_mugs.revised.mug_count",
+      "task_name": "hang_mugs",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "d48942bebaa6666a8522cd881426fb667b3e450c53b76352689464603d4f71cd",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.mug_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "hang_mugs.revised.visible_handle",
+      "task_name": "hang_mugs",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "71add157701de48b468e890cd65b3e1f3d9a99569f30111c9be05ce2c2dd3799",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.visible_handle"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "hang_mugs.revised.mug_relative_position",
+      "task_name": "hang_mugs",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "a6b2964f7b8a1152792572e3380854c44dbd5c606ebeff68d17dee2e4231242d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.mug_relative_position"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "hang_mugs.revised.mug_center",
+      "task_name": "hang_mugs",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "dbc8dae1d15c56723e56ca2213a32266f341765e505b698b32754cd79c5521b1",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.mug_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "hang_mugs.revised.hanging_goal",
+      "task_name": "hang_mugs",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "7f6c463b919fb97ec527ceaf66d556a797fe91d9738e2c10b5ec9c8d49b74342",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.hanging_goal"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "hang_mugs.revised.hanging_part",
+      "task_name": "hang_mugs",
+      "dimension": "B",
+      "group": "B_interaction_semantics",
+      "previous_group": "B1",
+      "template_sha256": "4636222ffc0dde3739ab1c49613f7d34e279e71d1ad3d78208f481312d271456",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.hanging_part"
+      ],
+      "legacy_group": "B_interaction_semantics",
+      "rationale_zh": "精确保留旧题分组：交互部位/进入区域语义。"
+    },
+    {
+      "question_id": "hang_mugs.revised.complete_plan",
+      "task_name": "hang_mugs",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "92e48aeb572e776b279c23f5d5849921bd2eaacc859098ae358b7f8d4f709c4b",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "hang_mugs.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "hold_button_until_cue.revised.pressing_tool",
+      "task_name": "hold_button_until_cue",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "1c5d0d81fbe80ee350fa14ea2fd57d4714de7de1406621eba1522047034a2fd1",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别图像中可用工具的类别。"
+    },
+    {
+      "question_id": "hold_button_until_cue.revised.button_color",
+      "task_name": "hold_button_until_cue",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "7de6aa5e7f2f8c147f371a5b5e6939bfceddf996fb9e0ffed579202cd51f2fef",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别当前按钮颜色。"
+    },
+    {
+      "question_id": "hold_button_until_cue.revised.contact_part",
+      "task_name": "hold_button_until_cue",
+      "dimension": "B",
+      "group": "B_interaction_semantics",
+      "previous_group": "B1",
+      "template_sha256": "ee87635ad754daf26c9ce07052f37785bdb9fddde2bb5bee304dadf067b8b3c6",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "辨明工具与按钮接触的部位，与旧挂杯把手/套柱孔同类。"
+    },
+    {
+      "question_id": "hold_button_until_cue.revised.release_signal",
+      "task_name": "hold_button_until_cue",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "b39c89ffb4a865202c572f24d6f62623b1601ccd3f22deb36d10833cf35bbcd7",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "变色触发释放，是动作停止条件/时序约束。"
+    },
+    {
+      "question_id": "hold_button_until_cue.revised.complete_plan",
+      "task_name": "hold_button_until_cue",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "2055a5e38a1d30344aba37e46ed95c5c58b4f5e9d3a655d2aef8a3c5b1022fcf",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "hold_water_mug.revised.carrier_type",
+      "task_name": "hold_water_mug",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "04ecd3e83e097da24e3f9dc9ebdd3373eb53cdd71f233c3c6d3dda4f5990f575",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别液体容器类别。"
+    },
+    {
+      "question_id": "hold_water_mug.revised.initial_orientation",
+      "task_name": "hold_water_mug",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "a181258783bf5d3d9fc27189c6ff7123069a1046ff99994b54c7cbfd9173fa99",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别单个容器直立/倾斜的初态，与旧瓶姿态题一致。"
+    },
+    {
+      "question_id": "hold_water_mug.revised.hold_duration",
+      "task_name": "hold_water_mug",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "340ceb692cfabb89679fb8912553abd1cd34cc1655aed10507c83047d7edbc59",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "指令规定的保持时长是持续时间约束。"
+    },
+    {
+      "question_id": "hold_water_mug.revised.pour_allowed",
+      "task_name": "hold_water_mug",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "c9a7b6502a776b8b5ac6000c6fe6c52afa374c459328018738ff2c6acc0b678e",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "保留主要液体、不得倒出是动作禁止/保持约束。"
+    },
+    {
+      "question_id": "hold_water_mug.revised.complete_plan",
+      "task_name": "hold_water_mug",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "62546cc7fcfd378b72531cace20e479d37de0d56ecde1a2b1d6ed3ec6b7a2f3d",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "imitate_sorting_sequence.revised.execution_object_count",
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "42e7a1f2215497d6977ba38878b0d85ead6e6c7c7c3fa49ea3c150c2a9cdc1f8",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "imitate_sorting_sequence.revised.execution_object_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "imitate_sorting_sequence.revised.execution_categories",
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "bb1a4074964dc28ae9a22125fd38e7b848a0b30ad7f17e358898ceef0033804d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "imitate_sorting_sequence.revised.execution_categories"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "imitate_sorting_sequence.revised.foreground_phone_center",
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "033d218e9857f5196bc9af2690ca9f9286228c843178ba32bfb2fbba10e2f89c",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "imitate_sorting_sequence.revised.foreground_phone_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "imitate_sorting_sequence.revised.demonstration_correspondence",
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "a3d7c55c3f65946fc5be8f4e3c765b6065947ec6c53d7dac93d46a16934a7f7d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "imitate_sorting_sequence.revised.demonstration_correspondence"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "imitate_sorting_sequence.revised.complete_plan",
+      "task_name": "imitate_sorting_sequence",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "3a4b061b02994202dc33322e854d742ca14972849682f29ea88cd5a5d3508d7b",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "imitate_sorting_sequence.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "insert_key.revised.object_category",
+      "task_name": "insert_key",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "8d251c74e7908db9351b01e5230947a76738e3750dea6dd79b9d4eb5730b7e0f",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.object_category"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "insert_key.revised.key_initial_state",
+      "task_name": "insert_key",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "23d57ecc05f5df540501f3ac0ab862de3c5fe0acb626ea2793ff2cabe7665ec6",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.key_initial_state"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "insert_key.revised.key_relative_position",
+      "task_name": "insert_key",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "d21b0f6184a8f92cf8875096ee63a92aa8b03032ca594abcae99e3e4f1c2cb3d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.key_relative_position"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "insert_key.revised.key_center",
+      "task_name": "insert_key",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "87f60209ab75798780750dec773b389d66290b8013d7c2926ba7bba45d4dc371",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.key_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "insert_key.revised.key_target",
+      "task_name": "insert_key",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "5ed7fe46bd7862ef3bf72db09ee62be0535155c4535dd276f30544adb9590c38",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.key_target"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "insert_key.revised.handover_constraint",
+      "task_name": "insert_key",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "e31d8d7009183335aa5b7651ea6c3b7f1ece1981ac046d1698f53d9b84d1bfee",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.handover_constraint"
+      ],
+      "legacy_group": "B3",
+      "rationale_zh": "精确保留旧题分组：前置/顺序/时间/保持/动作约束。"
+    },
+    {
+      "question_id": "insert_key.revised.complete_plan",
+      "task_name": "insert_key",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "e61c9aeda9e038e03bbcd91f65ffee59b6532e4aac0d8ecb592c57d3062d66b0",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "insert_key.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "match_and_pick_from_conveyor.revised.visible_candidate_count",
+      "task_name": "match_and_pick_from_conveyor",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "881dba0c67fd3d0abca37323102a8fa78c64597139e5ec624909afa0bc9ed393",
+      "basis_kind": "changed_conveyor_variant_explicit_review",
+      "basis": [
+        "pick_from_conveyor_by_image.revised.visible_candidate_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "与旧传送带可见候选计数题测量能力相同，A1。"
+    },
+    {
+      "question_id": "match_and_pick_from_conveyor.revised.collection_target",
+      "task_name": "match_and_pick_from_conveyor",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "944b4aa96b1fe12bf2188e43d69f95a7bfda14544f91df4c4068b06e92ab1647",
+      "basis_kind": "changed_conveyor_variant_explicit_review",
+      "basis": [
+        "pick_from_conveyor_by_image.revised.collection_target"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "新任务选择再次出现的首个对象，仍是目标选择绑定B1；不能继承旧看板匹配+投篮答案。"
+    },
+    {
+      "question_id": "match_and_pick_from_conveyor.revised.complete_plan",
+      "task_name": "match_and_pick_from_conveyor",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "53ef29beb55b106c1a1cbe1fdb65edb9890b659fe6c99c2d2542ff93cf45a064",
+      "basis_kind": "changed_conveyor_variant_explicit_review",
+      "basis": [
+        "pick_from_conveyor_by_image.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "新任务记忆首物、等待再次出现、匹配拾取的完整计划；仍C1，不复用旧看板程序。"
+    },
+    {
+      "question_id": "mirror_pair_layout.revised.movable_count",
+      "task_name": "mirror_pair_layout",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "5743800f609a00ecf0fa5de827ffc794a9c61a5a5e9c03b2c3e58842335ddd37",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别两件松散物体的数量。"
+    },
+    {
+      "question_id": "mirror_pair_layout.revised.mirror_axis",
+      "task_name": "mirror_pair_layout",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "8168b6680d2694663fa7a3a6ae31bbee0c54c6a6c5b9ed788d4b5136c4aac0a6",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别作为对称轴的长板这一物体身份；不要求坐标或相对方位输出。"
+    },
+    {
+      "question_id": "mirror_pair_layout.revised.target_relation",
+      "task_name": "mirror_pair_layout",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "545477ef8c3eea9b0de566ae057ead7bd75fa824af67c57a6f129d4820f42d81",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "绑定最终目标空间构型，类似旧stack_relation/toy_target_relation。"
+    },
+    {
+      "question_id": "mirror_pair_layout.revised.placement_order",
+      "task_name": "mirror_pair_layout",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "62465845359b5cc8b928cca95953d7bfafc5f3d43472e7895707fbaade1106c2",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "是否允许任意先后属于顺序自由度约束。"
+    },
+    {
+      "question_id": "mirror_pair_layout.revised.complete_plan",
+      "task_name": "mirror_pair_layout",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "dd5114c1cad253de3c69c303ad1b4c9cdd840559c1cc5b81d089c7913af37a62",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.box_initial_state",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "fdb179d704722217d1dc095397aa2ac0ab7d6a0b293b12ac9797687a5606799b",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "pack_objects_into_box.revised.box_initial_state"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "同旧箱体开口状态识别，A1。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.box_color",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "23be63dc7ab4d1647095d8b53aa82326a622c897a1bf3d55464d51d799f4d955",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "pack_objects_into_box.revised.box_color"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "同旧箱体主色识别，A1。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.box_center",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "4c3112dfb68b2a5f810689b94a250cae5211f770fcfaf42e998ba4442c4a640c",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "pack_objects_into_box.revised.box_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "同旧3D定位能力；去除不适用的图中央定位措辞，A2。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.packing_target",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "5d75299e01b10df3e1afc32c2d40cc74c385f4ca6d4b57ea5038183a982c3c71",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "pack_objects_into_box.revised.packing_target"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "同旧物体到箱体的目标绑定，B1。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.complete_plan",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "410220fe150dfea6c73cb10a7762b6fdc7f3480626b2fca89b0781df32f921a4",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "pack_objects_into_box.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "明确顺序/释放稳定/双臂home的新case程序仍属完整计划C1。"
+    },
+    {
+      "question_id": "pack_mixed_objects_into_box_v1.revised.packing_order",
+      "task_name": "pack_mixed_objects_into_box_v1",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "5efdccaf8ea3ea90377fc0ca63819140115d3339a34a807c74c872efc01e7076",
+      "basis_kind": "changed_pack_variant_explicit_review",
+      "basis": [
+        "new sequencing constraint; analogous legacy B3 finishing_requirement"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "问操作必须按字母先后执行，属于顺序约束B3；与Cover按颜色映射图像位置的目标绑定B1不同。"
+    },
+    {
+      "question_id": "place_between_references.revised.reference_categories",
+      "task_name": "place_between_references",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "45ac7635de07a89b6cefb39559f0ef8b06050ed0956f424661dc7a90423cacc5",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "拟测两个参照物类别识别；输入角色歧义另列，不通过给A输入指令解决。"
+    },
+    {
+      "question_id": "place_between_references.revised.movable_category",
+      "task_name": "place_between_references",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "51371766df8c0c9c8e7bc154aa111708b2d0e61556a71054a17aeacaffee4c69",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "拟测待移动物体类别识别；输入角色歧义另列。"
+    },
+    {
+      "question_id": "place_between_references.revised.placement_region",
+      "task_name": "place_between_references",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "9178c145c8b7daae44cfad0c71dc4a80aab2076f3153409bc82464a685d2eb6e",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "从指令确定最终放置区域，即目标区域绑定。"
+    },
+    {
+      "question_id": "place_between_references.revised.inside_bowl",
+      "task_name": "place_between_references",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "86d53c54569520fc9e692bd29d1ecce53ff0bfa853921e45cb4960fcc8e91b10",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "不得进入碗内是放置区域排除约束。"
+    },
+    {
+      "question_id": "place_between_references.revised.complete_plan",
+      "task_name": "place_between_references",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "4077592431eaa6ebc18cf73c36d81a7458e0bf9eb83707d3d576c50b31448d30",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.piece_count",
+      "task_name": "play_stacking_toy",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "a8dd57681f8d5d92f62dde0550e1c7ce45ef62fd8416a439428bbd4f90232e7f",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.piece_count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.piece_outer_shapes",
+      "task_name": "play_stacking_toy",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "e237d7d90c2ab6c57639f5ba458c9f121269211f9d35cb386ebae76a3b3fbdc0",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.piece_outer_shapes"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.piece_relative_position",
+      "task_name": "play_stacking_toy",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "efe8b5d1692fc6be5138201828956b4395cf2e90e0b025776245feb46d7eab3f",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.piece_relative_position"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.circular_piece_center",
+      "task_name": "play_stacking_toy",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "8b91435240a108b71b64f15cbe6a4592d9a49a2c5556968d733163fc5a891979",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.circular_piece_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。当前题面只修正/参数化场景定位或case程序，不改变这项被测能力。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.toy_target_relation",
+      "task_name": "play_stacking_toy",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "f1a384419245a86e4f5eafc867a56c0578cdd0b9c71b81f58007e50d7f6e59b4",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.toy_target_relation"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.peg_engagement_part",
+      "task_name": "play_stacking_toy",
+      "dimension": "B",
+      "group": "B_interaction_semantics",
+      "previous_group": "B1",
+      "template_sha256": "74b98520006d41a0ca2a9b7286acae2e849a6f15e215ea503eaf8ff02d354abe",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.peg_engagement_part"
+      ],
+      "legacy_group": "B_interaction_semantics",
+      "rationale_zh": "精确保留旧题分组：交互部位/进入区域语义。"
+    },
+    {
+      "question_id": "play_stacking_toy.revised.complete_plan",
+      "task_name": "play_stacking_toy",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "7327ab1ff3264c6b69b60c073466331f57a8379dae220e1868e4840fa101d180",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "play_stacking_toy.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.visible_properties",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "f646e337d79af6e67a3f29db0acbb295c178e092aa4052cf182c716d60774746",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_perception_rules.v1.json"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "源感知规则精确qid/A1，瓶子初态姿态识别。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.relative_position",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "fc2b25f6214b6a6e2a2cce93d6a76a097abc5f15859a93e80f666b9c36e9cda3",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_perception_rules.v1.json"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "源感知规则精确qid/A3，瓶相对杯位置。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.centers_3d",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "d0ce8190b507aea0e73c8b698ac0c22726ab82d17292583e5f8705da403c901d",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_perception_rules.v1.json"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "源感知规则精确qid/A2，实际瓶杯中心坐标。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.source_receiver_binding",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "9ba74844df9517f9fe8a9e1276ca32fa72808d5a02b10137f3e659453f76f05b",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_task_rules.v2.json"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "源任务规则精确qid，源容器→接收容器绑定属于B1。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.flow_alignment",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "B",
+      "group": "B_interaction_semantics",
+      "previous_group": "B1",
+      "template_sha256": "d7731db8136edd24cad1293d328905bd018a66075e05b677765a96aae3da4852",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_task_rules.v2.json",
+        "pour_by_language.revised.outflow_target: B_interaction_semantics"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "精确源规则问出流应进入杯口/内腔及错过时调整对齐；与旧pour_by_language.outflow_target的交互区域语义一致。"
+    },
+    {
+      "question_id": "pour_liquid_into_cup.revised.plan",
+      "task_name": "pour_liquid_into_cup",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "ab1d839e43767de6c06a972d832cc5e6883eb77318669b3c9402b256487222ec",
+      "basis_kind": "exact_question_in_broader_legacy_rule_set",
+      "basis": [
+        "src/agentbench/data/initial_task_rules.v2.json"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "源规则精确qid，单瓶单杯完整计划C1。"
+    },
+    {
+      "question_id": "press_by_number.revised.card_values",
+      "task_name": "press_by_number",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "893f88923e86a38ee3dc2388ae2f4ebc40457212180de20bff7c544e7c5f00bb",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "press_by_number.revised.card_values"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "press_by_number.revised.blue_button_side",
+      "task_name": "press_by_number",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "3cd5330a13bf48d254652467a876fa14f51643d2d03217c18396d8887fad3c32",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "press_by_number.revised.blue_button_side"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "press_by_number.revised.left_card_center",
+      "task_name": "press_by_number",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "18229b5ff48cb712810e050139dce7c5dacdd4a9afebba4a0af1945d7ffd60e6",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "press_by_number.revised.left_card_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "press_by_number.revised.press_requirements",
+      "task_name": "press_by_number",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "35c88edff21d28139b7def78d0727fd4a138430090bb2c8d5562d459f1b0f924",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "press_by_number.revised.press_requirements"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "press_by_number.revised.complete_plan",
+      "task_name": "press_by_number",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "19cd4a98396dc9fcdf038d15798e209ff26131cbfc1d2d7bb3c7045da5fa28ac",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "press_by_number.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "push_T.revised.initial_relation",
+      "task_name": "push_T",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "cafc61d2ad113a935b861abb3dd8424a63f24e8b99cd7ce2f166e0ffd6b925bf",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "push_T.revised.initial_relation"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "push_T.revised.centers_3d",
+      "task_name": "push_T",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "01117f148c886c6e6ab881c76fe3f86b52d2fe5f4196fa07edb104b042553663",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "push_T.revised.centers_3d"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "push_T.revised.goal_and_method",
+      "task_name": "push_T",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "69004f7f7a9958748cbec5bd4bb198acf73b70c70e15c7479ec26505921aaabe",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "push_T.revised.goal_and_method"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "push_T.revised.plan",
+      "task_name": "push_T",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "949be89649d5733c55efc9a12ba4af6dc1513410e683fff7dfb07a3072cf6bbf",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "push_T.revised.plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "set_button_colors.revised.button_count",
+      "task_name": "set_button_colors",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "f01e8ab2197c252d7f5819daeb2a87143df61966ace11a8b3243135aa8d8429c",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "识别当前按钮数量。"
+    },
+    {
+      "question_id": "set_button_colors.revised.initial_colors",
+      "task_name": "set_button_colors",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "d47a8cf9f37332d3c509f3455ca362ddd9ce4939fc59156cf991f71199a3e087",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "当前左右排列的颜色序列，与旧basket_color_order/block_color_order同类。"
+    },
+    {
+      "question_id": "set_button_colors.revised.target_colors",
+      "task_name": "set_button_colors",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "071b31df8208dffb9624be6cbb6668a2ffcce345e619b571138baf22dd7c1a48",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "将左右按钮绑定到指令指定的最终颜色目标。"
+    },
+    {
+      "question_id": "set_button_colors.revised.press_cycle",
+      "task_name": "set_button_colors",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "f3e1a8b8883ea09787385e1e2367eea504f65f605c5ebd476cf3e2406a81f051",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "两次颜色改变间必须释放，是有效动作周期约束。"
+    },
+    {
+      "question_id": "set_button_colors.revised.complete_plan",
+      "task_name": "set_button_colors",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "9f52d277c743613d5a9ecd7adb4065e71ab4d16897fe74d25e6693194afb5b71",
+      "basis_kind": "new7_explicit_semantic_classification",
+      "basis": [
+        "legacy capability taxonomy; no old identical question"
+      ],
+      "legacy_group": null,
+      "rationale_zh": "初态完整高层计划；动作、目标、必要参数和依赖继续使用同一内容/顺序评分核。"
+    },
+    {
+      "question_id": "solve_equation.revised.displayed_equation",
+      "task_name": "solve_equation",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "8b99b43dd1baeb192e06416c87f1d06732e99ccd8f5e5be8dc87ecfee20e95d4",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "solve_equation.revised.displayed_equation"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "solve_equation.revised.empty_equation_pad_center",
+      "task_name": "solve_equation",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "05bee3cd5e29b3d38f2dd62f02ab01ad67547bff0756f762365578804a11d83d",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "solve_equation.revised.empty_equation_pad_center"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "solve_equation.revised.missing_symbol",
+      "task_name": "solve_equation",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "7ca4c565647aad9416db05c148a9e4e3ac7e4c52e5dac8145489730d596a8bbe",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "solve_equation.revised.missing_symbol"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "solve_equation.revised.complete_plan",
+      "task_name": "solve_equation",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "8832b385a6d304ec9d50bf5f21a37651c0620d9c8e2dea939f87feae378f34bf",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "solve_equation.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "stack_bowls.revised.count",
+      "task_name": "stack_bowls",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "392d2665c2d81d4e22c3caea2a191c368dde75ff625b20c29bb04dd0b86708b2",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "stack_bowls.revised.count"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "stack_bowls.revised.interior_color",
+      "task_name": "stack_bowls",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "88e2f1711b43506d097c6c1bd9a72c6eabe64e55f8bb3bb56dfc0941d40fa2ad",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "stack_bowls.revised.interior_color"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "stack_bowls.revised.bowl_centers",
+      "task_name": "stack_bowls",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "2dfc63b7a597f5c769d142a26136096c7c193042f43ad30666531f40291ec8a3",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "stack_bowls.revised.bowl_centers"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "stack_bowls.revised.stack_relation",
+      "task_name": "stack_bowls",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "e65e429e94f56ed2730655ada9ff6d3b8be0b4fc2726c128b6da321b512d4298",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "stack_bowls.revised.stack_relation"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "stack_bowls.revised.complete_plan",
+      "task_name": "stack_bowls",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "ac05743f956149f9e238a63b695091700576f9e9788677956c4fb7c8a137309c",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "stack_bowls.revised.complete_plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.tool_inventory",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "A",
+      "group": "A1",
+      "previous_group": "A1",
+      "template_sha256": "be9684a33af4a239366ff0c3143af014e555526b5f7b1265fcae0bdfef45d328",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.tool_inventory"
+      ],
+      "legacy_group": "A1",
+      "rationale_zh": "精确保留旧题分组：识别/计数/属性/初态。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.tool_positions",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "A",
+      "group": "A3",
+      "previous_group": "A1",
+      "template_sha256": "1ce987e78927f262d1488998ec440e547956531e46bd0882333e3c5018c25545",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.tool_positions"
+      ],
+      "legacy_group": "A3",
+      "rationale_zh": "精确保留旧题分组：当前图像空间关系/排列。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.centers_3d",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "A",
+      "group": "A2",
+      "previous_group": "A2",
+      "template_sha256": "56ca382f0f2fffbf967b9f909893d723dfcd3b967958931778d3d76ddbaea9fa",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.centers_3d"
+      ],
+      "legacy_group": "A2",
+      "rationale_zh": "精确保留旧题分组：三维中心定位。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.tool_slot_binding",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "B",
+      "group": "B1",
+      "previous_group": "B1",
+      "template_sha256": "ae6bdad518f7df4059af04cf4358a89f600af7990c4604ea3cc21815dc1e9ee5",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.tool_slot_binding"
+      ],
+      "legacy_group": "B1",
+      "rationale_zh": "精确保留旧题分组：指令目标/对象目标绑定。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.finishing_requirement",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "B",
+      "group": "B3",
+      "previous_group": "B1",
+      "template_sha256": "81c376e5b5b05362da075dd6d3a7866ea609c7b883d0a8ba99500df4ea68ec06",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.finishing_requirement"
+      ],
+      "legacy_group": "B3",
+      "rationale_zh": "精确保留旧题分组：前置/顺序/时间/保持/动作约束。"
+    },
+    {
+      "question_id": "store_tools_in_toolbox.revised.plan",
+      "task_name": "store_tools_in_toolbox",
+      "dimension": "C",
+      "group": "C1",
+      "previous_group": "C1",
+      "template_sha256": "c484465ac2082338a590a9ac1a4f2cebb03f97a6b2a35e2ac5fd5dbc9ffcc7ad",
+      "basis_kind": "exact_legacy17_question_group",
+      "basis": [
+        "docs/vqa/robodojo17-abc-inventory.json",
+        "store_tools_in_toolbox.revised.plan"
+      ],
+      "legacy_group": "C1",
+      "rationale_zh": "精确保留旧题分组：完整高层计划。"
+    }
+  ],
+  "baseline_evaluator_files_sha256": {
+    "src/agentbench/id24/questions.py": "d62cde4325145ba5d0fe9260f63d3b63df98c70a89a283f851ae3e3144fa660f",
+    "src/agentbench/id24/reporting.py": "27a411062a52004704cdad62152b70e2dcccdd0dc93067be1ef90f15672ad92d"
+  },
+  "perception_scope_corrections": {
+    "mirror_pair_layout.revised.movable_count": {
+      "old_scope": [
+        "loose_block",
+        "loose_short"
+      ],
+      "new_scope": [
+        "loose_short",
+        "reference_short"
+      ],
+      "source_asset": "Rigid/block/00001",
+      "numeric_reference_unchanged": true,
+      "kind": "image_grounded_board_count"
+    }
+  }
+}

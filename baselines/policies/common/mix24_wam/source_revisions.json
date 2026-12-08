@@ -1,0 +1,20 @@
+{
+  "export_date": "2026-11-13",
+  "integration_repository": "./upstream_sources",
+  "integration_head": "48b58c6163924fa3c4047c6557cce040145b3a20",
+  "integration_note": "工作树包含未跟踪的当前训练集成；以导出文件及 SHA256SUMS.json 为准，不能仅凭仓库 HEAD 重建。",
+  "upstream": {
+    "openwam": {
+      "source": "./baselines/third_party_clones/openwam",
+      "commit": "090c4d41668fcb238d77d3d5a2da9183088b119c",
+      "working_tree_dirty": false
+    },
+    "fastwam": {
+      "source": "./baselines/third_party_clones/fastwam",
+      "commit": "7faa71108368fbb3b6885649f112af607427a2d4",
+      "working_tree_dirty": false
+    }
+  },
+  "copy_policy": "Code/configuration allowlist only; exclude Git, caches, .env/.deepspeed_env, logs, datasets, model weights and credentials."
+}
+
