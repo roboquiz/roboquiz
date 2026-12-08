@@ -1,0 +1,7 @@
+huggingface_hub>=0.24
+transforms3d
+ffmpeg
+open3d
+msgpack-numpy
+pyyaml
+numpy>=1.26,<2

@@ -41,7 +41,7 @@ def checked_runtime(assets):
         if importlib.metadata.version(package) != expected[package]:
             raise ValueError(f"reader runtime version changed: {package}")
     cache = Path(expected["pycache_prefix"]).resolve()
-    allowed_prefix = os.environ.get("ROBOEXAM_PYCACHE_PREFIX", "")
+    allowed_prefix = (os.environ.get("ROBOQUIZ_PYCACHE_PREFIX") or os.environ.get("ROBOEXAM_PYCACHE_PREFIX", ""))
     if allowed_prefix and not str(cache).startswith(allowed_prefix):
         raise ValueError("external governed runtime bytecode cache required")
     sys.pycache_prefix = str(cache)

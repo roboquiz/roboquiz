@@ -89,7 +89,7 @@ REBASE = {}
 
 def rebase(value):
     path = Path(value)
-    for i in range(len(path.parts) - 1, 0, -1):
+    for i in range(len(path.parts) - 1, -1, -1):
         base = REBASE.get(path.parts[i])
         if base is not None:
             candidate = base.joinpath(*path.parts[i + 1:])
@@ -456,9 +456,9 @@ def write_new(path, value):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--scene-root", type=Path, default=os.environ.get("ROBOEXAM_DATA_ROOT"),
+    p.add_argument("--scene-root", type=Path, default=os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT"),
                    help="ROBOEXAM_DATA_ROOT (holds raw/ and the evaluation bundle)")
-    p.add_argument("--assets-root", type=Path, default=os.environ.get("ROBOEXAM_ASSETS_DIR"),
+    p.add_argument("--assets-root", type=Path, default=os.environ.get("ROBOQUIZ_ASSETS_DIR") or os.environ.get("ROBOEXAM_ASSETS_DIR"),
                    help="ROBOEXAM_ASSETS_DIR (the simulator's Assets/: Object/RoboDojo/...)")
     p.add_argument("--contracts", type=Path, required=True,
                    help="contracts directory: reads id24.tasks.v1.json and ood24.conditions.v1.json, writes "
@@ -474,10 +474,15 @@ def main():
     packaged = args.contracts / "roboexam600.tasks.v1.json"
     args.registry = args.registry or (packaged if packaged.is_file() else args.contracts / "id24.tasks.v1.json")
     PACKAGE_ROOT[0] = args.contracts.parent
-    REBASE.update(raw=Path(args.scene_root) / "raw", Assets=Path(args.assets_root))
+    raw_dir = Path(args.scene_root) / "raw"
+    if not raw_dir.is_dir() and (Path(args.scene_root) / "eval_scenes").is_dir():
+        raw_dir = Path(args.scene_root) / "eval_scenes"
+    REBASE.update(raw=raw_dir, eval_scenes=raw_dir, Assets=Path(args.assets_root))
     args.conditions = args.conditions or args.contracts / "ood24.conditions.v1.json"
     output = args.contracts / "scenes"
     bundle = Path(args.scene_root) / BUNDLE
+    if not (bundle / "EVALUATION_INDEX.json").is_file() and (Path(args.scene_root) / "data/eval/EVALUATION_INDEX.json").is_file():
+        bundle = Path(args.scene_root) / "data/eval"
     index = read_json(bundle / "EVALUATION_INDEX.json")
     registry = {t["task_name"]: t for t in read_json(args.registry)["tasks"]}
     conditions = {(c["task_name"], c["slot"]): c for c in read_json(args.conditions)["cases"]}

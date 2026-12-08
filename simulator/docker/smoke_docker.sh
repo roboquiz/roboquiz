@@ -6,7 +6,7 @@
 #   [1] GPU is visible inside a container   (docker run --gpus all ... nvidia-smi)
 #   [2] build the robodojo image            (docker build)
 #   [3] start the demo_policy server (host, WebSocket / protocol: ws)
-#   [4] run a real container eval           (docker run ... robodojo.sh client)
+#   [4] run a real container eval           (docker run ... bash scripts/eval_policy.sh)
 #   [5] assert eval_result/.../_result.json (eval_time >= 1)
 #
 # Usage:
@@ -26,7 +26,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="${ROOT_DIR}/docker/smoke_logs"
 mkdir -p "${LOG_DIR}"
 
-IMAGE="${ROBODOJO_IMAGE:-robodojo:cuda12.8}"
+IMAGE="${ROBODOJO_IMAGE:-roboquiz-sim:cuda12.8}"
 TASK="${ROBODOJO_SMOKE_TASK:-stack_bowls}"
 POLICY="${ROBODOJO_SMOKE_POLICY:-demo_policy}"
 PORT="${ROBODOJO_SMOKE_PORT:-6060}"
@@ -129,7 +129,7 @@ phase_build() {
         log "ROBODOJO_SKIP_BUILD=1 but ${IMAGE} not found — building anyway"
     fi
     log "building ${IMAGE} (cn_mirrors=${CN_MIRRORS}; this is the slow one; tail ${BUILD_LOG})"
-    dk build "${BUILD_ARGS[@]}" -t "${IMAGE}" -f "${ROOT_DIR}/Dockerfile" "${ROOT_DIR}" >"${BUILD_LOG}" 2>&1
+    dk build "${BUILD_ARGS[@]}" -t "${IMAGE}" -f "${ROOT_DIR}/Dockerfile" "${ROOT_DIR}/.." >"${BUILD_LOG}" 2>&1
     local rc=$?
     if [[ ${rc} -ne 0 ]]; then
         log "$(tail -n 30 "${BUILD_LOG}")"
@@ -148,9 +148,12 @@ phase_server() {
         || fail server "cannot source conda from ${conda_base}"
     conda activate "${CONDA_ENV}" 2>/dev/null || fail server "cannot activate conda env '${CONDA_ENV}'"
 
-    PYTHONPATH="${ROOT_DIR}:${ROOT_DIR}/XPolicyLab" \
-    nohup python "${ROOT_DIR}/XPolicyLab/setup_policy_server.py" \
-        --config_path "${ROOT_DIR}/XPolicyLab/policy/${POLICY}/deploy.yml" \
+    local repo_root="$(cd "${ROOT_DIR}/.." && pwd)"
+    local deploy_yml="${repo_root}/baselines/policies/${POLICY}/deploy.yml"
+    [[ -f "${deploy_yml}" ]] || deploy_yml="${ROOT_DIR}/XPolicyLab/policy/${POLICY}/deploy.yml"
+    PYTHONPATH="${ROOT_DIR}:${repo_root}:${repo_root}/baselines/policies/common:${ROOT_DIR}/XPolicyLab" \
+    nohup python "${repo_root}/baselines/policies/common/setup_policy_server.py" \
+        --config_path "${deploy_yml}" \
         --protocol ws \
         --overrides port="${PORT}" host=127.0.0.1 dataset_name=RoboDojo \
             task_name="${TASK}" ckpt_name=demo env_cfg_type="${ENV_CFG}" \
@@ -218,10 +221,8 @@ phase_eval() {
         "${assets_mounts[@]}" \
         -v "${ROOT_DIR}/eval_result:/workspace/RoboDojo/eval_result" \
         "${IMAGE}" \
-        bash scripts/robodojo.sh client \
-            --task "${TASK}" --policy-name "${POLICY}" \
-            --policy-host 127.0.0.1 --policy-port "${PORT}" \
-            --ckpt demo --action-type "${ACTION_TYPE}" --eval-num "${EVAL_NUM}" \
+        bash scripts/eval_policy.sh \
+            "${TASK}" "${ENV_CFG}" 0 "${POLICY}" "${PORT}" --host 127.0.0.1 \
         >"${EVAL_LOG}" 2>&1
     local rc=$?
     [[ ${rc} -eq 0 ]] || { log "$(tail -n 30 "${EVAL_LOG}")"; fail eval "container eval exited rc=${rc}; see ${EVAL_LOG}"; }

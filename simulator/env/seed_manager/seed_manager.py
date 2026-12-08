@@ -5,8 +5,69 @@ from pathlib import Path
 import re
 from typing import Any, Dict, List
 
-from env.global_configs import ASSETS_PATH, BENCHMARK
+from env.global_configs import ASSETS_PATH, BENCHMARK, ROOT_DIR
 from utils.load_file import *
+
+
+_DEFAULT_EVAL_SPLITS = (
+    "id",
+    "ood/visual",
+    "ood/semantic",
+    "ood/behavior",
+    "ood/behavioral",
+    "failure",
+)
+
+
+def _resolve_eval_scenes_task_layouts(task_name: str, eval_scenes_root: Path, eval_split: str | None) -> list[Path]:
+    task_dir = eval_scenes_root / task_name
+    if not task_dir.is_dir():
+        return []
+    if not eval_split or eval_split.lower() == "all":
+        splits = _DEFAULT_EVAL_SPLITS
+    else:
+        norm = eval_split.strip("/")
+        splits = (norm, "ood/behavioral") if norm == "ood/behavior" else (norm,)
+
+    seen: set[Path] = set()
+    layouts: list[Path] = []
+    for split in splits:
+        split_dir = task_dir / split
+        if not split_dir.is_dir():
+            continue
+        ep_dirs = sorted(
+            [p for p in split_dir.iterdir() if p.is_dir() and p.name.startswith("episode_")],
+            key=lambda p: (0, int(p.name.rsplit("_", 1)[-1])) if p.name.rsplit("_", 1)[-1].isdigit() else (1, p.name),
+        )
+        for ep_dir in ep_dirs:
+            lp = ep_dir / "layout.json"
+            if lp.is_file() and lp not in seen:
+                seen.add(lp)
+                layouts.append(lp)
+    return layouts
+
+
+def _find_eval_scenes_root() -> Path | None:
+    repo_root = Path(ROOT_DIR).resolve().parent
+    candidates = [
+        os.environ.get("ROBOQUIZ_EVAL_SCENES_DIR"),
+        os.environ.get("ROBOEXAM_EVAL_SCENES_DIR"),
+        *(
+            [
+                str(Path(base) / sub)
+                for base in (os.environ.get("ROBOQUIZ_DATA_ROOT"), os.environ.get("ROBOEXAM_DATA_ROOT"))
+                if base
+                for sub in ("eval_scenes", "raw")
+            ]
+        ),
+        str(repo_root / "data/roboquiz/eval_scenes"),
+        str(repo_root / "data/roboquiz/raw"),
+        str(repo_root / "eval_scenes"),
+    ]
+    for cand in candidates:
+        if cand and Path(cand).is_dir():
+            return Path(cand)
+    return None
 
 
 class SeedManager:
@@ -30,7 +91,10 @@ class SeedManager:
         abandoned_layout_ids: Iterable[int] | None = None,
     ):
         self.eval_seed = self.config.get("seed", 0)
-        custom_layout = os.environ.get("ROBOEXAM_LAYOUT_PATH")
+        custom_layout = os.environ.get("ROBOQUIZ_LAYOUT_PATH") or os.environ.get("ROBOEXAM_LAYOUT_PATH")
+        eval_split = os.environ.get("ROBOQUIZ_EVAL_SPLIT") or os.environ.get("ROBOEXAM_EVAL_SPLIT")
+        explicit_scenes_dir = os.environ.get("ROBOQUIZ_EVAL_SCENES_DIR") or os.environ.get("ROBOEXAM_EVAL_SCENES_DIR")
+        matching_files: list[Path] = []
         if custom_layout:
             cpath = Path(custom_layout)
             if cpath.is_file():
@@ -44,21 +108,35 @@ class SeedManager:
                 if not matching_files:
                     matching_files = sorted(cpath.glob("**/layout.json"))
             else:
-                raise FileNotFoundError(f"ROBOEXAM_LAYOUT_PATH does not exist: {custom_layout}")
+                raise FileNotFoundError(f"ROBOQUIZ_LAYOUT_PATH / ROBOEXAM_LAYOUT_PATH does not exist: {custom_layout}")
         else:
-            layout_dir = Path(ASSETS_PATH, "Eval_Layout", BENCHMARK, self.config_name, str(self.eval_seed))
-            pattern = re.compile(rf"{re.escape(self.task_name)}_\d+\.json")
-            matching_files = sorted(
-                [p for p in layout_dir.iterdir() if pattern.fullmatch(p.name)],
-                key=lambda p: int(p.stem.rsplit("_", 1)[-1]),
-            )
+            scenes_root = _find_eval_scenes_root()
+            if (explicit_scenes_dir or eval_split) and scenes_root is not None:
+                matching_files = _resolve_eval_scenes_task_layouts(self.task_name, scenes_root, eval_split)
+            if not matching_files:
+                layout_dir = Path(ASSETS_PATH, "Eval_Layout", BENCHMARK, self.config_name, str(self.eval_seed))
+                if layout_dir.is_dir():
+                    pattern = re.compile(rf"{re.escape(self.task_name)}_\d+\.json")
+                    matching_files = sorted(
+                        [p for p in layout_dir.iterdir() if pattern.fullmatch(p.name)],
+                        key=lambda p: int(p.stem.rsplit("_", 1)[-1]),
+                    )
+            if not matching_files and scenes_root is not None:
+                matching_files = _resolve_eval_scenes_task_layouts(self.task_name, scenes_root, eval_split)
+            if not matching_files:
+                raise FileNotFoundError(
+                    f"No evaluation layouts found for task {self.task_name!r} under "
+                    f"{Path(ASSETS_PATH, 'Eval_Layout', BENCHMARK, self.config_name, str(self.eval_seed))} "
+                    f"or eval_scenes ({scenes_root}); download data via scripts/download_data.py "
+                    f"or set ROBOQUIZ_LAYOUT_PATH / ROBOQUIZ_EVAL_SCENES_DIR."
+                )
 
-        matching_files = [str(p) for p in matching_files]
+        matching_files_str = [str(p) for p in matching_files]
         self.seed_info = {}
-        for idx, file_path in enumerate(matching_files):
+        for idx, file_path in enumerate(matching_files_str):
             self.seed_info[idx] = {"scene_layout": file_path}
 
-        all_layout_ids = list(range(len(matching_files)))
+        all_layout_ids = list(range(len(matching_files_str)))
         excluded = set(int(s) for s in (completed_layout_ids or [])) | set(int(s) for s in (abandoned_layout_ids or []))
         if excluded:
             self.seed_list: List[int] = [s for s in all_layout_ids if s not in excluded]

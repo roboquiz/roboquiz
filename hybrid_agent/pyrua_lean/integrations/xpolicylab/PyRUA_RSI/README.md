@@ -4,7 +4,7 @@
 
 `PyRUA_RSI` (PyRUA-RSI) plays RoboDojo with **one fixed Python program per task name** and **no language model at evaluation time**. It is the `PyRUA_Lean` adapter with one change: the code of an episode is not written by a model while the episode runs, it is read from `programs/<task>.py`. The programs use the same robot API (`robo`: six motion and perception primitives plus camera reads), the same PyRUA-Lean runtime and sandbox, and the same observation as `PyRUA_Lean`. No VLA, no training, no checkpoint; SAM3 (segmentation) is the only model the policy side loads. The adapter is evaluation-only and supports `bench_name=RoboDojo`, `env_cfg_type=arx_x5`, `action_type=joint`.
 
-Shared conventions (argument meanings, checkpoint naming, split-machine deployment, `EVAL_ENV_TYPE`) are documented in the [XPolicyLab README](../../README.md).
+Shared conventions (argument meanings, checkpoint naming, split-machine deployment, `EVAL_ENV_TYPE`) are documented in the [Baselines README](../../../../../baselines/README.md).
 
 ## Installation
 

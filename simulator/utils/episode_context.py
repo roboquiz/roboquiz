@@ -31,7 +31,7 @@ def resolve_episode_dir(env: Any, env_idx: int) -> Path | None:
     if paths is not None:
         return Path(paths[env_idx])
 
-    single = os.environ.get("SINGLE_LAYOUT") or os.environ.get("ROBOEXAM_LAYOUT_PATH")
+    single = os.environ.get("SINGLE_LAYOUT") or os.environ.get("ROBOQUIZ_LAYOUT_PATH") or os.environ.get("ROBOEXAM_LAYOUT_PATH")
     if single and getattr(env, "num_envs", 1) == 1:
         candidate = Path(single)
         if not candidate.is_dir():

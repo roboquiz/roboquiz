@@ -50,8 +50,13 @@ def _machine_data_root():
 
 
 def roboexam_data_root() -> Path | None:
-    """``$ROBOEXAM_DATA_ROOT``: the data shared by every RoboExam track (the 600 evaluation episodes)."""
-    value = os.environ.get("ROBOEXAM_DATA_ROOT") or _machine_value("roboexam_data_root")
+    """``$ROBOQUIZ_DATA_ROOT`` / ``$ROBOEXAM_DATA_ROOT``: shared evaluation data root."""
+    value = (
+        os.environ.get("ROBOQUIZ_DATA_ROOT")
+        or os.environ.get("ROBOEXAM_DATA_ROOT")
+        or _machine_value("roboquiz_data_root")
+        or _machine_value("roboexam_data_root")
+    )
     return Path(value).expanduser() if value else None
 
 
@@ -66,7 +71,7 @@ def data_root() -> Path:
 def simulator_root() -> Path:
     """RoboExam's ``simulator/``: ``$ROBOEXAM_SIMULATOR_ROOT``, else ``simulator_root`` of the machine file, else
     ``simulator/`` of the RoboExam checkout this track lives in (``evaluation/track1_vlm`` -> ``../../simulator``)."""
-    value = os.environ.get("ROBOEXAM_SIMULATOR_ROOT") or _machine_value("simulator_root")
+    value = os.environ.get("ROBOQUIZ_SIMULATOR_ROOT") or os.environ.get("ROBOEXAM_SIMULATOR_ROOT") or _machine_value("simulator_root")
     path = Path(value).expanduser() if value else REPO.parents[1] / "simulator"
     return path if path.is_absolute() else REPO / path
 

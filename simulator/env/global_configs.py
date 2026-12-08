@@ -7,7 +7,8 @@ ROOT_DIR = os.path.join(current_dir, "..")
 
 BENCHMARK = "RoboDojo"
 ASSETS_PATH = os.path.realpath(
-    os.environ.get("ROBOEXAM_ASSETS_DIR")
+    os.environ.get("ROBOQUIZ_ASSETS_DIR")
+    or os.environ.get("ROBOEXAM_ASSETS_DIR")
     or os.environ.get("ROBODOJO_ASSET_ROOT")
     or os.path.join(ROOT_DIR, "Assets")
 )

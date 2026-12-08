@@ -52,7 +52,7 @@ checkout. No extra worktree is created. All changes belong to `policy/G05`.
 The native G05 implementation is the vendored `G05/src/g05`; the trainer is
 `G05/scripts/finetune.py`, with its official Accelerate/DDP optimizer loop,
 AdamW parameter grouping and scheduler. This is neither a Pi05 nor a LeRobot
-trainer substitution. General requirements: [AGENTS.md](../../AGENTS.md).
+trainer substitution. General requirements: see repository documentation in [baselines README](../../README.md).
 
 ## Single-node8 authorization (2026-10-26 revision7)
 
