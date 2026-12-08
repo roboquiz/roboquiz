@@ -12,7 +12,7 @@ def main():
  s=json.loads(Path(a.spec).read_text());d=json.loads(Path(a.data).read_text());rec=json.loads(Path(a.recipe).read_text())
  rank=int(os.environ["RANK"]);local=int(os.environ["LOCAL_RANK"]);world=int(os.environ["WORLD_SIZE"])
  assert world==8 and rec["effective_batch"]==256 and rec["local_microbatch"]==32
- torch.cuda.set_device(local);dev=torch.device("cuda",local);assert "A800" in torch.cuda.get_device_name(local)
+ torch.cuda.set_device(local);dev=torch.device("cuda",local);assert torch.cuda.is_available();req=os.environ.get("ROBOQUIZ_REQUIRE_GPU_NAME","");assert not req or req in torch.cuda.get_device_name(local)
  dist.init_process_group("nccl");seed(s["seed"]);torch.set_num_threads(4)
  out=Path(a.output)
  if rank==0:out.mkdir(exist_ok=False)

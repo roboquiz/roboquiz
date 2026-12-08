@@ -1,7 +1,7 @@
 {
   "schema": "piper-ik-regression-collected-prefix-v1",
   "purpose": "Offline regression only; recorded native EEF inconsistency and near-singular IK branch continuity. Not an approved executable trajectory.",
-  "source": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
+  "source": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
   "episode": 49,
   "framesInclusive": [
     0,
@@ -9,7 +9,7 @@
   ],
   "sourceArtifactSha256": "aaaa19034298e0e8ea9ff1ef9cb2d1b607f4b488953820faad9ddcd56fb94619",
   "sourceParquet": {
-    "path": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+    "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
     "sha256": "d0b901f248773123e369876a0f0e646be7ca000d356dbd413aa7375377506d96",
     "bytes": 56030769
   },

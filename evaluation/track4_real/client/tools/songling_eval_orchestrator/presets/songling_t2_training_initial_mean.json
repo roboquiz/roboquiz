@@ -24,7 +24,7 @@
     "episodeCount": 500,
     "taskId": "T2",
     "instruction": "Fold the towel in half twice.",
-    "checkpoint": "/mnt/gyc_ckp/benchmark2027/experiments/training/openwam_robomind_real3_20261101/2026-11-01_23-07-52/checkpoint_step_30000.safetensors",
+    "checkpoint": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam_robomind_real3_20261101/2026-11-01_23-07-52/checkpoint_step_30000.safetensors",
     "units": {
       "joints": "radians",
       "gripper": "metres"
@@ -32,16 +32,16 @@
     "manifestSha256": "31c910d8a4d6417b29a3bf69c5ab483bcaf8502ba3bb8f42803b290409a86f57"
   },
   "method": "Equal-weight float64 arithmetic mean of one raw puppet observation at frame_index=0/timestamp=0 per explicitly selected training episode. No master/actions, normalization, EEF averaging, or IK.",
-  "checkpointConfig": "/mnt/gyc_ckp/benchmark2027/experiments/training/openwam_robomind_real3_20261101/2026-11-01_23-07-52/config.yaml",
+  "checkpointConfig": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam_robomind_real3_20261101/2026-11-01_23-07-52/config.yaml",
   "checkpointConfigSha256": "da9a480a1c1351225b6ec26b1631189106aed9dc1e734500c891f3acd83a14af",
-  "manifest": "/mnt/public_ckp/UniEmbodied-Bench/real/ckp/pi05_real_20261029/train_manifest_1500.json",
-  "resolvedManifest": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/ckp/pi05_real_20261029/train_manifest_1500.json",
+  "manifest": "${ROBOQUIZ_REAL_CKPT_ROOT}/pi05_real_20261029/train_manifest_1500.json",
+  "resolvedManifest": "${ROBOQUIZ_REAL_CKPT_ROOT}/pi05_real_20261029/train_manifest_1500.json",
   "manifestSha256": "31c910d8a4d6417b29a3bf69c5ab483bcaf8502ba3bb8f42803b290409a86f57",
   "manifestPurpose": "train",
   "manifestTotalEpisodes": 1500,
   "excludedOtherTaskOrRobotEpisodes": 1000,
   "rootMaps": [
-    "/mnt/public_ckp=/mnt/world_foundational_model/datasets"
+    "${ROBOQUIZ_SOURCE_DATA_ROOT}=${ROBOQUIZ_REAL_DATA_ROOT}"
   ],
   "observationColumns": [
     "puppet.arm_left_position_align.data",
@@ -68,17 +68,17 @@
   "trainingGripperOpenStrokeMetres": 0.08,
   "unitEvidence": [
     {
-      "path": "/home/agilex/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py",
+      "path": "${PIPER_ROS_WORKSPACE:-third_party/piper_ros}/src/piper/scripts/piper_start_slave_node.py",
       "lines": "181-187",
       "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."
     },
     {
-      "path": "/home/agilex/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py",
+      "path": "${EMBODIED_DATA_ROOT:-third_party/embodied_data}/device/app/data_service/domain/pre/agilex_bag/converter.py",
       "lines": "168-169, 305-332",
       "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."
     },
     {
-      "path": "/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
+      "path": "${XPOLICYLAB_ROOT}/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
       "lines": "75-105",
       "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."
     }
@@ -152,8 +152,8 @@
   },
   "sources": [
     {
-      "manifestRoot": "/mnt/public_ckp/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Fold the towel in half twice.",
       "episodeIds": [
@@ -412,7 +412,7 @@
       "metadataSha256": "0abca7915f9e19ff75c89509c01e1bf3b5017b7c9567d45e38ee1ad52ee12557",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 66657980,
           "selectedFirstFrames": 250
         }
@@ -487,8 +487,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/public_ckp/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Fold the towel in half twice.",
       "episodeIds": [
@@ -747,7 +747,7 @@
       "metadataSha256": "c6b56f1e8d89b2b81c1c2f2ca0df04ed80a72ee95bb5d0f88ba34d6537811e1e",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational_model/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T2_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 56030769,
           "selectedFirstFrames": 250
         }

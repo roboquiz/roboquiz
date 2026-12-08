@@ -10,7 +10,7 @@
 在采集机执行：
 
 ```bash
-cd ~/bmk_infra/tools/layout_alignment_tianyi
+cd ~/roboquiz/evaluation/track4_real/client/tools/layout_alignment_tianyi
 ./start.sh
 ```
 
@@ -38,7 +38,7 @@ cd ~/bmk_infra/tools/layout_alignment_tianyi
 - 夹爪模型：启动时自动上传
   `third_party/tianyi2.5_robotiq_URDF/.../TY25-00-URDF_20260604.urdf`
   和左右 `inner_finger` STL
-- 标定目录：`/home/nvidia/Documents/camera_calibration`
+- 标定目录：`~/Documents/camera_calibration`
 - 标记图保存目录：所选 HDF5 根目录下的 `marked_images`
 
 投影使用 HDF5 中的 `end_effector_*_pose_align` 作为 URDF 的
@@ -54,7 +54,7 @@ link，程序会读取对应 STL，沿模型最长轴自动查找距离连杆原
 ```bash
 TIANYI_TARGET=nvidia@tianyi.example.org \
 TIANYI_LOCAL_PORT=5052 \
-TIANYI_DATA_DIR=/home/nvidia/Data/sim_data/other_task \
+TIANYI_DATA_DIR=~/Data/sim_data/other_task \
 TIANYI_GRIPPER_URDF=/path/to/updated_robot.urdf \
 TIANYI_GRIPPER_MESH_DIR=/path/to/meshes \
 ./start.sh

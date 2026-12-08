@@ -3,9 +3,9 @@ set -euo pipefail
 
 LOCAL_PORT="${TIANYI_EVAL_LOCAL_PORT:-5053}"
 REMOTE_PORT="${TIANYI_EVAL_REMOTE_PORT:-5053}"
-REMOTE_DIR="${TIANYI_EVAL_REMOTE_DIR:-/home/nvidia/.local/share/bmk_infra/tianyi_eval_layout_generator}"
-LAYOUT_DIR="${TIANYI_EVAL_LAYOUT_DIR:-/home/nvidia/tianyi_eval_layouts}"
-REFERENCE_DIR="${TIANYI_EVAL_REFERENCE_DIR:-/home/nvidia/tianyi_eval_reference_frames}"
+REMOTE_DIR="${TIANYI_EVAL_REMOTE_DIR:-.local/share/roboquiz/tianyi_eval_layout_generator}"
+LAYOUT_DIR="${TIANYI_EVAL_LAYOUT_DIR:-tianyi_eval_layouts}"
+REFERENCE_DIR="${TIANYI_EVAL_REFERENCE_DIR:-tianyi_eval_reference_frames}"
 TOPIC="${TIANYI_EVAL_TOPIC:-/ob_camera_head/color/image_raw/compressed}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CORE_APP="$SCRIPT_DIR/../songling_eval_layout_generator/app.py"

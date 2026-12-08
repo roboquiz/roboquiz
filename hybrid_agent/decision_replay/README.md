@@ -14,7 +14,7 @@ Replacement uses **tool_call_id + labelled filename + ordered position + SHA**. 
 
 ## Commands
 
-Run on `xiaobao`, from this repository. Use an unused output or repeat identity; outputs are never overwritten.
+Run on a Linux GPU workstation from this repository. Use an unused output or repeat identity; outputs are never overwritten.
 
 ```sh
 PY=python3

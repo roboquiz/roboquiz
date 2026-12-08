@@ -21,7 +21,7 @@ Native numerical inference implementation is the frozen `source/ctrlworld_ee20/p
 
 ## Environment and command
 
-Run on xiaobao/wjx or an AIHC container where the three standard mounts are available. Select one assigned GPU. The wrapper does not submit AIHC jobs or reserve GPUs.
+Run on a Linux GPU workstation or container with dataset, checkpoint, and output directories mounted. Select one assigned GPU.
 
 ```bash
 ENV=./runs

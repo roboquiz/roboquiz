@@ -31,5 +31,5 @@ val_every: 10000
 gradient_accumulation_steps: 2
 ema_decay: 0.9999
 precision: float32
-results_dir: /datasets/UniEmbodied-Bench/simulation/experiments/training/irasim/runs/frame_ada_policy_mix24_20261105
-pretrained_checkpoint: /datasets/UniEmbodied-Bench/simulation/experiments/training/irasim/pretrained/bridge_frame_ada_0300000.pt
+results_dir: ./outputs/irasim_eval
+pretrained_checkpoint: ./checkpoints/irasim/bridge_frame_ada_0300000.pt

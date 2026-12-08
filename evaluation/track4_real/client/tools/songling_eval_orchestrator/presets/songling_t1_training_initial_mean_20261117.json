@@ -27,7 +27,7 @@
     "instructions": [
       "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color."
     ],
-    "checkpoint": "/media/damoxing/ckp/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/checkpoint_step_8330.safetensors",
+    "checkpoint": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/checkpoint_step_8330.safetensors",
     "units": {
       "joints": "radians",
       "gripper": "metres"
@@ -35,10 +35,10 @@
     "manifestSha256": "6ff52ad3fc7cde30d6b4401d0e7df87f6f2ddac8bf0fe65a894df756884ebbe2"
   },
   "method": "Equal-weight float64 arithmetic mean of one raw puppet observation at frame_index=0/timestamp=0 per explicitly selected training episode. No master/actions, normalization, EEF averaging, or IK.",
-  "checkpointConfig": "/media/damoxing/ckp/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/config.yaml",
+  "checkpointConfig": "${ROBOQUIZ_REAL_CKPT_ROOT}/openwam/real_abst12892_robomind_sft10ep_8g_20261116/ACWM_S2A_AbsT12892_RoboMIND_SFT10ep_8G_20261116/2026-11-16_14-06-50/config.yaml",
   "checkpointConfigSha256": "a778f8153526de875263ff73fba97c1927e646ae9a601f480a5f6714c5053608",
-  "manifest": "${oc.env:ROBOMIND_TRAIN_MANIFEST,/mnt/world_foundational/datasets/Scale2Act/manifests/real/robomind_v3_20261115/train_manifest.json}",
-  "resolvedManifest": "/mnt/world_foundational/datasets/Scale2Act/manifests/real/robomind_v3_20261115/train_manifest.json",
+  "manifest": "${oc.env:ROBOMIND_TRAIN_MANIFEST,${ROBOQUIZ_REAL_DATA_ROOT}/manifests/robomind_v3_20261115/train_manifest.json}",
+  "resolvedManifest": "${ROBOQUIZ_REAL_DATA_ROOT}/manifests/robomind_v3_20261115/train_manifest.json",
   "manifestSha256": "6ff52ad3fc7cde30d6b4401d0e7df87f6f2ddac8bf0fe65a894df756884ebbe2",
   "manifestPurpose": "train",
   "manifestTotalEpisodes": 1500,
@@ -79,17 +79,17 @@
   "firstFrameValuesSha256": "f85537fe732e9578476ee7e94c4e08cd62082e3a6661a4d19001d363f0ce53ac",
   "unitEvidence": [
     {
-      "path": "/home/agilex/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py",
+      "path": "${PIPER_ROS_WORKSPACE:-third_party/piper_ros}/src/piper/scripts/piper_start_slave_node.py",
       "lines": "181-187",
       "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."
     },
     {
-      "path": "/home/agilex/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py",
+      "path": "${EMBODIED_DATA_ROOT:-third_party/embodied_data}/device/app/data_service/domain/pre/agilex_bag/converter.py",
       "lines": "168-169, 305-332",
       "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."
     },
     {
-      "path": "/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
+      "path": "${XPOLICYLAB_ROOT}/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py",
       "lines": "75-105",
       "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."
     }
@@ -163,8 +163,8 @@
   },
   "sources": [
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
       "episodeIds": [
@@ -273,7 +273,7 @@
       "metadataSha256": "e2a50383f6d202838448dfba3cb743628cc39401c42ff420afa8b93e6528264e",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID1/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 18284225,
           "selectedFirstFrames": 100
         }
@@ -348,8 +348,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
       "episodeIds": [
@@ -458,7 +458,7 @@
       "metadataSha256": "7bdd6939c1dccc14045564a0b12cf877e33ad4d0286b9e95d071880548a811e1",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID2/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 15781951,
           "selectedFirstFrames": 100
         }
@@ -533,8 +533,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
       "episodeIds": [
@@ -643,7 +643,7 @@
       "metadataSha256": "b939050038c9e5dcdcaed33f5a8e75736a27eecd157f40952f20e4fb94f6f76c",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID3/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 20153771,
           "selectedFirstFrames": 100
         }
@@ -718,8 +718,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
       "episodeIds": [
@@ -828,7 +828,7 @@
       "metadataSha256": "4e23650596000b5ccf66ae66e91c34b1b4f4bbbe23a03df871b593557d5214a8",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID4/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 18022535,
           "selectedFirstFrames": 100
         }
@@ -903,8 +903,8 @@
       }
     },
     {
-      "manifestRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND",
-      "resolvedRoot": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND",
+      "manifestRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND",
+      "resolvedRoot": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND",
       "robotType": "agilex_cobotmagic2_dualArm-gripper-3cameras_35",
       "task": "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
       "episodeIds": [
@@ -1013,7 +1013,7 @@
       "metadataSha256": "dff86301545b03bf06ecc045ddf00c2460d9f0c16e36ebe01f62de7001878c24",
       "parquetFiles": [
         {
-          "path": "/mnt/world_foundational/datasets/UniEmbodied-Bench/real/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
+          "path": "${ROBOQUIZ_REAL_DATA_ROOT}/lerobot_data_v3/agilex_cobotmagic2_dualArm-gripper-3cameras_35/agilex_cobotmagic2_dualArm-gripper-3cameras_35_T1_ID5/success/lerobot_RoboMIND/data/chunk-000/file-000.parquet",
           "bytes": 33447038,
           "selectedFirstFrames": 100
         }

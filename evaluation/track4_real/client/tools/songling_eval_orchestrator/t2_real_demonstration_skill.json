@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skillId": "t2_real_teleop_grasp_v1",
   "task": "T2",
-  "source": "/home/agilex/bmk_infra/tools/agilex_eval_client/tests/fixtures/t2_id1_episode0_full.json",
+  "source": "tools/agilex_eval_client/tests/fixtures/t2_id1_episode0_full.json",
   "sourceDescription": "真实 Agilex T2 ID1 成功 demonstration 的 1506 帧 joint14 与双臂 EEF 记录",
   "coordinateRule": "示例中的绝对坐标只用于统计，禁止直接复制到当前 layout。当前目标必须重新由 live image 和 pixel_to_arm/towel_targets 计算。",
   "graspPolicy": {

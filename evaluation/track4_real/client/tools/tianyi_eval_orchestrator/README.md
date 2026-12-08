@@ -22,7 +22,7 @@ ROS2 相机、录制进程、配置、Layout 与 recordings 目录。
 ## 默认目录与 Topic
 
 - Layout：`~/tianyi_eval_layouts`
-- 录制包：`~/bmk_infra/recordings_tianyi`
+- 录制包：`~/roboquiz/evaluation/track4_real/client/recordings_tianyi`
 - 配置：`~/.config/tianyi_eval_orchestrator/config.json`
 - Layout Generator：`5053`
 - Evaluation Orchestrator：`5055`
@@ -48,15 +48,15 @@ Action / State Topic，并确认消息类型、维度、单位和控制语义；
 当前开发机 -> operator@jump.example.org -> nvidia@tianyi.example.org
 ```
 
-先把仓库代码同步到中转笔记本的 `~/bmk_infra`，然后在笔记本运行：
+先把仓库代码同步到中转笔记本的 `~/roboquiz/evaluation/track4_real/client`，然后在笔记本运行：
 
 ```bash
-cd ~/bmk_infra/tools/tianyi_eval_orchestrator
+cd ~/roboquiz/evaluation/track4_real/client/tools/tianyi_eval_orchestrator
 ./start.sh
 ```
 
 脚本会把 Tianyi 适配器及共享网页核心同步到 NVIDIA 的
-`/home/nvidia/bmk_infra/tools/`，加载 ROS2 Jazzy，启动远端 `5055` 并建立
+`~/roboquiz/evaluation/track4_real/client/tools/`，加载 ROS2 Jazzy，启动远端 `5055` 并建立
 笔记本到 NVIDIA 的隧道。
 
 从当前开发机再建立外层隧道：
