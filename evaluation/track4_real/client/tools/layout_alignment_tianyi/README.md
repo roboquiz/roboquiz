@@ -22,7 +22,7 @@ cd ~/bmk_infra/tools/layout_alignment_tianyi
 
 默认设置：
 
-- NVIDIA：`nvidia@192.168.41.2`
+- NVIDIA：`nvidia@tianyi.example.org`
 - HDF5 根目录：优先读 NVIDIA 上 `~/Documents/configuration.toml` 的
   `save_path` + `task_name`（这台机当前是 `~/mnt/data/test01`），
   否则回退 `~/Data/sim_data/test01`；也可设 `TIANYI_DATA_DIR`
@@ -52,7 +52,7 @@ link，程序会读取对应 STL，沿模型最长轴自动查找距离连杆原
 通过环境变量修改连接、端口或目录：
 
 ```bash
-TIANYI_TARGET=nvidia@192.168.41.2 \
+TIANYI_TARGET=nvidia@tianyi.example.org \
 TIANYI_LOCAL_PORT=5052 \
 TIANYI_DATA_DIR=/home/nvidia/Data/sim_data/other_task \
 TIANYI_GRIPPER_URDF=/path/to/updated_robot.urdf \

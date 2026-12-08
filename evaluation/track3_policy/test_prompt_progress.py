@@ -1,5 +1,5 @@
 import unittest
-from Metrics.prompt_progress import PromptProgress
+from .prompt_progress import PromptProgress
 
 
 def contract(strict=True):

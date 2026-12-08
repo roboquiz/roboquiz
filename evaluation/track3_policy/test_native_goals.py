@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from Metrics.native_goals import NativeGoals
+from .native_goals import NativeGoals
 
 
 class NativeGoalTests(unittest.TestCase):

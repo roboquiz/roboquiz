@@ -27,7 +27,7 @@ try:
     src = Path(os.environ['OPENWAM_SOURCE'])
     base = Path(os.environ['OPENWAM_FOUNDATION'])
     data = Path(os.environ['MIX_DATA'])
-    sys.path.insert(0, str(root.parent / 'policy_mix24' / 'legacy'))
+    sys.path.insert(0, str(root.parents[1] / 'common' / 'mix24_wam' / 'scripts' / 'legacy'))
     from runtime import source_commit
     keys = ('OPENWAM_SOURCE', 'OPENWAM_FOUNDATION', 'MIX_DATA', 'OPENWAM_OUTPUT',
             'OPENWAM_MICRO', 'OPENWAM_ACCUM', 'OPENWAM_OPT_STEPS', 'OPENWAM_STATS',
@@ -52,9 +52,9 @@ try:
                     graphics_selector_sha256=digest(root / 'graphics_runtime.py'),
                     ipc_check_sha256=digest(root / 'ipc_runtime.py'),
                     preflight_sha256=digest(root / 'check_environment.py'),
-                    mix_reader_sha256=digest(root.parent / 'policy_mix24' / 'mix24_train.py'),
-                    cosmos_data_sha256=digest(root.parent / 'policy_mix24' / 'legacy' / 'data.py'),
-                    cosmos_sampler_sha256=digest(root.parent / 'policy_mix24' / 'legacy' / 'balanced_sampler.py'))
+                    mix_reader_sha256=digest(root.parents[1] / 'common' / 'mix24_wam' / 'scripts' / 'mix24_train.py'),
+                    cosmos_data_sha256=digest(root.parents[1] / 'common' / 'mix24_wam' / 'scripts' / 'legacy' / 'data.py'),
+                    cosmos_sampler_sha256=digest(root.parents[1] / 'common' / 'mix24_wam' / 'scripts' / 'legacy' / 'balanced_sampler.py'))
     peers = [None] * world
     dist.all_gather_object(peers, identity)
     if any(peer != peers[0] for peer in peers):

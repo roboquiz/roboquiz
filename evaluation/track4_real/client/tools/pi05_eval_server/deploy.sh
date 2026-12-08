@@ -4,12 +4,14 @@ set -euo pipefail
 
 checkpoint=''
 asset_id=''
+protocol='json'
 device='cuda:0'
 port='8849'
 while (($#)); do
   case "$1" in
     --ckpt-dir) checkpoint="$2"; shift 2 ;;
     --asset-id) asset_id="$2"; shift 2 ;;
+    --protocol) protocol="$2"; shift 2 ;;
     --device) device="$2"; shift 2 ;;
     --port) port="$2"; shift 2 ;;
     *) echo "Unsupported argument: $1" >&2; exit 2 ;;
@@ -22,8 +24,8 @@ gpu_index="${BASH_REMATCH[1]}"
 
 script_path="$(readlink -f -- "${BASH_SOURCE[0]}")"
 service_root="$(cd -- "$(dirname -- "$script_path")/../.." && pwd)"
-python_bin="${PI05_PYTHON:-/mnt/gyc_ckp/wm/uv_env/pi05_xpolicylab_gpu_v2_repair_20261110/bin/python}"
-openpi_root="${PI05_OPENPI_ROOT:-/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/Pi_05/openpi}"
+python_bin="${PI05_PYTHON:-python3}"
+openpi_root="${PI05_OPENPI_ROOT:?Set PI05_OPENPI_ROOT to the installed OpenPI source}"
 command -v "$python_bin" >/dev/null && [[ -d "$openpi_root/src/openpi" ]] || {
   echo 'Set PI05_PYTHON and PI05_OPENPI_ROOT to the installed Pi0.5 runtime' >&2
   exit 2
@@ -34,9 +36,9 @@ export XLA_PYTHON_CLIENT_PREALLOCATE=false
 export OMP_NUM_THREADS=8
 export PYTHONUNBUFFERED=1
 cd -- "$service_root"
-model_args=()
+model_args=(--protocol "$protocol")
 if [[ -n "$asset_id" ]]; then
-  model_args=(--asset-id "$asset_id")
+  model_args+=(--asset-id "$asset_id")
 fi
 exec "$python_bin" -m tools.pi05_eval_server.server \
   --host 127.0.0.1 --port "$port" \

@@ -1,0 +1,14 @@
+hybrid_agent/pyrua_lean/src/pyrualean_forecast/SOURCE_REVISION export-subst
+
+# Keep private deployment notes and the site-only experiment relay out of source exports.
+/evaluation/track4_real/HANDOFF.md export-ignore
+/baselines/policies/openwam/training_mix24/sync_mix24_live.sh export-ignore
+
+
+# Site captures, derivatives, and deployment presets require a separate data release.
+/evaluation/track4_real/client/tools/agilex_eval_client/tests/fixtures/t2_id1_episode0_full.json export-ignore
+/evaluation/track4_real/client/tools/agilex_eval_client/tests/fixtures/t2_id2_episode49_frames0_30.json export-ignore
+/evaluation/track4_real/client/tools/songling_eval_orchestrator/presets export-ignore
+/evaluation/track4_real/client/tools/songling_eval_orchestrator/t2_real_demonstration_skill.json export-ignore
+/evaluation/track4_real/client/tools/songling_eval_orchestrator/t3_real_demonstration_skill.json export-ignore
+/hybrid_agent/pyrua_lean/src/pyrualean_forecast/data/cold_start_example export-ignore

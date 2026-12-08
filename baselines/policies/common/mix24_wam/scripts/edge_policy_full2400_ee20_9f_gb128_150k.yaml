@@ -228,8 +228,8 @@ monitoring:
     note: Heuristics require sufficient rollout counts and uncertainty; single-image memory-task ceilings are not cured by extra updates.
 
 runtime:
-  http_proxy: http://192.168.32.28:18000
-  https_proxy: http://192.168.32.28:18000
+  http_proxy: ""
+  https_proxy: ""
   no_proxy: localhost,127.0.0.1
   downloads_and_environment_installation_during_training: false
   home_directory_dependency: false

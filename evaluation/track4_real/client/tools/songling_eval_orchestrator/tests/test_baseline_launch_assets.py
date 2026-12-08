@@ -3,7 +3,7 @@ import unittest
 
 from tools.songling_eval_orchestrator.baseline_launch import launch_spec
 from tools.songling_eval_orchestrator.model_catalog import (
-    FAST_CONTINUE_RUN, FAST_RUN, FAST_PREVIOUS_RUN, PI_RUN, PI_PREVIOUS_RUN, _SPECS,
+    BASELINE_ASSET_ROOT, FAST_CONTINUE_RUN, FAST_RUN, FAST_PREVIOUS_RUN, PI_RUN, PI_PREVIOUS_RUN, _SPECS,
     XVLA_RUN, XVLA_BUTTON_RUN, XVLA_PREVIOUS_RUN, xvla_processor_path, runtime_assets,
 )
 
@@ -18,7 +18,7 @@ class CheckpointAssetsTests(unittest.TestCase):
                 self.assertEqual(command[command.index('--processor-path') + 1], expected)
                 self.assertIn((expected, 'directory'), runtime_assets('xvla', checkpoint))
         self.assertEqual(xvla_processor_path(XVLA_PREVIOUS_RUN + '/ckpt-6000'),
-                         '/mnt/gyc_ckp/benchmark2027/checkpoints/derived/real_baseline_assets_20261101/xvla')
+                         BASELINE_ASSET_ROOT + '/xvla')
 
     def test_scale2act_uses_openwam_implementation_with_its_own_checkpoint_and_port(self):
         checkpoint=_SPECS['scale2act']['recommended']

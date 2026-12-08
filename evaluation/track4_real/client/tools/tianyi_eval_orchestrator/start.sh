@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${TIANYI_EVAL_TARGET:-nvidia@192.168.41.2}"
 LOCAL_PORT="${TIANYI_ORCHESTRATOR_LOCAL_PORT:-5055}"
 REMOTE_PORT="${TIANYI_ORCHESTRATOR_REMOTE_PORT:-5055}"
 REMOTE_REPO="${TIANYI_REMOTE_REPO:-/home/nvidia/bmk_infra}"
@@ -20,6 +19,8 @@ if [[ "$(id -un)" == "nvidia" && -d /opt/ros/jazzy ]]; then
     echo "Tianyi Evaluation Orchestrator：http://0.0.0.0:$REMOTE_PORT"
     run_local
 fi
+
+TARGET="${TIANYI_EVAL_TARGET:?Set TIANYI_EVAL_TARGET to the Tianyi SSH destination}"
 
 remote_tianyi="$REMOTE_REPO/tools/tianyi_eval_orchestrator"
 remote_shared="$REMOTE_REPO/tools/songling_eval_orchestrator"

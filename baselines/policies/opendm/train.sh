@@ -10,7 +10,7 @@ fi
 }
 if [[ "$4" == joint ]]; then
     EXPECTED_REPRESENTATION=joint14_abs
-    export DM05_DATASET_ROOT="${DM05_DATASET_ROOT:-${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}"
+    export DM05_DATASET_ROOT="${DM05_DATASET_ROOT:-${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}}"
     export DM05_TRAIN_WORLD_SIZE="${DM05_TRAIN_WORLD_SIZE:-8}"
     export DM05_GLOBAL_BATCH="${DM05_GLOBAL_BATCH:-128}"
     export DM05_MICROBATCH="${DM05_MICROBATCH:-8}"
@@ -21,13 +21,26 @@ export DM05_ACTION_REPRESENTATION="${DM05_ACTION_REPRESENTATION:-$EXPECTED_REPRE
 [[ "$DM05_ACTION_REPRESENTATION" == "$EXPECTED_REPRESENTATION" ]] || {
     echo 'action_type and DM05_ACTION_REPRESENTATION disagree' >&2; exit 2;
 }
-ROBO_ROOT="$(cd "${POLICY_DIR}/../../.." && pwd)"
-JOINT_DIM="$(bash "${ROBO_ROOT}/XPolicyLab/utils/get_action_dim.sh" "$ROBO_ROOT" "$3")"
+SOURCE_ROOT="$(cd "${POLICY_DIR}/../.." && pwd)"
+ROBO_ROOT="$(cd "$SOURCE_ROOT/.." && pwd)"
+REGISTRY="$POLICY_DIR/../common/utils/robot/_robot_info.json"
+if [[ ! -f "$REGISTRY" ]]; then
+    REGISTRY="$SOURCE_ROOT/utils/robot/_robot_info.json"
+fi
+JOINT_DIM="$(python3 - "$REGISTRY" "$3" <<'PYDIM'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    robot = json.load(stream)[sys.argv[2]]
+print(sum(robot["arm_dim"]) + sum(robot["ee_dim"]))
+PYDIM
+)"
 [[ "$JOINT_DIM" == 14 ]] || { echo 'Unexpected ARX5 robot registry' >&2; exit 2; }
 # EE20 and Joint14 use separate data/processor contracts over the same native trainer.
-PYTHON="${OPENDM_PYTHON:-./runs"
+PYTHON="${OPENDM_PYTHON:-${OPENDM_UV_ENV:-./runs}/bin/python}"
 export CUDA_VISIBLE_DEVICES="$6"
-export PYTHONPATH="${POLICY_DIR}/opendm:${POLICY_DIR}:$(cd "${POLICY_DIR}/../../.." && pwd)${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="${POLICY_DIR}/opendm:${POLICY_DIR}:$SOURCE_ROOT:$ROBO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 export DM05_CHECKPOINT_MODE="${DM05_CHECKPOINT_MODE:-full_state}"
 MODE="${DM05_RUN_MODE:-inspect}"
 if [[ "$MODE" == inspect ]]; then

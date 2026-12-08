@@ -5,9 +5,9 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] node=%s line=%s exit=%s command=%s\n" "${NODE_RANK:-unset}" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] node=%s code=%s\n" "${NODE_RANK:-unset}" "$rc"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${COSMOS_PYTHON:-./upstream_sources"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export EXACT_OUTPUT_ROOT="${EXACT_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}"
+PYTHON_BIN="${COSMOS_PYTHON:-${WORK_ROOT:-./upstream_sources}/venvs/cosmos3-ready-v2/bin/python}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export EXACT_OUTPUT_ROOT="${EXACT_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}}"
 export EXACT_WORKERS="${EXACT_WORKERS:-16}" EXACT_REPEATS="${EXACT_REPEATS:-3}" EXACT_TIMEOUT="${EXACT_TIMEOUT:-40}"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4
 export GLOO_SOCKET_IFNAME="${GLOO_SOCKET_IFNAME:-eth0}"

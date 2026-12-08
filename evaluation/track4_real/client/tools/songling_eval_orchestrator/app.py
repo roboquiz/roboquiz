@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import secrets
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
@@ -130,6 +131,7 @@ def create_app(
             robot_display=robot_display,
             ros_generation=ros_generation,
             layout_port=layout_port,
+            pyrua_only=(robot_code == "songling" and os.environ.get("ROBOEXAM_PYRUA_ONLY", "1") == "1"),
         )
 
     @app.get("/api/tasks")

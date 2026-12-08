@@ -1,4 +1,5 @@
 import ast
+import os
 from pathlib import Path
 import threading
 import unittest
@@ -10,8 +11,19 @@ from tools.songling_eval_orchestrator.piper_driver_runtime import (
 )
 
 
-DRIVER = Path('/home/agilex/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_ms_node.py')
-CAN_SOURCE = Path('/home/agilex/miniconda3/envs/aloha/lib/python3.8/site-packages/piper_sdk/hardware_port/can_encapsulation_v0_4_0.py')
+DRIVER = Path(os.environ.get(
+    "PIPER_DRIVER_TEST_SOURCE",
+    Path.home() / "cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_ms_node.py",
+))
+CAN_SOURCE = Path(os.environ.get(
+    "PIPER_CAN_TEST_SOURCE",
+    Path.home() / "miniconda3/envs/aloha/lib/python3.8/site-packages/piper_sdk/hardware_port/can_encapsulation_v0_4_0.py",
+))
+
+for variable, source in (("PIPER_DRIVER_TEST_SOURCE", DRIVER), ("PIPER_CAN_TEST_SOURCE", CAN_SOURCE)):
+    if variable in os.environ and not source.is_file():
+        raise FileNotFoundError(f"{variable} does not name a file: {source}")
+
 
 
 class Clock:
@@ -205,6 +217,7 @@ class RuntimeHealthTests(unittest.TestCase):
         self.assertTrue(result['success'])
         self.assertFalse(result['commandsSent'])
 
+    @unittest.skipUnless(CAN_SOURCE.is_file(), "requires the deployed Piper SDK source")
     def test_real_sdk_read_method_uses_installed_wrapper_and_original_callback(self):
         f = Fixture()
         parsed = []
@@ -384,6 +397,7 @@ class PositionModeRecoveryTests(unittest.TestCase):
                 self.assertTrue(f.monitor.snapshot()['positionModeRecoveryRequired'])
 
 
+@unittest.skipUnless(DRIVER.is_file(), "requires the deployed Piper ROS driver source")
 class DriverGateTests(unittest.TestCase):
     def setUp(self):
         self.f = Fixture()

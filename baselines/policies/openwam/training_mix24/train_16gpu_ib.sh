@@ -7,12 +7,12 @@ trap 'rc=$?; printf "[EXIT] node=%s code=%s log=%s\n" "${NODE_RANK:-unset}" "$rc
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export OPENWAM_TASK_ROOT="$HERE"
 export OPENWAM_SOURCE="${OPENWAM_SOURCE:-${OPENWAM_SOURCE:-./baselines/third_party_clones/openwam}}"
-OPENWAM_VENV="${OPENWAM_VENV:-./upstream_sources"
+OPENWAM_VENV="${OPENWAM_VENV:-./runs/openwam}"
 PYTHON_BIN="${OPENWAM_PYTHON:-$OPENWAM_VENV/bin/python}"
-export OPENWAM_FOUNDATION="${OPENWAM_FOUNDATION:-./upstream_sources"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export OPENWAM_STATS="${OPENWAM_STATS:-./upstream_sources"
-export OPENWAM_OUTPUT="${OPENWAM_OUTPUT:-${OUTPUT_DIR:-./outputs}"
+export OPENWAM_FOUNDATION="${OPENWAM_FOUNDATION:?Set OPENWAM_FOUNDATION to the foundation checkpoint}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export OPENWAM_STATS="${OPENWAM_STATS:?Set OPENWAM_STATS to the normalization stats file}"
+export OPENWAM_OUTPUT="${OPENWAM_OUTPUT:-${OUTPUT_DIR:-./outputs}}"
 export OPENWAM_MICRO="${OPENWAM_MICRO:-4}" OPENWAM_ACCUM="${OPENWAM_ACCUM:-6}" OPENWAM_OPT_STEPS="${OPENWAM_OPT_STEPS:-70000}"
 export DATA_WORKERS="${DATA_WORKERS:-2}" DATA_TIMEOUT="${DATA_TIMEOUT:-180}" WANDB_MODE="${WANDB_MODE:-offline}"
 export OPENWAM_NO_CHECKPOINTS="${OPENWAM_NO_CHECKPOINTS:-0}"
@@ -40,16 +40,17 @@ for file in "$PYTHON_BIN" "$OPENWAM_SOURCE/scripts/train.py" "$OPENWAM_FOUNDATIO
  [[ -f "$file" ]] || { echo "[STOP] Missing required asset: $file"; exit 2; }
 done
 [[ "$(stat -c %s "$OPENWAM_FOUNDATION/checkpoint_step_154000.safetensors")" == 24813767464 ]] || { echo '[STOP] Foundation checkpoint size mismatch'; exit 2; }
-export http_proxy="${COSMOS_HTTP_PROXY:-http://192.168.32.28:18000}" https_proxy="${COSMOS_HTTPS_PROXY:-http://192.168.32.28:18000}"
+export http_proxy="${COSMOS_HTTP_PROXY:-${http_proxy:-${HTTP_PROXY:-}}}" https_proxy="${COSMOS_HTTPS_PROXY:-${https_proxy:-${HTTPS_PROXY:-}}}"
 export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1,$MASTER_ADDR"; export no_proxy="$NO_PROXY"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 TOKENIZERS_PARALLELISM=false HYDRA_FULL_ERROR=1
 unset PYTHONPATH LD_PRELOAD
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
-export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-./upstream_sources"
+export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-${WORK_ROOT:-./upstream_sources}/runtimes/rdma-core-ubuntu2204-v1}"
 export RDMAV_DRIVERS="$RDMA_RUNTIME_ROOT/lib/libmlx5"
-export OPENWAM_GRAPHICS_ROOT="$("$PYTHON_BIN" "$HERE/graphics_runtime.py")"
-export LD_LIBRARY_PATH="$OPENWAM_VENV/lib/python3.12/site-packages/nvidia/cudnn/lib:./upstream_sources"
+OPENWAM_GRAPHICS_ROOT="$("$PYTHON_BIN" "$HERE/graphics_runtime.py")"
+export OPENWAM_GRAPHICS_ROOT
+export LD_LIBRARY_PATH="$OPENWAM_VENV/lib/python3.12/site-packages/nvidia/cudnn/lib:$RDMA_RUNTIME_ROOT/lib:$OPENWAM_GRAPHICS_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export NCCL_NET=IB NCCL_NET_PLUGIN=none NCCL_IB_DISABLE=0
 export NCCL_IB_HCA="${NCCL_IB_HCA:-=mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_6,mlx5_7,mlx5_8}"
 export NCCL_SOCKET_IFNAME="${NCCL_SOCKET_IFNAME:-=eth0}"
@@ -111,11 +112,11 @@ export COSMOS_WORKER_TRACE_ROOT="$OPENWAM_OUTPUT/_diagnostics/node$NODE_RANK/wor
 export TORCH_NCCL_TRACE_BUFFER_SIZE="${TORCH_NCCL_TRACE_BUFFER_SIZE:-2000}" TORCH_NCCL_DUMP_ON_TIMEOUT=1
 export TORCH_FR_DUMP_TEMP_FILE="$OPENWAM_OUTPUT/_diagnostics/node$NODE_RANK/nccl_trace_rank_"
 "$PYTHON_BIN" "$HERE/check_environment.py"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --static
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --static
 PROBE_DIR="$LOG_DIR/rdma"; mkdir -p "$PROBE_DIR"
 export NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET NCCL_DEBUG_FILE="$PROBE_DIR/nccl_%h_%p.log"
 "$PYTHON_BIN" -m torch.distributed.run "${COMMON[@]}" --master_port="$PROBE_PORT" "$HERE/rdma_probe_16gpu.py"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
 unset NCCL_DEBUG_FILE
 export NCCL_DEBUG=WARN
 echo '[TRAIN] RDMA verified; starting official OpenWAM-alpha finetuning'

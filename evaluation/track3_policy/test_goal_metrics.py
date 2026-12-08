@@ -3,8 +3,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from Metrics.goal_sets import GoalSequence
-from Metrics.goal_metrics import selection_metrics, stage_transition_metrics
+from .goal_sets import GoalSequence
+from .goal_metrics import selection_metrics, stage_transition_metrics
 
 
 def choice(label, time):
@@ -61,7 +61,7 @@ class GoalMetricTests(unittest.TestCase):
         self.assertEqual(result["denominator"], 0)
 
     def test_serialized_episode_aggregate_preserves_wrong_distractor(self):
-        from Metrics.compute_metrics import compute
+        from .compute_metrics import compute
         meta = dict(self.meta, kind='metadata', seed=1)
         rows = [meta, choice('red0', 0.2), self.seq.observe({0}, 1),
                 choice('distractor', 2), choice('blue', 3),

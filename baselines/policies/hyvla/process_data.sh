@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ "${HYVLA_EE20:-0}" == 1 ]]; then
   POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  exec "${HYVLA_UV_ENV:-./runs"     "$POLICY_DIR/benchmark2027_qualify.py" --mode cpu "$@"
+  exec "${HYVLA_UV_ENV:-./runs}/bin/python"     "$POLICY_DIR/benchmark2027_qualify.py" --mode cpu "$@"
 fi
 
 # Data processing for Hy_Embodied_05_VLA.

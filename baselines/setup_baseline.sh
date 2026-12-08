@@ -13,36 +13,59 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TARGET_DIR="${2:-$SCRIPT_DIR/third_party_clones/$NAME}"
 
-META="$(python3 - <<PY
+META="$(python3 - "$SCRIPT_DIR/UPSTREAM_MANIFEST.json" "$NAME" <<'PY'
 import json
-m = json.load(open("$SCRIPT_DIR/UPSTREAM_MANIFEST.json"))
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    m = json.load(stream)
+name = sys.argv[2]
 for b in m["baselines"]:
-    if b["name"] == "$NAME":
+    if b["name"] == name:
         print(b["upstream_url"])
         print(b["pinned_commit"])
         print(b.get("patch_file") or "")
         print(b.get("upstream_subdir") or "")
         break
 else:
-    raise SystemExit("Unknown baseline: $NAME")
+    raise SystemExit(f"Unknown baseline: {name}")
 PY
 )"
 
-URL="$(echo "$META" | sed -n "1p")"
+URL="${ROBOEXAM_UPSTREAM_REPO:-$(echo "$META" | sed -n "1p")}"
 COMMIT="$(echo "$META" | sed -n "2p")"
 PATCH="$(echo "$META" | sed -n "3p")"
 SUBDIR="$(echo "$META" | sed -n "4p")"
 
-mkdir -p "$(dirname "$TARGET_DIR")"
-if [ ! -d "$TARGET_DIR/.git" ]; then
-  git clone "$URL" "$TARGET_DIR"
+# This provisions upstream source. Large model/data assets are separate.
+export GIT_LFS_SKIP_SMUDGE="${GIT_LFS_SKIP_SMUDGE:-1}"
+if [[ ! "$COMMIT" =~ ^[[:xdigit:]]{40}$ ]]; then
+  echo "Baseline $NAME must specify a full Git commit." >&2
+  exit 2
 fi
-git -C "$TARGET_DIR" fetch --all --tags
-git -C "$TARGET_DIR" checkout "$COMMIT"
+if [ ! -e "$TARGET_DIR/.git" ]; then
+  if [ -d "$TARGET_DIR" ] && [ -n "$(ls -A -- "$TARGET_DIR")" ]; then
+    echo "Baseline target must be an empty directory or a Git checkout." >&2
+    exit 2
+  fi
+  git init -q -- "$TARGET_DIR"
+  git -C "$TARGET_DIR" remote add origin "$URL"
+fi
+if ! git -C "$TARGET_DIR" cat-file -e "$COMMIT^{commit}" 2>/dev/null; then
+  if ! git -C "$TARGET_DIR" fetch --no-tags --depth=1 -- "$URL" "$COMMIT"; then
+    echo "Could not fetch the pinned $NAME commit. Set ROBOEXAM_UPSTREAM_REPO to a Git mirror or checkout that provides it." >&2
+    exit 2
+  fi
+fi
+git -C "$TARGET_DIR" checkout --detach "$COMMIT"
 
-if [ -n "$PATCH" ] && [ -f "$REPO_ROOT/$PATCH" ]; then
-  echo "Applying patch $PATCH..."
-  git -C "$TARGET_DIR" apply "$REPO_ROOT/$PATCH"
+if [ -n "$PATCH" ]; then
+  if git -C "$TARGET_DIR" apply --reverse --check "$REPO_ROOT/$PATCH" 2>/dev/null; then
+    echo "Patch $PATCH is already applied."
+  else
+    echo "Applying patch $PATCH..."
+    git -C "$TARGET_DIR" apply "$REPO_ROOT/$PATCH"
+  fi
 fi
 
 echo "Baseline $NAME prepared at $TARGET_DIR (commit $COMMIT)."

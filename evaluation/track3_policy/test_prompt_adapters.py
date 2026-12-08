@@ -3,8 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import numpy as np
 
-from Metrics.prompt_adapter import PromptAdapter
-from Metrics.button_visual import COLORS
+from .prompt_adapter import PromptAdapter
+from .button_visual import COLORS
 
 
 class FakeRM:
@@ -60,8 +60,8 @@ class AdapterTests(unittest.TestCase):
         rm = FakeRM()
         env = SimpleNamespace(task_name=task, reward_manager=rm, success=[True])
         rm.env = env
-        with patch('Metrics.prompt_adapter.load_episode', return_value=(layout, manifest, initial or {})), \
-                patch('Metrics.prompt_adapter.B09ButtonVisuals') as visual_class:
+        with patch(f'{__package__}.prompt_adapter.load_episode', return_value=(layout, manifest, initial or {})), \
+                patch(f'{__package__}.prompt_adapter.B09ButtonVisuals') as visual_class:
             adapter = PromptAdapter(env, 0)
         adapter.test_visual = visual_class.return_value
         return adapter, rm

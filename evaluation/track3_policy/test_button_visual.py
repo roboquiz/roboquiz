@@ -5,7 +5,7 @@ from copy import deepcopy
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
-from Metrics.button_visual import (B09ButtonVisuals, RESET_KEY, physics_configuration,
+from .button_visual import (B09ButtonVisuals, RESET_KEY, physics_configuration,
                                   require_same_physics_write)
 
 
@@ -54,7 +54,7 @@ class PublicationTests(unittest.TestCase):
 
     def publish(self):
         with patch.dict(sys.modules, self.modules), \
-                patch("Metrics.button_visual.physical_snapshot",
+                patch(f"{__package__}.button_visual.physical_snapshot",
                       side_effect=lambda *a: deepcopy(self.state)):
             return self.publisher.publish_pending()
 

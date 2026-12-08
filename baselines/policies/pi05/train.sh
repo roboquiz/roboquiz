@@ -16,7 +16,7 @@ gpu_id=$6
 POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Prepared EE20 data must bypass the legacy converter and uv project environment.
 if [[ "${OPENPI_DATA_FORMAT:-}" == "benchmark2027_ee20" || "${OPENPI_DATA_FORMAT:-}" == "benchmark2027_joint14" ]]; then
-  EE20_ENV="${OPENPI_UV_ENV:-./runs"
+  EE20_ENV="${OPENPI_UV_ENV:-./runs}"
   [[ -x "${EE20_ENV}/bin/python" ]] || { echo "Missing independent uv environment: ${EE20_ENV}" >&2; exit 1; }
   export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
   if [[ "${OPENPI_DRY_RUN:-0}" == 1 || " ${*} " == *" --dry-run "* ]]; then

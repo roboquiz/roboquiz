@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-MIX_SOURCE = Path(__file__).resolve().parent.parent / 'policy_mix24'
+MIX_SOURCE = Path(__file__).resolve().parents[2] / 'common' / 'mix24_wam' / 'scripts'
 os.environ.setdefault('COSMOS_LEGACY_TRAIN', str(MIX_SOURCE / 'legacy'))
 sys.path.insert(0, str(MIX_SOURCE))
 from mix24_train import MixDataset, MixGroups, old_data  # noqa: E402

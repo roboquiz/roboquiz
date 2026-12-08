@@ -3,7 +3,7 @@
 ## 布局对齐
 
 ```bash
-cd /home/agilex/bmk_infra/tools/layout_alignment
+cd /home/robot/bmk_infra/tools/layout_alignment
 ./start.sh
 ```
 
@@ -77,7 +77,7 @@ EEF20 协议适配，包括训练域、旋转排列、夹爪和三路图像转�
 ## 全屏颜色序列
 
 ```bash
-cd /home/agilex/bmk_infra/tools/color_player
+cd /home/robot/bmk_infra/tools/color_player
 ./start.sh RBGR
 ```
 

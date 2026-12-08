@@ -1,6 +1,7 @@
 """RoboDojo's registry has joint widths; EE payloads carry xyz+wxyz."""
 
 import contextlib
+import json
 from pathlib import Path
 import sys
 import numpy as np
@@ -8,11 +9,11 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from XPolicyLab.policy.OpenDM.benchmark2027_model import EE20Model
-from XPolicyLab.policy.OpenDM.benchmark2027_data import EE20Normalizer, STATS_SHA, DATASET, ee20_to_robodojo, STATS_RELATIVE
+from XPolicyLab.policy.OpenDM.benchmark2027_data import EE20Normalizer, ee20_to_robodojo
 from XPolicyLab.utils.process_data import get_robot_action_dim_info
 
 
-def test_ee_adapter_keeps_quaternion_pose_width_and_rgb(monkeypatch):
+def test_ee_adapter_keeps_quaternion_pose_width_and_rgb(monkeypatch, tmp_path):
     info = get_robot_action_dim_info("arx_x5")
     assert info["arm_dim"] == [6, 6]  # Registry width is not pose width.
     state = np.zeros(20, np.float32)
@@ -32,9 +33,15 @@ def test_ee_adapter_keeps_quaternion_pose_width_and_rgb(monkeypatch):
             out[..., 3] = out[..., 7] = out[..., 13] = out[..., 17] = 1
             return out
 
+    stats = tmp_path / "stats.json"
+    stats.write_text(json.dumps({
+        key: {"q01": [-1.] * 20, "q99": [1.] * 20}
+        for key in ("observation.state", "action")
+    }), encoding="utf-8")
+
     class Bridge:
         def __init__(self):
-            self.normalizer = EE20Normalizer(Path(DATASET) / STATS_RELATIVE, STATS_SHA)
+            self.normalizer = EE20Normalizer(stats)
 
         def observation(self, images, observed_state, instruction):
             assert all(np.array_equal(image, red) for image in images)

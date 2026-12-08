@@ -34,9 +34,9 @@ try:
                 'FASTWAM_STEPS', 'DATA_WORKERS', 'FASTWAM_DATA_TIMEOUT', 'FASTWAM_NO_CHECKPOINTS', 'FASTWAM_RESUME_STATE',
                 'FASTWAM_PYAV_LOGGING', 'WANDB_MODE')}
     identity['code'] = {str(p): digest(p) for p in [here/'mix24_adapter.py', here/'train_entry.py', here/'schedule.py', here/'check_environment.py',
-        here/'check_launcher.py', here/'train_16gpu_ib.sh', here.parent/'openwam_mix24/pyav_runtime.py',
+        here/'check_launcher.py', here/'train_16gpu_ib.sh', here.parents[1]/'openwam/training_mix24/pyav_runtime.py',
         src/'scripts/train.py', src/'src/fastwam/runtime.py', src/'src/fastwam/trainer.py',
-        here.parent/'policy_mix24/mix24_train.py', here.parent/'policy_mix24/legacy/data.py']}
+        here.parents[1]/'common/mix24_wam/scripts/mix24_train.py', here.parents[1]/'common/mix24_wam/scripts/legacy/data.py']}
     identity['data_info'] = digest(data/'meta/info.json')
     identity['stats'] = digest(data/'meta/consumption_stats_ee20_affine.v1.json')
     files = [Path(os.environ['FASTWAM_ACTION_DIT']),

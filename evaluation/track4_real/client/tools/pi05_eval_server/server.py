@@ -228,12 +228,15 @@ def build_parser():
     parser.add_argument('--asset-id', choices=('robomind_real3_train1500', 'robomind_songling3'),
                         help='checkpoint-local normalization asset ID used by training')
     parser.add_argument('--num-inference-steps', type=int, default=10)
+    parser.add_argument('--protocol', choices=('json', 'xpolicylab'), default='json')
     return parser
 
 
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.protocol == 'xpolicylab' and args.host not in {'127.0.0.1', '::1', 'localhost'}:
+        parser.error('XPolicyLab transport requires a loopback --host')
     if not 1 <= args.port <= 65535:
         parser.error('--port must be between 1 and 65535')
     if args.num_inference_steps <= 0:
@@ -248,7 +251,12 @@ def main(argv=None):
                           config_name=args.config_name, num_inference_steps=args.num_inference_steps,
                           asset_id=args.asset_id)
     try:
-        asyncio.run(serve(adapter, args.host, args.port))
+        if args.protocol == 'xpolicylab':
+            from tools.pi05_eval_server.xpolicylab import serve_xpolicylab
+
+            asyncio.run(serve_xpolicylab(adapter, args.host, args.port))
+        else:
+            asyncio.run(serve(adapter, args.host, args.port))
     except KeyboardInterrupt:
         return 130
     return 0

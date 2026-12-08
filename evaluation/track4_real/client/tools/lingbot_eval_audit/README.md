@@ -11,32 +11,24 @@ inference does not validate a hardware rollout or task success.
 | LingBot-VA | `lingbot_va_real_20261108_r2/checkpoints/checkpoint_step_13000` | Intermediate; intentionally stopped at step 13343 of 30000 |
 | LingBot-VLA | `lingbot_vla_real_20261106_r1/checkpoints/global_step_54000/hf_ckpt` | Intermediate snapshot; training was still active at inventory time |
 
-Both paths are under `/mnt/gyc_ckp/benchmark2027/experiments/training` on
-`root@10.40.0.235:4070`. Full arguments, base assets, and saved training statistics
-are pinned in `run_va.sh` and `run_vla.sh`; they do not follow a changing latest
-checkpoint link.
+The launchers accept explicit paths to the selected checkpoint and its matching
+base assets and training statistics. Provide a saved camera observation and an
+output path. Set `LINGBOT_AUDIT_PYTHON` to the provisioned runtime Python.
 
 ## Run
 
-Remote audit root:
-`/mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114`.
-The launchers there are under `ling_tools/tools/lingbot_eval_audit/`.
-
 ```bash
-# CPU imports, saved statistics, RGB decoding, and training preprocessing.
-bash run_va.sh
-bash run_vla.sh --check-architecture
-
-# Only run after reserving GPU0; run the two models sequentially.
-bash run_va.sh --run-inference
-bash run_vla.sh --run-inference
+LINGBOT_AUDIT_PYTHON=/path/to/environment/bin/python bash run_va.sh \
+  --source /path/to/lingbot-va --checkpoint /path/to/checkpoint \
+  --base-assets /path/to/base --stats /path/to/statistics.json \
+  --observation /path/to/observation.json --output /path/to/result.json
 ```
 
-Default execution never loads checkpoint tensor data or allocates a GPU.
+Use `run_vla.sh` with the VLA paths and its `--training-config`.
+Use `--run-inference` to load weights and run prediction after allocating a
+GPU. The default audit runs on CPU.
 `--check-architecture` additionally constructs VLA parameters on meta and compares
-all 1555 checkpoint tensor keys/shapes, without loading their data. Outputs use
-`lingbot_va_result.json` / `lingbot_vla_result.json`; override `--output` to keep
-readiness and inference artifacts separate. The launchers preserve the exact
+all 1555 checkpoint tensor keys/shapes, without loading their data. Use separate `--output` paths for readiness and inference artifacts. The launchers preserve the exact
 captured instruction and RGB images in `observation.json`.
 
 ## Training contracts
@@ -151,4 +143,4 @@ separately against the installed Piper SDK limits from
 `tools/pi05_eval_server/adapter.py`. These are diagnostics only; raw predictions
 remain unchanged. Inference JSON includes raw outputs, timings, normalization
 hashes, strict-load checks, and peak GPU allocation. Local artifacts are retained
-under `/home/agilex/.cache/songling_eval_orchestrator/all_models_audit_20261114`.
+under `/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114`.

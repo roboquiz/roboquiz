@@ -6,7 +6,44 @@ Songling 真机评测的一站式网页，独立使用 **5054** 端口：
 
 布局采集继续由独立的 **5052 Layout Generator** 负责，评测页“布局复位”区域提供“打开布局调整工具”和“刷新 Layout”入口。布局工具保存新版本后，5054 会在页面回到前台或空闲轮询时自动检测并选择当前 rollout 的最新 Revision，也可以手动点击“刷新 Layout”；布局保存不会自动启动或修改 Client。
 
+## Site data
+
+The source archive keeps the measured trajectories, site presets and demonstration
+records separate. Point `PYRUA_T2_TRAINING_PRIOR` at a locally reviewed prior
+if using the T2 prior tools. Use `PYRUA_T2_DEMONSTRATION_SKILL` and
+`PYRUA_T3_DEMONSTRATION_SKILL` for your reviewed demonstration metadata.
+Configure home poses through the site's orchestrator settings. In the ROS recorder
+configuration, point `mcap_tool_path` at the installed MCAP executable and set
+`trash_dir` to the operator's retention directory.
+
+The reviewed model catalog reads `~/.config/roboexam/site-paths.json` on both
+the orchestrator and model host. `ROBOEXAM_SITE_PATHS` selects a different file
+for that process. Configure the same absolute model-host paths on both hosts.
+An empty file is invalid. Omitting a key selects its deployment default.
+
+| JSON key | Location under `/opt/roboexam` by default |
+| --- | --- |
+| `root` | Base for the default paths below |
+| `runtimeRoot` | `runtime` |
+| `dataRoot` | `data` |
+| `environmentRoot` | `envs` |
+| `baselineAssets` | `assets` |
+| `checkpointRoot` | `checkpoints` |
+| `policyRoot` | `XPolicyLab/policy` |
+| `legacyTrainingRoot` | `legacy-training` |
+| `songlingTrainingRoot` | `training` |
+| `continuedTrainingRoot` | `experiments` |
+| `scale2ActRoot` | `scale2act` |
+| `pi05Python` | `envs/pi05/bin/python` |
+| `openwamPython` | `envs/openwam/bin/python` |
+| `lingbotPython` | `envs/lingbot/bin/python` |
+| `lingbotCudnnLibrary` | `envs/lingbot/lib/cudnn` |
+| `lingbotOverlay` | `runtime/lingbot-overlay` |
+
 ## 模型与 Checkpoint 选择
+
+Songling 网页默认显示 PyRUA-Lean B/C。部署时设置 `ROBOEXAM_PYRUA_ONLY=0`
+并重新启动网页服务，可进入下述独立 policy 和 checkpoint 选择视图。
 
 5054 网页的“系统准备 → 模型与 Checkpoint”当前支持11个独立模型身份。
 2026-11-17 的当前评测组为 **Pi0.5 + 四个 Scale2Act 新变体**；原七个baseline条目与历史分组仍保留可选，目录中的条目不表示服务当前驻留。
@@ -32,7 +69,7 @@ Songling 真机评测的一站式网页，独立使用 **5054** 端口：
 模型切换不启动机器人 rollout；仍需在“执行与记录”点击启动 Client。
 
 历史 Scale2Act 条目 `scale2act` 的推荐权重为
-`/media/damoxing/ckp/openwam/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31/checkpoint_step_5000.safetensors`。
+`/opt/roboexam/scale2act/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31/checkpoint_step_5000.safetensors`。
 它使用独立模型 ID `scale2act`、远端端口8855和本地映射18855，复用
 `tools.openwam_eval_server.server`，读取该权重目录自己的config、normalization和tokenizer。
 网页与评测包标识保持Scale2Act；服务握手仍为OpenWAM实现，但必须核验Scale2Act的精确权重路径和EEF20协议。
@@ -73,13 +110,13 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 本轮部署核验仅执行ping，五个服务的精确权重与family身份检查通过；
 部署操作未主动发起额外推理或硬件rollout，任务效果仍待评测。
 部署、资源与握手证据见
-`/home/agilex/.cache/songling_eval_orchestrator/four_scale2act_variants_20261117_131015/`
+`/home/robot/.cache/songling_eval_orchestrator/four_scale2act_variants_20261117_131015/`
 中的`plan.json`、`deployment.json`、`asset_audit.json`、`readiness.json`及`selection_applied.json`；
 `selection_applied.json`记录部署初选，不能覆盖用户后续网页选择。
 最终核验见`summary.json`、`connections.final.json`及`remote.final.json`。
 
-4070 实例上的数据盘路径为 `/mnt/world_foundational/datasets/UniEmbodied-Bench/`；
-不要在该实例根盘创建同名 `/mnt/public_ckp` 目录代替数据盘。
+4070 实例上的数据盘路径为 `/path/to/benchmark-data/`；
+不要在该实例根盘创建同名 `/path/to/public-datasets` 目录代替数据盘。
 
 `a800.deviceByModel` 记录当前五服务的物理GPU分配，见上表；旧模型映射保留用于历史条目。
 模型选择会同时应用其 GPU；修改当前模型的 GPU 字段也会同步该模型的映射，
@@ -104,7 +141,7 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 “当前模型连接日志”按模型、Checkpoint 和每次启动隔离；重附着读取实际 SSH 输出文件，
 旧混合日志不再冒充当前服务错误。纯隧道连接会明确标注不包含远端模型加载日志。
 历史 π0.5 step2000 的备份路径为
-`/mnt/world_foundational/datasets/UniEmbodied-Bench/training/pi05_songling3_20261115/backup_checkpoints/step_002000`，
+`/path/to/benchmark-data/training/pi05_songling3_20261115/backup_checkpoints/step_002000`，
 使用其本地 `assets/robomind_songling3/norm_stats.json`。
 历史 FastWAM step2000 使用同一 bounded resume 训练目录的 `checkpoints/weights/step_002000.pt`。
 这两项是历史选择记录；当前Pi0.5服务使用`pi05_songling3_20261115/checkpoints/15000`，FastWAM本轮没有驻留服务。
@@ -112,7 +149,7 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 页面分别显示所选模型和实际服务。进程启动后仍需加载权重；收到匹配的握手前不会标为已核验。
 推理服务加载成功、控制链路可用和完成叠毛巾任务是不同的验证阶段。
 各模型接口的来源和已有结果见各 `tools/*_eval_server/README.md` 与
-`/home/agilex/REAL_ROBOT_SERVER_HANDOFF.md`。
+`/home/robot/REAL_ROBOT_SERVER_HANDOFF.md`。
 
 HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔20/30物理秒；
 仅 episode 开始前的历史允许复制首帧。服务支持连续 action chunk，输出中去除当前帧槽0。
@@ -120,7 +157,7 @@ HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔2
 其他模型继续只读取当前三视角图像。
 
 部署代码固定写入 A800 的
-`/mnt/world_foundational_model/weixiaobao_file/bmk/baseline_eval_runtime`，不改 checkpoint 或训练源码。
+`/opt/roboexam/runtime/baseline_eval_runtime`，不改 checkpoint 或训练源码。
 接口为 `GET /api/models`、`POST /api/models/refresh` 和
 `POST /api/models/select {modelId, checkpointId, start:true}`；写请求沿用网页 action token。
 每条录制保存实际 checkpoint 和完整 Client 配置，后续切换不会改写历史记录。

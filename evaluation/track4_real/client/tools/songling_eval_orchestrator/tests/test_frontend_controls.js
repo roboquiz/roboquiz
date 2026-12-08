@@ -424,7 +424,7 @@ test("rendering updates a cached save-score label without a web process restart"
 
 test("Agilex interface selection updates actual argv while preserving execution and interpolation options", () => {
   const {run, context, element} = harness();
-  element("#clientScript").value = "/home/agilex/bmk_infra/tools/agilex_eval_client/run.py";
+  element("#clientScript").value = "/home/robot/bmk_infra/tools/agilex_eval_client/run.py";
   element("#clientArguments").value = '--uri {server_url} --instruction "fold the towel; do not change grip" --action-interface=joint --execute-actions --chunk-playback interpolate --chunk-interp-factor 5 --chunk-blend-steps 20';
   element("#actionInterface").value = "eef";
   run(`state.config.client.profile = {actionInterface: 'joint', actionPlayback: 'piper_interp',

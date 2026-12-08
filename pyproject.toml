@@ -15,3 +15,8 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.0"]
+
+# Component projects own their own packaging and runtime dependencies.
+# The root distribution installs shared requirements for the source checkout.
+[tool.setuptools]
+packages = []

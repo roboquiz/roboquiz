@@ -10,7 +10,7 @@ import time
 
 import debug_state as state
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'policy_mix24'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'common' / 'mix24_wam' / 'scripts'))
 import deep_data_probe as deep
 from native_worker_capture import allow_capture
 from mix24_dataset import OpenWAMMix24Dataset

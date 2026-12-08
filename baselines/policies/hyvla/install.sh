@@ -14,7 +14,7 @@ HY_VLA_ROOT="${HY_VLA_ROOT:-${POLICY_DIR}/Hy-Embodied-0.5-VLA}"
 HY_VLA_REPO="https://github.com/Tencent-Hunyuan/Hy-Embodied-0.5-VLA"
 
 if [[ "${HYVLA_EE20:-0}" == 1 ]]; then
-  ENV_DIR="${HYVLA_UV_ENV:-./runs"
+  ENV_DIR="${HYVLA_UV_ENV:-./runs}"
   [[ "$ENV_DIR" == ./runs && -x "$ENV_DIR/bin/python" ]] || {
     echo "EE20 requires its separately provisioned uv environment under ./runs" >&2
     exit 1

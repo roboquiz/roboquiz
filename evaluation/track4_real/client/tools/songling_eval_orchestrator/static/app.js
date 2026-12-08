@@ -6,7 +6,7 @@ const ROBOT_CODE = document.body.dataset.robot || "songling";
 // The current handoff evaluates the two PyRUA-Lean settings through the same
 // rollout/recording flow.  The legacy baseline selector remains in the page
 // for backwards compatibility, but it must not gate a PyRUA start.
-const PYRUA_ONLY = true;
+const PYRUA_ONLY = ROBOT_CODE === "songling" && document.body.dataset.pyruaOnly === "1";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -26,7 +26,7 @@ const state = {
   modelCatalog: null,
   evaluationGroups: [],
   modelDraft: null,
-  pyruaCondition: "B",
+  pyruaCondition: PYRUA_ONLY ? "B" : null,
   pyruaPlanner: "deepseek",
   modelCatalogError: "",
   modelCatalogPending: false,
@@ -801,7 +801,7 @@ function baselineDraftMatchesSelection() {
 }
 
 function baselineRolloutBlockReason() {
-  if (PYRUA_ONLY || state.pyruaCondition === "B" || state.pyruaCondition === "C") return "";
+  if (PYRUA_ONLY) return "";
   if (ROBOT_CODE !== "songling" || !state.modelCatalog || !state.modelDraft?.modelId) return "";
   const checkpoint = selectedBaselineCheckpoint();
   const model = selectedBaseline();
@@ -939,9 +939,9 @@ function renderEvaluationGroups() {
   const container = $("#evaluationGroups");
   if (!container) return;
   container.replaceChildren();
-  const groups = PYRUA_ONLY
-    ? (state.evaluationGroups || []).filter((group) => group.id === "pyrua_lean_bc")
-    : (state.evaluationGroups || []);
+  const groups = (state.evaluationGroups || []).filter(
+    (group) => (group.id === "pyrua_lean_bc") === PYRUA_ONLY,
+  );
   for (const group of groups) {
     const article = document.createElement("article");
     article.className = "evaluation-group";

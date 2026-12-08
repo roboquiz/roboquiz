@@ -27,7 +27,7 @@ isolated runtime, copy `deploy.sh` to runtime `scripts/deploy.sh`, and provision
 runtime `.venv`. Existing shared environments and policy services are not changed.
 
 ```sh
-bash scripts/deploy.sh --ckpt-dir /mnt/gyc_ckp/benchmark2027/experiments/training/xvla_real3_20261102_retry1/ckpt-30000 --device cuda:0 --port 8850
+bash scripts/deploy.sh --ckpt-dir /opt/roboexam/legacy-training/xvla_real3_20261102_retry1/ckpt-30000 --device cuda:0 --port 8850
 ```
 
 Protocol `eef20_chunk_v1` is shared with the existing client. Ping identifies
@@ -36,11 +36,11 @@ camera/rotation/gripper conventions. Each chunk records its native output and
 proprioception, original prompt, tensor shapes and elapsed inference time.
 
 2026-11-13 hardware comparison: the evaluator on port5054 owns this service on
-A800 `10.40.0.235:4070`, remote8850/local18850. XVLA completed separate 12-step
+A800 `gpu.example.org:4070`, remote8850/local18850. XVLA completed separate 12-step
 (860 command pairs) and 60-step (3100 pairs,74.1s) closed-loop diagnostics through
 the existing bounded Piper IK→joint executor, with no driver faults and confirmed
 post-recording joint homing. The 60-step run approached the towel; it does not
 establish folding success or full1500-step reliability. An earlier fixed-image
 prediction failed the unchanged5mm IK cap at6.03mm; that result is also retained.
-Evidence: `/home/agilex/.cache/songling_eval_orchestrator/xvla_comparison_20261113`.
+Evidence: `/home/robot/.cache/songling_eval_orchestrator/xvla_comparison_20261113`.
 The webpage remains configured for XVLA with T2 horizon/max1500 and no active run.

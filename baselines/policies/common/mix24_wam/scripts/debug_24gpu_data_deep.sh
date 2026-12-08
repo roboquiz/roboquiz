@@ -5,9 +5,9 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] node=%s line=%s exit=%s command=%s\n" "${NODE_RANK:-unset}" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] node=%s exit=%s log=%s\n" "${NODE_RANK:-unset}" "$rc" "${DEEP_RUN_LOG:-not-created}"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${COSMOS_PYTHON:-./upstream_sources"
+PYTHON_BIN="${COSMOS_PYTHON:-${WORK_ROOT:-./upstream_sources}/venvs/cosmos3-ready-v2/bin/python}"
 export COSMOS_LEGACY_TRAIN="${COSMOS_LEGACY_TRAIN:-$HERE/legacy}"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
 export DEEP_STEPS="${DEEP_STEPS:-400}" DEEP_START_STEP="${DEEP_START_STEP:-0}"
 export DEEP_MICRO=8 DEEP_ACCUM=2 DEEP_WORKERS="${DEEP_WORKERS:-2}"
 export DEEP_TIMEOUT="${DEEP_TIMEOUT:-180}" DEEP_WARN="${DEEP_WARN:-30}"
@@ -22,7 +22,7 @@ NNODES="${NNODES:-${WORLD_SIZE:-3}}"
 [[ "$DEEP_STEPS" =~ ^[1-9][0-9]*$ && "$DEEP_START_STEP" =~ ^[0-9]+$ && "$DEEP_WORKERS" =~ ^[124]$ ]] || { echo '[STOP] Invalid steps/start/workers'; exit 2; }
 (( DEEP_STEPS <= 1000 && MASTER_PORT > 0 && MASTER_PORT <= 65535 )) || { echo '[STOP] Diagnostic is limited to 1000 steps'; exit 2; }
 [[ -x "$PYTHON_BIN" && -f "$HERE/deep_data_probe.py" && -f "$MIX_DATA/COMPLETE.json" && -f "$MIX_DATA/meta/consumption_stats_ee20_affine.v1.json" ]] || { echo '[STOP] Required Python/code/data is missing'; exit 2; }
-OUT_ROOT="${DEEP_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}"
+OUT_ROOT="${DEEP_OUTPUT_ROOT:-${OUTPUT_DIR:-./outputs}}"
 JOB_ROOT="$OUT_ROOT/${MASTER_ADDR}_${MASTER_PORT}"
 mkdir -p "$JOB_ROOT"
 NODE_DIR="$(mktemp -d "$JOB_ROOT/node${NODE_RANK}.XXXXXX")"
@@ -31,9 +31,9 @@ exec > >(tee -a "$DEEP_RUN_LOG") 2>&1
 export DEEP_LOG_DIR="$NODE_DIR/traces"
 export TMPDIR="$(mktemp -d /tmp/cdp.XXXXXX)"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
-export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-./upstream_sources"
+export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-${WORK_ROOT:-./upstream_sources}/runtimes/rdma-core-ubuntu2204-v1}"
 export RDMAV_DRIVERS="$RDMA_RUNTIME_ROOT/lib/libmlx5"
-export LD_LIBRARY_PATH="./upstream_sources"
+export LD_LIBRARY_PATH="$RDMA_RUNTIME_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export NCCL_NET=IB NCCL_NET_PLUGIN=none NCCL_IB_DISABLE=0
 export NCCL_IB_HCA="${NCCL_IB_HCA:-=mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_6,mlx5_7,mlx5_8}"
 export NCCL_SOCKET_IFNAME="${NCCL_SOCKET_IFNAME:-=eth0}"

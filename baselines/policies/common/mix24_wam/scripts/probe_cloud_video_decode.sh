@@ -6,7 +6,7 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] line=%s exit=%s command=%s\n" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] code=%s\n" "$rc"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${COSMOS_PYTHON:-./upstream_sources"
+PYTHON_BIN="${COSMOS_PYTHON:-${WORK_ROOT:-./upstream_sources}/venvs/cosmos3-ready-v2/bin/python}"
 export COSMOS_LEGACY_TRAIN="${COSMOS_LEGACY_TRAIN:-$HERE/legacy}"
 export PROBE_WORKERS="${PROBE_WORKERS:-32}"
 export PROBE_TIMEOUT_SECONDS="${PROBE_TIMEOUT_SECONDS:-40}"
@@ -40,9 +40,9 @@ if distributed:
     rank = dist.get_rank()
     print(f'[DIST] rank={rank} world={dist.get_world_size()} host={os.uname().nodename}', flush=True)
 
-video = Path('${ROBOEXAM_DATA_ROOT:-./data}'
-             'policy_mix24_clean2400_sdk_ee20_25hz_instruction_20261029_v2/'
-             'videos/observation.images.cam_left_wrist/chunk-000/file-154.mp4')
+video = (Path(os.environ.get('ROBOEXAM_DATA_ROOT', './data'))
+         / 'policy_mix24_clean2400_sdk_ee20_25hz_instruction_20261029_v2'
+         / 'videos/observation.images.cam_left_wrist/chunk-000/file-154.mp4')
 expected_digest = '0b38fafa9d365a985ef13dbc9f25ebc0df9487b266aea4eab3433639faa4cd1c'
 times = [53.91999816894531, 54.08000183105469, 54.2400016784668,
          54.400001525878906, 54.560001373291016, 54.720001220703125,

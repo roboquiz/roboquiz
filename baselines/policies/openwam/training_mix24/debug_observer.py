@@ -6,7 +6,7 @@ import sys
 import time
 import traceback
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'policy_mix24'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'common' / 'mix24_wam' / 'scripts'))
 from native_worker_capture import capture, thread_state
 from debug_state import read
 

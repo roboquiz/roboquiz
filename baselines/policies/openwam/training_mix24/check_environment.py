@@ -11,7 +11,7 @@ import torch
 from safetensors import safe_open
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / 'policy_mix24' / 'legacy'))
+sys.path.insert(0, str(ROOT.parents[1] / 'common' / 'mix24_wam' / 'scripts' / 'legacy'))
 from runtime import source_commit  # noqa: E402
 
 

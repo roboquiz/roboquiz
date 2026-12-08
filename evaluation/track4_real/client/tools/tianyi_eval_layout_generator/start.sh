@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${TIANYI_EVAL_TARGET:-nvidia@192.168.41.2}"
 LOCAL_PORT="${TIANYI_EVAL_LOCAL_PORT:-5053}"
 REMOTE_PORT="${TIANYI_EVAL_REMOTE_PORT:-5053}"
 REMOTE_DIR="${TIANYI_EVAL_REMOTE_DIR:-/home/nvidia/.local/share/bmk_infra/tianyi_eval_layout_generator}"
@@ -39,6 +38,8 @@ if is_local_tianyi; then
     echo "按 Ctrl+C 停止服务。"
     run_local_app 0.0.0.0
 fi
+
+TARGET="${TIANYI_EVAL_TARGET:?Set TIANYI_EVAL_TARGET to the Tianyi SSH destination}"
 
 ssh -o ConnectTimeout=8 "$TARGET" "mkdir -p '$REMOTE_DIR'"
 scp -q -o ConnectTimeout=8 "$SCRIPT_DIR/app.py" "$TARGET:$REMOTE_DIR/app.py"

@@ -13,8 +13,8 @@ spacing, not the training data sampling rate.
 
 ```sh
 python -m tools.openwam_eval_server.server \
-  --openwam-root /mnt/world_foundational_model/weixiaobao_file/bmk/OpenWAM \
-  --ckpt-dir /mnt/gyc_ckp/benchmark2027/experiments/training/openwam_robomind_real3_20261101/2026-11-01_23-07-52 \
+  --openwam-root /opt/roboexam/runtime/OpenWAM \
+  --ckpt-dir /opt/roboexam/legacy-training/openwam_robomind_real3_20261101/2026-11-01_23-07-52 \
   --device cuda:0 --host 127.0.0.1 --port 8848
 ```
 
@@ -45,3 +45,5 @@ Offline tests (no GPU or robot):
 ```sh
 python -m unittest tools.openwam_eval_server.test_server
 ```
+
+For the standalone launcher, set `OPENWAM_ROOT` to the installed OpenWAM source.

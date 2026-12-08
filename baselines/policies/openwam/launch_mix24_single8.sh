@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 POLICY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_DIR="${OPENWAM_UV_ENV:-./runs"
+ENV_DIR="${OPENWAM_UV_ENV:-./runs}"
 RUN_ROOT="${OPENWAM_RUN_ROOT:?}"
 CACHE_ROOT="${OPENWAM_RUNTIME_CACHE_ROOT:?}"
 JOB_NAME="${AIHC_JOB_NAME:?}"
@@ -36,7 +36,7 @@ export OPENWAM_DATA_FORMAT=benchmark2027_ee20
 export OPENWAM_TRAIN_CONFIG_NAME=benchmark2027_openwam_ee20_sdk_single8
 export OPENWAM_DATASET_DIR=${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}
 export OPENWAM_NORMALIZATION_STATS_PATH="$RUN_ROOT/preparation/normalization_stats.npy"
-export OPENWAM_FINETUNE_CKPT_PATH=./runs
+export OPENWAM_FINETUNE_CKPT_PATH="${OPENWAM_FINETUNE_CKPT_PATH:?Set OPENWAM_FINETUNE_CKPT_PATH to the checkpoint}"
 export NNODES=1 NODE_RANK=0
 unset OPENWAM_RESUME_CKPT_PATH
 export NCCL_DEBUG=WARN NCCL_IB_DISABLE=0 NPROC_PER_NODE=8

@@ -50,6 +50,7 @@ pyrualean = "pyrualean.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+pyrualean_forecast = ["SOURCE_REVISION"]
 pyrualean = ["knowledge/*.md", "codex-catalog-gpt-6-astra-fallback.json"]
 
 [tool.pytest.ini_options]

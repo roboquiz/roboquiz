@@ -1,5 +1,6 @@
 import ast
 from dataclasses import FrozenInstanceError
+import os
 from pathlib import Path
 import unittest
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -110,7 +111,8 @@ class JointTrajectoryTests(unittest.TestCase):
                 plan_joint_chunk(np.zeros((50, 14)), np.zeros(14), **kwargs)
 
     def test_default_plan_matches_reference_piper_interp5_blend20_numerically(self):
-        reference = Path('/home/agilex/reference_repos/piper-openpi-real-robot-LAW_real/scripts/websocket_policy_client.py')
+        reference = Path(os.environ.get("PIPER_REFERENCE_CLIENT",
+                                        str(Path.home() / "reference_repos/piper-openpi-real-robot-LAW_real/scripts/websocket_policy_client.py")))
         if not reference.is_file():
             self.skipTest('reference checkout not available')
         # Compile selected pure helpers only: never import/run its ROS client.

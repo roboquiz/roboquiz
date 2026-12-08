@@ -119,6 +119,9 @@ def test_processor_contract_rejects_ee_and_wrong_stats(stats,tmp_path):
 
 def test_model_only_save_path_writes_joint_contract_and_no_training_state(stats,tmp_path,monkeypatch):
     monkeypatch.setenv("DM05_CHECKPOINT_MODE", "model_only")
+    import benchmark2027_train as training
+
+    monkeypatch.setattr(training, "source_identity", lambda: {"files": {}})
     from safetensors.torch import save_file,load_file
     p=ProcessorStub();bridge=Joint14Processor(p,Joint14Normalizer(stats))
     expected={"weight":torch.arange(4,dtype=torch.float32)}

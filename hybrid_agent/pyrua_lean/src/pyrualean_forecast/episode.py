@@ -19,16 +19,11 @@ from .accounting import RUN, check_budget, session
 from .gateway import ENDPOINT, MODEL, ROUTES, GatewayTransport
 from .tool import install, TOOL_DESCRIPTION_VERSION, PredictionLimits, tool_spec, EXECUTION_BINDING_SCHEMA
 from .prompt_integration import VERSION as PROMPT_SCHEME_VERSION
+from .source_revision import source_revision
 
 from .accounting import infra_root
 LEGACY=infra_root()
 CURRENT_OUTPUT=None
-
-
-def source_revision():
-    # play_episode deliberately changes cwd to the policy's scratch workspace.
-    return subprocess.check_output(['git','-C',str(Path(__file__).resolve().parents[2]),
-                                    'rev-parse','HEAD'],text=True).strip()
 
 
 def main():

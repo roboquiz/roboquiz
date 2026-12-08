@@ -1,20 +1,19 @@
-"""Independent recorded-pose checks for the XVLA/Piper boundary (no ROS)."""
-import json
-from pathlib import Path
+"""Independent pose conversion checks for the XVLA/Piper boundary (no ROS)."""
 import unittest
 
 import numpy as np
 from scipy.spatial.transform import Rotation
+
+from tools.agilex_eval_client.tests.synthetic_pose_data import pose_rows
 
 from .adapter import native_to_wire_actions, wire_to_native_state, TRAINING_WIDTH_M
 from tools.agilex_eval_client.client import eef20_to_poscmd
 from tools.agilex_eval_client.replay import recorded_eef20
 
 
-class RecordedContractTests(unittest.TestCase):
-    def test_collected_episode49_quaternions_match_xvla_training_layout(self):
-        fixture = Path(__file__).parents[1] / 'agilex_eval_client/tests/fixtures/t2_id2_episode49_frames0_30.json'
-        rows = json.loads(fixture.read_text())['rows']
+class PoseContractTests(unittest.TestCase):
+    def test_pose_fixture_quaternions_match_xvla_training_layout(self):
+        rows = pose_rows()
         for row in rows:
             expected = []
             for side, grip_index in (('left', 6), ('right', 13)):

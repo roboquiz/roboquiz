@@ -4,6 +4,7 @@ import json
 import multiprocessing as mp
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import socket
 import sys
@@ -18,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def blocked(slot):
-    sys.path.insert(0, str(HERE.parent/'policy_mix24'))
+    sys.path.insert(0, str(HERE.parents[1] / 'common' / 'mix24_wam' / 'scripts'))
     from native_worker_capture import allow_capture
     allow_capture()
     slot.value = json.dumps({'pid': os.getpid(), 'monotonic': time.monotonic(),
@@ -37,7 +38,10 @@ class DebugTests(unittest.TestCase):
         self.assertFalse(belongs_to(1, os.getpid()))
 
     def test_independent_native_observer_captures_gil_hang(self):
-        os.environ.setdefault('COSMOS_PYSPY', './upstream_sources')
+        profiler = os.environ.get('COSMOS_PYSPY') or shutil.which('py-spy')
+        if not profiler:
+            self.skipTest('py-spy is required for native profiler integration')
+        os.environ.setdefault('COSMOS_PYSPY', profiler)
         ctx = mp.get_context('spawn')
         slot, stop = ctx.RawArray('c', 16384), ctx.Event()
         folder = Path(tempfile.mkdtemp(prefix='owdbg_native_test_'))

@@ -11,8 +11,8 @@ shift 6 || true
 
 if [[ "${action_type}" == "ee" || ( "${action_type}" == "joint" && "${G05_TRAIN_PIPELINE:-benchmark2027}" == benchmark2027 ) ]]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  PYTHON_BIN="${G05_PYTHON:-./runs"
-  [[ "$PYTHON_BIN" == ./runs ]] || { echo "Use dedicated uv env under ./runs" >&2; exit 2; }
+  PYTHON_BIN="${G05_PYTHON:-./runs/bin/python}"
+  [[ -x "$PYTHON_BIN" ]] || { echo "Set G05_PYTHON to a valid Python executable" >&2; exit 2; }
   export PYTHONPATH="${SCRIPT_DIR}:${SCRIPT_DIR}/G05/src:${SCRIPT_DIR}/G05:${SCRIPT_DIR}/G05/scripts:${PYTHONPATH:-}"
   export EXP_NAME="${bench_name}-${ckpt_name}-${env_cfg_type}-${action_type}-${seed}"
   if [[ "$action_type" == joint ]]; then

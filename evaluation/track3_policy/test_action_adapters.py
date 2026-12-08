@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from Metrics.engine import ArmTracker, contact_evidence
+from .engine import ArmTracker, contact_evidence
 
 
 CONFIG = json.loads(Path(__file__).with_name("actions.json").read_text())

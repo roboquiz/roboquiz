@@ -6,12 +6,12 @@ trap 'rc=$?; printf "[ERROR] node=%s line=%s exit=%s command=%s\n" "${NODE_RANK:
 trap 'rc=$?; printf "[EXIT] node=%s code=%s log=%s\n" "${NODE_RANK:-unset}" "$rc" "${TRAIN_LOG:-not-created}"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export FASTWAM_SOURCE="${FASTWAM_SOURCE:-${FASTWAM_SOURCE:-./baselines/third_party_clones/fastwam}}"
-FASTWAM_VENV="${FASTWAM_VENV:-./upstream_sources"
+FASTWAM_VENV="${FASTWAM_VENV:-./runs/fastwam}"
 PYTHON_BIN="${FASTWAM_PYTHON:-$FASTWAM_VENV/bin/python}"
-export DIFFSYNTH_MODEL_BASE_PATH="${DIFFSYNTH_MODEL_BASE_PATH:-./upstream_sources"
+export DIFFSYNTH_MODEL_BASE_PATH="${DIFFSYNTH_MODEL_BASE_PATH:?Set DIFFSYNTH_MODEL_BASE_PATH to the model directory}"
 export FASTWAM_ACTION_DIT="${FASTWAM_ACTION_DIT:-$DIFFSYNTH_MODEL_BASE_PATH/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt}"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export FASTWAM_OUTPUT="${FASTWAM_OUTPUT:-${OUTPUT_DIR:-./outputs}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export FASTWAM_OUTPUT="${FASTWAM_OUTPUT:-${OUTPUT_DIR:-./outputs}}"
 export FASTWAM_MICRO="${FASTWAM_MICRO:-4}" FASTWAM_ACCUM="${FASTWAM_ACCUM:-6}" FASTWAM_STEPS="${FASTWAM_STEPS:-70000}"
 export DATA_WORKERS="${DATA_WORKERS:-2}" WANDB_MODE="${WANDB_MODE:-offline}"
 export FASTWAM_DATA_TIMEOUT="${FASTWAM_DATA_TIMEOUT:-180}"
@@ -42,7 +42,7 @@ done
 # Cloud nodes do not activate this conda environment. Keep child executables
 # on the same environment as the explicit Python interpreter.
 export PATH="$(dirname "$PYTHON_BIN"):$PATH"
-export http_proxy="${COSMOS_HTTP_PROXY:-http://192.168.32.28:18000}" https_proxy="${COSMOS_HTTPS_PROXY:-http://192.168.32.28:18000}"
+export http_proxy="${COSMOS_HTTP_PROXY:-${http_proxy:-${HTTP_PROXY:-}}}" https_proxy="${COSMOS_HTTPS_PROXY:-${https_proxy:-${HTTPS_PROXY:-}}}"
 export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1,$MASTER_ADDR"; export no_proxy="$NO_PROXY"
 export DIFFSYNTH_SKIP_DOWNLOAD=true HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
@@ -50,9 +50,10 @@ export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 TOKENIZER
 unset PYTHONPATH LD_PRELOAD
 export PYTHONPATH="$HERE:$FASTWAM_SOURCE/src"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
-export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-./upstream_sources"
+export RDMA_RUNTIME_ROOT="${RDMA_RUNTIME_ROOT:-${WORK_ROOT:-./upstream_sources}/runtimes/rdma-core-ubuntu2204-v1}"
 export RDMAV_DRIVERS="$RDMA_RUNTIME_ROOT/lib/libmlx5"
-export FASTWAM_GRAPHICS_ROOT="$(./upstream_sources "$HERE/../openwam_mix24/graphics_runtime.py")"
+FASTWAM_GRAPHICS_ROOT="$("$PYTHON_BIN" "$HERE/../../openwam/training_mix24/graphics_runtime.py")"
+export FASTWAM_GRAPHICS_ROOT
 export LD_LIBRARY_PATH="$FASTWAM_VENV/lib:$RDMA_RUNTIME_ROOT/lib:$FASTWAM_GRAPHICS_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export NCCL_NET=IB NCCL_NET_PLUGIN=none NCCL_IB_DISABLE=0
 export NCCL_IB_HCA="${NCCL_IB_HCA:-=mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_6,mlx5_7,mlx5_8}"
@@ -100,11 +101,11 @@ export TORCH_NCCL_TRACE_BUFFER_SIZE=2000 TORCH_NCCL_DUMP_ON_TIMEOUT=1
 cd "$FASTWAM_SOURCE"
 "$PYTHON_BIN" "$HERE/check_launcher.py" "${LAUNCH[@]:3}"
 "$PYTHON_BIN" "$HERE/check_environment.py"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --static
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --static
 PROBE_DIR="$LOG_DIR/rdma"; mkdir -p "$PROBE_DIR"
 export NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET NCCL_DEBUG_FILE="$PROBE_DIR/nccl_%h_%p.log"
 "$PYTHON_BIN" -m torch.distributed.run --nnodes=2 --node_rank="$NODE_RANK" --nproc_per_node=8 --master_addr="$MASTER_ADDR" --master_port="$PROBE_PORT" "$HERE/rdma_probe.py"
-"$PYTHON_BIN" "$HERE/../policy_mix24/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
+"$PYTHON_BIN" "$HERE/../../common/mix24_wam/scripts/legacy/rdma_preflight.py" --evidence "$PROBE_DIR"
 unset NCCL_DEBUG_FILE
 export NCCL_DEBUG=WARN
 echo '[TRAIN] RDMA verified; starting official FastWAM'

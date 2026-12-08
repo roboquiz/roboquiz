@@ -19,7 +19,7 @@ playback, including rejection when either bounds field is missing. The deployed
 step 1000 server also passed a real-observation Client dry-run: two complete
 32-action chunks, 64 model steps, and 430 interpolated samples, with no hardware
 commands published. Evidence is in
-`/home/agilex/.cache/songling_eval_orchestrator/fastwam_bounds_fix_20261115/`.
+`/home/robot/.cache/songling_eval_orchestrator/fastwam_bounds_fix_20261115/`.
 
 ## Original checkpoint audit (2026-11-14)
 
@@ -72,22 +72,22 @@ combinations below; dimension checks alone do not validate another checkpoint.
 
 ## Reproduce on the A800
 
-From Agilex, connect with `ssh -i /home/agilex/id_rsa -p 4070 root@10.40.0.235`.
+From Agilex, connect with `ssh -i ~/.ssh/id_ed25519 -p 4070 operator@gpu.example.org`.
 The commands below are for that remote shell. Run one model at a time after
 checking available GPU memory. They load weights but contain no robot IO.
 
 ```bash
-fastwam_audit_root=/mnt/world_foundational_model/weixiaobao_file/bmk/all_models_audit_20261114
-fastwam_source=/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/FastWAM/FastWAM
-fastwam_run=/mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/fastwam_real_20261029
-ahawam_source=/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/AHA_WAM/AHAWAM
-ahawam_run=/mnt/gyc_ckp/benchmark2027/experiments/training/ahawam_real3_20261102_retry1
+fastwam_audit_root=/opt/roboexam/runtime/all_models_audit_20261114
+fastwam_source=/opt/roboexam/XPolicyLab/policy/FastWAM/FastWAM
+fastwam_run=/path/to/benchmark-data/real/ckp/fastwam_real_20261029
+ahawam_source=/opt/roboexam/XPolicyLab/policy/AHA_WAM/AHAWAM
+ahawam_run=/opt/roboexam/legacy-training/ahawam_real3_20261102_retry1
 fastwam_python="$fastwam_source/.venv/bin/python"
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8
 export PYTHONPATH="$fastwam_audit_root/runtime/deps:$fastwam_audit_root/runtime"
 fastwam_common=(
   --stats "$fastwam_run/dataset_stats.json"
-  --pretrained-base /mnt/world_foundational/datasets/UniEmbodied-Bench/real/ckp/pretrained/fastwam
+  --pretrained-base /path/to/benchmark-data/real/ckp/pretrained/fastwam
   --fastwam-assets "$fastwam_run/assets"
   --text-cache "$fastwam_run/text_embeds"
   --device cuda:0 --num-inference-steps 10
@@ -118,7 +118,7 @@ The interpreter uses PyTorch 2.7.1+cu128 / torchvision 0.22.1+cu128.
 `websockets==15.0.1` is installed only in `runtime/deps`; the original training
 environment is unchanged. `runtime/tools/pi05_eval_server/{adapter,server}.py`
 is required by the shared conversion/transport imports. The absent training
-mount `/mnt/public_ckp` is not used by these commands. All native trained
+mount `/path/to/public-datasets` is not used by these commands. All native trained
 modules and the exported frozen VAE load with `strict=True`.
 
 ## CPU verification and evidence
@@ -140,7 +140,7 @@ prediction accounting, and rejection of negative measured gripper positions.
 This is a transformation test, not a test of training-video decoding.
 
 Evidence is under `all_models_audit_20261114` on A800 and locally under
-`/home/agilex/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
+`/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
 `fastwam_inference.json`, `ahawam_inference.json`, `fastwam_parity.json`,
 `fastwam_aha_vae_parity.json`, `joint_inference_summary.json`, and
 `joint_input_pose_diagnostics.json`. Raw inference artifacts are unchanged.

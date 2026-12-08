@@ -1,6 +1,6 @@
 # CobotMagic EE 投影校验台
 
-网站扫描 `/home/agilex/CollectionData` 下的全部 MCAP 记录，可选择任意一条并查看：
+网站扫描 `/home/robot/CollectionData` 下的全部 MCAP 记录，可选择任意一条并查看：
 
 - 三路包内原始相机记录；
 - 前视原图与离线重算投影的同步对比；
@@ -23,7 +23,7 @@
 ## 启动
 
 ```bash
-cd /home/agilex/bmk_infra/tools/ee_projection_viewer
+cd /home/robot/bmk_infra/tools/ee_projection_viewer
 python3 app.py --host 0.0.0.0 --port 8080
 ```
 
@@ -33,7 +33,7 @@ python3 app.py --host 0.0.0.0 --port 8080
 
 ```bash
 python3 generate_assets.py \
-  --dataset /home/agilex/CollectionData/20261010/数据组/记录目录 \
+  --dataset /home/robot/CollectionData/20261010/数据组/记录目录 \
   --output cache/自定义目录
 ```
 

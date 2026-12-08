@@ -4,7 +4,7 @@
 Run on the dataset host (numpy, pyarrow and PyYAML required), for example:
   python build_training_home.py --task-id T1 --checkpoint /path/checkpoint_step_8330.safetensors \
       --gripper-open-stroke 0.08 \
-      --root-map /mnt/public_ckp=/mnt/world_foundational_model/datasets > home.json
+      --root-map /path/to/public-datasets=/path/to/datasets > home.json
 
 Only first-frame scalar/joint columns are read. No ROS, model, video, or robot
 commands are involved. The checkpoint's sibling config.yaml selects the manifest;
@@ -204,9 +204,9 @@ def build(checkpoint: Path, root_maps: list[str], task_id: str = "T2",
         },
         "firstFrameValuesSha256": hashlib.sha256(values.astype("<f8").tobytes()).hexdigest(),
         "unitEvidence": [
-            {"path": "/home/agilex/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py", "lines": "181-187", "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."},
-            {"path": "/home/agilex/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py", "lines": "168-169, 305-332", "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."},
-            {"path": "/mnt/gyc/benchmark2027/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py", "lines": "75-105", "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."},
+            {"path": "/home/robot/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py", "lines": "181-187", "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."},
+            {"path": "/home/robot/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py", "lines": "168-169, 305-332", "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."},
+            {"path": "/opt/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py", "lines": "75-105", "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."},
         ],
         "statistics": stats, "sources": source_reports,
     }

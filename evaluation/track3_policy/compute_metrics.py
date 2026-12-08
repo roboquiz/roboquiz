@@ -12,16 +12,17 @@ from pathlib import Path
 
 import numpy as np
 
-if __package__:
-    from .goal_metrics import selection_metrics, stage_transition_metrics
-    from .goal_sets import merge_goal_catalog
-    from .efficiency import efficiency_metrics, DEFAULT_REFERENCE_ROOT
-else:
+if not __package__:
     import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from Metrics.goal_metrics import selection_metrics, stage_transition_metrics
-    from Metrics.goal_sets import merge_goal_catalog
-    from Metrics.efficiency import efficiency_metrics, DEFAULT_REFERENCE_ROOT
+
+    module_directory = Path(__file__).resolve().parent
+    sys.path.insert(0, str(module_directory.parent))
+    __package__ = module_directory.name
+
+from .goal_metrics import selection_metrics, stage_transition_metrics
+from .goal_sets import merge_goal_catalog
+from .efficiency import efficiency_metrics, DEFAULT_REFERENCE_ROOT
+
 
 
 MAX_CONTIGUOUS_GAP_S = 0.10

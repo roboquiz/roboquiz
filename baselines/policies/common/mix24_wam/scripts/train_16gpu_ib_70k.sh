@@ -5,12 +5,12 @@ set -Eeuo pipefail
 trap 'rc=$?; printf "[ERROR] line=%s exit=%s command=%s\n" "$LINENO" "$rc" "$BASH_COMMAND"' ERR
 trap 'rc=$?; printf "[EXIT] node=%s code=%s\n" "${NODE_RANK:-unset}" "$rc"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export WORK_ROOT="${WORK_ROOT:-./upstream_sources"
+export WORK_ROOT="${WORK_ROOT:-./upstream_sources}"
 export COSMOS_LEGACY_TRAIN="${COSMOS_LEGACY_TRAIN:-$HERE/legacy}"
 export FASTUNIDIT_ROOT="${FASTUNIDIT_ROOT:-$WORK_ROOT/sources/fastunidit-61612d6}"
 PYTHON_BIN="${COSMOS_PYTHON:-$WORK_ROOT/venvs/cosmos3-ready-v2/bin/python}"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}"
-export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs}"
+export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export MIX_OUTPUT="${MIX_OUTPUT:-${OUTPUT_DIR:-./outputs}}"
 export MIX_MICRO="${MIX_MICRO:-12}" MIX_STEPS="${MIX_STEPS:-70000}"
 NODE_RANK="${NODE_RANK:-${RANK:-}}"; export NODE_RANK
 NNODES="${NNODES:-${WORLD_SIZE:-2}}"
@@ -24,7 +24,7 @@ PROBE_PORT="${RDMA_PROBE_MASTER_PORT:-$((MASTER_PORT+1))}"
 [[ "$MIX_STEPS" =~ ^[1-9][0-9]*$ ]] && (( MIX_STEPS <= 70000 )) || { echo '[STOP] This recipe supports at most its 70k LR cycle'; exit 2; }
 (( 384 % (16*MIX_MICRO) == 0 )) || { echo '[STOP] micro must divide 384 / 16'; exit 2; }
 if [[ -z "${MODEL_ROOT:-}" ]]; then
- for candidate in ./upstream_sources ./pretrained_models/cosmos3 ./pretrained_models/cosmos3 ./pretrained_models/cosmos3 do
+ for candidate in ./upstream_sources ./pretrained_models/cosmos3; do
   if [[ -f "$candidate/Cosmos3-Edge-dcp/model/.metadata" ]]; then MODEL_ROOT="$candidate"; break; fi
  done
 fi
@@ -33,7 +33,7 @@ export MODEL_ROOT
 for f in "$MODEL_ROOT/Cosmos3-Edge-dcp/model/.metadata" "$MODEL_ROOT/Cosmos3-Edge-dcp/model/config.json" "$MODEL_ROOT/Cosmos3-Edge-hf/processor_config.json" "$MODEL_ROOT/Wan2.2-TI2V-5B/Wan2.2_VAE.pth" "$MIX_DATA/COMPLETE.json" "$MIX_DATA/meta/consumption_stats_ee20_affine.v1.json" "$PYTHON_BIN"; do
  [[ -f "$f" ]] || { echo "[STOP] Missing $f"; exit 2; }
 done
-export http_proxy="${COSMOS_HTTP_PROXY:-http://192.168.32.28:18000}" https_proxy="${COSMOS_HTTPS_PROXY:-http://192.168.32.28:18000}"
+export http_proxy="${COSMOS_HTTP_PROXY:-${http_proxy:-${HTTP_PROXY:-}}}" https_proxy="${COSMOS_HTTPS_PROXY:-${https_proxy:-${HTTPS_PROXY:-}}}"
 export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1,$MASTER_ADDR"; export no_proxy="$NO_PROXY"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
@@ -59,7 +59,7 @@ TRAIN=("$PYTHON_BIN" -m torch.distributed.run "${COMMON[@]}" --master_port="$MAS
  --learning-rate 0.00005 --weight-decay 0.05 --action-head-lr-multiplier 5 --lr-schedule lambda_linear
  --lr-cycle-steps 70000 --lr-warmup-steps 1000 --lr-max-factor 1 --lr-min-factor 0.1 --save-every 5000
  --workers "${DATA_WORKERS:-4}" --progress-every 10 --seed 42 --wandb-mode "${WANDB_MODE:-online}"
- --wandb-key-file "${WANDB_KEY_FILE:-${ROBOEXAM_DATA_ROOT:-./data}" --wandb-project "${WANDB_PROJECT:-cosmos3-uniembodied-policy}"
+ --wandb-key-file "${WANDB_KEY_FILE:-}" --wandb-project "${WANDB_PROJECT:-cosmos3-uniembodied-policy}"
  --wandb-group mix24-full2400-ee20 --wandb-name edge-native-gb384-f9-70k-seed42)
 if [[ -n "${RESUME_CHECKPOINT:-}" ]]; then TRAIN+=(--resume "$RESUME_CHECKPOINT"); fi
 if [[ "${DRY_RUN:-0}" == 1 ]]; then printf '[DRY RUN] '; printf '%q ' "${TRAIN[@]}"; printf '\n'; exit 0; fi

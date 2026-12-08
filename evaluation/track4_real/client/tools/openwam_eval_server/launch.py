@@ -28,7 +28,9 @@ def main():
     env = dict(old.get('environment', os.environ))
     env['PYTHONPATH'] = str(runtime) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
     env['PYTHONUNBUFFERED'] = '1'
-    source = os.environ.get('OPENWAM_ROOT', '/mnt/world_foundational_model/weixiaobao_file/bmk/OpenWAM')
+    source = os.environ.get('OPENWAM_ROOT')
+    if not source:
+        parser.error('Set OPENWAM_ROOT to the installed OpenWAM source')
     executable = os.environ.get('OPENWAM_PYTHON', old.get('executable', '/root/miniforge/bin/python3.12'))
     command = [executable, '-m', 'tools.openwam_eval_server.server', '--openwam-root', source,
                '--ckpt-dir', args.ckpt_dir, '--device', args.device,

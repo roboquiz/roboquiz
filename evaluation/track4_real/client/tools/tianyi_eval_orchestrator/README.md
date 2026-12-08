@@ -45,7 +45,7 @@ Action / State Topic，并确认消息类型、维度、单位和控制语义；
 网络链路：
 
 ```text
-当前开发机 -> ubuntu@10.11.111.226 -> nvidia@192.168.41.2
+当前开发机 -> operator@jump.example.org -> nvidia@tianyi.example.org
 ```
 
 先把仓库代码同步到中转笔记本的 `~/bmk_infra`，然后在笔记本运行：
@@ -62,7 +62,7 @@ cd ~/bmk_infra/tools/tianyi_eval_orchestrator
 从当前开发机再建立外层隧道：
 
 ```bash
-ssh -N -L 5055:127.0.0.1:5055 ubuntu@10.11.111.226
+ssh -N -L 5055:127.0.0.1:5055 operator@jump.example.org
 ```
 
 打开 <http://127.0.0.1:5055>。
