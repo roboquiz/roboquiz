@@ -18,7 +18,8 @@
       "pinned_commit": "af57e7507ec5964b52fdf6296741e553cbcd3288",
       "patch_file": "baselines/policies/hyvla/upstream.patch",
       "adapter_dir": "baselines/policies/hyvla",
-      "license_note": "Apache-2.0 source at the pinned Hy-Embodied-0.5-VLA commit."
+      "license_note": "Apache-2.0 source at the pinned Hy-Embodied-0.5-VLA commit.",
+      "real_patch_file": "baselines/policies/hyvla/real_upstream.patch"
     },
     {
       "name": "xvla",
@@ -28,7 +29,8 @@
       "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
       "patch_file": "baselines/policies/xvla/upstream.patch",
       "adapter_dir": "baselines/policies/xvla",
-      "license_note": "Apache-2.0 source at policy/X_VLA/xvla/LICENSE in the pinned XPolicyLab tree."
+      "license_note": "Apache-2.0 source at policy/X_VLA/xvla/LICENSE in the pinned XPolicyLab tree.",
+      "real_patch_file": "baselines/policies/xvla/real_upstream.patch"
     },
     {
       "name": "pi05",
@@ -38,7 +40,8 @@
       "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
       "patch_file": "baselines/policies/pi05/upstream.patch",
       "adapter_dir": "baselines/policies/pi05",
-      "license_note": "Apache-2.0 (OpenPI / XPolicyLab)."
+      "license_note": "Apache-2.0 (OpenPI / XPolicyLab).",
+      "real_patch_file": "baselines/policies/pi05/real_upstream.patch"
     },
     {
       "name": "opendm",
@@ -59,7 +62,8 @@
       "patch_file": "baselines/policies/openwam/upstream.patch",
       "adapter_dir": "baselines/policies/openwam",
       "extra_upstream_commit": "090c4d41668fcb238d77d3d5a2da9183088b119c",
-      "license_note": "Apache-2.0 source at policy/OpenWAM/OpenWAM/LICENSE in the pinned XPolicyLab tree. Retain embedded component notices."
+      "license_note": "Apache-2.0 source at policy/OpenWAM/OpenWAM/LICENSE in the pinned XPolicyLab tree. Retain embedded component notices.",
+      "real_patch_file": "baselines/policies/openwam/real_upstream.patch"
     },
     {
       "name": "fastwam",
@@ -70,7 +74,19 @@
       "patch_file": null,
       "adapter_dir": "baselines/policies/fastwam",
       "extra_upstream_commit": "7faa71108368fbb3b6885649f112af607427a2d4",
-      "license_note": "MIT source at policy/FastWAM/FastWAM/LICENSE in the pinned XPolicyLab tree."
+      "license_note": "MIT source at policy/FastWAM/FastWAM/LICENSE in the pinned XPolicyLab tree.",
+      "real_patch_file": "baselines/policies/fastwam/real_upstream.patch"
+    },
+    {
+      "name": "lingbot_vla",
+      "track": "T4",
+      "upstream_url": "https://github.com/ucwxb/XPolicyLab.git",
+      "upstream_subdir": "policy/LingBot_VLA/lingbot_vla",
+      "pinned_commit": "bb9a0b5f5136a74503b679af830bfd0a3a837d5c",
+      "patch_file": null,
+      "real_patch_file": "baselines/policies/lingbot_vla/real_upstream.patch",
+      "adapter_dir": "baselines/policies/lingbot_vla",
+      "license_note": "Apache-2.0 source at policy/LingBot_VLA/lingbot_vla/LICENSE in the pinned XPolicyLab tree."
     },
     {
       "name": "motus",

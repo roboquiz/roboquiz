@@ -48,3 +48,8 @@ baselines/policies/xvla/xvla
 baselines/policies/xvla/checkpoints/
 baselines/acwm/irasim/vendor/
 baselines/acwm/anypos_reader/AnyPos
+baselines/policies/pi05/openpi
+baselines/policies/fastwam/FastWAM
+baselines/policies/hyvla/Hy-Embodied-0.5-VLA
+baselines/policies/openwam/OpenWAM
+baselines/policies/lingbot_vla/lingbot_vla

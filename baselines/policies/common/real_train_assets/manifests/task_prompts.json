@@ -1,0 +1,50 @@
+{
+  "T1_ID1": [
+    "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+    "RGBR"
+  ],
+  "T1_ID2": [
+    "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+    "GBRG"
+  ],
+  "T1_ID3": [
+    "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+    "BRGB"
+  ],
+  "T1_ID4": [
+    "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+    "RBGR"
+  ],
+  "T1_ID5": [
+    "Watch the indicator lights carefully and remember the order of their colors. After all lights have been shown, press the corresponding color buttons in the same order. If the table has no button matching a shown color, ignore that color.",
+    "GRBG"
+  ],
+  "T2_ID1": [
+    "Fold the towel upward from bottom to top first, then rightward from left to right.",
+    "bottom_to_top_then_left_to_right"
+  ],
+  "T2_ID2": [
+    "Fold the towel downward from top to bottom first, then leftward from right to left.",
+    "top_to_bottom_then_right_to_left"
+  ],
+  "T3_ID1": [
+    "Place the carrot, then the eggplant, then the broccoli into their matching slots.",
+    "A→B→D"
+  ],
+  "T3_ID2": [
+    "Place the eggplant, then the corn, then the cucumber into their matching slots.",
+    "B→C→E"
+  ],
+  "T3_ID3": [
+    "Place the corn, then the broccoli, then the carrot into their matching slots.",
+    "C→D→A"
+  ],
+  "T3_ID4": [
+    "Place the broccoli, then the cucumber, then the eggplant into their matching slots.",
+    "D→E→B"
+  ],
+  "T3_ID5": [
+    "Place the cucumber, then the carrot, then the corn into their matching slots.",
+    "E→A→C"
+  ]
+}

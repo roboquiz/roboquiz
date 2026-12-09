@@ -1,0 +1,484 @@
+diff --git a/policy/LingBot_VLA/lingbot_vla/configs/vla/robomind_real.yaml b/policy/LingBot_VLA/lingbot_vla/configs/vla/robomind_real.yaml
+new file mode 100644
+index 0000000..566a812
+--- /dev/null
++++ b/policy/LingBot_VLA/lingbot_vla/configs/vla/robomind_real.yaml
+@@ -0,0 +1,43 @@
++model:
++  model_path: ./ckpt/lingbot_vla
++  tokenizer_path: ./ckpt/qwen25_vl_3b
++  post_training: true
++  adanorm_time: true
++  old_adanorm: true
++
++data:
++  datasets_type: vla
++  data_name: robomind_real
++  train_path: ./data/real_train_prepared/train_manifest.json
++  num_workers: 4
++  norm_type: bounds_99_woclip
++  norm_stats_file: ./data/real_train_prepared/stats/lingbot_vla/lingbot_vla_norm_stats.json
++
++train:
++  output_dir: ./outputs/lingbot_vla_real
++  loss_type: L1_fm
++  data_parallel_mode: fsdp2
++  enable_full_shard: true
++  module_fsdp_enable: true
++  use_compile: false
++  use_wandb: false
++  rmpad: false
++  rmpad_with_pos_ids: false
++  ulysses_parallel_size: 1
++  freeze_vision_encoder: false
++  tokenizer_max_length: 48
++  action_dim: 16
++  max_action_dim: 75
++  max_state_dim: 75
++  chunk_size: 50
++  lr: 1.0e-4
++  lr_decay_style: constant
++  num_train_epochs: 100
++  micro_batch_size: 4
++  global_batch_size: 128
++  max_steps: 30000
++  ckpt_manager: dcp
++  save_steps: 1000
++  save_epochs: 100
++  enable_fp32: true
++  enable_resume: true
+diff --git a/policy/LingBot_VLA/lingbot_vla/lingbotvla/data/vla_data/robomind_real_v3.py b/policy/LingBot_VLA/lingbot_vla/lingbotvla/data/vla_data/robomind_real_v3.py
+new file mode 100644
+index 0000000..8824a04
+--- /dev/null
++++ b/policy/LingBot_VLA/lingbot_vla/lingbotvla/data/vla_data/robomind_real_v3.py
+@@ -0,0 +1,292 @@
++"""RoboMIND LeRobot v3 reader for LingBot-VLA real-robot fine-tuning.
++
++The real collections are kept in their published v3 layout.  A manifest selects
++the training episodes, so this reader does not copy or rewrite the 1.2 TB source
++tree.  It exposes the same three-camera and action keys as ``RobotwinDataset``.
++
++The canonical action/state vector is ``left arm (7), left gripper (1), right
++arm (7), right gripper (1)``.  Agilex sources have six arm joints and are padded
++with a zero seventh joint.  Joint targets are converted to deltas from the
++current puppet state; gripper targets remain absolute.
++"""
++from __future__ import annotations
++
++import bisect
++import json
++import os
++from collections import OrderedDict
++from pathlib import Path
++from typing import Any, Mapping
++
++import av
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++from torch.utils.data import Dataset
++
++
++CANONICAL_DIM = 16
++ACTION_HORIZON = 50
++_FIELD = {
++    "left_arm": "{side}.arm_left_position_align.data",
++    "right_arm": "{side}.arm_right_position_align.data",
++    "left_grip": "{side}.end_effector_left_position_align.data",
++    "right_grip": "{side}.end_effector_right_position_align.data",
++}
++_JOINT_MASK = np.zeros(CANONICAL_DIM, dtype=bool)
++_JOINT_MASK[:7] = True
++_JOINT_MASK[8:15] = True
++
++
++def _seq(value: Any, width: int) -> np.ndarray:
++    arr = np.asarray(value, dtype=np.float32)
++    if arr.ndim == 0:
++        arr = arr.reshape(1, 1)
++    elif arr.ndim == 1:
++        arr = arr.reshape(-1, 1) if width == 1 else arr.reshape(1, -1)
++    elif arr.ndim > 2:
++        arr = arr.reshape(arr.shape[0], -1)
++    if arr.shape[-1] != width:
++        raise ValueError(f"expected width {width}, got {arr.shape}")
++    return arr
++
++
++def _canonical(arrays: Mapping[str, Any], side: str, arm_width: int, pad: bool) -> np.ndarray:
++    left = _seq(arrays[_FIELD["left_arm"].format(side=side)], arm_width)
++    right = _seq(arrays[_FIELD["right_arm"].format(side=side)], arm_width)
++    left_g = _seq(arrays[_FIELD["left_grip"].format(side=side)], 1)
++    right_g = _seq(arrays[_FIELD["right_grip"].format(side=side)], 1)
++    if len({len(left), len(right), len(left_g), len(right_g)}) != 1:
++        raise ValueError("RoboMIND arm and gripper streams have different lengths")
++    if pad:
++        zeros = np.zeros((len(left), 1), dtype=np.float32)
++        left = np.concatenate((left, zeros), axis=1)
++        right = np.concatenate((right, zeros), axis=1)
++    return np.concatenate((left, left_g, right, right_g), axis=1).astype(np.float32, copy=False)
++
++
++def _load_manifest(path: str | Path) -> list[dict[str, Any]]:
++    p = Path(path).expanduser().resolve()
++    obj = json.loads(p.read_text())
++    if not isinstance(obj, Mapping) or not isinstance(obj.get("sources"), list):
++        raise ValueError("manifest must contain a sources list")
++    out = []
++    for source in obj["sources"]:
++        root = Path(str(source["root"])).expanduser()
++        if not root.is_absolute():
++            cand = (p.parent / root).resolve()
++            env_r = os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT", "").strip()
++            if not (cand / "meta/info.json").is_file() and env_r:
++                ec = (Path(env_r).expanduser() / root).resolve()
++                if (ec / "meta/info.json").is_file():
++                    cand = ec
++            root = cand
++        embodiment = str(source.get("embodiment", "tienyi")).lower()
++        if embodiment not in {"agilex", "tienyi"}:
++            raise ValueError(f"unsupported embodiment {embodiment!r}")
++        episodes = tuple(int(x) for x in source["episodes"])
++        if not episodes:
++            continue
++        out.append({**source, "root": root, "episodes": episodes, "embodiment": embodiment})
++    if not out:
++        raise ValueError("manifest contains no selected episodes")
++    return out
++
++
++class RoboMINDRealLingBotDataset(Dataset):
++    """Episode-filtered RoboMIND v3 reader with LingBot's 50-step contract."""
++
++    def __init__(self, repo_id: str, config=None, data_config=None, tokenizer=None,
++                 image_processor=None, use_depth_align=False, **_: Any):
++        self.manifest_path = str(Path(repo_id).expanduser().resolve())
++        self.config = config
++        self.tokenizer = tokenizer
++        self.image_processor = image_processor
++        self.use_depth_align = use_depth_align
++        self.action_horizon = int(getattr(config, "chunk_size", ACTION_HORIZON))
++        if self.action_horizon < 1:
++            raise ValueError("chunk_size must be positive")
++        self._sets: list[dict[str, Any]] = []
++        self._offsets: list[int] = []
++        self._video_cache: OrderedDict[Path, Any] = OrderedDict()
++        self._max_video_cache = 12
++        total = 0
++        for source in _load_manifest(repo_id):
++            root = source["root"]
++            info = json.loads((root / "meta" / "info.json").read_text())
++            if info.get("codebase_version") != "v3.0":
++                raise ValueError(f"expected LeRobot v3.0 source, got {info.get('codebase_version')}: {root}")
++            ep_rows: list[dict[str, Any]] = []
++            for path in sorted((root / "meta" / "episodes").rglob("*.parquet")):
++                ep_rows.extend(pq.read_table(path).to_pylist())
++            by_id = {int(ep["episode_index"]): ep for ep in ep_rows}
++            selected = [by_id[i] for i in source["episodes"] if i in by_id]
++            if len(selected) != len(source["episodes"]):
++                missing = sorted(set(source["episodes"]) - set(by_id))
++                raise IndexError(f"episodes missing from {root}: {missing[:8]}")
++            arm_width = 6 if source["embodiment"] == "agilex" else 7
++            fields = [_FIELD[k].format(side=s) for s in ("puppet", "master") for k in _FIELD]
++            tables: dict[tuple[int, int], dict[str, np.ndarray]] = {}
++            bases: dict[tuple[int, int], int] = {}
++            for ep in selected:
++                key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++                if key in tables:
++                    continue
++                path = root / info["data_path"].format(chunk_index=key[0], file_index=key[1])
++                table = pq.read_table(path, columns=fields)
++                arrays = {name: np.asarray(table[name].to_pylist(), dtype=np.float32) for name in fields}
++                tables[key] = {
++                    "state": _canonical(arrays, "puppet", arm_width, source["embodiment"] == "agilex"),
++                    "action": _canonical(arrays, "master", arm_width, source["embodiment"] == "agilex"),
++                }
++                bases[key] = min(
++                    int(row["dataset_from_index"])
++                    for row in ep_rows
++                    if int(row["data/chunk_index"]) == key[0] and int(row["data/file_index"]) == key[1]
++                )
++            cumulative, run = [], 0
++            for ep in selected:
++                cumulative.append(run)
++                run += int(ep["length"])
++            self._sets.append({"root": root, "info": info, "fps": float(info["fps"]),
++                               "episodes": selected, "cumulative": cumulative, "tables": tables,
++                               "bases": bases, "embodiment": source["embodiment"],
++                               "task": str(source.get("task", "")), "length": run})
++            self._offsets.append(total)
++            total += run
++        self._length = total
++        if not self._length:
++            raise ValueError("empty RoboMIND real dataset")
++        self._load_stats(data_config)
++
++    def _load_stats(self, data_config):
++        path = getattr(data_config, "norm_stats_file", None) if data_config is not None else None
++        if not path:
++            raise ValueError("robomind_real requires data.norm_stats_file generated from the train manifest")
++        payload = json.loads(Path(path).read_text())
++        stats = payload.get("norm_stats", payload)
++        self._state_low = np.asarray(stats["observation.state"]["q01"], np.float32)
++        self._state_high = np.asarray(stats["observation.state"]["q99"], np.float32)
++        self._action_low = np.asarray(stats["action"]["q01"], np.float32)
++        self._action_high = np.asarray(stats["action"]["q99"], np.float32)
++        for arr in (self._state_low, self._state_high, self._action_low, self._action_high):
++            if arr.shape != (CANONICAL_DIM,):
++                raise ValueError(f"RoboMIND norm stats must be 16D, got {arr.shape}")
++
++    def __len__(self):
++        return self._length
++
++    def _locate(self, idx: int):
++        if idx < 0:
++            idx += len(self)
++        if idx < 0 or idx >= len(self):
++            raise IndexError(idx)
++        sid = max(i for i, off in enumerate(self._offsets) if off <= idx)
++        ds = self._sets[sid]
++        local = idx - self._offsets[sid]
++        pos = bisect.bisect_right(ds["cumulative"], local) - 1
++        return ds, ds["episodes"][pos], local - ds["cumulative"][pos]
++
++    def _decode(self, ds, ep, frame: int) -> dict[str, np.ndarray]:
++        names = list(ds["info"]["features"])
++        def feature_for(suffix: str) -> str:
++            # Agilex uses camera_wrist_left/right; Tianyi records the same
++            # streams as camera_left/right.  Match the semantic suffix while
++            # retaining LingBot's canonical output keys.
++            try:
++                return next(x for x in names if suffix in x)
++            except StopIteration:
++                short = suffix.replace("camera_wrist_", "camera_")
++                return next(x for x in names if short in x)
++        keys = {
++            "base_0_rgb": feature_for("color_images.camera_head"),
++            "left_wrist_0_rgb": feature_for("color_images.camera_wrist_left"),
++            "right_wrist_0_rgb": feature_for("color_images.camera_wrist_right"),
++        }
++        out = {}
++        for out_key, feature in keys.items():
++            prefix = f"videos/{feature}/"
++            rel = ds["info"]["video_path"].format(
++                chunk_index=int(ep[prefix + "chunk_index"]), video_key=feature,
++                file_index=int(ep[prefix + "file_index"]),
++            )
++            path = ds["root"] / rel
++            container = self._video_cache.pop(path, None) or av.open(str(path))
++            self._video_cache[path] = container
++            while len(self._video_cache) > self._max_video_cache:
++                _, old = self._video_cache.popitem(last=False)
++                old.close()
++            ts = float(ep[prefix + "from_timestamp"]) + float(frame) / ds["fps"]
++            stream = container.streams.video[0]
++            container.seek(max(0, int(ts / float(stream.time_base))), stream=stream, backward=True)
++            chosen, error = None, float("inf")
++            for decoded in container.decode(stream):
++                if decoded.time is None:
++                    continue
++                distance = abs(float(decoded.time) - ts)
++                if distance < error:
++                    chosen, error = decoded, distance
++                if float(decoded.time) >= ts:
++                    break
++            if chosen is None or error > max(1e-3, 0.51 / ds["fps"]):
++                raise RuntimeError(f"video timestamp mismatch: {path} at {ts} (error={error})")
++            # PyAV's rgb24 conversion is RGB; no caller-side channel swap.
++            out[out_key] = chosen.to_ndarray(format="rgb24")
++        return out
++
++    def __getitem__(self, idx: int):
++        ds, ep, frame = self._locate(int(idx))
++        key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++        start = int(ep["dataset_from_index"]) - ds["bases"][key]
++        length = int(ep["length"])
++        arrays = ds["tables"][key]
++        state = arrays["state"][start + frame].copy()
++        rows = start + np.minimum(frame + np.arange(self.action_horizon), length - 1)
++        action = arrays["action"][rows].copy()
++        action[:, _JOINT_MASK] -= state[_JOINT_MASK]
++        state = (state - self._state_low) / (self._state_high - self._state_low + 1e-6) * 2 - 1
++        action = (action - self._action_low) / (self._action_high - self._action_low + 1e-6) * 2 - 1
++        images = self._decode(ds, ep, frame)
++        image = {k: torch.from_numpy(v).permute(2, 0, 1) for k, v in images.items()}
++        task = (ep.get("tasks") or [ds["task"]])[0]
++        batch = {
++            "image": image,
++            "state": torch.from_numpy(state.astype(np.float32)),
++            "action": torch.from_numpy(action.astype(np.float32)),
++            "action_is_pad": torch.from_numpy((frame + np.arange(self.action_horizon) >= length)),
++            "prompt": [str(task)],
++        }
++        from .transform import prepare_state, prepare_action, prepare_language, prepare_images
++        state_t = prepare_state(self.config, batch)
++        # The model's configured action_dim is 16; max_action_dim remains 32.
++        action_t = prepare_action(self.config, batch)
++        images_t, masks, pil_images = prepare_images(self.config, self.image_processor, batch,
++                                                    use_depth_align=self.use_depth_align)
++        if self.tokenizer is None:
++            raise RuntimeError("RoboMINDRealLingBotDataset.tokenizer was not initialized")
++        lang_tokens, lang_masks = prepare_language(self.config, self.tokenizer, batch)
++        result = {"images": images_t, "img_masks": masks, "state": state_t,
++                "lang_tokens": lang_tokens, "lang_masks": lang_masks,
++                "actions": action_t, "action_is_pad": batch["action_is_pad"]}
++        if self.use_depth_align:
++            result["pil_images"] = pil_images
++        return result
++
++    def set_tokenizer(self, tokenizer):
++        self.tokenizer = tokenizer
++
++    def close(self):
++        for container in self._video_cache.values():
++            container.close()
++        self._video_cache.clear()
++
++    def __getstate__(self):
++        state = dict(self.__dict__)
++        state["_video_cache"] = OrderedDict()
++        return state
++
++    def __del__(self):
++        try:
++            self.close()
++        except Exception:
++            pass
+diff --git a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
+index 8838d5a..f939cde 100644
+--- a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
++++ b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
+@@ -6,7 +6,7 @@ from torch.nn import CrossEntropyLoss
+ from lerobot.common.policies.pi0.configuration_pi0 import PI0Config
+ from lerobot.common.policies.pretrained import PreTrainedPolicy
+ from torch import Tensor, nn
+-from typing import List, Optional, Tuple, Union, Callable, Dict, Any
++from typing import List, Optional, Tuple, Union, Callable, Dict, Any, TypedDict
+ from functools import partial
+ from transformers import (
+     AutoConfig,
+@@ -30,10 +30,15 @@ from transformers.utils import (
+     add_start_docstrings_to_model_forward,
+     logging,
+     replace_return_docstrings,
+-    LossKwargs,
+     can_return_tuple,
+     is_torch_flex_attn_available,
+ )
++try:
++    from transformers.utils import LossKwargs
++except ImportError:
++    class LossKwargs(TypedDict, total=False):
++        num_items_in_batch: Optional[torch.Tensor]
++
+ from transformers.utils.deprecation import deprecate_kwarg
+ from transformers.activations import ACT2FN
+ from transformers.modeling_attn_mask_utils import AttentionMaskConverter
+@@ -1244,11 +1249,15 @@ class QwenvlWithExpertModel(PreTrainedModel):
+         vlm_config.norm_qkv = self.config.norm_qkv
+         if self.config.vocab_size != 0 and self.config.vocab_size != 257152 and vlm_config.vocab_size != self.config.vocab_size:
+             vlm_config.vocab_size = self.config.vocab_size
+-        self.qwenvl = Qwen2_5_VLForConditionalGeneration._from_config(vlm_config, use_flash_attention_2=True)
++        self.qwenvl = Qwen2_5_VLForConditionalGeneration._from_config(
++            vlm_config, attn_implementation="flash_attention_2"
++        )
+         if self.config.use_lm_head:
+             self.qwenvl.tie_weights()
+         self.config.qwen_expert_config.norm_qkv = self.config.norm_qkv
+-        self.qwen_expert = Qwen2ForCausalLM._from_config(self.config.qwen_expert_config, use_flash_attention_2=True, eval=eval)
++        self.qwen_expert = Qwen2ForCausalLM._from_config(
++            self.config.qwen_expert_config, attn_implementation="flash_attention_2", eval=eval
++        )
+ 
+         if getattr(self.config, 'adanorm_time', False):
+             replace_lnorm_with_adanorm(self.qwen_expert, self.config.qwen_expert_config.hidden_size, self.config.qwen_expert_config.hidden_size, config.split_gate_liner, config.no_split_gate_liner, config.final_norm_adanorm, config.old_adanorm)
+diff --git a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_pi0.py b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_pi0.py
+index 5c8c83f..96ada79 100644
+--- a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_pi0.py
++++ b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/modeling_pi0.py
+@@ -7,7 +7,7 @@ import torch.nn.functional as F
+ from lerobot.common.policies.pi0.configuration_pi0 import PI0Config
+ from lerobot.common.policies.pretrained import PreTrainedPolicy
+ from torch import Tensor, nn
+-from typing import List, Optional, Tuple, Union
++from typing import List, Optional, Tuple, Union, TypedDict
+ from transformers import (
+     AutoConfig,
+     PretrainedConfig,
+@@ -34,10 +34,15 @@ from transformers.utils import (
+     is_torchdynamo_compiling,
+     logging,
+     replace_return_docstrings,
+-    LossKwargs,
+     can_return_tuple,
+     is_torch_flex_attn_available,
+ )
++try:
++    from transformers.utils import LossKwargs
++except ImportError:
++    class LossKwargs(TypedDict, total=False):
++        num_items_in_batch: Optional[torch.Tensor]
++
+ from transformers.utils.deprecation import deprecate_kwarg
+ from transformers.models.auto import AutoModel
+ from transformers.activations import ACT2FN
+diff --git a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/qwenvl_in_vla.py b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
+index f067573..06cd3cc 100644
+--- a/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
++++ b/policy/LingBot_VLA/lingbot_vla/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
+@@ -31,7 +31,8 @@ from transformers.processing_utils import Unpack
+ import torch.distributed._tensor as dt
+ 
+ if is_flash_attn_available():
+-    from transformers.modeling_flash_attention_utils import apply_rotary_emb, flash_attn_varlen_func
++    from flash_attn import flash_attn_varlen_func
++    from flash_attn.layers.rotary import apply_rotary_emb
+ if is_flash_attn_available():
+     from transformers.modeling_flash_attention_utils import _flash_attention_forward
+ 
+@@ -1308,7 +1309,9 @@ class Qwen2_5_VLForConditionalGeneration(Qwen2_5_VLPreTrainedModel, GenerationMi
+ 
+     def __init__(self, config):
+         super().__init__(config)
+-        self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config, use_flash_attention_2=True)
++        self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(
++            config.vision_config, attn_implementation="flash_attention_2"
++        )
+         self.model = Qwen2_5_VLModel(config)
+         self.vocab_size = config.vocab_size
+         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+diff --git a/policy/LingBot_VLA/lingbot_vla/tasks/vla/train_lingbotvla.py b/policy/LingBot_VLA/lingbot_vla/tasks/vla/train_lingbotvla.py
+index 425030e..2124795 100644
+--- a/policy/LingBot_VLA/lingbot_vla/tasks/vla/train_lingbotvla.py
++++ b/policy/LingBot_VLA/lingbot_vla/tasks/vla/train_lingbotvla.py
+@@ -21,6 +21,7 @@ from lingbotvla.data import (
+     build_dataloader,
+ )
+ from lingbotvla.data.vla_data import liberoDataset, RobotwinDataset, CustomizedRobotwinDataset
++from lingbotvla.data.vla_data.robomind_real_v3 import RoboMINDRealLingBotDataset
+ from lingbotvla.distributed.offloading import build_activation_offloading_context
+ from lingbotvla.distributed.parallel_state import get_parallel_state, init_parallel_state
+ from lingbotvla.distributed.torch_parallelize import build_parallelize_model
+@@ -329,6 +330,10 @@ def main():
+                 train_dataset = liberoDataset(repo_id=args.data.train_path, config=model.config, tokenizer=processor.tokenizer, data_config=args.data, image_processor=processor.image_processor if 'qwen' in args.model.tokenizer_path.lower() else None,use_depth_align=use_depth_align)
+             elif 'robotwin' in args.data.data_name.lower():
+                 train_dataset = RobotwinDataset(repo_id=args.data.train_path, config=model.config, tokenizer=processor.tokenizer, data_config=args.data, image_processor=processor.image_processor if 'qwen' in args.model.tokenizer_path.lower() else None, use_depth_align=use_depth_align)
++            elif args.data.data_name == 'robomind_real':
++                train_dataset = RoboMINDRealLingBotDataset(repo_id=args.data.train_path, config=model.config, tokenizer=processor.tokenizer, data_config=args.data, image_processor=processor.image_processor if 'qwen' in args.model.tokenizer_path.lower() else None, use_depth_align=use_depth_align)
++            else:
++                raise ValueError(f"Unsupported VLA dataset: {args.data.data_name}")
+             args.train.compute_train_steps(args.data.max_seq_len, args.data.train_size, len(train_dataset))
+         
+         train_dataloader = build_dataloader(
+diff --git a/policy/LingBot_VLA/lingbot_vla/train.sh b/policy/LingBot_VLA/lingbot_vla/train.sh
+index 849c17d..2fe07f5 100644
+--- a/policy/LingBot_VLA/lingbot_vla/train.sh
++++ b/policy/LingBot_VLA/lingbot_vla/train.sh
+@@ -1,5 +1,6 @@
+ #!/bin/bash
+ 
++set -o pipefail
+ set -x
+ 
+ export TOKENIZERS_PARALLELISM=false

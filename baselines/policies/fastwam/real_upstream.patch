@@ -1,0 +1,704 @@
+diff --git a/policy/FastWAM/FastWAM/configs/data/robomind_real3.yaml b/policy/FastWAM/FastWAM/configs/data/robomind_real3.yaml
+new file mode 100644
+index 0000000..3992649
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/configs/data/robomind_real3.yaml
+@@ -0,0 +1,19 @@
++train:
++  _target_: fastwam.datasets.lerobot.robomind_v3_dataset.RoboMINDV3Dataset
++  manifest: ./data/real_train_prepared/train_manifest.json
++  is_training_set: true
++  video_size: [384, 320]
++  stats_path: ${output_dir}/dataset_stats.json
++  text_embedding_cache_dir: ${output_dir}/text_embeds
++  context_len: 128
++  processor:
++    action_output_dim: 16
++    proprio_output_dim: 16
++val:
++  _target_: fastwam.datasets.lerobot.robomind_v3_dataset.RoboMINDV3Dataset
++  manifest: ./data/real_train_prepared/validation_manifest.json
++  is_training_set: false
++  video_size: [384, 320]
++  stats_path: ${output_dir}/dataset_stats.json
++  text_embedding_cache_dir: ${output_dir}/text_embeds
++  context_len: 128
+diff --git a/policy/FastWAM/FastWAM/configs/task/robomind_real3.yaml b/policy/FastWAM/FastWAM/configs/task/robomind_real3.yaml
+new file mode 100644
+index 0000000..e7876de
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/configs/task/robomind_real3.yaml
+@@ -0,0 +1,34 @@
++# @package _global_
++defaults:
++  - override /data: robomind_real3
++  - override /model: fastwam
++  - _self_
++# Official FastWAM architecture, 3-view RoboTwin image layout and ZeRO training.
++# Micro batch 1 and accumulation 8 give global batch 64 on eight 80GB GPUs.
++batch_size: 1
++num_workers: 6
++gradient_accumulation_steps: 8
++mixed_precision: bf16
++learning_rate: 1e-4
++weight_decay: 1e-2
++num_epochs: 100
++max_steps: 60000
++log_every: 10
++save_every: 1000
++eval_every: 1000
++seed: 42
++output_dir: ./outputs/fastwam_real
++model:
++  mot_checkpoint_mixed_attn: true
++  redirect_common_files: false
++  proprio_dim: 16
++  action_dit_pretrained_path: ${output_dir}/assets/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
++  video_dit_config:
++    action_dim: 16
++  action_dit_config:
++    action_dim: 16
++convergence:
++  min_steps: 15000
++  patience: 8
++  relative_min_delta: 0.005
++  validation_samples: 64
+diff --git a/policy/FastWAM/FastWAM/scripts/prepare_real.py b/policy/FastWAM/FastWAM/scripts/prepare_real.py
+new file mode 100644
+index 0000000..0785e56
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/scripts/prepare_real.py
+@@ -0,0 +1,45 @@
++"""Prepare training-only normalization and official T5 caches for RoboMIND."""
++from __future__ import annotations
++import hashlib
++import os
++from pathlib import Path
++import hydra
++import torch
++from hydra.utils import instantiate
++from omegaconf import DictConfig, OmegaConf
++from fastwam.models.wan22.helpers.loader import _resolve_configs, _load_registered_model
++from fastwam.models.wan22.wan_video_text_encoder import HuggingfaceTokenizer
++from fastwam.utils.config_resolvers import register_default_resolvers
++register_default_resolvers()
++
++@hydra.main(config_path="../configs", config_name="train", version_base="1.3")
++def main(cfg: DictConfig):
++    output = Path(str(cfg.output_dir)); output.mkdir(parents=True, exist_ok=True)
++    # Materialize the complete model config for official ActionDiT weight
++    # interpolation; its standalone script cannot resolve dataset references.
++    OmegaConf.save(OmegaConf.create(OmegaConf.to_container(cfg.model, resolve=True)), output / "model_preprocess_config.yaml")
++    # The first dataset computes stats exclusively from its 1500 training episodes.
++    train = instantiate(cfg.data.train)
++    val = instantiate(cfg.data.val)
++    prompts = sorted(set(train.unique_prompts()) | set(val.unique_prompts()))
++    cache = output / "text_embeds"; cache.mkdir(parents=True, exist_ok=True)
++    missing = [(p, cache / (hashlib.sha256(p.encode()).hexdigest() + ".t5_len128.wan22ti2v5b.pt")) for p in prompts]
++    missing = [(p, f) for p, f in missing if not f.exists()]
++    if not missing:
++        print(f"All {len(prompts)} T5 caches already exist", flush=True); return
++    _, text_cfg, _, tok_cfg = _resolve_configs(str(cfg.model.model_id), str(cfg.model.tokenizer_model_id), bool(cfg.model.redirect_common_files))
++    text_cfg.download_if_necessary(); tok_cfg.download_if_necessary()
++    device = "cuda:0" if torch.cuda.is_available() else "cpu"
++    model = _load_registered_model(text_cfg.path, "wan_video_text_encoder", torch.bfloat16, device)
++    model.eval().requires_grad_(False)
++    tokenizer = HuggingfaceTokenizer(name=tok_cfg.path, seq_len=128, clean="whitespace")
++    with torch.no_grad():
++        for prompt, path in missing:
++            ids, mask = tokenizer([prompt], return_mask=True, add_special_tokens=True)
++            ids = ids.to(device); mask = mask.to(device, dtype=torch.bool)
++            context = model(ids, mask)[0].to("cpu")
++            torch.save({"context": context, "mask": mask[0].to("cpu")}, path)
++            print(f"cached {path.name}: {prompt}", flush=True)
++    print(f"Prepared {len(prompts)} text contexts and training normalization", flush=True)
++
++if __name__ == "__main__": main()
+diff --git a/policy/FastWAM/FastWAM/scripts/prepare_real.sh b/policy/FastWAM/FastWAM/scripts/prepare_real.sh
+new file mode 100755
+index 0000000..9a9c3e4
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/scripts/prepare_real.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++# Prepare train-only normalization and official Wan text contexts before the
++# distributed run. This intentionally does not read ego data or validation
++# episodes when computing statistics.
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++PYTHON="${PYTHON:-${ROOT}/.venv/bin/python}"
++export PYTHONPATH="${ROOT}/src:${PYTHONPATH:-}"
++export TOKENIZERS_PARALLELISM=false
++cd "${ROOT}"
++exec "${PYTHON}" "${ROOT}/scripts/prepare_real.py" task=robomind_real3 "$@"
+diff --git a/policy/FastWAM/FastWAM/scripts/run_robomind_real_training.sh b/policy/FastWAM/FastWAM/scripts/run_robomind_real_training.sh
+new file mode 100644
+index 0000000..2161c32
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/scripts/run_robomind_real_training.sh
+@@ -0,0 +1,53 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++PYTHON="${PYTHON:-${ROOT}/.venv/bin/python}"
++OUTPUT="${OUTPUT:-./outputs/fastwam_real}"
++export PYTHON
++export PYTHONPATH="${ROOT}/src:${PYTHONPATH:-}"
++export DIFFSYNTH_MODEL_BASE_PATH="${DIFFSYNTH_MODEL_BASE_PATH:-./ckpt/fastwam}"
++export DIFFSYNTH_SKIP_DOWNLOAD=true
++export TOKENIZERS_PARALLELISM=false
++cd "${ROOT}"
++mkdir -p "${OUTPUT}/assets"
++
++# Preparation uses a single worker before all eight distributed workers start.
++# Keep the manifest overrides in this launcher as well as in the training
++# command: prepare_real.py computes normalization and prompt caches, so it
++# must see the exact same filtered split as the trainer.  This is especially
++# important for single-embodiment runs such as Songling-only fine-tuning.
++PREP_ARGS=("output_dir=${OUTPUT}")
++if [[ -n "${FASTWAM_TRAIN_MANIFEST:-}" ]]; then
++  PREP_ARGS+=("data.train.manifest=${FASTWAM_TRAIN_MANIFEST}")
++fi
++if [[ -n "${FASTWAM_VAL_MANIFEST:-}" ]]; then
++  PREP_ARGS+=("data.val.manifest=${FASTWAM_VAL_MANIFEST}")
++fi
++bash scripts/prepare_real.sh "${PREP_ARGS[@]}"
++BACKBONE="${OUTPUT}/assets/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt"
++if [[ ! -s "${BACKBONE}" ]]; then
++  "${PYTHON}" scripts/preprocess_action_dit_backbone.py \
++    --model-config "${OUTPUT}/model_preprocess_config.yaml" \
++    --output "${BACKBONE}.building" --device cuda:0 --dtype bfloat16
++  mv "${BACKBONE}.building" "${BACKBONE}"
++fi
++
++RESUME=()
++if [[ "${RESUME_LATEST:-1}" == "1" ]]; then
++  LATEST="$(find "${OUTPUT}/checkpoints/state" -mindepth 1 -maxdepth 1 -type d -name 'step_*' 2>/dev/null | sort | tail -1 || true)"
++  if [[ -n "${LATEST}" ]]; then RESUME=("resume=${LATEST}"); fi
++elif [[ -n "${FASTWAM_RESUME_PATH:-}" ]]; then
++  # A .pt file loads model weights only; a state/ directory restores a full
++  # optimizer and dataloader state.  The Songling warm-start uses the former
++  # to avoid carrying over progress from the old mixed-embodiment split.
++  RESUME=("resume=${FASTWAM_RESUME_PATH}")
++fi
++TRAIN_ARGS=("output_dir=${OUTPUT}")
++if [[ -n "${FASTWAM_TRAIN_MANIFEST:-}" ]]; then
++  TRAIN_ARGS+=("data.train.manifest=${FASTWAM_TRAIN_MANIFEST}")
++fi
++if [[ -n "${FASTWAM_VAL_MANIFEST:-}" ]]; then
++  TRAIN_ARGS+=("data.val.manifest=${FASTWAM_VAL_MANIFEST}")
++fi
++exec bash scripts/train_real_zero1.sh "${TRAIN_ARGS[@]}" "${RESUME[@]}" "$@"
+diff --git a/policy/FastWAM/FastWAM/scripts/train_real.py b/policy/FastWAM/FastWAM/scripts/train_real.py
+new file mode 100644
+index 0000000..60786a0
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/scripts/train_real.py
+@@ -0,0 +1,21 @@
++from pathlib import Path
++import hydra
++import torch
++from hydra.utils import instantiate
++from omegaconf import DictConfig, OmegaConf
++from fastwam.real_trainer import RoboMINDTrainer
++from fastwam.runtime import _resolve_train_device, _mixed_precision_to_model_dtype
++from fastwam.utils import misc
++from fastwam.utils.config_resolvers import register_default_resolvers
++from fastwam.utils.logging_config import setup_logging
++register_default_resolvers()
++
++@hydra.main(config_path="../configs", config_name="train", version_base="1.3")
++def main(cfg: DictConfig):
++    setup_logging(); out = Path(str(cfg.output_dir)); out.mkdir(parents=True, exist_ok=True)
++    misc.register_work_dir(str(out)); OmegaConf.save(cfg, out / "config.yaml")
++    model = instantiate(cfg.model, model_dtype=_mixed_precision_to_model_dtype(str(cfg.mixed_precision)), device=_resolve_train_device())
++    train_ds = instantiate(cfg.data.train); val_ds = instantiate(cfg.data.val)
++    trainer = RoboMINDTrainer(model=model, train_dataset=train_ds, val_dataset=val_ds, cfg=cfg)
++    trainer.train()
++if __name__ == "__main__": main()
+diff --git a/policy/FastWAM/FastWAM/scripts/train_real_zero1.sh b/policy/FastWAM/FastWAM/scripts/train_real_zero1.sh
+new file mode 100644
+index 0000000..4c89d4f
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/scripts/train_real_zero1.sh
+@@ -0,0 +1,24 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++# Official single-node eight-GPU launcher for the RoboMIND v3 real-data run.
++# The fixed validation loop in RoboMINDTrainer stops only after the declared
++# minimum step count and plateau patience; no arbitrary early stop is used.
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++PYTHON="${PYTHON:-${ROOT}/.venv/bin/python}"
++NPROC="${NPROC_PER_NODE:-8}"
++export PYTHONPATH="${ROOT}/src:${PYTHONPATH:-}"
++export TOKENIZERS_PARALLELISM=false
++cd "${ROOT}"
++
++if ! [[ "${NPROC}" =~ ^[0-9]+$ ]] || (( NPROC < 1 )); then
++  echo "NPROC_PER_NODE must be >= 1 (got ${NPROC})." >&2
++  exit 2
++fi
++[[ -x "${PYTHON}" ]] || { echo "Missing FastWAM Python: ${PYTHON}" >&2; exit 2; }
++
++exec "${PYTHON}" -m accelerate.commands.launch \
++  --config_file "${ROOT}/scripts/accelerate_configs/accelerate_zero1_ds.yaml" \
++  --num_processes "${NPROC}" \
++  "${ROOT}/scripts/train_real.py" \
++  task=robomind_real3 "$@"
+diff --git a/policy/FastWAM/FastWAM/src/fastwam/datasets/lerobot/robomind_v3_dataset.py b/policy/FastWAM/FastWAM/src/fastwam/datasets/lerobot/robomind_v3_dataset.py
+new file mode 100644
+index 0000000..a45ca2b
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/src/fastwam/datasets/lerobot/robomind_v3_dataset.py
+@@ -0,0 +1,295 @@
++"""RoboMIND LeRobot v3 dataset for FastWAM.
++
++This reader keeps the v3 source in place and consumes an episode manifest. It
++returns the same tensors as RobotVideoDataset after the three RGB views are
++laid out as the RoboTwin mosaic (384x320, nine frames). State is the puppet
++joint state and action is the absolute master joint target in canonical 16D
++layout: left arm 7 + gripper + right arm 7 + gripper. Agilex's missing seventh
++joint is zero padded. The dataset's own z-score statistics are stored in the
++run directory and reused by validation.
++"""
++from __future__ import annotations
++
++import bisect
++import json
++import os
++import hashlib
++from collections import OrderedDict
++from pathlib import Path
++from typing import Any, Mapping
++
++import av
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++import torchvision.transforms.functional as TF
++from torch.utils.data import Dataset
++
++CANONICAL_DIM = 16
++NUM_OBS_FRAMES = 33
++ACTION_HORIZON = 32
++VIDEO_STRIDE = 4
++VIDEO_FRAMES = 9
++
++_FIELDS = {
++    "left_arm": "{side}.arm_left_position_align.data",
++    "right_arm": "{side}.arm_right_position_align.data",
++    "left_grip": "{side}.end_effector_left_position_align.data",
++    "right_grip": "{side}.end_effector_right_position_align.data",
++}
++_JOINT_MASK = np.zeros(CANONICAL_DIM, dtype=bool)
++_JOINT_MASK[:7] = True
++_JOINT_MASK[8:15] = True
++
++
++def _seq(x: Any, width: int) -> np.ndarray:
++    a = np.asarray(x, dtype=np.float32)
++    if a.ndim == 0:
++        a = a.reshape(1, 1)
++    elif a.ndim == 1:
++        if width == 1:
++            a = a.reshape(-1, 1)
++        elif a.shape[0] == width:
++            a = a.reshape(1, width)
++        else:
++            a = a.reshape(-1, 1)
++    elif a.ndim > 2:
++        a = a.reshape(a.shape[0], -1)
++    if a.shape[-1] != width:
++        raise ValueError(f"expected width {width}, got {a.shape}")
++    return a
++
++
++def _canonical(arrays: Mapping[str, np.ndarray], side: str, arm_width: int, pad: bool) -> np.ndarray:
++    la = _seq(arrays[_FIELDS["left_arm"].format(side=side)], arm_width)
++    lg = _seq(arrays[_FIELDS["left_grip"].format(side=side)], 1)
++    ra = _seq(arrays[_FIELDS["right_arm"].format(side=side)], arm_width)
++    rg = _seq(arrays[_FIELDS["right_grip"].format(side=side)], 1)
++    if len({len(la), len(lg), len(ra), len(rg)}) != 1:
++        raise ValueError("RoboMIND arm and gripper streams have different lengths")
++    if pad:
++        z = np.zeros((len(la), 1), dtype=np.float32)
++        la, ra = np.concatenate((la, z), -1), np.concatenate((ra, z), -1)
++    return np.concatenate((la, lg, ra, rg), -1).astype(np.float32, copy=False)
++
++
++def _manifest(path: str | Path) -> list[dict[str, Any]]:
++    p = Path(path).expanduser().resolve()
++    obj = json.loads(p.read_text())
++    if not isinstance(obj, Mapping) or not isinstance(obj.get("sources"), list):
++        raise ValueError("manifest must contain sources")
++    out = []
++    for raw in obj["sources"]:
++        root = Path(str(raw["root"])).expanduser()
++        if not root.is_absolute():
++            cand = (p.parent / root).resolve()
++            env_r = os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT", "").strip()
++            if not (cand / "meta/info.json").is_file() and env_r:
++                ec = (Path(env_r).expanduser() / root).resolve()
++                if (ec / "meta/info.json").is_file():
++                    cand = ec
++            root = cand
++        episodes = tuple(int(e) for e in raw["episodes"])
++        if not episodes:
++            continue
++        if len(episodes) != len(set(episodes)):
++            raise ValueError(f"duplicate episodes in manifest source {root}")
++        out.append({**raw, "root": root, "episodes": episodes})
++    if not out:
++        raise ValueError("manifest contains no selected episodes")
++    return out
++
++
++class RoboMINDV3Dataset(Dataset):
++    """Episode-filtered v3 reader with FastWAM's video/action contract."""
++
++    def __init__(self, manifest: str, video_size=(384, 320), stats_path: str | None = None,
++                 is_training_set: bool = True, text_embedding_cache_dir: str | None = None,
++                 context_len: int = 128, num_obs_frames: int = NUM_OBS_FRAMES,
++                 action_horizon: int = ACTION_HORIZON, video_stride: int = VIDEO_STRIDE,
++                 **_: Any):
++        self.manifest_path = str(Path(manifest).expanduser().resolve())
++        self.video_size = tuple(map(int, video_size))
++        if self.video_size != (384, 320):
++            raise ValueError("RoboMIND real training uses the official 384x320 three-view mosaic")
++        self.is_training_set = bool(is_training_set)
++        self.text_embedding_cache_dir = Path(text_embedding_cache_dir).expanduser().resolve() if text_embedding_cache_dir else None
++        self.context_len = int(context_len)
++        self.num_obs_frames = int(num_obs_frames)
++        self.action_horizon = int(action_horizon)
++        self.video_stride = int(video_stride)
++        self._context_cache: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
++        self._video_cache: OrderedDict[Path, Any] = OrderedDict()
++        self._max_video_cache = 12
++        self._sources: list[dict[str, Any]] = []
++        self._offsets: list[int] = []
++        total = 0
++        for raw in _manifest(self.manifest_path):
++            root = raw["root"]
++            info = json.loads((root / "meta/info.json").read_text())
++            fps = float(info["fps"])
++            ep_rows: list[dict[str, Any]] = []
++            for p in sorted((root / "meta/episodes").rglob("*.parquet")):
++                ep_rows.extend(pq.read_table(p).to_pylist())
++            by_id = {int(e["episode_index"]): e for e in ep_rows}
++            selected = [by_id[e] for e in raw["episodes"]]
++            needed: dict[tuple[int, int], list[dict[str, Any]]] = {}
++            for ep in selected:
++                key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++                needed.setdefault(key, []).append(ep)
++            tables: dict[tuple[int, int], dict[str, np.ndarray]] = {}
++            bases: dict[tuple[int, int], int] = {}
++            fields = [_FIELDS[k].format(side=s) for s in ("puppet", "master") for k in
++                      ("left_arm", "right_arm", "left_grip", "right_grip")]
++            for key, eps in needed.items():
++                rel = info["data_path"].format(chunk_index=key[0], file_index=key[1])
++                tab = pq.read_table(root / rel, columns=fields)
++                arrays = {f: np.asarray(tab[f].to_pylist(), dtype=np.float32) for f in fields}
++                emb = str(raw.get("embodiment", "tienyi")).lower()
++                width = 6 if emb == "agilex" else 7
++                tables[key] = {"state": _canonical(arrays, "puppet", width, emb == "agilex"),
++                               "action": _canonical(arrays, "master", width, emb == "agilex")}
++                all_starts = [int(e["dataset_from_index"]) for e in ep_rows
++                              if int(e["data/chunk_index"]) == key[0] and int(e["data/file_index"]) == key[1]]
++                bases[key] = min(all_starts)
++            cumulative, run = [], 0
++            for ep in selected:
++                cumulative.append(run); run += int(ep["length"])
++            self._sources.append({"root": root, "info": info, "fps": fps, "emb": str(raw.get("embodiment", "tienyi")),
++                                  "task": str(raw.get("task", "")), "episodes": selected, "cumulative": cumulative,
++                                  "tables": tables, "bases": bases, "length": run})
++            self._offsets.append(total); total += run
++        self._length = total
++        if self._length == 0:
++            raise ValueError("empty RoboMIND v3 dataset")
++        self.stats_path = Path(stats_path).expanduser().resolve() if stats_path else None
++        if self.stats_path and self.stats_path.exists():
++            obj = json.loads(self.stats_path.read_text())
++            self.state_mean = np.asarray(obj["state_mean"], dtype=np.float32)
++            self.state_std = np.asarray(obj["state_std"], dtype=np.float32)
++            self.action_mean = np.asarray(obj["action_mean"], dtype=np.float32)
++            self.action_std = np.asarray(obj["action_std"], dtype=np.float32)
++        else:
++            if not self.is_training_set:
++                raise FileNotFoundError("validation requires existing training-only statistics")
++            self.state_mean, self.state_std, self.action_mean, self.action_std = self._compute_stats()
++            if self.stats_path and self.is_training_set:
++                self.stats_path.parent.mkdir(parents=True, exist_ok=True)
++                self.stats_path.write_text(json.dumps({"state_mean": self.state_mean.tolist(), "state_std": self.state_std.tolist(),
++                    "action_mean": self.action_mean.tolist(), "action_std": self.action_std.tolist()}, indent=2))
++
++    def _compute_stats(self):
++        # Welford-style aggregate over all source frames. This is CPU-only and
++        # runs once before workers are spawned.
++        sn = np.zeros(CANONICAL_DIM, np.float64); ss = np.zeros_like(sn); sa = np.zeros_like(sn); asq = np.zeros_like(sn); n = 0
++        for ds in self._sources:
++            for ep in ds["episodes"]:
++                key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++                start = int(ep["dataset_from_index"]) - ds["bases"][key]; end = start + int(ep["length"])
++                st, ac = ds["tables"][key]["state"][start:end], ds["tables"][key]["action"][start:end]
++                sn += st.sum(0, dtype=np.float64); ss += (st.astype(np.float64) ** 2).sum(0)
++                sa += ac.sum(0, dtype=np.float64); asq += (ac.astype(np.float64) ** 2).sum(0); n += len(st)
++        sm = sn / n; am = sa / n
++        sv = np.maximum(ss / n - sm * sm, 1e-8); av = np.maximum(asq / n - am * am, 1e-8)
++        return sm.astype(np.float32), np.sqrt(sv).astype(np.float32), am.astype(np.float32), np.sqrt(av).astype(np.float32)
++
++    def __len__(self): return self._length
++
++    def _locate(self, idx):
++        if idx < 0 or idx >= len(self):
++            raise IndexError(idx)
++        si = max(i for i, off in enumerate(self._offsets) if off <= idx); ds = self._sources[si]
++        local = idx - self._offsets[si]; ep_pos = bisect.bisect_right(ds["cumulative"], local) - 1
++        return ds, ds["episodes"][ep_pos], local - ds["cumulative"][ep_pos]
++
++    def __getitem__(self, idx):
++        if idx < 0: idx += len(self)
++        ds, ep, frame = self._locate(int(idx)); key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++        start = int(ep["dataset_from_index"]) - ds["bases"][key]; length = int(ep["length"]); arrays = ds["tables"][key]
++        state = arrays["state"][start + frame].copy(); rows = start + np.minimum(frame + np.arange(self.action_horizon), length - 1)
++        action = arrays["action"][rows].copy()
++        state = np.clip((state - self.state_mean) / self.state_std, -5.0, 5.0)
++        action = np.clip((action - self.action_mean) / self.action_std, -5.0, 5.0)
++        frame_ids = frame + np.arange(self.num_obs_frames)
++        pads = frame_ids >= length; frame_ids = np.minimum(frame_ids, length - 1)
++        video = self._video(ds, ep, frame_ids[::self.video_stride])  # [C,T,H,W]
++        task = (ep.get("tasks") or [ds["task"]])[0]
++        prefix = "Agilex dual-arm robot" if str(ds["emb"]).lower() == "agilex" else "Tianyi dual-arm robot"
++        prompt = f"A video recorded from a robot's point of view executing the following instruction: {prefix}. {task}"
++        context, context_mask = self._cached_context(prompt)
++        return {"video": video, "action": torch.from_numpy(action), "proprio": torch.from_numpy(np.repeat(state[None], self.num_obs_frames - 1, 0)),
++                "prompt": prompt, "context": context, "context_mask": context_mask,
++                "image_is_pad": torch.from_numpy(pads[::self.video_stride].astype(bool)),
++                "action_is_pad": torch.from_numpy((frame + np.arange(self.action_horizon) >= length).astype(bool)),
++                "proprio_is_pad": torch.from_numpy(pads[:-1].astype(bool))}
++
++    def unique_prompts(self):
++        prompts = set()
++        for ds in self._sources:
++            prefix = "Agilex dual-arm robot" if str(ds["emb"]).lower() == "agilex" else "Tianyi dual-arm robot"
++            for ep in ds["episodes"]:
++                task = (ep.get("tasks") or [ds["task"]])[0]
++                prompts.add(f"A video recorded from a robot's point of view executing the following instruction: {prefix}. {task}")
++        return sorted(prompts)
++
++    def _cached_context(self, prompt: str):
++        if prompt in self._context_cache:
++            return self._context_cache[prompt]
++        if self.text_embedding_cache_dir is None:
++            raise ValueError("text_embedding_cache_dir must be set; run scripts/prepare_real.py")
++        hashed = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
++        path = self.text_embedding_cache_dir / f"{hashed}.t5_len{self.context_len}.wan22ti2v5b.pt"
++        payload = torch.load(path, map_location="cpu", weights_only=True)
++        context, mask = payload["context"].clone(), payload["mask"].bool()
++        if context.shape != (self.context_len, 4096) or mask.shape != (self.context_len,):
++            raise ValueError(f"bad T5 cache shape in {path}")
++        context[~mask] = 0
++        mask = torch.ones_like(mask)
++        self._context_cache[prompt] = (context, mask)
++        return context, mask
++
++    def _mosaic(self, ds, ep, frame: int):
++        return self._video(ds, ep, [frame])[:, 0]
++
++    def _video(self, ds, ep, frames):
++        # Decode all requested timestamps from each camera in one pass. A
++        # separate key-frame seek for each of the nine frames needlessly
++        # multiplied shared-storage reads for distributed video training.
++        cams = []
++        names = list(ds["info"]["features"])
++        for patterns in (("camera_head",), ("camera_wrist_left", "camera_left"), ("camera_wrist_right", "camera_right")):
++            name = next((n for n in names if any(p in n for p in patterns)), None)
++            if name is None: raise KeyError(f"missing camera for {patterns}")
++            key = name
++            fi = int(ep[f"videos/{key}/file_index"]); ci = int(ep[f"videos/{key}/chunk_index"])
++            rel = ds["info"]["video_path"].format(chunk_index=ci, video_key=key, file_index=fi); path = ds["root"] / rel
++            timestamps = [float(ep[f"videos/{key}/from_timestamp"]) + int(f) / ds["fps"] for f in frames]
++            c = self._video_cache.pop(path, None)
++            if c is None: c = av.open(str(path))
++            self._video_cache[path] = c
++            while len(self._video_cache) > self._max_video_cache: _, old = self._video_cache.popitem(last=False); old.close()
++            stream = c.streams.video[0]
++            c.seek(max(0, int(timestamps[0] / float(stream.time_base))), stream=stream, any_frame=False, backward=True)
++            decoded = (fr for fr in c.decode(stream) if fr.time is not None)
++            previous, current, images = None, next(decoded, None), []
++            for ts in timestamps:
++                while current is not None and float(current.time) < ts:
++                    previous, current = current, next(decoded, None)
++                candidates = [fr for fr in (previous, current) if fr is not None]
++                if not candidates: raise RuntimeError(f"cannot decode {path} at {ts}")
++                chosen = min(candidates, key=lambda fr: abs(float(fr.time) - ts))
++                dist = abs(float(chosen.time) - ts)
++                if dist > 0.51 / ds["fps"] + 1e-4:
++                    raise RuntimeError(f"video timestamp mismatch in {path}: requested={ts}, error={dist}")
++                images.append(torch.from_numpy(chosen.to_ndarray(format="rgb24")).permute(2,0,1))
++            cams.append(torch.stack(images))
++        top = TF.resize(cams[0], [256, 320], antialias=True); left = TF.resize(cams[1], [128,160], antialias=True); right = TF.resize(cams[2], [128,160], antialias=True)
++        mosaic = torch.cat((top, torch.cat((left,right), -1)), -2).float() / 127.5 - 1.0
++        return mosaic.permute(1, 0, 2, 3)
++
++    def __getstate__(self):
++        s = dict(self.__dict__); s["_video_cache"] = OrderedDict(); return s
++    def __del__(self):
++        for c in getattr(self, "_video_cache", {}).values():
++            try: c.close()
++            except Exception: pass
+diff --git a/policy/FastWAM/FastWAM/src/fastwam/real_trainer.py b/policy/FastWAM/FastWAM/src/fastwam/real_trainer.py
+new file mode 100644
+index 0000000..f2db56d
+--- /dev/null
++++ b/policy/FastWAM/FastWAM/src/fastwam/real_trainer.py
+@@ -0,0 +1,147 @@
++"""FastWAM official training loop with fixed heldout validation and convergence.
++
++Uses the released full video/action MoT training path, never LoRA. Checkpoints
++contain trainable policy weights and Accelerate/DeepSpeed optimizer, scheduler,
++RNG, and dataloader progress. The fixed pretrained VAE is exported once too.
++"""
++from __future__ import annotations
++import json
++import math
++import os
++import time
++from pathlib import Path
++import torch
++from torch.utils.data import default_collate
++from .trainer import Wan22Trainer
++from .utils.logging_config import get_logger
++logger = get_logger(__name__)
++
++class RoboMINDTrainer(Wan22Trainer):
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        c = self.cfg.convergence
++        self.min_steps, self.patience = int(c.min_steps), int(c.patience)
++        self.relative_delta = float(c.relative_min_delta)
++        self.validation_count = int(c.validation_samples)
++        self.best_val, self.bad_evals, self.best_step = math.inf, 0, 0
++        self.converged = False
++        self.metric_path = Path(self.output_dir) / "metrics.jsonl"
++        saved = Path(str(self.resume)) / "convergence_state.json" if self.resume and Path(str(self.resume)).is_dir() else Path(self.output_dir) / "convergence_state.json"
++        if self.resume and saved.exists():
++            p = json.loads(saved.read_text()); self.best_val = float(p["best_val"]); self.bad_evals = int(p["bad_evals"]); self.best_step = int(p["best_step"])
++        if self.accelerator.is_main_process:
++            self._status("training")
++            # Package the frozen VAE with this run so full deployment is not
++            # dependent on an external mutable model directory.
++            asset = Path(self.output_dir) / "assets"; asset.mkdir(parents=True, exist_ok=True)
++            vae_path = asset / "vae_full_state.pt"
++            if not vae_path.exists():
++                torch.save(self.accelerator.unwrap_model(self.model).vae.state_dict(), vae_path)
++
++    def _status(self, status):
++        if self.accelerator.is_main_process:
++            p = {"status": status, "step": self.global_step, "best_step": self.best_step,
++                 "best_validation_loss": self.best_val if math.isfinite(self.best_val) else None,
++                 "bad_evaluations": self.bad_evals, "convergence_met": self.converged,
++                 "criterion": f"after {self.min_steps} steps, {self.patience} fixed-heldout evaluations without >= {self.relative_delta:.2%} improvement"}
++            (Path(self.output_dir) / "status.json").write_text(json.dumps(p, indent=2))
++
++    def _log_metric(self, p):
++        if self.accelerator.is_main_process:
++            with self.metric_path.open("a") as f: f.write(json.dumps(p) + "\n")
++
++    @torch.no_grad()
++    def evaluate(self):
++        model = self.accelerator.unwrap_model(self.model)
++        was_training = model.dit.training; model.eval()
++        rank, world = self.accelerator.process_index, self.accelerator.num_processes
++        # Fixed evenly distributed frames in the 211-episode holdout. The
++        # exact same samples and noise seeds are used at every checkpoint.
++        indices = torch.linspace(0, len(self.val_dataset) - 1, self.validation_count).long().tolist()
++        local = [0.0, 0.0]
++        cuda_devices = [self.accelerator.device.index] if self.accelerator.device.type == "cuda" else []
++        for pos in range(rank, len(indices), world):
++            sample = default_collate([self.val_dataset[indices[pos]]])
++            with torch.random.fork_rng(devices=cuda_devices):
++                torch.manual_seed(84241 + pos)
++                if torch.cuda.is_available(): torch.cuda.manual_seed_all(84241 + pos)
++                with self.accelerator.autocast(): loss, _ = model.training_loss(sample)
++            local[0] += float(loss.float().item()); local[1] += 1
++        val = self.accelerator.reduce(torch.tensor(local, dtype=torch.float64, device=self.accelerator.device), reduction="sum")
++        score = float((val[0] / val[1].clamp(min=1)).item())
++        if not math.isfinite(score): raise FloatingPointError(f"non-finite validation loss at {self.global_step}: {score}")
++        if was_training: self._set_dit_only_train_mode()
++        return {"val_loss": score, "samples": len(indices)}
++
++    def save_checkpoint(self):
++        out = super().save_checkpoint()
++        if self.accelerator.is_main_process:
++            state = json.dumps({"best_val": self.best_val, "bad_evals": self.bad_evals, "best_step": self.best_step}, indent=2)
++            (Path(self.output_dir) / "convergence_state.json").write_text(state)
++            (Path(out["state_path"]) / "convergence_state.json").write_text(state)
++            # Optional bounded retention for long runs on quota-limited project volumes.
++            # Keep the just-written full state and its weights, plus the current best
++            # weights when known; remove older full states/weights after the save is
++            # complete. Disabled by default to preserve the official recipe.
++            if os.environ.get("FASTWAM_KEEP_LATEST_CHECKPOINTS", "0") == "1":
++                root = Path(self.output_dir) / "checkpoints"
++                current = Path(out["state_path"]).name
++                best_path = None
++                best_json = Path(self.output_dir) / "best_checkpoint.json"
++                if best_json.exists():
++                    try:
++                        best_path = Path(json.loads(best_json.read_text()).get("weights_path", "" )).name
++                    except Exception:
++                        best_path = None
++                for d in (root / "state").glob("step_*"):
++                    if d.name != current and d.is_dir():
++                        import shutil
++                        shutil.rmtree(d, ignore_errors=True)
++                for w in (root / "weights").glob("step_*.pt"):
++                    if w.name != current + ".pt" and (best_path is None or w.name != best_path):
++                        try: w.unlink()
++                        except FileNotFoundError: pass
++        return out
++
++    def _save_best(self, info):
++        if self.accelerator.is_main_process:
++            best = Path(self.output_dir) / "best_checkpoint.json"
++            best.write_text(json.dumps({"step": self.best_step, "val_loss": self.best_val, **info}, indent=2))
++
++    def train(self):
++        self._set_dit_only_train_mode()
++        self.run_start_step, self.run_start_time = self.global_step, time.perf_counter()
++        data_iter = iter(self.train_loader)
++        while self.global_step < self.max_steps and not self.converged:
++            try: sample = next(data_iter); self.batch_in_epoch += 1
++            except StopIteration:
++                self.epoch += 1; self.batch_in_epoch = 0; self.train_sampler.clear_resume_batch_offset(); data_iter = iter(self.train_loader); continue
++            with self.accelerator.accumulate(self.model):
++                with self.accelerator.autocast(): loss, loss_dict = self.model(sample)
++                if not torch.isfinite(loss): raise FloatingPointError(f"non-finite train loss at step {self.global_step}")
++                self.accelerator.backward(loss)
++                if not self.accelerator.sync_gradients: continue
++                grad_norm = self.accelerator.clip_grad_norm_(self.model.parameters(), self.max_grad_norm)
++                self.optimizer.step()
++                if not self.accelerator.optimizer_step_was_skipped: self.scheduler.step()
++                self.optimizer.zero_grad(set_to_none=True); self.global_step += 1
++                train_loss = float(self.accelerator.gather(loss.detach().float().reshape(1)).mean().item())
++                if self.global_step % self.log_every == 0:
++                    metric = {"step": self.global_step, "epoch": self.epoch, "train_loss": train_loss, "lr": float(self.optimizer.param_groups[0]["lr"])}
++                    self._log_metric(metric); logger.info("[train] %s", metric)
++                evaluated, improved = False, False
++                if self.global_step % self.eval_every == 0:
++                    evaluated = True; result = self.evaluate(); score = result["val_loss"]
++                    improved = score < self.best_val * (1.0 - self.relative_delta)
++                    if improved: self.best_val, self.best_step, self.bad_evals = score, self.global_step, 0
++                    elif self.global_step >= self.min_steps: self.bad_evals += 1
++                    self.converged = self.global_step >= self.min_steps and self.bad_evals >= self.patience
++                    self._log_metric({"step": self.global_step, **result, "best_val": self.best_val, "best_step": self.best_step, "bad_evals": self.bad_evals})
++                    logger.info("[eval] step=%s fixed_val_loss=%s best=%s bad=%s converged=%s", self.global_step, score, self.best_val, self.bad_evals, self.converged)
++                if evaluated or self.global_step % self.save_every == 0 or self.global_step >= self.max_steps:
++                    info = self.save_checkpoint()
++                    if improved: self._save_best(info)
++                    self._status("converged" if self.converged else "training")
++                if self.converged: break
++        self.save_checkpoint()
++        self._status("converged" if self.converged else "max_steps_reached_without_plateau")
