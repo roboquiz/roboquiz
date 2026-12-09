@@ -188,3 +188,49 @@ def build(version, models, sync=False, out_root=None, as_of=None) -> str:
     (out / "board.md").write_text(md(rows, audit, notes))
     (out / "episodes.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False, default=str) + "\n" for e in episodes))
     return str(out / "board.md")
+
+
+def require_complete(slug):
+    """Only the end-to-end script requires a complete board. Keep partial scores for diagnosis."""
+    from agentbench.e2rua import progress
+    from agentbench.id24 import leaderboard
+    from . import process_ck, suite
+
+    out = STORE / "boards" / slug
+    notes = read_json(out / "board.json")["notes"][slug]
+    episodes = {e["case_id"]: e for e in map(json.loads, (out / "episodes.jsonl").read_text().splitlines())
+                if e["model"] == slug}
+    required = {c["case_id"] for c in suite.load()["cases"]}
+    gaps = []
+    if missing := required - episodes.keys():
+        gaps.append(f"{len(missing)} episodes missing, including {', '.join(sorted(missing)[:5])}")
+    if notes["progress_missing"]:
+        gaps.append("progress missing: " + ", ".join(notes["progress_missing"]))
+    if notes["c2c3_checkpoint_pending"]:
+        gaps.append(f"checkpoint answers pending: {notes['c2c3_checkpoint_pending']}")
+
+    # The frozen bank includes scenes with no applicable questions.
+    bank = read_json(vqa3.bank_dir() / "build-summary.json")
+    expected = sum(g.get("eligible", 0) for g in bank["counts"].values())
+    scores = vqa3.ROOT / "scores" / f"{slug}.jsonl"
+    grades = map(json.loads, scores.read_text().splitlines()) if scores.exists() else ()
+    scored = {g["instance_id"] for g in grades if g["status"] == "scored" and g["score_actionable"] is not None}
+    if len(scored) != expected or any(notes["v3_pending"].values()):
+        gaps.append(f"VQA v3: {len(scored)}/{expected} eligible questions scored")
+
+    # process14 slots on the board have already been verified against the selected attempt.
+    leaderboard.POLICY_ZERO_SLOTS = set(records.POLICY_ZERO_SLOTS)
+    for cid, e in episodes.items():
+        if e["setting"] != "REC" and any(q["eligible"] and q["score"] is None for q in e["initial"]):
+            gaps.append(f"initial answers missing: {cid}")
+        if e["setting"] != "ID":
+            continue
+        if e["task"] in progress.TASKS:
+            path = process_ck.ROOT / slug / "ID" / e["task"] / e["slot"] / "episode.json"
+            if read_json(path, {}).get("attempt") != os.path.realpath(e["attempt"]):
+                gaps.append(f"checkpoint missing for selected attempt: {cid}")
+        elif not e["process"] or any(leaderboard.slot_origin(s) == "blocked" for s in e["process"]):
+            gaps.append(f"process14 missing for selected attempt: {cid}")
+    if gaps:
+        raise SystemExit(f"{slug}: incomplete Track 1 results ({out})\n" + "\n".join(gaps))
+    print(f"{slug}: complete ({len(required)} episodes, {expected} shared questions). See {out / 'board.md'}")

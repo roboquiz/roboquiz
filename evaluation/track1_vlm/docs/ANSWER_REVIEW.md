@@ -8,8 +8,8 @@ answer is copied from the paper release; this file lists how the result compares
 
 ## Bank
 
-The bank has 478 case records (ID 120, V 120, S 120, B 118). Of these, 438 contain shared questions and
-433 have at least one eligible shared question. In total, 1,981 of 2,530 shared questions are eligible.
+The bank has 480 case records (120 each for ID, V, S and B). Of these, 440 contain shared questions and
+435 have at least one eligible shared question. In total, 1,989 of 2,540 shared questions are eligible.
 
 The shared A5/A6/C4 templates do not apply to `imitate_sorting_sequence` or `match_and_pick_from_conveyor`.
 Their 40 records have empty question lists. All shared questions for `solve_equation` B1–B5 are ineligible
@@ -17,9 +17,9 @@ in the three-row layouts. These cases still have separate in-episode initial pro
 
 | setting | group | eligible | ineligible |
 |---|---|---:|---:|
-| B | A5 | 196 | 128 |
-| B | A6 | 150 | 13 |
-| B | C4 | 133 | 5 |
+| B | A5 | 200 | 130 |
+| B | A6 | 152 | 13 |
+| B | C4 | 135 | 5 |
 | ID | A5 | 210 | 120 |
 | ID | A6 | 158 | 7 |
 | ID | C4 | 138 | 2 |
@@ -35,8 +35,7 @@ the two grippers are nearly equidistant, ...); it is kept with its reason and ne
 
 ## Against the paper release's bank
 
-The paper release's bank has 327 cases; 327 cases have the same case id in both
-and are compared question by question; 151 cases are new.
+All 327 cases from the paper release were compared question by question. The other 153 cases are new.
 Thresholds: 2 cm for points and centres, 8 px for image points, 10° for angles, max(1 cm, 10%) for sizes,
 identical labels and masks.
 
@@ -53,7 +52,7 @@ No answer moved beyond its threshold and no question changed eligibility.
 - 431 cases carry the paper release's row of the same case (same episode and layout); every value is
   re-bound to this release's capture images.
 - 8 cases have a visual review of their own capture (`docs/case_calibration_reviews.json`).
-- 40 cases need no calibration value: the oracle measures everything their questions ask.
+- 42 cases use a fresh automatic calibration without carried or manually reviewed values.
 
 Exclusions (the question is kept but never asked):
 
@@ -124,9 +123,9 @@ Exclusions (the question is kept but never asked):
 | `solve_equation/B5` | `empty_equation_pad_center` | three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad |
 | `solve_equation/B5` | `missing_symbol` | three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad |
 
-## Cases without a qualified reset
+## Water mug B4 and B5
 
-| case | reason |
-|---|---|
-| `hold_water_mug/B4` | upstream data: the episode manifest (eval_scenes/hold_water_mug/ood/behavioral/episode_3/scene_manifest.json) names layout_sha256 a06e3c505cbf..., but its layout.json hashes to f76f99eb97d5...; RoboQuiz's own episode loader (evaluation/track3_policy/episode_binding.py) refuses the episode |
-| `hold_water_mug/B5` | upstream data: same defect in episode_4 (manifest names db7f11a24b46..., layout.json hashes to cc3c9d48ae83...) |
+The scene manifests hash compact JSON with sorted keys. In these two files the fluid fill keys appear
+in a different order. Track 1 supplies the native episode reader with a private key-sorted copy of the
+same layout. The original scene manifest still verifies the layout. Particle coordinates, the mug pose
+and the water-retention rule are unchanged.

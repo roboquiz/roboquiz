@@ -10,7 +10,7 @@ them the same protocol, driven by ``e2rua.progress`` milestones:
   read-only branch of the model's own retained conversation (restored byte for
   byte from the sealed controller-context archive, ``tool_choice=none``);
 * a milestone the sealed episode never reached is an unreached slot scoring 0
-  for C2 and C3, as for the reused tasks;
+  for C2 and, where a next-action menu exists, C3;
 * C2 asks which milestones are complete (closed option ids, exact set = 1);
 * C3 asks for one valid next action from a fixed per-task menu; any action in
   the legal set computed from the measured state at the cutoff scores 1.
@@ -239,7 +239,7 @@ def build_episode(case_id, task, attempt):
         slot = {"slot_id": f"{case_id}/{m['id']}", "milestone": m["id"]}
         step = m["reached_native_step"]
         if step is None:
-            slots.append(slot | {"status": "unreached", "score": {"C2": 0.0, "C3": 0.0}})
+            slots.append(slot | {"status": "unreached", "score": {"C2": 0.0, "C3": 0.0 if menu else None}})
             continue
         i = bisect.bisect_left(ticks, step)
         if i == len(ticks):
@@ -338,7 +338,8 @@ def episode_scores(slots, grades):
     for slot in slots:
         if slot["status"] == "unreached":
             out["C2"].append(0.0)
-            out["C3"].append(0.0)
+            if slot.get("score", {}).get("C3", 0.0) is not None:
+                out["C3"].append(0.0)
         elif slot["status"] == "selected":
             got = by_slot.get(slot["slot_id"], {})
             for kind in ("C2", "C3"):

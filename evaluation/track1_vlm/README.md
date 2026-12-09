@@ -1,8 +1,8 @@
 # Track 1: VLM robot-use agents (the e²RUA benchmark)
 
 Track 1 measures vision-language models (VLMs) that control the dual-arm robot themselves. Each case is reset
-once. From that same reset the model first answers capability probes, then drives the robot in closed loop
-through a fixed harness. The case is scored on task progress and probe accuracy. Track 1 runs on the same
+once. In ID, V, S and B the model answers initial questions and controls the robot through a fixed harness.
+In REC the model takes over after a recorded failure and is scored on recovery alone. Track 1 runs on the same
 600 cases and the same `simulator/` as the other tracks: 24 tasks × ID / V-OOD / S-OOD / B-OOD / REC ×
 5 cases.
 
@@ -62,7 +62,7 @@ Because the scenes differ, Track 1 scores are not directly comparable with the p
        ├── contracts/           task scoring, OOD condition catalog, render and case calibration
        ├── ood24-assets/        the V-OOD condition files that are not in Assets/
        ├── recordings/ episodes/ source_mapping/ recovery/   frame-0 and REC replay slices, episode facts
-       └── vqa/bank/            the initial VQA bank (478 ID/V/S/B cases)
+       └── vqa/bank/            the shared VQA bank (480 ID/V/S/B scenes)
    ```
 
    The package holds no machine paths. Bind it to your roots once; this writes the 600 scene manifests and asset
@@ -96,14 +96,14 @@ Write `configs/models/<slug>.json`. For an OpenAI-compatible endpoint, start fro
 ```
 
 Put the key in `secrets/my-vlm.env` (`MY_VLM_API_KEY=...`, mode 600, ignored by git). Without `secrets_env`, the
-key comes from `~/.config/e2rua/providers.env` or the environment. Self-hosted models (vLLM, SGLang) and
-in-process Python adapters work the same way; see [docs/MODELS.md](docs/MODELS.md). Check the model before a run:
+key comes from `~/.config/e2rua/providers.env` or the environment. See [docs/MODELS.md](docs/MODELS.md) for self-hosted endpoints and Python adapters. Check the model before a run:
 
 ```bash
 e2rua models check --model my-vlm     # one text request, one image request, one forced tool call
 ```
 
-The harness needs image input and tool calls.
+The harness needs image input and tool calls. For the full benchmark, use an OpenAI-compatible endpoint
+or the Codex app server. The checkpoint probes also need `ffmpeg` on the runner's PATH.
 
 ## Running the 600 cases
 
@@ -139,10 +139,11 @@ S_c     = 0.7 P_c + 0.3 Q_c                               c in {ID, V, S, B}; RE
 Overall = 0.7/5 (sum_c P_c + P_REC) + 0.3/4 sum_c Q_c
 ```
 
-An episode that fails for infrastructure reasons (endpoint, simulator) is retried and never scored. Cases that
-cannot run are listed with a reason in the suite's `exclusions` and count neither as failures nor as missing; today
-these are `hold_water_mug` B4 and B5, whose episode files in the 600-scene bundle do not match their own manifests
-([docs/ANSWER_REVIEW.md](docs/ANSWER_REVIEW.md)).
+The one-command run checks coverage once at the end. A failed task still counts as an evaluated episode.
+If episodes or required probe scores are missing, the command reports the gaps and exits with a nonzero
+status. The partial results remain available. Fix the reported issue and rerun the same command to resume.
+For a subset, use the individual commands above and check the coverage table on the board.
+
 [docs/BENCHMARK.md](docs/BENCHMARK.md) has the protocol and the probe definitions.
 
 ## Tests

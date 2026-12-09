@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import process_ck, store, vqa3
+from . import catalog, process_ck, store, vqa3
 from .paths import REPO, STORE
 
 STEPS = ("vqa3", "process", "process14")
@@ -57,6 +57,10 @@ def process14(slug, log=print) -> dict:
     out_root = STORE / "process" / "id24" / slug
     out_root.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, PYTHONPATH=str(REPO / "src"))
+    # Match the episode runner's provider selection. The child reads the file only if it needs to ask.
+    model = catalog.load(slug)
+    if model.get("secrets_env"):
+        env["E2RUA_PROVIDERS_ENV"] = str(model["secrets_env"])
     done = []
     for run in process14_runs(slug):
         log(f"[process14] {run.name}")

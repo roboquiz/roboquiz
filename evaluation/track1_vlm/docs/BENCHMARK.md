@@ -17,10 +17,8 @@ file by sha256 and are checked before a case starts. A case whose files differ d
 | B | 120 | B1–B5 | rule/order, scene composition or physics (mass, friction) |
 | REC | 120 | REC1–REC5 | control after a replayed recorded failure |
 
-The model-facing instruction is the bundle's evaluation instruction, unchanged. Cases that cannot run are
-listed in the suite's `exclusions` with a reason. They are not scored and do not count as missing. Today these
-are `hold_water_mug` B4 and B5 (upstream episode files that do not match their manifests; see
-[ANSWER_REVIEW.md](ANSWER_REVIEW.md)).
+The model sees the evaluation instruction from the shared bundle. All 600 cases are scheduled. The 480
+ID/V/S/B cases have initial questions. The 120 REC cases start with replay and have no initial questions.
 
 **Budgets** (all models): 200 model requests, 4 h wall time (waiting for API quota excluded), and the task's native
 control-step limit at 25 Hz. A planner budget of 64 calls per episode is shared with reachability queries.
@@ -57,7 +55,7 @@ task's stage scores, `reward_manager.get_score`; predefined milestones for the n
 cases. Per condition: the mean over tasks (each task weighs equally).
 
 Probe accuracy per task: A = mean(A1, A5, A6), B, C = mean(C1, C4, C2, C3), VQA = (A + B + C) / 3. C2/C3 count
-in ID only.
+in ID only. Pouring and conveyor pickup have no next-action menu, so they contribute C2 only.
 
 ```
 S_c      = 0.7 P_c + 0.3 Q_c            for c in {ID, V, S, B};   REC reports P only

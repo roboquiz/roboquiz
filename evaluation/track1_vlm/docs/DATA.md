@@ -29,7 +29,7 @@ The data root is, in this order: `$E2RUA_DATA`, `data_root` in the machine file 
 │   ├── ood24.conditions.v1.json              V/S/B condition of every OOD case (files: Assets/ or ood24-assets/)
 │   ├── ood24.render-calibration.v1.json      light-scale corrections of the V-OOD conditions
 │   ├── id24.case-calibration.v1.json         per-case semantic traits/observability the oracle cannot measure (ID)
-│   ├── ood24.case-calibration.wave1.json     the same for V/S/B
+│   ├── ood24.case-calibration.wave*.json     the same for V/S/B
 │   ├── scenes/unibench-{id,ood,rec}24-v1.json        built on your machine (below)
 │   └── {id24,ood24,rec24}.asset-geometry.v1.json     built on your machine (below)
 ├── ood24-assets/      the 9 V-OOD condition files that are not in the public Assets/ (named by sha256)
@@ -37,7 +37,7 @@ The data root is, in this order: `$E2RUA_DATA`, `data_root` in the machine file 
 ├── episodes/          the few episode facts eval_scenes/ lacks (per recording directory)
 ├── source_mapping/    each member's instruction and, for REC, its recorded failure metadata
 ├── recovery/          RoboQuiz's adopted REC recovery bounds (reduced copy; upstream sha256 kept)
-└── vqa/bank/          478 ID/V/S/B case records with questions, camera views and references where applicable
+└── vqa/bank/          480 ID/V/S/B case records with questions, camera views and references where applicable
 ```
 
 The package contains no machine paths. The scene manifests bind each case to files on your machine (its episode

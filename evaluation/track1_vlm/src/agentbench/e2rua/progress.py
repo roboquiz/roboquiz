@@ -100,7 +100,8 @@ def _json(path):
 def _new7(attempt):
     root = Path(attempt) / "private/id24_new7"
     try:
-        initial = _json(root / "initialization.json")["actual_initial_state"]
+        metadata = _json(root / "initialization.json")
+        initial = metadata["actual_initial_state"]
         with gzip.open(root / "physics_evidence.jsonl.gz", "rt") as handle:
             frames = [json.loads(line) for line in handle if line.strip()]
     except FileNotFoundError as error:
@@ -110,7 +111,7 @@ def _new7(attempt):
     times = [f["time"] for f in frames]
     if any(b <= a for a, b in zip(times, times[1:])):
         raise EvidenceMissing("new7_physics_clock_not_increasing")
-    report = _final_report(attempt)
+    report = metadata.get("native_report") or _final_report(attempt)
     return initial, frames, report
 
 
@@ -239,23 +240,37 @@ def _place_between_references(initial, frames, report):
 def _mirror_pair_layout(initial, frames, report):
     times = [f["time"] for f in frames]
     reached, milestones = {}, []
-    for label, name in (("loose_short", "short loose object"), ("loose_block", "loose block")):
+    targets = initial["targets"]
+    if not targets:
+        raise EvidenceMissing("mirror_targets_empty")
+    # Keep the original short-then-block checkpoint order and split each credit pool equally.
+    grasp_credit, pose_credit = .1 / len(targets), .8 / len(targets)
+    for label in sorted(targets, key=lambda k: (not k.startswith("loose_short"), k)):
         obj = initial["objects"][label]
-        target = np.asarray(initial["targets"][label], float)
+        target = np.asarray(targets[label], float)
+        kind, _, number = label.removeprefix("loose_").partition("_")
+        name = {"short": "short loose object", "block": "loose block"}[kind]
+        if number:
+            name += " " + number
+        yaw = None
+        if kind == "short":
+            yaw = initial.get("short_yaws", {}).get(label, initial.get("short_yaw"))
+            if yaw is None:
+                raise EvidenceMissing(f"mirror_target_yaw_missing:{label}")
 
-        def placed(f, label=label, obj=obj, target=target):
+        def placed(f, label=label, obj=obj, target=target, yaw=yaw):
             if np.linalg.norm(object_center(obj, f["poses"][label])[:2] - target) > .015 + 1e-9:
                 return False
-            if label == "loose_short" and axis_error_deg(yaw_deg(f["poses"][label]), initial["short_yaw"]) > 15 + 1e-9:
+            if yaw is not None and axis_error_deg(yaw_deg(f["poses"][label]), yaw) > 15 + 1e-9:
                 return False
             return _released_on(f, label, "table")
 
         key = label.upper()
         _put(reached, key + "_GRASPED", _grasped(frames, label))
         _put(reached, key + "_AT_MIRROR_POSE", stable_since(times, [placed(f) for f in frames], .5))
-        milestones += [Milestone(key + "_GRASPED", f"The {name} is grasped.", .05),
+        milestones += [Milestone(key + "_GRASPED", f"The {name} is grasped.", grasp_credit),
                        Milestone(key + "_AT_MIRROR_POSE", f"The {name} rests released at its mirrored position"
-                                 + (" and orientation." if label == "loose_short" else "."), .4)]
+                                 + (" and orientation." if yaw is not None else "."), pose_credit)]
     return milestones, reached, "sum", {}
 
 
