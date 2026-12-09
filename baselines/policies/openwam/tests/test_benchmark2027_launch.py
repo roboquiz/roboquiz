@@ -13,7 +13,7 @@ POLICY = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("benchmark2027_openwam_launch", POLICY / "benchmark2027_train.py")
 launch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(launch)
-DATA = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+DATA = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
 OFFICIAL_STATS = "./runs"
 CURATED_STATS = "./checkpoints/training"
 

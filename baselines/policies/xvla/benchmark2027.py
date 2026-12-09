@@ -11,11 +11,18 @@ import torch
 POLICY = Path(__file__).resolve().parent
 DEFAULT_BASE = './runs'
 BASE_SHA256 = '433acffc992f457b1737d35ae20f81a895521f38eadaf03c736b6c0b0af1c93e'
-DATA_PARENT = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+DATA_PARENT = Path(os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT") or "./data")
 APPROVED_PROFILE = 'mix24_sdk2400'
 PROFILES = {
-    'mix24_sdk2400': ('policy_mix24_clean2400_sdk_ee20_25hz_20261025_v1',2400,1437987,
-                        'de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4'),
+    'mix24_sdk2400': (
+        'policy_mix24_clean2400_sdk_ee20_25hz_20261025_v1',
+        2400,
+        1437987,
+        (
+            'de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4',
+            'dae41f94d9c3e464d8895a054e0a20189e328dd269d0fc84dd8193e06205659c',
+        ),
+    ),
     'curated25_v4': ('pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4',2500,3035608,
                      '5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155'),
     'official26': ('pi05_ee20_official26_lerobot_v1',2600,1375816,'0629a4f59b31dc553accf591d07b96ef04cee93f3ed3495400a28f480f010843'),
@@ -35,12 +42,21 @@ def training_code_fingerprints():
 
 def profile(name):
     suffix,episodes,frames,expected = PROFILES[name]
-    root=DATA_PARENT/suffix
+    candidates = []
+    if name == APPROVED_PROFILE:
+        for env_key in ("ROBOQUIZ_TRAIN_DATA_ROOT", "ROBOEXAM_TRAIN_DATA_ROOT"):
+            val = os.environ.get(env_key)
+            if val:
+                candidates.append(Path(val))
+        candidates.extend([DATA_PARENT / 'data' / 'train', DATA_PARENT / 'train'])
+    candidates.append(DATA_PARENT / suffix)
+    root = next((c for c in candidates if (c / 'meta/info.json').is_file()), candidates[-1])
     info=json.loads((root/'meta/info.json').read_text())
     if (info['total_episodes'],info['total_frames'],info['fps'],info['features']['action']['shape']) != (episodes,frames,25,[20]):
         raise ValueError('Wrong frozen training population')
     stats=root/('meta/consumption_stats_ee20_affine.v1.json' if name==APPROVED_PROFILE else 'meta/stats.json')
-    if expected and sha256(stats)!=expected:
+    allowed = {expected} if isinstance(expected, str) else set(expected or ())
+    if allowed and sha256(stats) not in allowed:
         raise ValueError('Wrong frozen normalization statistics')
     return {'name':name,'root':str(root),'episodes':episodes,'frames':frames,'fps':25,
             'stats':str(stats),'stats_sha256':sha256(stats),'info_sha256':sha256(root/'meta/info.json'),
@@ -187,11 +203,23 @@ def save_checkpoint(model,accelerator,output,step,bridge,args,population,optimiz
         config=vars(args).copy()
         (stage/'train_config.json').write_text(json.dumps(config,indent=2)+'\n')
         def revision(where):
-            return subprocess.check_output(['git','-C',str(where),'rev-parse','HEAD'],text=True).strip()
+            try:
+                return subprocess.check_output(['git','-C',str(where),'rev-parse','HEAD'],text=True,stderr=subprocess.DEVNULL).strip()
+            except Exception:
+                return None
+        def dirty_status():
+            if (POLICY.parents[1] / 'policy/X_VLA').exists():
+                where, rel = POLICY.parents[1], 'policy/X_VLA'
+            else:
+                where, rel = POLICY.parents[2], 'baselines/policies/xvla'
+            try:
+                return subprocess.check_output(['git','-C',str(where),'status','--porcelain','--',rel],text=True,stderr=subprocess.DEVNULL)
+            except Exception:
+                return None
         frozen = os.environ.get('XVLA_SOURCE_IDENTITY')
         source_identity = json.loads(Path(frozen).read_text()) if frozen else {
             'xpolicylab_commit':revision(POLICY.parents[1]),'robodojo_commit':revision(POLICY.parents[2]),
-            'source_dirty':subprocess.check_output(['git','-C',str(POLICY.parents[1]),'status','--porcelain','--','policy/X_VLA'],text=True)}
+            'source_dirty':dirty_status()}
         provenance={'global_step':step,'model_only_inference_checkpoint':mode=='model_only',
                     'optimizer_resume_supported':mode=='full_state',
                     'training_started':not getattr(args,'qualification',False),

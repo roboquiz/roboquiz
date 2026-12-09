@@ -244,24 +244,45 @@ def unpack_robot_state(
 
     return result
 
-def get_robot_action_dim_info(env_cfg_type):
-    env_cfg = load_yaml(os.path.join(os.path.dirname(__file__), "../../env_cfg", f"{env_cfg_type}.yml"))
-    robot_name = env_cfg['config']['robot']
-    robot_action_dim_info = load_json(os.path.join(os.path.dirname(__file__), "../../env_cfg/robot", "_robot_info.json"))[robot_name]
+def _resolve_env_cfg_dir():
+    cur_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.abspath(os.path.join(cur_dir, "../../env_cfg")),
+        os.path.abspath(os.path.join(cur_dir, "../../../../simulator/env_cfg")),
+    ]
+    for cand in candidates:
+        if os.path.isdir(cand):
+            return cand
+    return candidates[0]
 
-    return robot_action_dim_info
+
+def _resolve_robot_info(env_cfg_dir, robot_name):
+    for path in (
+        os.path.join(env_cfg_dir, "robot", "_robot_info.json"),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "robot", "_robot_info.json"),
+    ):
+        if os.path.isfile(path):
+            info_map = load_json(path)
+            if robot_name in info_map:
+                return info_map[robot_name]
+    raise KeyError(f"Robot {robot_name!r} not found under {env_cfg_dir}/robot or utils/robot")
+
+
+def get_robot_action_dim_info(env_cfg_type):
+    env_cfg_dir = _resolve_env_cfg_dir()
+    env_cfg = load_yaml(os.path.join(env_cfg_dir, f"{env_cfg_type}.yml"))
+    robot_name = env_cfg["config"]["robot"]
+    return _resolve_robot_info(env_cfg_dir, robot_name)
 
 def get_batch_size(env_cfg_type):
-    env_cfg = load_yaml(os.path.join(os.path.dirname(__file__), "../../env_cfg", f"{env_cfg_type}.yml"))
-    sim_cfg = env_cfg['config']['sim']
-    sim_info = load_yaml(os.path.join(os.path.dirname(__file__), "../../env_cfg/sim", f"{sim_cfg}.yml"))
-
-    return sim_info['scene']['num_envs']
+    env_cfg_dir = _resolve_env_cfg_dir()
+    env_cfg = load_yaml(os.path.join(env_cfg_dir, f"{env_cfg_type}.yml"))
+    sim_cfg = env_cfg["config"]["sim"]
+    sim_info = load_yaml(os.path.join(env_cfg_dir, "sim", f"{sim_cfg}.yml"))
+    return sim_info["scene"]["num_envs"]
 
 def get_action_dim(env_cfg_type):
-    env_cfg = load_yaml(os.path.join(os.path.dirname(__file__), "../../env_cfg", f"{env_cfg_type}.yml"))
-    robot_name = env_cfg['config']['robot']
-    robot_action_dim_info = load_json(os.path.join(os.path.dirname(__file__), "../../env_cfg/robot", "_robot_info.json"))[robot_name]
+    robot_action_dim_info = get_robot_action_dim_info(env_cfg_type)
     return sum(robot_action_dim_info["arm_dim"]) + sum(robot_action_dim_info["ee_dim"])
 
 # Two image bit stream formats exist in XPolicyLab data, and both decode to RGB.

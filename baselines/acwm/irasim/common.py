@@ -83,8 +83,24 @@ def build_model(cfg):
     return model
 
 def load_initial(model, checkpoint, allow_action_reset=False):
+    import collections
+    import contextlib
+    import typing
     import torch
-    obj = torch.load(checkpoint, map_location='cpu', weights_only=True)
+    from omegaconf import DictConfig, ListConfig
+    from omegaconf.base import ContainerMetadata, Metadata
+    from omegaconf.nodes import AnyNode
+    safe_globals = getattr(torch.serialization, "safe_globals", None)
+    ctx = (
+        safe_globals([
+            DictConfig, ListConfig, ContainerMetadata, Metadata, AnyNode,
+            typing.Any, collections.defaultdict, list, dict, set, tuple, int, float, str, bool,
+        ])
+        if safe_globals is not None
+        else contextlib.nullcontext()
+    )
+    with ctx:
+        obj = torch.load(checkpoint, map_location='cpu', weights_only=True)
     weights = obj.get('ema', obj.get('model', obj))
     current = model.state_dict()
     skipped = [k for k in weights if k in current and weights[k].shape != current[k].shape]

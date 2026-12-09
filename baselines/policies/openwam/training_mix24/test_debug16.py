@@ -114,7 +114,7 @@ def check_data():
     from mix24_dataset import OpenWAMMix24Dataset
     from openwam.dataloader.collate import openwam_collate
     import debug_hooks
-    root = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+    root = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
     dataset = OpenWAMMix24Dataset(root, root/'meta/consumption_stats_ee20_affine.v1.json',
                                   './upstream_sources')
     baseline = dataset[0]
@@ -144,7 +144,7 @@ def check_fixed_loader():
     ctx = mp.get_context('spawn')
     state.MAIN = ctx.RawArray('c', 16384)
     state.WORKERS = [ctx.RawArray('c', 8192) for _ in range(2)]
-    root = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+    root = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
     dataset = OpenWAMMix24Dataset(root, root/'meta/consumption_stats_ee20_affine.v1.json',
                                   './upstream_sources')
     debug_hooks.install(module)

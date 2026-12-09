@@ -32,6 +32,13 @@ def main(a):
         return
     cfg=OmegaConf.load(a.config)
     if a.steps:cfg.max_train_steps=a.steps
+    if a.batch_size is not None:cfg.local_batch_size=a.batch_size
+    if a.grad_accum is not None:cfg.gradient_accumulation_steps=a.grad_accum
+    if a.num_workers is not None:cfg.num_workers=a.num_workers
+    if a.ckpt_every is not None:cfg.ckpt_every=a.ckpt_every
+    if a.val_every is not None:cfg.val_every=a.val_every
+    if a.log_every is not None:cfg.log_every=a.log_every
+    if a.val_batches is not None:cfg.val_batches=a.val_batches
     world=int(os.environ.get('WORLD_SIZE',1));rank=int(os.environ.get('RANK',0));local=int(os.environ.get('LOCAL_RANK',0))
     assert torch.cuda.is_available(), 'CUDA GPU required for production training'
     torch.cuda.set_device(local);torch.set_num_threads(4)
@@ -79,7 +86,8 @@ def main(a):
         if rank==0:save_json(out/'initialization.json',init_report)
     # DDP broadcasts rank-zero initialization before EMA is copied.
     network=DistributedDataParallel(model,device_ids=[local]) if world>1 else model
-    ema=copy.deepcopy(model).eval().requires_grad_(False)
+    ema_on_cpu = bool(getattr(a, 'ema_cpu', False) or torch.cuda.get_device_properties(local).total_memory < 40 * 1024**3)
+    ema=(copy.deepcopy(model).cpu() if ema_on_cpu else copy.deepcopy(model)).eval().requires_grad_(False)
     if ckpt:ema.load_state_dict(ckpt['ema'],strict=True)
     opt=torch.optim.AdamW(model.parameters(),lr=cfg.learning_rate,weight_decay=cfg.weight_decay)
     if ckpt:opt.load_state_dict(ckpt['optimizer'])
@@ -148,19 +156,29 @@ def main(a):
     def validate():
         if rank!=0:return
         scores={}
-        # Explicitly cover each camera, independent of ordering/episode length.
-        with torch.random.fork_rng(devices=[local]),torch.inference_mode():
-            torch.manual_seed(cfg.global_seed)
-            for camera in ['head','left_wrist','right_wrist']:
-                indices=[j for j,(i,s) in enumerate(val.samples) if val.records[i]['camera']==camera]
-                values=[]
-                for j in indices[::max(1,len(indices)//cfg.val_batches)][:cfg.val_batches]:
-                    batch=val[j];x=batch['latent'].unsqueeze(0).cuda();actions=batch['action'].unsqueeze(0).cuda()
-                    t=torch.randint(0,diffusion.num_timesteps,(1,),device=x.device)
-                    loss=diffusion.training_losses(ema,x,t,dict(actions=actions,mask_frame_num=1))['loss'].mean()
-                    values.append(float(loss))
-                assert values, camera
-                scores[camera]=sum(values)/len(values)
+        if ema_on_cpu:
+            model.cpu()
+            torch.cuda.empty_cache()
+            ema.cuda()
+        try:
+            # Explicitly cover each camera, independent of ordering/episode length.
+            with torch.random.fork_rng(devices=[local]),torch.inference_mode():
+                torch.manual_seed(cfg.global_seed)
+                for camera in ['head','left_wrist','right_wrist']:
+                    indices=[j for j,(i,s) in enumerate(val.samples) if val.records[i]['camera']==camera]
+                    values=[]
+                    for j in indices[::max(1,len(indices)//cfg.val_batches)][:cfg.val_batches]:
+                        batch=val[j];x=batch['latent'].unsqueeze(0).cuda();actions=batch['action'].unsqueeze(0).cuda()
+                        t=torch.randint(0,diffusion.num_timesteps,(1,),device=x.device)
+                        loss=diffusion.training_losses(ema,x,t,dict(actions=actions,mask_frame_num=1))['loss'].mean()
+                        values.append(float(loss))
+                    assert values, camera
+                    scores[camera]=sum(values)/len(values)
+        finally:
+            if ema_on_cpu:
+                ema.cpu()
+                torch.cuda.empty_cache()
+                model.cuda()
         save_json(out/f'validation_{step:07d}.json',dict(step=step,loss=scores))
     model.train()
     started_at = time.monotonic()
@@ -177,8 +195,12 @@ def main(a):
         norm=torch.nn.utils.clip_grad_norm_(model.parameters(),cfg.clip_max_norm,error_if_nonfinite=True)
         opt.step();step+=1
         with torch.no_grad():
-            for p,q in zip(ema.parameters(),model.parameters()):
-                if q.requires_grad:p.mul_(cfg.ema_decay).add_(q,alpha=1-cfg.ema_decay)
+            if ema_on_cpu:
+                for p,q in zip(ema.parameters(),model.parameters()):
+                    if q.requires_grad:p.mul_(cfg.ema_decay).add_(q.detach().cpu(),alpha=1-cfg.ema_decay)
+            else:
+                for p,q in zip(ema.parameters(),model.parameters()):
+                    if q.requires_grad:p.mul_(cfg.ema_decay).add_(q,alpha=1-cfg.ema_decay)
         if step%cfg.log_every==0 or step==1:
             if world>1:dist.all_reduce(loss_sum)
             if rank==0:
@@ -199,6 +221,14 @@ if __name__=='__main__':
     p.add_argument('--prepared',required=True);p.add_argument('--cache',required=True);p.add_argument('--output',required=True)
     group=p.add_mutually_exclusive_group(required=True);group.add_argument('--init');group.add_argument('--resume');group.add_argument('--from-scratch',action='store_true')
     p.add_argument('--steps',type=int)
+    p.add_argument('--batch-size',type=int,default=None)
+    p.add_argument('--grad-accum',type=int,default=None)
+    p.add_argument('--num-workers',type=int,default=None)
+    p.add_argument('--ckpt-every',type=int,default=None)
+    p.add_argument('--val-every',type=int,default=None)
+    p.add_argument('--log-every',type=int,default=None)
+    p.add_argument('--val-batches',type=int,default=None)
+    p.add_argument('--ema-cpu',action='store_true',help='Keep EMA weights on CPU (auto-enabled on <40 GiB GPUs)')
     p.add_argument('--repartition-resume',action='store_true')
     args = p.parse_args()
     if args.repartition_resume and not args.resume:

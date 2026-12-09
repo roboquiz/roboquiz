@@ -17,14 +17,26 @@ DEVICE=${6:-cuda}
 export CUDA_VISIBLE_DEVICES="${gpu_id}"
 echo -e "\033[33m[INFO] GPU ID (to use): ${gpu_id}\033[0m"
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-yaml_file="${ROOT_DIR}/XPolicyLab/policy/X_VLA/deploy.yml"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+if [[ -f "${ROOT_DIR}/XPolicyLab/setup_policy_server.py" ]]; then
+  server_py="${ROOT_DIR}/XPolicyLab/setup_policy_server.py"
+  yaml_file="${XVLA_DEPLOY_CONFIG:-${ROOT_DIR}/XPolicyLab/policy/X_VLA/deploy.yml}"
+else
+  server_py="${ROOT_DIR}/baselines/policies/common/setup_policy_server.py"
+  yaml_file="${XVLA_DEPLOY_CONFIG:-${SCRIPT_DIR}/deploy.yml}"
+fi
 
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate "${policy_conda_env}"
+if [[ -x "${policy_conda_env}/bin/python" ]]; then
+  py_bin="${policy_conda_env}/bin/python"
+else
+  source "$(conda info --base)/etc/profile.d/conda.sh"
+  conda activate "${policy_conda_env}"
+  py_bin=python
+fi
 
 PYTHONWARNINGS=ignore::UserWarning \
-python "${ROOT_DIR}/XPolicyLab/setup_policy_server.py" \
+"${py_bin}" "${server_py}" \
     --config_path "${yaml_file}" \
     --overrides \
         port="${PORT}" \

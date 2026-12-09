@@ -14,7 +14,7 @@ _REPO_ROOT = _CUR_DIR.parents[2]
 _XVLA_ROOT = _CUR_DIR / "xvla"
 _CHECKPOINTS_DIR = _CUR_DIR / "checkpoints"
 
-for _path in (str(_REPO_ROOT), str(_CUR_DIR), str(_XVLA_ROOT)):
+for _path in (str(_REPO_ROOT), str(_REPO_ROOT / "baselines" / "policies" / "common"), str(_CUR_DIR), str(_XVLA_ROOT)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 

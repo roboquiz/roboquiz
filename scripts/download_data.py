@@ -14,6 +14,10 @@ Examples:
 
   # Download LeRobot v3.0 evaluation & training datasets
   python3 scripts/download_data.py --source modelscope --components eval train
+
+  # Download frozen Track 2 reader weights (AnyPos) and/or real-robot LeRobot v3.0 training data
+  python3 scripts/download_data.py --source modelscope --components ckpt_track2
+  python3 scripts/download_data.py --source modelscope --components real_train --tasks T1_ID1
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ import fnmatch
 import json
 import os
 from pathlib import Path
+import ssl
 import sys
 import threading
 import time
@@ -39,7 +44,7 @@ def _build_allow_patterns(components: list[str], tasks: list[str] | None) -> lis
     patterns: list[str] = ["README.md"]
     comps = set(components)
     if "all" in comps:
-        comps = {"assets", "eval_scenes", "eval", "train"}
+        comps = {"assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2"}
 
     if "assets" in comps:
         patterns.append("Assets/**")
@@ -67,7 +72,47 @@ def _build_allow_patterns(components: list[str], tasks: list[str] | None) -> lis
     if "train" in comps:
         patterns.append("data/train/**")
 
+    if "real_train" in comps:
+        patterns.extend([
+            "data/real_train/REAL_CONSUMPTION.json",
+            "data/real_train/manifests/**",
+        ])
+        if tasks:
+            for t in tasks:
+                t_clean = t.strip("/")
+                if "/" in t_clean or t_clean.startswith(("agilex_", "tienyi_")):
+                    patterns.append(f"data/real_train/{t_clean}/**")
+                else:
+                    patterns.append(f"data/real_train/*/{t_clean}/**")
+        else:
+            patterns.append("data/real_train/**")
+
+    if "ckpt_track2" in comps:
+        patterns.append("ckpt/track2_acwm/**")
+
     return list(dict.fromkeys(patterns))
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """Build a verified SSL context, falling back to certifi or system CA bundles in relocated Python envs."""
+    paths = ssl.get_default_verify_paths()
+    if (paths.cafile and Path(paths.cafile).is_file()) or (paths.capath and Path(paths.capath).is_dir()):
+        return ssl.create_default_context()
+    try:
+        import certifi
+        cafile = certifi.where()
+        if cafile and Path(cafile).is_file():
+            return ssl.create_default_context(cafile=cafile)
+    except Exception:
+        pass
+    for cafile in (
+        "/etc/ssl/certs/ca-certificates.crt",
+        "/etc/pki/tls/certs/ca-bundle.crt",
+        "/etc/ssl/cert.pem",
+    ):
+        if Path(cafile).is_file():
+            return ssl.create_default_context(cafile=cafile)
+    return ssl.create_default_context()
 
 
 def _hf_reachable(timeout_s: float = 5.0) -> bool:
@@ -75,7 +120,7 @@ def _hf_reachable(timeout_s: float = 5.0) -> bool:
     url = f"{endpoint}/api/datasets/{DEFAULT_REPO_ID}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "roboquiz-downloader"})
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        with urllib.request.urlopen(req, timeout=timeout_s, context=_ssl_context()) as resp:
             return resp.status == 200
     except Exception:
         return False
@@ -113,7 +158,13 @@ def _ms_tree_queries(allow_patterns: list[str]) -> list[tuple[str, bool, bool]]:
             key = (root, False)
             queries[key] = queries.get(key, True) and True
         else:
-            queries[("", True)] = False
+            prefix_parts: list[str] = []
+            for part in pat.split("/"):
+                if any(c in has_wildcard for c in part):
+                    break
+                prefix_parts.append(part)
+            root = "/".join(prefix_parts).strip("/")
+            queries[(root, True)] = False
     return [(root, rec, opt) for (root, rec), opt in queries.items()]
 
 
@@ -121,7 +172,9 @@ def _ms_matches_pattern(path: str, pat: str) -> bool:
     """Match a ModelScope repository path against HF-style allow_patterns."""
     if pat.endswith("/**"):
         prefix = pat[:-3].strip("/")
-        return path.startswith(prefix + "/") or fnmatch.fnmatch(path, pat)
+        if any(c in "*?[" for c in prefix):
+            return fnmatch.fnmatch(path, prefix + "/*")
+        return path == prefix or path.startswith(prefix + "/") or fnmatch.fnmatch(path, pat)
     return path == pat or fnmatch.fnmatch(path, pat)
 
 
@@ -154,7 +207,7 @@ def _ms_fetch_tree(
         for attempt in range(4):
             try:
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with urllib.request.urlopen(req, timeout=30, context=_ssl_context()) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as exc:
@@ -218,7 +271,7 @@ def _ms_download_entry(
         try:
             req = urllib.request.Request(url, headers=headers)
             written = 0
-            with urllib.request.urlopen(req, timeout=180) as resp, open(tmp_path, "wb") as out:
+            with urllib.request.urlopen(req, timeout=180, context=_ssl_context()) as resp, open(tmp_path, "wb") as out:
                 while True:
                     chunk = resp.read(1024 * 1024)
                     if not chunk:
@@ -360,7 +413,7 @@ def main() -> int:
     parser.add_argument(
         "--components",
         nargs="+",
-        choices=("assets", "eval_scenes", "eval", "train", "all"),
+        choices=("assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2", "all"),
         default=["assets", "eval_scenes"],
         help="Dataset components to download (default: assets eval_scenes).",
     )
@@ -368,7 +421,7 @@ def main() -> int:
         "--tasks",
         nargs="*",
         default=None,
-        help="Optional subset of task names when downloading eval_scenes or eval.",
+        help="Optional subset of task names for eval_scenes, eval, or real_train (e.g. build_tower or T1_ID1).",
     )
     parser.add_argument(
         "--no-link-simulator-assets",
@@ -408,6 +461,11 @@ def main() -> int:
         print(f'  export ROBOQUIZ_EVAL_DATA_ROOT="{target_dir / "data/eval"}"')
     if (target_dir / "data/train").is_dir():
         print(f'  export ROBOQUIZ_TRAIN_DATA_ROOT="{target_dir / "data/train"}"')
+    if (target_dir / "data/real_train").is_dir():
+        print(f'  export ROBOQUIZ_REAL_TRAIN_DATA_ROOT="{target_dir / "data/real_train"}"')
+    anypos_v5 = target_dir / "ckpt/track2_acwm/anypos_clean2400_v5/final.pt"
+    if anypos_v5.is_file():
+        print(f'  export ROBOQUIZ_ANYPOS_CKPT="{anypos_v5}"')
     return 0
 
 

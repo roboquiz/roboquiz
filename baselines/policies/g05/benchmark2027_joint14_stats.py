@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pyarrow.parquet as pq
 
-ROOT = os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400")
+ROOT = (os.environ.get("ROBOQUIZ_TRAIN_DATA_ROOT") or os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400"))
 
 def sha(path):
     h = hashlib.sha256()

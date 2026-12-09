@@ -40,7 +40,7 @@ if distributed:
     rank = dist.get_rank()
     print(f'[DIST] rank={rank} world={dist.get_world_size()} host={os.uname().nodename}', flush=True)
 
-video = (Path(os.environ.get('ROBOEXAM_DATA_ROOT', './data'))
+video = (Path((os.environ.get('ROBOQUIZ_DATA_ROOT') or os.environ.get('ROBOEXAM_DATA_ROOT', './data')))
          / 'policy_mix24_clean2400_sdk_ee20_25hz_instruction_20261029_v2'
          / 'videos/observation.images.cam_left_wrist/chunk-000/file-154.mp4')
 expected_digest = '0b38fafa9d365a985ef13dbc9f25ebc0df9487b266aea4eab3433639faa4cd1c'

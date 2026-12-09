@@ -6,7 +6,16 @@ import time
 import yaml
 import importlib
 import argparse
+import sys
 import traceback
+from pathlib import Path
+
+_COMMON_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _COMMON_DIR.parents[2]
+for _path in (str(_REPO_ROOT), str(_COMMON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
 from client_server.tcp.model_server import ModelServer
 
 
@@ -27,8 +36,13 @@ def main(deploy_cfg):
     host = deploy_cfg.get("host", "0.0.0.0")
     protocol = deploy_cfg.get("protocol", "ws")
 
-    # Instantiate model
-    model_class_func = eval_function_decorator(f"XPolicyLab.policy.{policy_name}.model", "Model")
+    # Instantiate model (supports both standalone XPolicyLab and RoboQuiz baselines.policies)
+    aliases = {"pi_05": "pi05", "x_vla": "xvla", "hy_embodied_05_vla": "hyvla"}
+    slug = aliases.get(str(policy_name).lower(), str(policy_name).lower().replace("_", ""))
+    try:
+        model_class_func = eval_function_decorator(f"XPolicyLab.policy.{policy_name}.model", "Model")
+    except ModuleNotFoundError:
+        model_class_func = eval_function_decorator(f"baselines.policies.{slug}.model", "Model")
     model = model_class_func(deploy_cfg)
 
     if protocol == "ws":
