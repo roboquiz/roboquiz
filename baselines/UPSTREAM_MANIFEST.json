@@ -120,11 +120,11 @@
     {
       "name": "anypos_reader",
       "track": "T2-Eval",
-      "upstream_url": "https://github.com/CSCSX/AnyPos.git",
-      "pinned_commit": "56f2c89950f0fd974f2d7dda2787dfcb0af4bfe1",
-      "patch_file": null,
+      "upstream_url": "https://github.com/EmbodiedFoundation/AnyPos.git",
+      "pinned_commit": "7955567928e2bd727a428969cf9164a83b655ab9",
+      "patch_file": "baselines/acwm/anypos_reader/upstream.patch",
       "adapter_dir": "baselines/acwm/anypos_reader",
-      "license_note": "MPL-2.0 license at the pinned reader revision, verified in the original checkout. A mirror or local checkout with this revision is required when the origin is unavailable."
+      "license_note": "MPL-2.0 source at LICENSE in the pinned EmbodiedFoundation/AnyPos tree."
     }
   ]
 }
