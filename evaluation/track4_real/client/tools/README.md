@@ -3,14 +3,14 @@
 ## 布局对齐
 
 ```bash
-cd /home/robot/bmk_infra/tools/layout_alignment
+cd evaluation/track4_real/client/tools/layout_alignment
 ./start.sh
 ```
 
 ## 天轶 2.5 HDF5 布局对齐
 
 ```bash
-cd ~/bmk_infra/tools/layout_alignment_tianyi
+cd evaluation/track4_real/client/tools/layout_alignment_tianyi
 ./start.sh
 ```
 
@@ -21,7 +21,7 @@ cd ~/bmk_infra/tools/layout_alignment_tianyi
 ## Songling Evaluation Layout Generator
 
 ```bash
-cd ~/bmk_infra/tools/songling_eval_layout_generator
+cd evaluation/track4_real/client/tools/songling_eval_layout_generator
 ./start.sh
 ```
 
@@ -34,7 +34,7 @@ cd ~/bmk_infra/tools/songling_eval_layout_generator
 ## Tianyi Evaluation Layout Generator
 
 ```bash
-cd ~/bmk_infra/tools/tianyi_eval_layout_generator
+cd evaluation/track4_real/client/tools/tianyi_eval_layout_generator
 ./start.sh
 ```
 
@@ -45,11 +45,11 @@ cd ~/bmk_infra/tools/tianyi_eval_layout_generator
 ## Songling Evaluation Orchestrator
 
 ```bash
-cd ~/bmk_infra/tools/songling_eval_orchestrator
+cd evaluation/track4_real/client/tools/songling_eval_orchestrator
 ./start.sh
 ```
 
-将运控/相机状态、A800 policy server、23-rollout layout 复现、逐次 client
+将运控/相机状态、GPU server policy server、23-rollout layout 复现、逐次 client
 执行、三视角与 action/state 录制、事件标注、三人评分和评测包归档集成在
 同一网页。独立使用 5054 端口，复用但不会抢占当前 5000 采集服务。
 打开 <http://localhost:5054>。详细说明见
@@ -58,7 +58,7 @@ cd ~/bmk_infra/tools/songling_eval_orchestrator
 ## Tianyi Evaluation Orchestrator
 
 ```bash
-cd ~/bmk_infra/tools/tianyi_eval_orchestrator
+cd evaluation/track4_real/client/tools/tianyi_eval_orchestrator
 ./start.sh
 ```
 
@@ -72,12 +72,12 @@ Action / State Topic 契约未确认前不会把包标记为完整。网页使�
 
 [`xvla_eval_server/README.md`](xvla_eval_server/README.md) 提供 XVLA real3 权重的
 EEF20 协议适配，包括训练域、旋转排列、夹爪和三路图像转换。与5054评测网页共用
-现有 Agilex Client；当前 A800 监听8850，本机映射18850。
+现有 Agilex Client；当前 GPU server 监听8850，本机映射18850。
 
 ## 全屏颜色序列
 
 ```bash
-cd /home/robot/bmk_infra/tools/color_player
+cd evaluation/track4_real/client/tools/color_player
 ./start.sh RBGR
 ```
 

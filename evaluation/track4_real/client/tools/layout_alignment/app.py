@@ -22,7 +22,7 @@ from geometry_msgs.msg import PoseStamped
 from mcap_ros1.reader import read_ros1_messages
 from sensor_msgs.msg import CompressedImage, JointState
 
-DEFAULT_MCAP_DIR = Path(os.environ.get("ROBOEXAM_LAYOUT_DIR", Path.home() / "roboexam-layouts")).expanduser()
+DEFAULT_MCAP_DIR = Path(os.environ.get("ROBOQUIZ_LAYOUT_DIR") or os.environ.get("ROBOEXAM_LAYOUT_DIR") or (Path.home() / "roboquiz-layouts")).expanduser()
 DEFAULT_SAVE_DIR = DEFAULT_MCAP_DIR / "marked_images"
 DEFAULT_BUNDLE = Path.home() / "Documents/camera_calibration/calibration_bundle_optimized.json"
 CAMERAS = {

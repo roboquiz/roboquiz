@@ -293,7 +293,7 @@ training duration, submit formal training, or run simulator rollouts.
 ## Data Processing
 
 `process_data.sh` audits the **already prepared LeRobot v3** dataset:
-`${ROBOEXAM_DATA_ROOT:-./data}/dataset`.
+`${ROBOQUIZ_DATA_ROOT:-./data}/dataset`.
 25 scenes,2500 clean-success episodes,3,035,608 frames,7500 video files.
 All episodes participate in training. The optional diagnostic eval reader uses
 the same population and is **not held out**. No reconversion, reindexing,

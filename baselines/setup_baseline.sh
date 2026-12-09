@@ -53,7 +53,7 @@ if [ ! -e "$TARGET_DIR/.git" ]; then
 fi
 if ! git -C "$TARGET_DIR" cat-file -e "$COMMIT^{commit}" 2>/dev/null; then
   if ! git -C "$TARGET_DIR" fetch --no-tags --depth=1 -- "$URL" "$COMMIT"; then
-    echo "Could not fetch the pinned $NAME commit. Set ROBOQUIZ_UPSTREAM_REPO (or ROBOEXAM_UPSTREAM_REPO) to a Git mirror or checkout that provides it." >&2
+    echo "Could not fetch the pinned $NAME commit. Set ROBOQUIZ_UPSTREAM_REPO to a Git mirror or checkout that provides it." >&2
     exit 2
   fi
 fi

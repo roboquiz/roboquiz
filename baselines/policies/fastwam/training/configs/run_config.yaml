@@ -25,8 +25,8 @@ wandb:
 data:
   train:
     _target_: mix24_adapter.FastWAMMix24
-    data: ${ROBOEXAM_DATA_ROOT:-./data}
-    stats: ${ROBOEXAM_DATA_ROOT:-./data}
+    data: ${ROBOQUIZ_DATA_ROOT:-./data}
+    stats: ${ROBOQUIZ_DATA_ROOT:-./data}
   val: null
 model:
   _target_: fastwam.runtime.create_fastwam

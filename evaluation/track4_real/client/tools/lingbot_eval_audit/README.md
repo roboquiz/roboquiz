@@ -143,4 +143,4 @@ separately against the installed Piper SDK limits from
 `tools/pi05_eval_server/adapter.py`. These are diagnostics only; raw predictions
 remain unchanged. Inference JSON includes raw outputs, timings, normalization
 hashes, strict-load checks, and peak GPU allocation. Local artifacts are retained
-under `/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114`.
+under `<cache_dir>/all_models_audit_20261114`.

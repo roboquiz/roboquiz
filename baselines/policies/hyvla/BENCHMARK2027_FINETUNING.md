@@ -53,7 +53,7 @@ to train or a claim that this is the published paper's final RoboDojo recipe.
 ## Prepared data and processor
 
 Default: `train_config.ee20_curated25_v4.sh` reads
-`${ROBOEXAM_DATA_ROOT:-./data}/dataset`:
+`${ROBOQUIZ_DATA_ROOT:-./data}/dataset`:
 2500 episodes,3035608 frames,25 scenarios. Optional reviewed profile
 `train_config.ee20_official26.sh` reads `.../pi05_ee20_official26_lerobot_v1`:
 2600 episodes,1375816 frames. Both are prepared LeRobot v3 datasets at25Hz,

@@ -5,7 +5,7 @@ joint14 JSON WebSocket protocol. It loads the model once and generates a new
 50-step prediction from each fresh measured observation. It contains no ROS,
 CAN, homing or robot command publisher.
 
-The webpage's model catalog provisions it under the shared managed A800 runtime.
+The webpage's model catalog provisions it under the shared managed GPU server runtime.
 The fixed source, native environment and dependencies match the 2026-11-14
 `tools/lingbot_eval_audit` run: exact old LeRobot overlay, torch2.5, native image /
 state / language preparation, and Qwen eager attention with the missing
@@ -60,5 +60,5 @@ libraries from the native motus environment resolved a BF16CUDA convolution
 check and the complete persistent-service test. The managed launcher now binds
 that exact library set for LingBot-VLA only, checks its presence before switching,
 and reports/requires cuDNN90701 in server metadata. No package or global environment
-was changed. A800 remains the configured production host; it was unreachable
+was changed. GPU server remains the configured production host; it was unreachable
 during this supplemental test. The owned4090 test process has exited.

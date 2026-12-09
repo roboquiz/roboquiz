@@ -7,7 +7,7 @@ history sent by the Agilex client. It requires the same strict real checkpoint
 load and UMI-relative pose reconstruction as the audit described below.
 
 ```bash
-HY_ROOT=/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
+HY_ROOT=/opt/roboquiz/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
 "$HY_ROOT/.venv/bin/python" -m tools.hyvla_eval_server.server \
   --hy-root "$HY_ROOT" \
   --checkpoint /path/to/benchmark-data/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
@@ -52,7 +52,7 @@ the current EEF reference changes with each chunk. These do not establish
 a completed physical rollout or towel-folding success.
 
 Native online verification on 2026-11-14 used an isolated supplemental 4090
-GPU7 at `gpu-alt.example.org:5403` because the configured A800 SSH endpoint was
+GPU7 at `gpu-alt.example.org:5403` because the configured GPU server SSH endpoint was
 unreachable. The strict best-59000 load completed in 177.76 s. Two newly captured
 ROS camera-history/EEF observations produced finite `24×20` chunks in 4.530 s
 (warmup) and 1.584 s; reset followed by another fresh observation produced a
@@ -65,7 +65,7 @@ message limit. Predicted gripper corrections remained explicitly recorded
 
 The validation client created no actuator publisher and sent zero hardware
 commands. Its private server PID3378464 and SSH tunnel were stopped; GPU7
-returned to 7 MiB. The production A800 configuration was unchanged. Evidence:
+returned to 7 MiB. The production the GPU server configuration was unchanged. Evidence:
 `~/.cache/songling_eval_orchestrator/hyvla_online_live_result.json`,
 `hyvla_online_server.log`, and `hyvla_online_history_check.json`.
 
@@ -80,7 +80,7 @@ The audited checkpoint is
 Its `norm_stats.pkl` SHA256 is
 `3ed07b40b15eb6106bc012c1a55fefdd32599320def41e373e2e0bdd6a2ff8e6`.
 The native source and working Python environment are under
-`/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA`.
+`/opt/roboquiz/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA`.
 
 The adapter follows that source's `hy_vla/data/robomind_real_dataset.py` and
 `hy_vla/utils/transform_utils.py`, with these required contracts:
@@ -112,11 +112,11 @@ The adapter follows that source's `hy_vla/data/robomind_real_dataset.py` and
   success alone does not establish safe robot execution or validate the
   historical-observation controller.
 
-Example on A800 (after coordinating available GPU memory):
+Example on the GPU server (after coordinating available GPU memory):
 
 ```bash
-HY_ROOT=/opt/roboexam/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
-AUDIT_ROOT=/opt/roboexam/runtime/all_models_audit_20261114
+HY_ROOT=/opt/roboquiz/XPolicyLab/policy/Hy_Embodied_05_VLA/Hy-Embodied-0.5-VLA
+AUDIT_ROOT=/opt/roboquiz/runtime/all_models_audit_20261114
 "$HY_ROOT/.venv/bin/python" "$AUDIT_ROOT/tools/hyvla_eval_server/audit.py" \
   --hy-root "$HY_ROOT" \
   --checkpoint /path/to/benchmark-data/real/ckp/hyvla_real_20261101_resume16000/checkpoints/best_059000/model \
@@ -127,7 +127,7 @@ AUDIT_ROOT=/opt/roboexam/runtime/all_models_audit_20261114
 Offline conversion regressions on Agilex:
 
 ```bash
-/home/robot/miniconda3/envs/aloha/bin/python3 -m unittest tools.hyvla_eval_server.test_contract -v
+python3 -m unittest tools.hyvla_eval_server.test_contract -v
 ```
 
 An optional `--serve-after --host 127.0.0.1 --port 8853` keeps the same loaded
@@ -138,7 +138,7 @@ authorized three-step diagnostic client; it is not a 1500-step history controlle
 The transport records normalized gripper clipping exactly like OpenWAM and does
 not clip Cartesian targets. No hardware publishing happens in this service.
 
-The A800 native HyVLA environment has no WebSocket dependency. Version 15.0.1
+The GPU server native HyVLA environment has no WebSocket dependency. Version 15.0.1
 is installed separately under `$AUDIT_ROOT/hyvla_extra_deps`; use
 `PYTHONPATH="$AUDIT_ROOT/hyvla_extra_deps:$AUDIT_ROOT"` when enabling the
 optional diagnostic service. The shared native environment was not changed.
@@ -166,7 +166,7 @@ the remote `world_foundational_model` and `world_foundational` paths identify
 the same physical file and match the local captured observation.
 
 Artifacts are in
-`/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
+`<cache_dir>/all_models_audit_20261114/`:
 `hyvla_inference.json`, `hyvla_audit.log`, `hyvla_summary.json`, plus independent
 geometry, strict-key, tied-weight, tokenizer and observation-provenance checks.
 The audit's optional `--serve-after` entry remains limited to a first three-target

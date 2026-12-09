@@ -25,13 +25,13 @@ ROTATION = np.r_[3:9, 13:19]
 CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 VALID_COLUMNS = ("supervision.ee_valid",)  # Authoritative repaired EE target validity, exactly as prior DM05
 CURATED_DATASET_NAME = "pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4"
-DATASET = os.path.join(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"), CURATED_DATASET_NAME)
+DATASET = os.path.join((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")), CURATED_DATASET_NAME)
 STATS_SHA = "5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155"
 STATS_RELATIVE = "meta/stats.json"
 EPISODES = 2500
 STATE_GRIPPER = "past command normalized01"
 DATASET = os.environ.get("DM05_DATASET_ROOT", DATASET)
-MIX24 = os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400")
+MIX24 = (os.environ.get("ROBOQUIZ_TRAIN_DATA_ROOT") or os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400"))
 if DATASET == MIX24:
     CAMERAS = ("cam_high", "cam_left_wrist", "cam_right_wrist")
     VALID_COLUMNS = ("action_valid",)

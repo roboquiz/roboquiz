@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-ROOT = Path(os.environ.get('ROBOEXAM_DATA_ROOT') or os.environ.get('ROBOEXAM_PAPER_ROOT') or Path(__file__).resolve().parents[1])
+ROOT = Path(os.environ.get('ROBOQUIZ_DATA_ROOT') or os.environ.get('ROBOQUIZ_PAPER_ROOT') or os.environ.get('ROBOEXAM_DATA_ROOT') or os.environ.get('ROBOEXAM_PAPER_ROOT') or Path(__file__).resolve().parents[1])
 MODELS = ['X-VLA', 'HyVLA', 'FastWAM', 'OpenWAM', 'pi0.5']
 TASKS = {'T2': 'Towel', 'T3': 'Puzzle'}
 CONDITIONS = ['ID', 'V', 'S', 'B', 'Continuation']

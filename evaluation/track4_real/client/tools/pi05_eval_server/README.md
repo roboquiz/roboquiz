@@ -2,7 +2,7 @@
 
 为 `pi05_robomind_real3_full` 的真机 checkpoint 提供当前 evaluator 使用的 JSON WebSocket 协议。此服务只推理，不连接 ROS/CAN。
 
-## 从 RoboExam 源码启动
+## 从 RoboQuiz 源码启动
 
 在 `evaluation/track4_real/client` 下运行。将 Python、OpenPI 源码和 checkpoint
 指向本次部署的独立环境。Songling3 checkpoint 需要显式指定归一化资产 ID。
@@ -15,14 +15,14 @@ bash tools/pi05_eval_server/deploy.sh \
   --asset-id robomind_songling3 --device cuda:0 --port 18449
 ```
 
-服务绑定 A800 的 loopback。Agilex 可通过 SSH 本地转发访问。从 Agilex 运行 client 时，使用 `--dry-run`，省略 `--execute-actions`。
+服务绑定 GPU server 的 loopback。Agilex 可通过 SSH 本地转发访问。从 Agilex 运行 client 时，使用 `--dry-run`，省略 `--execute-actions`。
 在运行前确认三路相机及左右两侧关节反馈均有发布者。
 
 ### XPolicyLab 原生 WebSocket
 
 在独立端口启动同一模型时，给启动脚本加 `--protocol xpolicylab`。模型环境
 还需安装 `websockets>=14`、`msgpack`、`msgpack-numpy`、`pydantic`、
-`PyYAML` 和 `opencv-python-headless`。启动器会从 RoboExam 的
+`PyYAML` 和 `opencv-python-headless`。启动器会从 RoboQuiz 的
 `baselines/policies/common` 加载原生协议。
 
 此入口供单个评测试次使用。客户端发送 `instruction`、XPolicyLab 双臂
@@ -48,7 +48,7 @@ Songling-only 继续训练仍使用 `pi05_robomind_real3_full` 模型配置名�
 - `ping` 包含 checkpoint/config/normalization SHA256 和 `representation=joint`；`reset` 清空动作块；每次 `obs` 返回该块的下一步。动作块属于一个全局评测会话，供一个 client 使用。
 - 每条响应保留 episode/inference/chunk 标识和生成该块时的推理元数据。该服务不确认机械臂是否执行；执行反馈由 client/driver 检查。
 
-2026-11-12 的真实相机/状态只读预热成功：首次约 28.41 秒，预热后约 0.216 秒。未向机器人发送这些预测动作。证据：`/home/robot/.cache/songling_eval_orchestrator/pi05_readonly_warmup_20261112.json`。
+2026-11-12 的真实相机/状态只读预热成功：首次约 28.41 秒，预热后约 0.216 秒。未向机器人发送这些预测动作。证据：`<cache_dir>/pi05_readonly_warmup_20261112.json`。
 
 旧 `run_pi05_domino_server.sh` 的配置、提示词和动作布局不适用于此 real3 checkpoint；本服务使用经过核对的真实训练契约。
 

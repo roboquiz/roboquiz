@@ -9,7 +9,7 @@ these metrics. Any older static approximation descriptions below are superseded.
 Run after RoboDojo has written the episode `_result.json`:
 
 ```bash
-cd RoboExam/simulator
+cd simulator
 python -m Metrics.compute_metrics /path/to/run_dir
 ```
 

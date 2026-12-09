@@ -18,7 +18,7 @@ server remains the supported boundary. No simulator rollout is part of qualifica
 ## Frozen data and initialization
 
 Set `DM05_DATASET_ROOT` to the curated EE20 dataset. The default is
-`${ROBOEXAM_DATA_ROOT:-./data}/pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4`.
+`${ROBOQUIZ_DATA_ROOT:-./data}/pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4`.
 It is LeRobot v3: 25 scenes x 100 clean-success episodes, 3,035,608 frames, 25Hz,
 7,500 MP4 videos. All 2,500 episodes are training data; this is not a held-out set.
 The prepared export deliberately adds validity/source/time columns and uses

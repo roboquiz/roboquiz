@@ -3,7 +3,7 @@
 本目录是 Pelican-Sim 的公盘推理入口，包含代码、Python 环境、VAE、文本编码器和 `iter_000228000/model_ema_bf16.pt`。在 Linux x86-64 及兼容 CUDA 12.8 的 NVIDIA GPU 环境运行。归档来源为公盘的 `UniEmbodied-Bench/ckp/Pelican-Sim-Infer-mv.tar`。
 
 ```bash
-cd ${ROBOEXAM_DATA_ROOT:-./data}
+cd ${ROBOQUIZ_DATA_ROOT:-./data}
 ./run_inference.sh --check
 OUT_DIR=/your/output/directory NPROC=1 ./run_inference.sh
 ```

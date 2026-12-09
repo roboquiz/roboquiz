@@ -20,7 +20,7 @@ dataset rewrite, or old-checkpoint deletion is part of this adaptation.
 | `official26` | `pi05_ee20_official26_lerobot_v1` | 2600 | 1375816 | No |
 | `curated25_v4` | `pi05_ee20_curated25_clean100_control25hz_gripper01_20261010_v4` | 2500 | 3035608 | No |
 
-Both roots are below `${ROBOEXAM_DATA_ROOT:-./data}/dataset`.
+Both roots are below `${ROBOQUIZ_DATA_ROOT:-./data}/dataset`.
 They are already LeRobot v3 at 25Hz. Do not run the legacy HDF5 converter,
 reindex them, relabel actions, or add another next-frame shift. All episodes
 participate in training; these profiles have no held-out validation/test claim.
@@ -44,7 +44,7 @@ and chunk-boundary diagnostics are available in `ee20_continuity.py`.
 ## mix24 SDK EE20 profile
 
 The additional mix24_sdk_v1 profile reads
-${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}
+${ROBOQUIZ_TRAIN_DATA_ROOT:-./data/clean2400}
 directly: 24 scenes, 2400 episodes and 1,437,987 frames at 25Hz. It uses the
 recorded SDK next-boundary EE20 action. No conversion, joint FK, or second
 temporal shift is applied. The head image is cam_high; the loss mask combines

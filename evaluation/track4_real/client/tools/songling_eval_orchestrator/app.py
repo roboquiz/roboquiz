@@ -131,7 +131,7 @@ def create_app(
             robot_display=robot_display,
             ros_generation=ros_generation,
             layout_port=layout_port,
-            pyrua_only=(robot_code == "songling" and os.environ.get("ROBOEXAM_PYRUA_ONLY", "1") == "1"),
+            pyrua_only=(robot_code == "songling" and (os.environ.get("ROBOQUIZ_PYRUA_ONLY") if os.environ.get("ROBOQUIZ_PYRUA_ONLY") is not None else os.environ.get("ROBOEXAM_PYRUA_ONLY", "1")) == "1"),
         )
 
     @app.get("/api/tasks")

@@ -68,7 +68,7 @@ model:
     idm_video_cond_noise_prob: 0.5
 dataloader:
   type: mix24_sdk_ee20
-  dataset_dir: ${ROBOEXAM_DATA_ROOT:-./data}
+  dataset_dir: ${ROBOQUIZ_DATA_ROOT:-./data}
   embodiment: arx_x5
   variant: sim
   action_mode: eef
@@ -96,7 +96,7 @@ dataloader:
     contrast: 0.2
     saturation: 0.2
     hue: 0.0
-  source_stats_path: ${ROBOEXAM_DATA_ROOT:-./data}
+  source_stats_path: ${ROBOQUIZ_DATA_ROOT:-./data}
   normalization_stats_path: ./upstream_sources
   seed: 42
 training:

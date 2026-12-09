@@ -27,8 +27,8 @@ converter export. The native HDF5 data mode remains available as `robodojo`.
 
 | Profile | Dataset | Episodes | Frames |
 | --- | --- | ---: | ---: |
-| official26 | ${ROBOEXAM_DATA_ROOT:-./data}/dataset | 2600 | 1375816 |
-| curated25_v4 | ${ROBOEXAM_DATA_ROOT:-./data}/dataset | 2500 | 3035608 |
+| official26 | ${ROBOQUIZ_DATA_ROOT:-./data}/dataset | 2600 | 1375816 |
+| curated25_v4 | ${ROBOQUIZ_DATA_ROOT:-./data}/dataset | 2500 | 3035608 |
 
 All episodes in each profile are training data; these are not held-out cohorts or the
 complete RoboDojo official mixture. Each profile names its own immutable normalization
@@ -236,7 +236,7 @@ Deletion receipt and current status:
 ## Selected SDK mix24, single-node eight-GPU run (2026-10-26)
 
 The additional \`benchmark2027_mix24_sdk_single8.sh\` profile reads
-\`${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}`:
+\`${ROBOQUIZ_TRAIN_DATA_ROOT:-./data/clean2400}`:
 24 selected scenes, 2,400 training episodes, 1,437,987 frames, 1,436,655 valid
 SDK next-boundary action labels. It is a training-only population; there is no
 held-out validation/test claim. The label at observation t already refers to the

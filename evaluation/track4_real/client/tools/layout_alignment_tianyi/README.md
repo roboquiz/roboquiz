@@ -24,7 +24,7 @@ cd ~/roboquiz/evaluation/track4_real/client/tools/layout_alignment_tianyi
 
 - NVIDIA：`nvidia@tianyi.example.org`
 - HDF5 根目录：优先读 NVIDIA 上 `~/Documents/configuration.toml` 的
-  `save_path` + `task_name`（这台机当前是 `~/mnt/data/test01`），
+  `save_path` + `task_name`（这台机当前是 `<dataset_dir>`），
   否则回退 `~/Data/sim_data/test01`；也可设 `TIANYI_DATA_DIR`
 - 参考图：通过滑动条选择所选 `trajectory.hdf5` 的任意彩色帧
 - 实时图：三路 Orbbec ROS2 压缩图像话题

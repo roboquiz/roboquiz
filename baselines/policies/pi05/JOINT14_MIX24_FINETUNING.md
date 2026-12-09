@@ -9,7 +9,7 @@ under
 The running OpenWAM training was not changed.
 
 The new data profile reads
-${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}
+${ROBOQUIZ_TRAIN_DATA_ROOT:-./data/clean2400}
 without rewriting it. It has 24 scenes, 2400 episodes, 1,437,987 frames at
 25Hz, and no held-out validation/test claim.
 

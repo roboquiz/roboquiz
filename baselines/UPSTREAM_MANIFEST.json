@@ -1,5 +1,5 @@
 {
-  "schema": "roboexam.baselines.upstream.v1",
+  "schema": "roboquiz.baselines.upstream.v1",
   "baselines": [
     {
       "name": "g05",

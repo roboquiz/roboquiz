@@ -124,8 +124,8 @@ class A800TunnelRecoveryTest(unittest.TestCase):
             "sshTarget": "operator@gpu.example.org",
             "sshPort": 4070,
             "identityFile": "~/.ssh/id_ed25519",
-            "remoteRepo": "/opt/roboexam/runtime/baseline_eval_runtime/hyvla",
-            "checkpoint": "/opt/roboexam/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model",
+            "remoteRepo": "/opt/roboquiz/runtime/baseline_eval_runtime/hyvla",
+            "checkpoint": "/opt/roboquiz/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model",
             "localPort": 18853,
             "remotePort": 8853,
         }
@@ -133,9 +133,9 @@ class A800TunnelRecoveryTest(unittest.TestCase):
             "ssh", "-o", "BatchMode=yes", "-p", "4070", "-i", "~/.ssh/id_ed25519",
             "-o", "ExitOnForwardFailure=yes", "-L", "18853:127.0.0.1:8853",
             "operator@gpu.example.org",
-            "cd /opt/roboexam/runtime/baseline_eval_runtime/hyvla && "
+            "cd /opt/roboquiz/runtime/baseline_eval_runtime/hyvla && "
             "exec bash scripts/deploy.sh --ckpt-dir "
-            "/opt/roboexam/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model "
+            "/opt/roboquiz/legacy-training/hyvla_songling3_20261113/checkpoints/best_007500/model "
             "--device cuda:0 --port 8853",
         ]
         self.assertTrue(EvalOrchestrator._a800_tunnel_matches(command, settings))

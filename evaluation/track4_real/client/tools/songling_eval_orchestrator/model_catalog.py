@@ -19,8 +19,10 @@ import shlex
 import subprocess
 
 def _load_site_paths():
-    explicit = os.environ.get('ROBOEXAM_SITE_PATHS')
-    path = Path(explicit).expanduser() if explicit else Path.home() / '.config/roboexam/site-paths.json'
+    explicit = os.environ.get('ROBOQUIZ_SITE_PATHS') or os.environ.get('ROBOEXAM_SITE_PATHS')
+    default_path = Path.home() / '.config/roboquiz/site-paths.json'
+    legacy_path = Path.home() / '.config/roboexam/site-paths.json'
+    path = Path(explicit).expanduser() if explicit else (default_path if default_path.is_file() or not legacy_path.is_file() else legacy_path)
     try:
         with path.open(encoding='utf-8') as stream:
             paths = json.load(stream)
@@ -29,7 +31,7 @@ def _load_site_paths():
             raise
         return {}
     if not isinstance(paths, dict):
-        raise ValueError("RoboExam site paths must be a JSON object")
+        raise ValueError("RoboQuiz site paths must be a JSON object")
     return paths
 
 
@@ -39,11 +41,11 @@ _SITE_PATHS = _load_site_paths()
 def _site_path(key, default):
     value = _SITE_PATHS.get(key, default)
     if not isinstance(value, str) or not PurePosixPath(value).is_absolute() or '..' in PurePosixPath(value).parts:
-        raise ValueError(f"RoboExam site path {key!r} must be an absolute path without '..'")
+        raise ValueError(f"RoboQuiz site path {key!r} must be an absolute path without '..'")
     return str(PurePosixPath(value))
 
 
-SITE_ROOT = _site_path('root', '/opt/roboexam')
+SITE_ROOT = _site_path('root', '/opt/roboquiz')
 REMOTE_BMK = _site_path('runtimeRoot', SITE_ROOT + '/runtime')
 DATA_ROOT = _site_path('dataRoot', SITE_ROOT + '/data')
 ENV_ROOT = _site_path('environmentRoot', SITE_ROOT + '/envs')

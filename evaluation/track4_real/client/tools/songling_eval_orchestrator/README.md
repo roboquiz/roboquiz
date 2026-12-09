@@ -16,12 +16,12 @@ Configure home poses through the site's orchestrator settings. In the ROS record
 configuration, point `mcap_tool_path` at the installed MCAP executable and set
 `trash_dir` to the operator's retention directory.
 
-The reviewed model catalog reads `~/.config/roboexam/site-paths.json` on both
-the orchestrator and model host. `ROBOEXAM_SITE_PATHS` selects a different file
+The reviewed model catalog reads `~/.config/roboquiz/site-paths.json` on both
+the orchestrator and model host. `ROBOQUIZ_SITE_PATHS` selects a different file
 for that process. Configure the same absolute model-host paths on both hosts.
 An empty file is invalid. Omitting a key selects its deployment default.
 
-| JSON key | Location under `/opt/roboexam` by default |
+| JSON key | Location under `/opt/roboquiz` by default |
 | --- | --- |
 | `root` | Base for the default paths below |
 | `runtimeRoot` | `runtime` |
@@ -42,7 +42,7 @@ An empty file is invalid. Omitting a key selects its deployment default.
 
 ## 模型与 Checkpoint 选择
 
-Songling 网页默认显示 PyRUA-Lean B/C。部署时设置 `ROBOEXAM_PYRUA_ONLY=0`
+Songling 网页默认显示 PyRUA-Lean B/C。部署时设置 `ROBOQUIZ_PYRUA_ONLY=0`
 并重新启动网页服务，可进入下述独立 policy 和 checkpoint 选择视图。
 
 5054 网页的“系统准备 → 模型与 Checkpoint”当前支持11个独立模型身份。
@@ -69,7 +69,7 @@ Songling 网页默认显示 PyRUA-Lean B/C。部署时设置 `ROBOEXAM_PYRUA_ONL
 模型切换不启动机器人 rollout；仍需在“执行与记录”点击启动 Client。
 
 历史 Scale2Act 条目 `scale2act` 的推荐权重为
-`/opt/roboexam/scale2act/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31/checkpoint_step_5000.safetensors`。
+`/opt/roboquiz/scale2act/real_abst12892_robomind_sft_8g_20261115/ACWM_S2A_AbsT12892_RoboMIND_SFT7ep_8G_20261115/2026-11-15_18-15-31/checkpoint_step_5000.safetensors`。
 它使用独立模型 ID `scale2act`、远端端口8855和本地映射18855，复用
 `tools.openwam_eval_server.server`，读取该权重目录自己的config、normalization和tokenizer。
 网页与评测包标识保持Scale2Act；服务握手仍为OpenWAM实现，但必须核验Scale2Act的精确权重路径和EEF20协议。
@@ -86,7 +86,7 @@ factor=5，chunk内部原始模型目标仍按0.1秒间隔（10Hz）执行，插
 首次400子步（8秒）、跨chunk100子步（2秒）过渡恢复，用于与此前无插值模式对照。
 EE→joint IK、完整chunk、1500步上限及实际反馈/故障检查保持原配置。
 
-截至2026-11-17 13:23:17最终核验，4070 四卡 A800 当前只部署以下五个服务。
+截至2026-11-17 13:23:17最终核验，远程 GPU 服务器当前只部署以下五个服务。
 实例重启后旧服务已不存在，本轮启动四个新变体及保留同一step15000权重的Pi0.5；
 旧OpenWAM、Scale2Act5000、FastWAM、XVLA、HyVLA、LingBot-VLA没有随本轮启动。
 
@@ -110,12 +110,12 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 本轮部署核验仅执行ping，五个服务的精确权重与family身份检查通过；
 部署操作未主动发起额外推理或硬件rollout，任务效果仍待评测。
 部署、资源与握手证据见
-`/home/robot/.cache/songling_eval_orchestrator/four_scale2act_variants_20261117_131015/`
+`<cache_dir>/four_scale2act_variants_20261117_131015/`
 中的`plan.json`、`deployment.json`、`asset_audit.json`、`readiness.json`及`selection_applied.json`；
 `selection_applied.json`记录部署初选，不能覆盖用户后续网页选择。
 最终核验见`summary.json`、`connections.final.json`及`remote.final.json`。
 
-4070 实例上的数据盘路径为 `/path/to/benchmark-data/`；
+远程 GPU 服务器的数据盘路径为 `/path/to/benchmark-data/`；
 不要在该实例根盘创建同名 `/path/to/public-datasets` 目录代替数据盘。
 
 `a800.deviceByModel` 记录当前五服务的物理GPU分配，见上表；旧模型映射保留用于历史条目。
@@ -149,15 +149,15 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 页面分别显示所选模型和实际服务。进程启动后仍需加载权重；收到匹配的握手前不会标为已核验。
 推理服务加载成功、控制链路可用和完成叠毛巾任务是不同的验证阶段。
 各模型接口的来源和已有结果见各 `tools/*_eval_server/README.md` 与
-`/home/robot/REAL_ROBOT_SERVER_HANDOFF.md`。
+`evaluation/track4_real/HANDOFF.md`。
 
 HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔20/30物理秒；
 仅 episode 开始前的历史允许复制首帧。服务支持连续 action chunk，输出中去除当前帧槽0。
 历史时间戳和采样误差写入 trace；放慢动作播放不会伪造或加速相机历史。
 其他模型继续只读取当前三视角图像。
 
-部署代码固定写入 A800 的
-`/opt/roboexam/runtime/baseline_eval_runtime`，不改 checkpoint 或训练源码。
+部署代码固定写入 GPU server 的
+`/opt/roboquiz/runtime/baseline_eval_runtime`，不改 checkpoint 或训练源码。
 接口为 `GET /api/models`、`POST /api/models/refresh` 和
 `POST /api/models/select {modelId, checkpointId, start:true}`；写请求沿用网页 action token。
 每条录制保存实际 checkpoint 和完整 Client 配置，后续切换不会改写历史记录。
@@ -175,7 +175,7 @@ HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔2
 无需编造评分；后端拒绝将有实际执行或录制数据的评测作为未开始记录排除。停止锁存仍需明确归位恢复。
 
 - 检查并启动运控、相机等现有 ROS prerequisites；
-- 通过 SSH 在 A800 启动所选 baseline 的 policy server，并建立本地端口映射；
+- 通过 SSH 在 GPU server 启动所选 baseline 的 policy server，并建立本地端口映射；
 - 按 T1/T2/T3 各自固定的 23 个 rollout 选择 layout 并完成复位；网页不再要求逐项填写 checklist，硬件、控制器和录制状态仍由后端校验；
 - 每次先启动三视角/action/proprioception 录制，只调用一次 Songling client；
 - T1 按钮任务选择 rollout 后自动填入播放顺序，无需人工填写；V1–V5 统一使用 `RGBR`，其余使用当前 rollout 的预设 sequence。
@@ -185,7 +185,7 @@ HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔2
 - client 自然退出后自动停止录制并保留证据，随后进入人工评分；
 - 记录 subgoal、人工介入、碰撞、安全事件和急停事件时间戳；
 - 点击“保存评分并归档”保存客观结果与 1 名 evaluator 的四项 1–3 分评分，随后自动生成本机完整性清单；
-- 在 `~/bmk_infra/recordings/` 形成可追溯的评测包。
+- 在 `~/roboquiz_recordings/` 形成可追溯的评测包。
 
 归档成功后可手动启动下一轮，不自动执行机器人。若录制转换尚未完成等原因导致归档失败，
 评分仍保留，页面明确提示重试“生成完整性清单”。尚未评分时可用“暂存待评分”保留记录并继续。
@@ -200,7 +200,7 @@ HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔2
 1. 网页加载本身只做 ROS 只读订阅和状态查询，不会启动/停止机器人。
 2. 复用当前 `127.0.0.1:5000` Data Collection Server；检测到已有采集时拒绝抢占。
 3. 不提供“停止全部 ROS”按钮，也不会在退出时清理外部启动的 ROS/DCS 进程。
-4. A800 和 client 仅停止本工具自己创建的进程组。
+4. GPU server 和 client 仅停止本工具自己创建的进程组。
 5. 不会自动重试 rollout；失败也保留录制并要求评分。每次使用当前部署的
    checkpoint，同一任务/布局/checkpoint 再次运行时自动增加 `attempt`。
 6. “直接停止”立即终止本工具的 client，同时发起录制停止并尝试保持当前双臂/夹爪姿态，
@@ -249,7 +249,7 @@ T1 子任务评分仅保留四个按钮结果，不再计“完成观察阶段�
 ## 启动
 
 ```bash
-cd ~/bmk_infra/tools/songling_eval_orchestrator
+cd evaluation/track4_real/client/tools/songling_eval_orchestrator
 ./start.sh
 ```
 
@@ -272,12 +272,12 @@ cd ~/bmk_infra/tools/songling_eval_orchestrator
 
 在“系统准备 → Client 与固定评测协议配置”填写：
 
-### A800
+### GPU server
 
 - SSH：`user@host`
-- SSH port：按 server 实际入口填写，当前四卡 A800 为 `4070`
+- SSH port：按 server 实际入口填写，例如 `<ssh_port>`
 - 本机私钥路径
-- A800 上的 `bmk_infra` 目录
+- GPU 服务器上的 `roboquiz` / `XPolicyLab` 运行目录
 - checkpoint 目录
 - GPU、远端端口和本地映射端口
 
@@ -308,7 +308,7 @@ episode horizon、safety threshold 和 action interface。缺一项时不允许�
 `reset`。当前 Agilex 默认固定为：
 
 - `episodeHorizon=500`、`maxEpisodeSteps=500`：参考 RoboDojo `fold_clothes` 的 `step_lim=500`；
-- `controlFrequencyHz=10`：来自 A800 端 `configs/robots/piper_client.yaml`；
+- `controlFrequencyHz=10`：来自 GPU server 端 `configs/robots/piper_client.yaml`；
 - `num_frames=33`，因此每个 server action chunk 为 32 步；`inference_horizon=null` 表示消费完整 chunk；
 - checkpoint 没有物理碰撞/关节限位阈值，`safetyThreshold` 只记录 fail-closed profile；真实执行仍需经过 Piper 限位和单步验证。
 
@@ -322,20 +322,20 @@ Client 日志、profile 和 IK trace 记录实际容差；其余模型继续用�
 把该值恢复为 `0.005` 并重新应用即可撤销。该设置不修改关节范围、归位姿态、
 模型原始输出、3° 旋转容差或整块执行规则。
 
-评分归档后，RECORDINGS 面板支持勾选 finalized package，上传到显式填写的 A800
+评分归档后，RECORDINGS 面板支持勾选 finalized package，上传到显式填写的 GPU server
 远端 `eval_recordings/` 目录，或删除本机 package。上传使用 rsync over SSH，
 不会写入 checkpoint。每条 package 的“查看 trace”只读取 `client_trace.jsonl`
 和 raw 文件清单，不会向机器人发布动作。
 
 评测录制配置设为 `mcap.upload_after_convert: false`，转换成功后只保存本机文件，
-不会触发采集服务原有的生产平台上传；上传到 A800 仍由网页勾选 package 后执行。
+不会触发采集服务原有的生产平台上传；上传到 GPU server 仍由网页勾选 package 后执行。
 
-A800 面板的“切换模型并重启”会在无 rollout、无录制和无 MCAP 转换时停止当前由本工具
+GPU server 面板的“切换模型并重启”会在无 rollout、无录制和无 MCAP 转换时停止当前由本工具
 启动的 server，更新 checkpoint 后重新部署；它不是热加载，也不会停止外部管理的 server。
 
 ## 评测流程
 
-1. **系统准备**：确认 DCS、双臂、三路相机和 A800 policy 全部在线。
+1. **系统准备**：确认 DCS、双臂、三路相机和 GPU server policy 全部在线。
    初始位使用本任务训练数据首帧均值，不需要手动保存机器人姿态。
 2. **布局复位**：选择 T1/T2/T3、评测方案和 rollout；加载 5052 工具保存的
    layout；核对网页显示的 Prompt、必要材料和 setting；以 50% 透明度叠加
@@ -457,7 +457,7 @@ bag 与 MCAP 使用相同检查。训练采集 profile 默认仍是原先的前 
 ## 评测包
 
 ```text
-~/bmk_infra/recordings/<timestamp>_<task>_<rollout>_<model>_a<attempt>/
+~/roboquiz_recordings/<timestamp>_<task>_<rollout>_<model>_a<attempt>/
 ├── manifest.json
 ├── reset.json
 ├── events.jsonl

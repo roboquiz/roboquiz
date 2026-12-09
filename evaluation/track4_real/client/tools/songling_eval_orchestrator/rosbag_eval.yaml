@@ -41,12 +41,12 @@ validation:
 mcap:
   enabled: true
   delete_rosbag_after_convert: false
-  # Selected rollout uploads are handled by the evaluator's A800 transfer.
+  # Selected rollout uploads are handled by the evaluator's remote transfer.
   upload_after_convert: false
   mcap_tool_path: /usr/local/bin/mcap
 
 validation_failure:
   action: keep
-  trash_dir: /var/tmp/roboexam/songling_eval_invalid
+  trash_dir: /var/tmp/roboquiz/songling_eval_invalid
   retention_days: 30
   auto_cleanup: false
