@@ -14,11 +14,17 @@ policy_server_ip=${11:-"localhost"}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 XPL_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-BENCH_ROOT="$(cd "${XPL_ROOT}/.." && pwd)"
+if [[ -f "${XPL_ROOT}/setup_policy_server.py" ]]; then
+  BENCH_ROOT="$(cd "${XPL_ROOT}/.." && pwd)"
+  policy_name="$(basename "${SCRIPT_DIR}")"
+  yaml_file="${XVLA_DEPLOY_CONFIG:-${XPL_ROOT}/policy/${policy_name}/deploy.yml}"
+else
+  XPL_ROOT="$(cd "${SCRIPT_DIR}/../common" && pwd)"
+  BENCH_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+  policy_name="${XVLA_POLICY_NAME:-X_VLA}"
+  yaml_file="${XVLA_DEPLOY_CONFIG:-${SCRIPT_DIR}/deploy.yml}"
+fi
 UTILS_DIR="${XPL_ROOT}/utils"
-
-policy_name="$(basename "${SCRIPT_DIR}")"
-yaml_file="${XPL_ROOT}/policy/${policy_name}/deploy.yml"
 
 echo "[CLIENT] policy=${policy_name}, task=${task_name}, server=${policy_server_ip}:${policy_server_port}"
 

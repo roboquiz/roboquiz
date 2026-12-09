@@ -84,7 +84,7 @@ def arguments():
     p.add_argument("--diagnostic-no-checkpoints", action="store_true",
                    help="Only for a fresh diagnostic run of at most 100 steps")
     p.add_argument("--wandb-mode", choices=["online", "offline", "disabled"], default="disabled")
-    p.add_argument("--wandb-key-file", default=os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+    p.add_argument("--wandb-key-file", default=(os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
     p.add_argument("--wandb-project", default="cosmos3-robodojo")
     p.add_argument("--wandb-entity", default="")
     p.add_argument("--wandb-group", default="full3500-joint-raw-v3")

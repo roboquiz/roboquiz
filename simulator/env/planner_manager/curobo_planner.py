@@ -423,6 +423,51 @@ class CuroboPlanner:
         result_q = t3d.quaternions.mat2quat(wRb.T @ wRt)
         return result_p, result_q
 
+    def _resolve_kinematics_paths(self, kinematics):
+        """Resolve asset_root_path and urdf_path locally when YAML contains build-host paths."""
+        yml_dir = os.path.dirname(os.path.abspath(self.yml_path))
+        assets_parent = yml_dir
+        cur = yml_dir
+        while True:
+            parent = os.path.dirname(cur)
+            if os.path.basename(cur) == "Assets":
+                assets_parent = parent
+                break
+            if parent == cur:
+                break
+            cur = parent
+        assets_root_var = os.environ.get("ASSETS_PATH") or assets_parent
+
+        def _expand_vars(raw_path):
+            return raw_path.replace("${ASSETS_PATH}", assets_root_var).replace("$ASSETS_PATH", assets_root_var)
+
+        asset_root = kinematics.get("asset_root_path")
+        resolved_asset_root = yml_dir
+        if isinstance(asset_root, str) and asset_root.strip():
+            cand = _expand_vars(asset_root.strip())
+            if not os.path.isabs(cand):
+                cand = os.path.join(yml_dir, cand)
+            if os.path.isdir(cand):
+                resolved_asset_root = os.path.abspath(cand)
+        kinematics["asset_root_path"] = resolved_asset_root
+
+        urdf_path = kinematics.get("urdf_path")
+        if isinstance(urdf_path, str) and urdf_path.strip():
+            raw_urdf = _expand_vars(urdf_path.strip())
+            candidates = []
+            if os.path.isabs(raw_urdf):
+                candidates.append(raw_urdf)
+            else:
+                candidates.append(os.path.join(resolved_asset_root, raw_urdf))
+                candidates.append(os.path.join(yml_dir, raw_urdf))
+            urdf_name = os.path.basename(raw_urdf)
+            candidates.append(os.path.join(resolved_asset_root, urdf_name))
+            candidates.append(os.path.join(yml_dir, urdf_name))
+            for cand in candidates:
+                if os.path.isfile(cand):
+                    kinematics["urdf_path"] = os.path.abspath(cand)
+                    break
+
     def _build_robot_and_scene_cfg(self, yml_data, table_height):
         """Translate a Maniverse-style yml into v2 robot_cfg + scene_model."""
         kinematics = deepcopy(yml_data.get("robot_cfg", {}).get("kinematics", {}))
@@ -479,6 +524,7 @@ class CuroboPlanner:
             "grasp_contact_link_names",
         }
         kinematics = {k: v for k, v in kinematics.items() if k in kinematics_allowed}
+        self._resolve_kinematics_paths(kinematics)
         robot_cfg_v2 = {
             "robot_cfg": {"kinematics": kinematics},
             "load_dynamics": bool(yml_data.get("load_dynamics", False)),

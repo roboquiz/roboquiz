@@ -17,7 +17,7 @@ import numpy as np
 import pyarrow.parquet as pq
 
 
-DEFAULT_ROOT = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+DEFAULT_ROOT = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
 DATASET_NAME = 'policy_mix24_clean2400_sdk_ee20_25hz_instruction_20261029_v2'
 SPLIT_NAME = 'policy_acwm_mix24_clean2400_group90_10_instruction_20261029_v2'
 

@@ -13,11 +13,19 @@ policy_server_host=${10:-"localhost"}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 XPL_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-BENCH_ROOT="$(cd "${XPL_ROOT}/.." && pwd)"
+if [[ -f "${XPL_ROOT}/setup_policy_server.py" ]]; then
+  BENCH_ROOT="$(cd "${XPL_ROOT}/.." && pwd)"
+  policy_name="$(basename "${SCRIPT_DIR}")"
+  default_yaml="${XPL_ROOT}/policy/${policy_name}/deploy.yml"
+else
+  XPL_ROOT="$(cd "${SCRIPT_DIR}/../common" && pwd)"
+  BENCH_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+  policy_name="${XVLA_POLICY_NAME:-X_VLA}"
+  default_yaml="${SCRIPT_DIR}/deploy.yml"
+fi
 UTILS_DIR="${XPL_ROOT}/utils"
 
-policy_name="$(basename "${SCRIPT_DIR}")"
-yaml_file="${XVLA_DEPLOY_CONFIG:-${XPL_ROOT}/policy/${policy_name}/deploy.yml}"
+yaml_file="${XVLA_DEPLOY_CONFIG:-${default_yaml}}"
 
 action_dim=$(bash "${UTILS_DIR}/get_action_dim.sh" "${BENCH_ROOT}" "${env_cfg_type}")
 

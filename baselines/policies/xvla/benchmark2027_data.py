@@ -24,7 +24,11 @@ HORIZON = 30
 ROTATION = np.r_[3:9, 13:19]
 CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 VALID_COLUMNS = ("supervision.ee_valid",)  # Authoritative repaired EE target validity, exactly as prior DM05
-DATASET = os.path.join(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"), "dataset")
+DATASET = (
+    os.environ.get("ROBOQUIZ_TRAIN_DATA_ROOT")
+    or os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT")
+    or os.path.join(os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT") or "./data", "dataset")
+)
 STATS_SHA = "5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155"
 MODEL_ROTATION_LAYOUT = "xvla_interleaved_columns"
 LEGACY_ROTATION_LAYOUT = "column_major_columns"

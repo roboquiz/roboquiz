@@ -7,7 +7,7 @@ trap 'rc=$?; printf "[EXIT] node=%s exit=%s log=%s\n" "${NODE_RANK:-unset}" "$rc
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON_BIN="${COSMOS_PYTHON:-${WORK_ROOT:-./upstream_sources}/venvs/cosmos3-ready-v2/bin/python}"
 export COSMOS_LEGACY_TRAIN="${COSMOS_LEGACY_TRAIN:-$HERE/legacy}"
-export MIX_DATA="${MIX_DATA:-${ROBOEXAM_DATA_ROOT:-./data}}"
+export MIX_DATA="${MIX_DATA:-${ROBOQUIZ_DATA_ROOT:-${ROBOEXAM_DATA_ROOT:-./data}}}"
 export DEEP_STEPS="${DEEP_STEPS:-400}" DEEP_START_STEP="${DEEP_START_STEP:-0}"
 export DEEP_MICRO=8 DEEP_ACCUM=2 DEEP_WORKERS="${DEEP_WORKERS:-2}"
 export DEEP_TIMEOUT="${DEEP_TIMEOUT:-180}" DEEP_WARN="${DEEP_WARN:-30}"

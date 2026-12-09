@@ -152,7 +152,7 @@ campaign.main()
 
 def actual_dataset():
     from mix24_dataset import OpenWAMMix24Dataset
-    root = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+    root = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
     return OpenWAMMix24Dataset(root, root/'meta/consumption_stats_ee20_affine.v1.json',
                               './upstream_sources')
 

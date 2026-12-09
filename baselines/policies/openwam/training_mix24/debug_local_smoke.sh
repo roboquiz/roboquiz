@@ -8,7 +8,7 @@ export OPENWAM_SOURCE=${OPENWAM_SOURCE:-./baselines/third_party_clones/openwam}
 export OPENWAM_FOUNDATION
 : "${OPENWAM_STATS:?Set OPENWAM_STATS to the normalization stats file}"
 export OPENWAM_STATS
-export MIX_DATA=${ROBOEXAM_DATA_ROOT:-./data}
+export MIX_DATA=${ROBOQUIZ_DATA_ROOT:-${ROBOEXAM_DATA_ROOT:-./data}}
 PYTHON_BIN="${OPENWAM_PYTHON:-${OPENWAM_VENV:-./runs/openwam}/bin/python}"
 export COSMOS_PYSPY="${COSMOS_PYSPY:-${WORK_ROOT:-./upstream_sources}/runtimes/robodojo-debug-tools/bin/py-spy}"
 export OW_DEBUG_STAGE="${1:-data}" OW_DEBUG_DATA_STEPS=2 OW_DEBUG_STEPS=2 OW_DEBUG_FIXED_STEPS=2

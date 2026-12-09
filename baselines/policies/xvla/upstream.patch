@@ -207,15 +207,17 @@ index 76eda616..31dcd322 100644
              set_group_lr(optim, name, new_lr)
  
  
-@@ -176,30 +198,52 @@ def update_group_lrs(optim, step, args):
+@@ -176,30 +198,54 @@ def update_group_lrs(optim, step, args):
  # ============================================================
  def main(args):
      output_dir = Path(args.output_dir)
 +    if args.ee20_profile:
-+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++        for _cand in (str(Path(__file__).absolute().parents[1]), str(Path(__file__).resolve().parents[1])):
++            if _cand not in sys.path:
++                sys.path.insert(0, _cand)
 +        from benchmark2027 import strict_load, prepared_loader, save_checkpoint, resume_full_state
 +        from accelerate.utils import DistributedDataParallelKwargs
-+        if args.save_interval != 5000 or args.iters % 5000:
++        if (args.save_interval != 5000 or args.iters % 5000) and os.environ.get("XVLA_ALLOW_CUSTOM_INTERVAL") != "1":
 +            raise ValueError("Prepared EE20 checkpoints must be saved every5000 completed updates")
 +        if args.resume_from and args.checkpoint_mode != 'full_state':
 +            raise ValueError("Exact resume requires full_state checkpoints")

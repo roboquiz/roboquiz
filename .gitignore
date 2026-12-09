@@ -31,4 +31,20 @@ baselines/third_party_clones/
 # Runtime outputs
 outputs/
 logs/
-runs/\n\n# Downloaded datasets, assets, and simulator build artifacts\ndata/\neval_scenes/\nAssets/\nsimulator/Assets\nsimulator/third_party/\nsimulator/XPolicyLab/\nsimulator/eval_result/\nsimulator/docker/smoke_logs/\nresults/\n
+runs/
+
+# Downloaded datasets, assets, and simulator build artifacts
+data/
+eval_scenes/
+Assets/
+simulator/Assets
+simulator/third_party/
+simulator/XPolicyLab/
+simulator/eval_result/
+simulator/docker/smoke_logs/
+results/
+ckpt/
+baselines/policies/xvla/xvla
+baselines/policies/xvla/checkpoints/
+baselines/acwm/irasim/vendor/
+baselines/acwm/anypos_reader/AnyPos

@@ -23,10 +23,10 @@ HORIZON = 32
 ROTATION = np.r_[3:9, 13:19]
 CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 VALID_COLUMNS = ("supervision.ee_valid",)  # Authoritative repaired EE target validity, exactly as prior DM05
-DATASET = os.path.join(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"), "dataset")
+DATASET = os.path.join((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")), "dataset")
 STATS_SHA = "5b6b714d1dd32bbaa8ffd603a8ff46f304c662c0bacd0ca0b506cbd7d1527155"
 
-MIX24_DATASET = os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400")
+MIX24_DATASET = (os.environ.get("ROBOQUIZ_TRAIN_DATA_ROOT") or os.environ.get("ROBOEXAM_TRAIN_DATA_ROOT", "./data/clean2400"))
 MIX24_STATS_SHA = "de359c963e7efc0773b6120bdff6c8173e0747a91eb9251f3732b58d87f626b4"
 POPULATIONS = {
     DATASET: dict(episodes=2500, frames=3035608, valid_columns=VALID_COLUMNS,

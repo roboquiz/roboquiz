@@ -8,7 +8,7 @@ export CUDA_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=4 NCCL_DEBUG=WARN PYTORCH_ALLOC_
 unset PYTHONPATH LD_PRELOAD
 export OPENWAM_GRAPHICS_ROOT="$(./upstream_sources "$HERE/graphics_runtime.py")"
 export LD_LIBRARY_PATH="./upstream_sources"
-DATA=${ROBOEXAM_DATA_ROOT:-./data}
+DATA=${ROBOQUIZ_DATA_ROOT:-${ROBOEXAM_DATA_ROOT:-./data}}
 OUT=./upstream_sources
 cd "$OPENWAM_SOURCE"
 exec ./upstream_sources -m torch.distributed.run --standalone --nproc_per_node=2 "$HERE/train_entry.py" \

@@ -85,6 +85,9 @@ python3 scripts/download_data.py --source modelscope --components eval_scenes --
 
 # Download LeRobot v3.0 evaluation (278 GB) and/or training (393 GB) datasets
 python3 scripts/download_data.py --source modelscope --components eval train
+
+# Download Track 2 frozen AnyPos reader weights (~2.1 GB) and real-robot LeRobot v3.0 training data (~69 GB)
+python3 scripts/download_data.py --source modelscope --components ckpt_track2 real_train
 ```
 
 Export the runtime environment variables (`ROBOEXAM_*` aliases are also accepted for backward compatibility):
@@ -115,7 +118,7 @@ pytest evaluation/track3_policy -q
 ### 4. Run Track 1 (VLM), Track 2 (ACWM), & Track 4 (Real-Robot)
 
 - **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — build local scene tables with `evaluation/track1_vlm/scripts/build_roboexam600.py` and run `e2rua doctor` + `e2rua bench run`.
-- **Track 2 (World Model Evaluation)**: [`evaluation/track2_acwm/README.md`](evaluation/track2_acwm/README.md) — evaluate PSNR, SSIM, M-MSE, V-JEPA, Subject Consistency, and AnyPos EE following against `$ROBOQUIZ_EVAL_DATA_ROOT`.
+- **Track 2 (World Model Evaluation)**: [`evaluation/track2_acwm/README.md`](evaluation/track2_acwm/README.md) — evaluate PSNR, SSIM, M-MSE, V-JEPA, Subject Consistency, and AnyPos EE following via `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` (`baselines/acwm/irasim/` provides an end-to-end world model recipe).
 - **Track 4 (Real-Robot Deployment)**: [`evaluation/track4_real/README.md`](evaluation/track4_real/README.md) & [`evaluation/track4_real/HANDOFF.md`](evaluation/track4_real/HANDOFF.md) — Piper/Tianyi deployment client and trajectory metrics.
 - **Baselines & Hybrid Agent**: [`baselines/README.md`](baselines/README.md) & [`hybrid_agent/README.md`](hybrid_agent/README.md).
 - **Cross-Track Aggregation**: [`evaluation/aggregate/README.md`](evaluation/aggregate/README.md).

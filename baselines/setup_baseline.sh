@@ -68,6 +68,33 @@ if [ -n "$PATCH" ]; then
   fi
 fi
 
+case "$NAME" in
+  irasim)
+    mkdir -p "$SCRIPT_DIR/acwm/irasim/vendor"
+    LINK_PATH="$SCRIPT_DIR/acwm/irasim/vendor/IRASim"
+    REL_TARGET="$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$TARGET_DIR" "$(dirname "$LINK_PATH")")"
+    if [ -L "$LINK_PATH" ] || [ ! -e "$LINK_PATH" ]; then
+      ln -sfn "$REL_TARGET" "$LINK_PATH"
+    fi
+    ;;
+  xvla)
+    if [ -d "$TARGET_DIR/policy/X_VLA/xvla" ]; then
+      LINK_PATH="$SCRIPT_DIR/policies/xvla/xvla"
+      REL_TARGET="$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$TARGET_DIR/policy/X_VLA/xvla" "$(dirname "$LINK_PATH")")"
+      if [ -L "$LINK_PATH" ] || [ ! -e "$LINK_PATH" ]; then
+        ln -sfn "$REL_TARGET" "$LINK_PATH"
+      fi
+    fi
+    ;;
+  anypos_reader)
+    LINK_PATH="$SCRIPT_DIR/acwm/anypos_reader/AnyPos"
+    REL_TARGET="$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$TARGET_DIR" "$(dirname "$LINK_PATH")")"
+    if [ -L "$LINK_PATH" ] || [ ! -e "$LINK_PATH" ]; then
+      ln -sfn "$REL_TARGET" "$LINK_PATH"
+    fi
+    ;;
+esac
+
 echo "Baseline $NAME prepared at $TARGET_DIR (commit $COMMIT)."
 if [ -n "$SUBDIR" ]; then
   echo "Relevant policy subdir inside clone: $TARGET_DIR/$SUBDIR"
