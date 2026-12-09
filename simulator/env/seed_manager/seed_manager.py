@@ -108,7 +108,7 @@ class SeedManager:
                 if not matching_files:
                     matching_files = sorted(cpath.glob("**/layout.json"))
             else:
-                raise FileNotFoundError(f"ROBOQUIZ_LAYOUT_PATH / ROBOEXAM_LAYOUT_PATH does not exist: {custom_layout}")
+                raise FileNotFoundError(f"ROBOQUIZ_LAYOUT_PATH does not exist: {custom_layout}")
         else:
             scenes_root = _find_eval_scenes_root()
             if (explicit_scenes_dir or eval_split) and scenes_root is not None:

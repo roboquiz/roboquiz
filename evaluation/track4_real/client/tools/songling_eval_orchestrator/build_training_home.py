@@ -204,9 +204,9 @@ def build(checkpoint: Path, root_maps: list[str], task_id: str = "T2",
         },
         "firstFrameValuesSha256": hashlib.sha256(values.astype("<f8").tobytes()).hexdigest(),
         "unitEvidence": [
-            {"path": "/home/robot/cobot_magic/Piper_ros_private-ros-noetic/src/piper/scripts/piper_start_slave_node.py", "lines": "181-187", "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."},
-            {"path": "/home/robot/embodied_data/device/app/data_service/domain/pre/agilex_bag/converter.py", "lines": "168-169, 305-332", "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."},
-            {"path": "/opt/roboexam/XPolicyLab/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py", "lines": "75-105", "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."},
+            {"path": "piper_ros/src/piper/scripts/piper_start_slave_node.py", "lines": "181-187", "meaning": "Piper feedback joints divide by 1000 and multiply by 0.017444 to ROS radians; gripper divides by 1000000 to metres. Preserve recorded ROS values without rounding or rescaling."},
+            {"path": "data_service/domain/pre/agilex_bag/converter.py", "lines": "168-169, 305-332", "meaning": "ROS JointState position values are copied unchanged into puppet arm/end_effector position fields."},
+            {"path": "openwam/dataloader/robomind_real.py", "lines": "75-105", "meaning": "Training gripper normalization divides recorded physical position by gripper_open_stroke=0.08; this extractor uses the original physical columns instead."},
         ],
         "statistics": stats, "sources": source_reports,
     }

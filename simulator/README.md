@@ -16,7 +16,7 @@ bash simulator/scripts/install.sh --all
 bash simulator/scripts/init_assets.sh --source auto
 ```
 
-Or set `ROBOQUIZ_ASSETS_DIR` (`ROBOEXAM_ASSETS_DIR` also works) and `ROBOQUIZ_EVAL_SCENES_DIR` manually.
+Or set `ROBOQUIZ_ASSETS_DIR` and `ROBOQUIZ_EVAL_SCENES_DIR` manually.
 
 ## Launching Evaluation
 

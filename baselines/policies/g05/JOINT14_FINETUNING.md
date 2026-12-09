@@ -7,7 +7,7 @@ source，本次不修改其源码快照、数据、配置或运行状态。
 ## 数据与动作合同
 
 数据保持用户已指定的 mix24：
-`${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}`。
+`${ROBOQUIZ_TRAIN_DATA_ROOT:-./data/clean2400}`。
 目录名带 EE20，但该数据同时保存独立的 `observation.joint` 和 `action.joint`；
 数据来源合同明确后者是 independent actually applied Joint14 targets。
 

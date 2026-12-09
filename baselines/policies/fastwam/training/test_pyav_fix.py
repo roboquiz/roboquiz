@@ -12,7 +12,7 @@ from mix24_adapter import FastWAMMix24
 
 
 def make_dataset():
-    root = Path(os.environ.get("ROBOEXAM_DATA_ROOT", "./data"))
+    root = Path((os.environ.get("ROBOQUIZ_DATA_ROOT") or os.environ.get("ROBOEXAM_DATA_ROOT", "./data")))
     return FastWAMMix24(root, root/'meta/consumption_stats_ee20_affine.v1.json')
 
 

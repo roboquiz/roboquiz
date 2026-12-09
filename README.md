@@ -6,7 +6,7 @@
   <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope Dataset</a>
 </p>
 
-Official open-source release of **RoboQuiz** (developed internally as RoboExam) — a shared-task benchmark evaluating **VLM High-Level Agents (Track 1)**, **Action-Conditioned World Models (Track 2)**, **Closed-Loop Robot Policies (Track 3)**, and **Real-Robot Deployment (Track 4)** on the exact same 24 dual-arm manipulation tasks and 600 standardized evaluation scenarios.
+Official open-source release of **RoboQuiz** — a shared-task benchmark evaluating **VLM High-Level Agents (Track 1)**, **Action-Conditioned World Models (Track 2)**, **Closed-Loop Robot Policies (Track 3)**, and **Real-Robot Deployment (Track 4)** on the exact same 24 dual-arm manipulation tasks and 600 standardized evaluation scenarios.
 
 ---
 
@@ -90,7 +90,7 @@ python3 scripts/download_data.py --source modelscope --components eval train
 python3 scripts/download_data.py --source modelscope --components ckpt_track2 real_train
 ```
 
-Export the runtime environment variables (`ROBOEXAM_*` aliases are also accepted for backward compatibility):
+Export the runtime environment variables:
 
 ```bash
 export ROBOQUIZ_DATA_ROOT="$(pwd)/data/roboquiz"
@@ -117,7 +117,7 @@ pytest evaluation/track3_policy -q
 
 ### 4. Run Track 1 (VLM), Track 2 (ACWM), & Track 4 (Real-Robot)
 
-- **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — build local scene tables with `evaluation/track1_vlm/scripts/build_roboexam600.py` and run `e2rua doctor` + `e2rua bench run`.
+- **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — prepare local scene manifests and run `e2rua doctor` + `e2rua bench run` (see `evaluation/track1_vlm/docs/DATA.md`).
 - **Track 2 (World Model Evaluation)**: [`evaluation/track2_acwm/README.md`](evaluation/track2_acwm/README.md) — evaluate PSNR, SSIM, M-MSE, V-JEPA, Subject Consistency, and AnyPos EE following via `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` (`baselines/acwm/irasim/` provides an end-to-end world model recipe).
 - **Track 4 (Real-Robot Deployment)**: [`evaluation/track4_real/README.md`](evaluation/track4_real/README.md) & [`evaluation/track4_real/HANDOFF.md`](evaluation/track4_real/HANDOFF.md) — Piper/Tianyi deployment client and trajectory metrics.
 - **Baselines & Hybrid Agent**: [`baselines/README.md`](baselines/README.md) & [`hybrid_agent/README.md`](hybrid_agent/README.md).

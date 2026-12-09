@@ -31,7 +31,7 @@ initialization:
   ema_warm_start: copy_loaded_regular_network_after_action_head_initialization
 
 data:
-  root: ${ROBOEXAM_DATA_ROOT:-./data}
+  root: ${ROBOQUIZ_DATA_ROOT:-./data}
   format: lerobot_v3_video
   split: full2400
   physical_scenes: 24
@@ -75,8 +75,8 @@ data:
   source_meta_info_sha256: 7bbda260baa60935f5d3471caf887a3c0182bd9fde8df64cd32a78bf277eeef3
   source_meta_tasks_sha256: 1ea52e4252c42db06d3975423806f7a33839820be7613952282a6eb32c59c0b3
   path_rebind:
-    from: ${ROBOEXAM_DATA_ROOT:-./data}
-    to: ${ROBOEXAM_DATA_ROOT:-./data}
+    from: ${ROBOQUIZ_DATA_ROOT:-./data}
+    to: ${ROBOQUIZ_DATA_ROOT:-./data}
     rule: explicit_prefix_only_no_home_dependencies
 
 normalization:
@@ -202,7 +202,7 @@ monitoring:
   wandb_mode: online
   wandb_project: cosmos3-uniembodied-policy
   wandb_group: edge-native-mix24-full2400-sdk-ee20
-  wandb_key_file: ${ROBOEXAM_DATA_ROOT:-./data}
+  wandb_key_file: ${ROBOQUIZ_DATA_ROOT:-./data}
   progress: optimizer_step_elapsed_eta_and_sample_draws
   scalar_metrics: [loss_total, loss_video, loss_action, action_xyz, action_rotation6d, action_gripper, grad_norm, lr_generator, lr_action_heads, valid_action_fraction, data_seconds, update_seconds, samples_per_second, peak_gpu_memory]
   per_scene_metrics: [action_xyz_error, action_rotation_error_degrees, gripper_error, sample_draws, valid_anchor_exposure]
@@ -250,7 +250,7 @@ optional_33_frame_ablation:
   note: Separate from the 9f experiment; reprofile memory and do not resume across frame settings.
 
 references:
-  dataset_readme: ${ROBOEXAM_DATA_ROOT:-./data}
+  dataset_readme: ${ROBOQUIZ_DATA_ROOT:-./data}
   audit: audit_20261106.json
   official_base: https://huggingface.co/nvidia/Cosmos3-Edge
   official_policy_guide: https://github.com/NVIDIA/cosmos-framework/blob/main/docs/action_policy_droid_posttrain.md

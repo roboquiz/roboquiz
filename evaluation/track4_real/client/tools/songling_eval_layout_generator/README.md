@@ -70,7 +70,7 @@ python3 build_reference_plans.py --tasks T1 T3 --force
 本工具独立使用 **5052** 端口，不影响 5050 的 `layout_alignment`：
 
 ```bash
-cd ~/bmk_infra/tools/songling_eval_layout_generator
+cd evaluation/track4_real/client/tools/songling_eval_layout_generator
 ./start.sh
 ```
 

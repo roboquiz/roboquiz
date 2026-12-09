@@ -3,7 +3,7 @@
 在本机显示器全屏播放任意长度的颜色序列，每个颜色默认显示 2 秒。播放一轮后保持黑屏。
 
 ```bash
-cd ~/bmk_infra/tools/color_player
+cd evaluation/track4_real/client/tools/color_player
 ./start.sh RBGR
 ```
 

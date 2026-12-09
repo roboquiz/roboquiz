@@ -19,7 +19,7 @@ playback, including rejection when either bounds field is missing. The deployed
 step 1000 server also passed a real-observation Client dry-run: two complete
 32-action chunks, 64 model steps, and 430 interpolated samples, with no hardware
 commands published. Evidence is in
-`/home/robot/.cache/songling_eval_orchestrator/fastwam_bounds_fix_20261115/`.
+`<cache_dir>/fastwam_bounds_fix_20261115/`.
 
 ## Original checkpoint audit (2026-11-14)
 
@@ -70,18 +70,18 @@ current observation. It does not fabricate future observations for the other
 `server.py` serves FastWAM only. Use only the reviewed source/config/checkpoint
 combinations below; dimension checks alone do not validate another checkpoint.
 
-## Reproduce on the A800
+## Reproduce on a GPU Server
 
-From Agilex, connect with `ssh -i ~/.ssh/id_ed25519 -p 4070 operator@gpu.example.org`.
+From Agilex, connect with `ssh -i ~/.ssh/id_ed25519 -p <ssh_port> operator@gpu.example.org`.
 The commands below are for that remote shell. Run one model at a time after
 checking available GPU memory. They load weights but contain no robot IO.
 
 ```bash
-fastwam_audit_root=/opt/roboexam/runtime/all_models_audit_20261114
-fastwam_source=/opt/roboexam/XPolicyLab/policy/FastWAM/FastWAM
+fastwam_audit_root=/opt/roboquiz/runtime/all_models_audit_20261114
+fastwam_source=/opt/roboquiz/XPolicyLab/policy/FastWAM/FastWAM
 fastwam_run=/path/to/benchmark-data/real/ckp/fastwam_real_20261029
-ahawam_source=/opt/roboexam/XPolicyLab/policy/AHA_WAM/AHAWAM
-ahawam_run=/opt/roboexam/legacy-training/ahawam_real3_20261102_retry1
+ahawam_source=/opt/roboquiz/XPolicyLab/policy/AHA_WAM/AHAWAM
+ahawam_run=/opt/roboquiz/legacy-training/ahawam_real3_20261102_retry1
 fastwam_python="$fastwam_source/.venv/bin/python"
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8
 export PYTHONPATH="$fastwam_audit_root/runtime/deps:$fastwam_audit_root/runtime"
@@ -139,8 +139,8 @@ action reconstruction, AHA empty initial history, explicit raw negative-gripper
 prediction accounting, and rejection of negative measured gripper positions.
 This is a transformation test, not a test of training-video decoding.
 
-Evidence is under `all_models_audit_20261114` on A800 and locally under
-`/home/robot/.cache/songling_eval_orchestrator/all_models_audit_20261114/`:
+Evidence is under `all_models_audit_20261114` on the GPU server and locally under
+`<cache_dir>/all_models_audit_20261114/`:
 `fastwam_inference.json`, `ahawam_inference.json`, `fastwam_parity.json`,
 `fastwam_aha_vae_parity.json`, `joint_inference_summary.json`, and
 `joint_input_pose_diagnostics.json`. Raw inference artifacts are unchanged.

@@ -17,7 +17,7 @@ class ButtonCueVisual:
     """Reproduce the captured red-to-blue cue on the button cap only."""
     def __init__(self, env, button, output):
         from pxr import Gf, Sdf, UsdShade
-        single = os.environ.get('SINGLE_LAYOUT') or os.environ.get('ROBOEXAM_LAYOUT_PATH')
+        single = os.environ.get('SINGLE_LAYOUT') or os.environ.get('ROBOQUIZ_LAYOUT_PATH') or os.environ.get('ROBOEXAM_LAYOUT_PATH')
         if single:
             layout = Path(single)
         elif getattr(env, 'evaluation_episode_dirs', None):

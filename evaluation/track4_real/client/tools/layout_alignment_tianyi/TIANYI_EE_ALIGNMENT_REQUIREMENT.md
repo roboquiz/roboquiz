@@ -51,7 +51,7 @@ T_base_tcp_reported
 3. 在采集机启动对齐工具：
 
    ```bash
-   cd ~/bmk_infra/tools/layout_alignment_tianyi
+   cd evaluation/track4_real/client/tools/layout_alignment_tianyi
    ./start.sh
    ```
 

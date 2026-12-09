@@ -36,7 +36,7 @@
 | 底盘里程计 | `/odom` | `nav_msgs/Odometry` | 已记录 |
 | 底盘状态 | `/tracer_status` | `tracer_msgs/TracerStatus` | 已记录 |
 
-已检查 `/home/robot/2026.9.10/shucai` 下全部 5 条 MCAP，Topic 结构一致。
+已检查 `<mcap_dir>` 下全部 5 条 MCAP，Topic 结构一致。
 `/puppet/end_pose_*` 必须补充坐标系定义；当前消息的 `header.frame_id` 为空，
 仅有数值无法判断它相对哪个 arm base。松灵夹爪不是独立 Topic，而是左右
 `JointState.position[6]`。
@@ -68,15 +68,15 @@ gripper_closedness =
 - 每条数据目录都保存了标定侧文件：
 
   ```text
-  /home/robot/2026.9.10/shucai/<episode>/calibration_bundle_optimized.json
+  <mcap_dir>/<episode>/calibration_bundle_optimized.json
   ```
 
 - 当前集中维护的标定文件位于：
 
   ```text
-  /home/robot/Documents/camera_calibration/camera_intrinsics.json
-  /home/robot/Documents/camera_calibration/calibration_bundle_optimized.json
-  /home/robot/Documents/camera_calibration/optimized_extrinsics/
+  <calibration_dir>/camera_intrinsics.json
+  <calibration_dir>/calibration_bundle_optimized.json
+  <calibration_dir>/optimized_extrinsics/
   ```
 
 - 标定 bundle 包含 `camera_front`、`camera_left`、`camera_right` 的内参，以及
@@ -84,7 +84,7 @@ gripper_closedness =
 - 标定参数没有写入 MCAP Topic 或 attachment，但已作为 JSON 复制到每条
   episode 目录，数据交付时必须同时携带。
 - 5 条 episode 中的三路内参完全一致，并且与
-  `/home/robot/Documents/camera_calibration/camera_intrinsics.json`
+  `<calibration_dir>/camera_intrinsics.json`
   逐项一致。
 - 内参 JSON 没有显式记录 `width/height`。根据主点位置判断与
   `1280×720` 匹配，且实际三路图像均为 `1280×720`；后续仍应补写明确的

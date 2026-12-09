@@ -13,8 +13,8 @@ spacing, not the training data sampling rate.
 
 ```sh
 python -m tools.openwam_eval_server.server \
-  --openwam-root /opt/roboexam/runtime/OpenWAM \
-  --ckpt-dir /opt/roboexam/legacy-training/openwam_robomind_real3_20261101/2026-11-01_23-07-52 \
+  --openwam-root /opt/roboquiz/runtime/OpenWAM \
+  --ckpt-dir /opt/roboquiz/legacy-training/openwam_robomind_real3_20261101/2026-11-01_23-07-52 \
   --device cuda:0 --host 127.0.0.1 --port 8848
 ```
 

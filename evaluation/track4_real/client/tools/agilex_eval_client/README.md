@@ -251,7 +251,7 @@ EE/joint/driver-health feedback, solve the whole path, and save its 50 Hz
 command plan without constructing an action publisher.
 
 ```bash
-/home/robot/miniconda3/envs/aloha/bin/python3 \
+python3 \
   tools/agilex_eval_client/ee_tracking_test.py \
   --output-dir /absolute/path/to/new-diagnostic-directory --dry-run
 ```

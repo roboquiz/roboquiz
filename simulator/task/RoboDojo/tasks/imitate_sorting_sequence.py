@@ -45,7 +45,7 @@ class ImitateSortingSequenceCommon:
         override_traj = os.environ.get("ROBOQUIZ_AUX_TRAJ_PATH") or os.environ.get("ROBOEXAM_AUX_TRAJ_PATH")
         if override_traj and self.num_envs == 1:
             if not os.path.isfile(override_traj):
-                raise FileNotFoundError(f"ROBOEXAM_AUX_TRAJ_PATH does not exist: {override_traj}")
+                raise FileNotFoundError(f"ROBOQUIZ_AUX_TRAJ_PATH does not exist: {override_traj}")
             return override_traj
 
         ep_dir = resolve_episode_dir(self, env_idx)
