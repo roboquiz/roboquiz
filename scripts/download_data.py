@@ -12,6 +12,9 @@ Examples:
   # Download only 1 task from eval_scenes for a quick smoke test
   python3 scripts/download_data.py --source modelscope --components eval_scenes --tasks build_tower
 
+  # Track 1 (VLM) inputs: assets + scenes + the track1/ package, then build the 600 scene manifests
+  python3 scripts/download_data.py --source auto --components assets eval_scenes track1
+
   # Download LeRobot v3.0 evaluation & training datasets
   python3 scripts/download_data.py --source modelscope --components eval train
 
@@ -44,7 +47,7 @@ def _build_allow_patterns(components: list[str], tasks: list[str] | None) -> lis
     patterns: list[str] = ["README.md"]
     comps = set(components)
     if "all" in comps:
-        comps = {"assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2"}
+        comps = {"assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2", "track1"}
 
     if "assets" in comps:
         patterns.append("Assets/**")
@@ -89,6 +92,11 @@ def _build_allow_patterns(components: list[str], tasks: list[str] | None) -> lis
 
     if "ckpt_track2" in comps:
         patterns.append("ckpt/track2_acwm/**")
+
+    if "track1" in comps:
+        # Track 1 (e²RUA) inputs: contracts, OOD extras, frame-0/REC slices, VQA bank (~0.6 GB); the scene builder
+        # also reads the 600-scene index (not the videos)
+        patterns.extend(["track1/**", "data/eval/EVALUATION_INDEX.json"])
 
     return list(dict.fromkeys(patterns))
 
@@ -413,7 +421,7 @@ def main() -> int:
     parser.add_argument(
         "--components",
         nargs="+",
-        choices=("assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2", "all"),
+        choices=("assets", "eval_scenes", "eval", "train", "real_train", "ckpt_track2", "track1", "all"),
         default=["assets", "eval_scenes"],
         help="Dataset components to download (default: assets eval_scenes).",
     )
@@ -463,6 +471,8 @@ def main() -> int:
         print(f'  export ROBOQUIZ_TRAIN_DATA_ROOT="{target_dir / "data/train"}"')
     if (target_dir / "data/real_train").is_dir():
         print(f'  export ROBOQUIZ_REAL_TRAIN_DATA_ROOT="{target_dir / "data/real_train"}"')
+    if (target_dir / "track1").is_dir():
+        print("  # Track 1 reads $ROBOQUIZ_DATA_ROOT/track1; next: evaluation/track1_vlm/scripts/build_roboquiz600.py")
     anypos_v5 = target_dir / "ckpt/track2_acwm/anypos_clean2400_v5/final.pt"
     if anypos_v5.is_file():
         print(f'  export ROBOQUIZ_ANYPOS_CKPT="{anypos_v5}"')

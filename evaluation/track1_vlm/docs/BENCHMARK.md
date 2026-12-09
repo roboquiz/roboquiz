@@ -2,11 +2,11 @@
 
 ## Suite
 
-`configs/suite/roboexam600.json` lists the 600 cases every model runs: RoboExam's shared evaluation cases, 24
+`configs/suite/roboquiz600.json` lists the 600 cases every model runs: RoboQuiz's shared evaluation cases, 24
 tasks × 5 per condition. Each case is one recording of the shared bundle. The simulator (`simulator/`) places
 its `layout.json`, and the engine restores the recording's measured frame 0 (object poses, robot joints) within
 the same reset, so the model's first observation is the recorded start. The scene manifests
-(`contracts/scenes/*.json`, built by `scripts/build_roboexam600.py`, see [DATA.md](DATA.md)) bind every input
+(`contracts/scenes/*.json`, built by `scripts/build_roboquiz600.py`, see [DATA.md](DATA.md)) bind every input
 file by sha256 and are checked before a case starts. A case whose files differ does not run.
 
 | Condition | Cases | Slots | What changes |
@@ -18,7 +18,9 @@ file by sha256 and are checked before a case starts. A case whose files differ d
 | REC | 120 | REC1–REC5 | control after a replayed recorded failure |
 
 The model-facing instruction is the bundle's evaluation instruction, unchanged. Cases that cannot run are
-listed in the suite's `exclusions` with a reason. They are not scored and do not count as missing.
+listed in the suite's `exclusions` with a reason. They are not scored and do not count as missing. Today these
+are `hold_water_mug` B4 and B5 (upstream episode files that do not match their manifests; see
+[ANSWER_REVIEW.md](ANSWER_REVIEW.md)).
 
 **Budgets** (all models): 200 model requests, 4 h wall time (waiting for API quota excluded), and the task's native
 control-step limit at 25 Hz. A planner budget of 64 calls per episode is shared with reachability queries.
@@ -27,7 +29,7 @@ control-step limit at 25 Hz. A planner budget of 64 calls per episode is shared 
 
 1. **Reset once.** The simulator initializes the case from its recording. The model-facing instruction and the measured initial
    state are recorded before any question is asked.
-2. **Initial-state probes** are asked in a separate conversation (no tools) on the reset scene. They cover basic
+2. **Initial-state probes** (ID, V, S, B) are asked in a separate conversation (no tools) on the reset scene. They cover basic
    perception (A), task understanding (B) and planning (C1).
 3. **Closed-loop execution** with the frozen harness *H0* (`configs/harness/goal-motion-v1.json`). Physical
    commands are `reach` (planned motion to a pose), `fine` (bounded local motion), `gripper` and `hold`. Geometry
@@ -37,7 +39,8 @@ control-step limit at 25 Hz. A planner budget of 64 calls per episode is shared 
    disabled, and the model is asked which stages are done (C2) and which action is admissible next (C3). The
    answers go only to the scorer.
 5. **REC**: the recorded failure is replayed (the model observes but cannot act), then the model takes over with
-   the same instruction and tools. A replay counts only if the takeover state matches the recording.
+   the same instruction and tools. REC has no initial VQA. A replay counts only if the takeover state matches
+   the recording within the replay tolerances.
 
 The probe sets that do not depend on the model's own trajectory are asked after the episodes, from frozen
 inputs, so that every model answers identical questions (`e2rua bench probes`):
@@ -71,7 +74,7 @@ e2rua bench lanes  status|stop --model SLUG
 e2rua bench store  sync|status [--model SLUG]
 e2rua bench probes --model SLUG [--steps vqa3,process,process14] [--workers 4]
 e2rua bench score  --model SLUG [--model SLUG2 ...] [--version NAME]
-e2rua bench board  [--model SLUG ...] [--version roboexam600]       leaderboard of every model with results
+e2rua bench board  [--model SLUG ...] [--version roboquiz600]       leaderboard of every model with results
 ```
 
 Results store (`results/` by default; `results_root` in the machine file or `$E2RUA_RESULTS`):

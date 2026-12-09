@@ -72,7 +72,7 @@ def runtime_implementation_sha256() -> str:
     paths = list((root / "src/agentbench/runtime").glob("*.py"))
     paths += [root / name for name in (
         "src/agentbench/id24/runtime.py", "src/agentbench/id24/instructions.py",
-        "src/agentbench/id24/roboexam.py",
+        "src/agentbench/id24/roboquiz.py",
         "src/agentbench/id24/execution_locks.py", "src/agentbench/sim/session.py",
         "src/agentbench/id24/asset_geometry.py",
         "src/agentbench/id24/qualification.py", "src/agentbench/id24/runtime_qualification.py",
@@ -117,8 +117,8 @@ def resolve_runtime(case_record: dict) -> dict:
     bytes for normal launches; ``verify_runtime`` additionally checks an
     explicitly supplied case-specific physical qualification.
     """
-    if (case_record.get("runtime") or {}).get("family") == "roboexam":
-        from .roboexam import resolve_binding
+    if (case_record.get("runtime") or {}).get("family") == "roboquiz":
+        from .roboquiz import resolve_binding
 
         return resolve_binding(case_record)
     task = case_record.get("task_name")
@@ -238,8 +238,8 @@ def verify_runtime_sources(binding: dict) -> dict:
     The simulator interpreter and its environment files recorded in a lock describe the machine the lock was
     made on; they are the user's installation (``sim_python`` of the machine file) and are not verified.
     """
-    if binding.get("family") == "roboexam":
-        from .roboexam import verify_sources
+    if binding.get("family") == "roboquiz":
+        from .roboquiz import verify_sources
 
         return verify_sources(binding)
     if binding.get("schema") != SCHEMA:

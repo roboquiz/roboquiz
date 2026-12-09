@@ -1,6 +1,6 @@
-"""Runtime contract of the 600 shared RoboExam evaluation scenes (family ``roboexam``).
+"""Runtime contract of the 600 shared RoboQuiz evaluation scenes (family ``roboquiz``).
 
-Every RoboExam track loads an evaluation episode the same way: ``simulator/``'s seed manager places the episode's
+Every RoboQuiz track loads an evaluation episode the same way: ``simulator/``'s seed manager places the episode's
 ``layout.json``, and the task reads the sibling ``scene_manifest.json`` / ``task_initial_state.json`` through
 ``Metrics.episode_binding.load_episode``. Track 1 runs its cases on that simulator unchanged and, inside the same
 single reset, restores the recording's measured frame 0 (object poses, robot joints), so the model's first
@@ -22,8 +22,8 @@ from .runtime import (
     ID24RuntimeError, NEW7, QUALIFICATION_CHECKS, REUSED17, SCHEMA, _digest, _file_ref, _stream_sha,
 )
 
-FAMILY = "roboexam"
-ADAPTER = "roboexam_layout_reset_with_measured_frame_zero"
+FAMILY = "roboquiz"
+ADAPTER = "roboquiz_layout_reset_with_measured_frame_zero"
 CONVEYOR = "match_and_pick_from_conveyor"
 # Simulator files whose bytes decide a case's reset and score, besides the task module itself.
 SIMULATOR_FILES = (
@@ -33,7 +33,7 @@ SIMULATOR_FILES = (
 )
 
 
-def is_roboexam(record) -> bool:
+def is_roboquiz(record) -> bool:
     return isinstance(record, dict) and (record.get("runtime") or {}).get("family") == FAMILY
 
 
@@ -44,9 +44,11 @@ def simulator_root() -> Path:
 
 
 def required_input_names(task):
-    names = ["runtime_resolved_config.json"]
+    # conveyor episodes have no scene_manifest.json: the simulator task reads its belt speed, camera, visual
+    # condition and instruction from the episode directory's own files (dynamic_probe.json, ...)
+    names = ["runtime_resolved_config.json", "layout.json"]
     if task != CONVEYOR:
-        names += ["layout.json", "scene_manifest.json"]
+        names.append("scene_manifest.json")
     return names
 
 
@@ -57,12 +59,12 @@ def resolve_binding(record: dict) -> dict:
         raise ID24RuntimeError("unsupported_id24_task")
     runtime = record.get("runtime") or {}
     if runtime.get("family") != FAMILY:
-        raise ID24RuntimeError("roboexam_runtime_family_required")
+        raise ID24RuntimeError("roboquiz_runtime_family_required")
     directory = record.get("payload_directory") or record.get("source_directory")
     if not isinstance(case_id, str) or not case_id or not directory:
         raise ID24RuntimeError("runtime_case_identity_required")
     if runtime.get("episode_directory") != str(directory):
-        raise ID24RuntimeError("roboexam_episode_directory_mismatch")
+        raise ID24RuntimeError("roboquiz_episode_directory_mismatch")
     files = [_file_ref(row, directory) for row in record.get("files", [])]
     if len({row["path"] for row in files}) != len(files):
         raise ID24RuntimeError("runtime_file_reference_duplicate")
@@ -79,7 +81,7 @@ def resolve_binding(record: dict) -> dict:
         required_qualification_checks=checks, source_provenance=deepcopy(runtime), execution_lock=None,
         ood24_condition=deepcopy((record.get("ood24") or {}).get("condition")) if ood else None,
         admission="requires_source_verification", score_source="reward_manager.get_score",
-        score_identity="roboexam_simulator", expert_actions_allowed=False,
+        score_identity="roboquiz_simulator", expert_actions_allowed=False,
         future_trajectory_read_allowed=False, reset_count=1,
     )
     value["binding_sha256"] = _digest(value)
@@ -99,7 +101,7 @@ def simulator_sources(task, root=None) -> dict:
     for name in names:
         path = root / name
         if not path.is_file():
-            raise ID24RuntimeError("roboexam_simulator_source_missing: " + str(path))
+            raise ID24RuntimeError("roboquiz_simulator_source_missing: " + str(path))
         digests[name] = _sha(path)
     return digests
 
@@ -153,7 +155,7 @@ def _input(binding, name):
     directory = Path(binding["payload_directory"])
     rows = [row for row in binding["input_files"] if Path(row["path"]) == directory / name]
     if len(rows) != 1:
-        raise ID24RuntimeError("roboexam_input_not_unique: " + name)
+        raise ID24RuntimeError("roboquiz_input_not_unique: " + name)
     path = Path(rows[0]["path"])
     payload = path.read_bytes()
     if hashlib.sha256(payload).hexdigest() != rows[0]["sha256"]:
@@ -166,21 +168,17 @@ def _input(binding, name):
 def launch_description(record: dict, binding: dict) -> dict:
     """The simulator, its config and the layout the seed manager will place (no simulation)."""
     task = record["task_name"]
-    if task == CONVEYOR:
-        # The conveyor episodes carry no layout.json: their objects are spawned on the belt by the recorder's
-        # dynamic-scene program, which simulator/'s plain conveyor task does not have.
-        raise ID24RuntimeError("roboexam_conveyor_restore_not_connected")
     directory = Path(binding["payload_directory"])
     layout_path, layout = _input(binding, "layout.json")
-    _, scene_manifest = _input(binding, "scene_manifest.json")
+    _, scene_manifest = _input(binding, "scene_manifest.json") if task != CONVEYOR else (None, {})
     _, runtime = _input(binding, "runtime_resolved_config.json")
     manifest_task = scene_manifest.get("task_name", scene_manifest.get("task_id"))
     if manifest_task not in (None, task):
-        raise ID24RuntimeError("roboexam_scene_manifest_task_mismatch")
+        raise ID24RuntimeError("roboquiz_scene_manifest_task_mismatch")
     if any(layout.get(kind) for kind in ("Fluid",)) and task not in {"pour_liquid_into_cup", "hold_water_mug"}:
-        raise ID24RuntimeError("roboexam_unexpected_fluid_layout")
+        raise ID24RuntimeError("roboquiz_unexpected_fluid_layout")
     return dict(
-        schema="agentbench.id24.roboexam-launch.v1", task_name=task, case_id=record["case_id"],
+        schema="agentbench.id24.roboquiz-launch.v1", task_name=task, case_id=record["case_id"],
         native_root=str(simulator_root().resolve()), episode_directory=str(directory),
         source_layout_path=str(layout_path), source_runtime=runtime, physical_layout=deepcopy(layout),
         instruction=record["instruction"]["text"], scene_seed=record.get("scene_seed"),

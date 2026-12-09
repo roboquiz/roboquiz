@@ -45,12 +45,21 @@ def _atoms(tree):
             yield from _atoms(child)
 
 
+# RoboQuiz's simulator scores some tasks through a prompt adapter instead of the native check list, which then
+# registers nothing; their targets are the scene's movable pieces of the kind the container takes.
+PROMPT_SCORED_TARGETS = {"stack_base": ("Rigid", "stackingblocks")}
+
+
 def targets(scene, container):
     """Current registered bindings, rather than a previous layout's inventory."""
     labels = set()
-    for name, args in _atoms(scene.registration.get("check_list", [[]])[0]):
+    atoms = list(_atoms(scene.registration.get("check_list", [[]])[0]))
+    for name, args in atoms:
         if container in _labels(args.get("label_B")):
             labels.update(_labels(args.get("label_A", args.get("label_A_list"))))
+    if not atoms and container in PROMPT_SCORED_TARGETS:
+        kind, category = PROMPT_SCORED_TARGETS[container]
+        labels = {label for label, obj in scene.objects.items() if obj["kind"] == kind and obj["category"] == category}
     labels.intersection_update(scene.objects)
     labels.discard(container)
     if not labels:

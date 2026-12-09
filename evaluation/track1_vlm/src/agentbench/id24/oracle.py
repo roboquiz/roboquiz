@@ -21,7 +21,7 @@ from ..qualification import (
     QualificationStore, fullsnapshot_binding, initial_review_content_binding,
     initial_review_template, validate_initial_review,
 )
-from ..storage import file_sha, fingerprint, read_json, write_new
+from ..storage import file_sha, fingerprint, read_json, write_new, case_digest, table_digest, portable_fingerprint
 from .instructions import model_instruction
 from .asset_geometry import (
     OOD_PATH as OOD_ASSET_PATH, PATH as ASSET_PATH, bind_snapshot_assets, build_asset_context,
@@ -71,7 +71,7 @@ class ID24SceneFacts(SceneFacts):
         if (snapshot.task_name != case_record["task_name"]
             or snapshot.layout_id != case_record["layout_id"]
             or snapshot.public.get("instruction") != receipt["text"]
-            or snapshot.provenance.get("id24_case_contract_sha256") != fingerprint(case_record)
+            or snapshot.provenance.get("id24_case_contract_sha256") != case_digest(case_record)
             or snapshot.provenance.get("id24_case_id") != case_record["case_id"]):
             raise SceneFactMissing("id24_snapshot_case_or_instruction_mismatch")
         if (snapshot.provenance.get("simulator_initialized") is not True
@@ -95,7 +95,7 @@ class ID24SceneFacts(SceneFacts):
                 or index is not None and self.objects[label]["category_idx"] != index):
                 raise SceneFactMissing("id24_reset_asset_identity_changed", labels=[label])
         self.id24_binding = {
-            "case_contract_sha256": fingerprint(case_record),
+            "case_contract_sha256": case_digest(case_record),
             "native_step_id": 0,
             "source_task_sha256": case_record["runtime"]["task_source"]["sha256"],
             "image_sha256": [row["sha256"] for row in snapshot.public["images"]],
@@ -131,6 +131,20 @@ class ID24SceneFacts(SceneFacts):
             scene_facts_sha256=fingerprint(self.objects),
         )
 
+    def _expected_task_source(self, key):
+        """sha256 the task module must have: pinned in the case record, or (RoboQuiz scenes, which run the
+        checkout's simulator) the digest source verification admitted for this episode."""
+        pinned = (self.case_record.get("runtime") or {}).get("task_source")
+        if pinned is not None:
+            return pinned["sha256"]
+        path = self.root / "private/id24_runtime_admission.json"
+        if not path.is_file():
+            raise SceneFactMissing("id24_runtime_admission_missing")
+        expected = (read_json(path).get("simulator_sources") or {}).get(key)
+        if not expected:
+            raise SceneFactMissing("id24_native_task_source_receipt_invalid")
+        return expected
+
     def _verify_source(self):
         path = self.root / "private/native_sources.json"
         if not path.is_file():
@@ -138,7 +152,7 @@ class ID24SceneFacts(SceneFacts):
         receipt = read_json(path)
         key = f"task/RoboDojo/tasks/{self.task_name}.py"
         descriptor = receipt.get("source_archive", {}).get(key)
-        expected = self.case_record["runtime"]["task_source"]["sha256"]
+        expected = self._expected_task_source(key)
         if (not descriptor or descriptor.get("sha256") != expected
             or receipt.get("python_source_sha256", {}).get(key) != expected):
             raise SceneFactMissing("id24_native_task_source_receipt_invalid")
@@ -149,7 +163,7 @@ class ID24SceneFacts(SceneFacts):
             "snapshot_sha256": fullsnapshot_binding(self.snapshot),
             "measured_truth_sha256": fingerprint(self.snapshot.private),
             "source_path": key,
-            "case_contract_sha256": fingerprint(self.case_record),
+            "case_contract_sha256": case_digest(self.case_record),
         }
 
     def _apply_state_facts(self):
@@ -206,10 +220,15 @@ class ID24SceneFacts(SceneFacts):
         independently cover that inventory before visibility may count it.
         """
         receipt = getattr(self, "snapshot_asset_binding", None) or {}
-        declared = self.case_record.get("source_facts", {}).get("initial_object_poses")
+        facts = self.case_record.get("source_facts", {})
+        declared = facts.get("initial_object_poses")
+        if declared is None and isinstance(facts.get("conveyor_inventory"), dict):
+            # RoboQuiz episodes without a manifest (V/B/REC) declare the stream in their layout.json.
+            labels = facts["conveyor_inventory"].get("labels")
+            declared = {label: None for label in labels} if isinstance(labels, list) else None
         if (self.task_name != "match_and_pick_from_conveyor"
             or receipt.get("files_verified") is not True
-            or receipt.get("case_contract_sha256") != fingerprint(self.case_record)
+            or receipt.get("case_contract_sha256") != case_digest(self.case_record)
             or not isinstance(declared, dict) or not declared):
             raise SceneFactMissing("conveyor_initial_inventory_declaration_unbound")
         labels = sorted(declared)
@@ -247,7 +266,7 @@ class ID24SceneFacts(SceneFacts):
         if explicit is not None and set(explicit) != set(labels):
             raise SceneFactMissing("conveyor_readback_inventory_conflicts_with_current_actors")
         return labels, {"schema": "agentbench.id24.conveyor-current-inventory.v1",
-            "case_id": self.case_record["case_id"], "case_contract_sha256": fingerprint(self.case_record),
+            "case_id": self.case_record["case_id"], "case_contract_sha256": case_digest(self.case_record),
             "declaration_source": "frozen source_facts.initial_object_poses keys only",
             "declared_labels": labels, "snapshot_sha256": fullsnapshot_binding(self.snapshot),
             "snapshot_asset_binding_sha256": fingerprint(receipt), "current_layout_sha256": fingerprint(self.snapshot.private["layout"]),
@@ -260,13 +279,18 @@ class ID24SceneFacts(SceneFacts):
         rigid geometry and captured scale. No target position or demonstration
         state participates. Visibility remains a separate same-image dependency.
         """
-        labels = ["axis", "reference_short", "loose_short", "reference_block", "loose_block"]
         receipt = getattr(self, "snapshot_asset_binding", None) or {}
         if (self.task_name != "mirror_pair_layout" or receipt.get("files_verified") is not True
-            or receipt.get("case_contract_sha256") != fingerprint(self.case_record)):
+            or receipt.get("case_contract_sha256") != case_digest(self.case_record)):
             raise SceneFactMissing("mirror_axis_current_assets_unbound", labels=["axis"])
         roles = _objects(self.case_record)
-        expected_roles = dict(zip(labels, ["reference", "reference", "movable", "reference", "movable"]))
+        # One block and one short board per side in ID/V/S; the behavior variants drop a pair or add
+        # pieces (``reference_block_2``, ``loose_short_2``), so the pieces are the case's declared ones.
+        pieces = sorted(label for label in roles if label.startswith(("reference_", "loose_")))
+        labels = ["axis"] + pieces
+        expected_roles = {"axis": "reference", **{label: "reference" if label.startswith("reference_") else "movable"
+                                                  for label in pieces}}
+        short_boards = [label for label in pieces if label.split("_")[1] == "short"]
         measurements = {}
         for label in labels:
             obj, source = self.require(label), roles.get(label, {})
@@ -300,13 +324,13 @@ class ID24SceneFacts(SceneFacts):
             or "kind" not in self.require("axis").get("verified_semantic_traits", [])
             or any(axis["longest_extent_m"] <= measurements[x]["longest_extent_m"] + 1e-9 for x in labels[1:])
             or any(axis["length_width_ratio"] <= measurements[x]["length_width_ratio"] + 1e-9
-                   for x in ("reference_short", "loose_short"))):
+                   for x in short_boards)):
             raise SceneFactMissing("mirror_axis_long_board_not_unique", labels=["axis"])
         return {"schema": "agentbench.id24.mirror-axis-geometry.v1", "case_id": self.case_record["case_id"],
-            "case_contract_sha256": fingerprint(self.case_record), "snapshot_sha256": fullsnapshot_binding(self.snapshot),
+            "case_contract_sha256": case_digest(self.case_record), "snapshot_sha256": fullsnapshot_binding(self.snapshot),
             "snapshot_asset_binding_sha256": fingerprint(receipt), "axis_label": "axis",
             "semantic_kind_unchanged": "board", "measurements": measurements,
-            "checks": {"unique_longest_task_object": True, "more_elongated_than_both_short_boards": True}}
+            "checks": {"unique_longest_task_object": True, "more_elongated_than_every_short_board": True}}
 
 
     def mug_color_pair(self):
@@ -337,7 +361,7 @@ class ID24SceneFacts(SceneFacts):
             if abs(a[2] - b[2]) > 2.0:
                 pair = ((a[1], a[0]), (b[1], b[0]))
                 return pair, {"schema": "agentbench.id24.mug-color-pair.v1",
-                    "snapshot_sha256": fullsnapshot_binding(self.snapshot), "case_contract_sha256": fingerprint(self.case_record),
+                    "snapshot_sha256": fullsnapshot_binding(self.snapshot), "case_contract_sha256": case_digest(self.case_record),
                     "complete_current_color_inventory": colors, "selected_labels": [a[1], b[1]],
                     "excluded_palette_labels": [label for label, color in colors.items() if color not in rule["known_colors"]],
                     "selection": "unique_nonconfusable_supported_colors_sorted_by_descriptor_then_distinct_head_x"}
@@ -463,10 +487,10 @@ class ID24SnapshotOracle:
         bindings["id24_compiler_sha256"] = fingerprint(bindings["id24_compiler_files"])
         bindings["asset_geometry_sha256"] = fingerprint(assets)
         if compiled_assets:
-            bindings["id24_asset_registry_sha256"] = file_sha(_asset_table(case))
-            bindings["id24_case_assets_sha256"] = fingerprint(compiled_assets["receipt"])
+            bindings["id24_asset_registry_sha256"] = table_digest(_asset_table(case))
+            bindings["id24_case_assets_sha256"] = portable_fingerprint(compiled_assets["receipt"])
             bindings["id24_snapshot_assets_sha256"] = fingerprint(snapshot_assets)
-        bindings["case_contract_sha256"] = fingerprint(case)
+        bindings["case_contract_sha256"] = case_digest(case)
         self.last_visual_review = None
         if not self.automatic and qualification is None and self.qualification_root:
             digest = initial_review_content_binding(snapshot, headers, bindings=bindings)
@@ -477,7 +501,7 @@ class ID24SnapshotOracle:
             self.last_visual_review = copy.deepcopy(qualification)
         reset = {
             "schema": "agentbench.id24.reset-facts.v1", "case_id": case["case_id"],
-            "case_contract_sha256": fingerprint(case), "episode_id": snapshot.episode_id,
+            "case_contract_sha256": case_digest(case), "episode_id": snapshot.episode_id,
             "native_step_id": 0, "reset_sha256": fullsnapshot_binding(snapshot),
             "image_sha256": [r["sha256"] for r in snapshot.public["images"]], "questions": {},
         }

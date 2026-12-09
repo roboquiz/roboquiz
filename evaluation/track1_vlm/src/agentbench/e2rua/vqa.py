@@ -59,8 +59,8 @@ Ineligible = vqa_v2.Ineligible
 class Scene(vqa_v2.Scene):
     """v2 scene plus head-camera masks, calibration and object boxes."""
 
-    def __init__(self, attempt):
-        super().__init__(attempt)
+    def __init__(self, attempt, items=None):
+        super().__init__(attempt, items)
         root = Path(attempt)
         truth = read_json(root / "private/initial_truth.json")
         objects = {**(truth.get("other_objects") or {}), **truth["objects"]}
@@ -407,9 +407,9 @@ TEMPLATES = tuple(TEXT)
 NOT_APPLICABLE = {"no_subject_for_task", "no_goal_for_task", "no_grasp_target_for_task", "no_place_goal_for_task"}
 
 
-def build_case(case, attempt):
-    """[(public, private)] for every v3 template of this case; never reads model answers."""
-    scene = Scene(attempt)
+def build_case(case, attempt, items=None):
+    """[(public, private)] for every v3 template of this case; never reads model answers. ``items``: see ``Scene``."""
+    scene = Scene(attempt, items)
     task = case["task_name"]
     out = []
     for template in TEMPLATES:

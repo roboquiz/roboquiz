@@ -1,4 +1,4 @@
-"""PackSmall's native geometry binding and 250 Hz online progress adapter.
+"""Pack Small's native geometry binding and 250 Hz online progress adapter.
 
 The scene owner's SmallReward supplies all progress and success decisions.
 Its update runs once after each real physics tick, matching the saved capture

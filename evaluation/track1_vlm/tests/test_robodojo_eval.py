@@ -118,6 +118,7 @@ def test_eval_scene_questions_come_from_the_task_template():
     assert oracle._base(SimpleNamespace(task_name="hang_mugs", layout_id=140)) == []
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 def test_asset_geometry_merges_the_official_metadata_supplement(tmp_path):
     from agentbench.geometry import SUPPLEMENT, center, load_asset_geometry

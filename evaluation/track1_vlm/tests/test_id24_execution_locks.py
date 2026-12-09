@@ -29,6 +29,7 @@ def registry_for(record, registry):
     return load_execution_registry(path) if path else registry
 
 
+@pytest.mark.legacy_data
 def test_execution_registry_binds_exact_120_cases_without_mutation():
     registry, manifest = fixtures()
     assert set(registry["cases"]) == {row["case_id"] for row in manifest["cases"]}
@@ -54,6 +55,7 @@ def test_execution_registry_binds_exact_120_cases_without_mutation():
     assert members == 5
 
 
+@pytest.mark.legacy_data
 def test_execution_registry_rejects_another_layout_or_instruction():
     registry, manifest = fixtures()
     for mutation in (lambda row: row.update(scene_seed=row["scene_seed"] + 1),
@@ -64,6 +66,7 @@ def test_execution_registry_rejects_another_layout_or_instruction():
             bind_execution_lock(record, registry)
 
 
+@pytest.mark.legacy_data
 def test_registry_internal_hash_rejects_modified_source_ref(tmp_path):
     registry = json.loads(REGISTRY_PATH.read_text())
     first = next(iter(registry["files"].values()))
@@ -74,6 +77,7 @@ def test_registry_internal_hash_rejects_modified_source_ref(tmp_path):
         load_execution_registry(changed)
 
 
+@pytest.mark.legacy_data
 def test_registry_does_not_turn_source_lock_into_physical_admission():
     registry, _ = fixtures()
     assert registry["model_calls"] == 0 and registry["simulator_started"] is False
@@ -82,6 +86,7 @@ def test_registry_does_not_turn_source_lock_into_physical_admission():
         assert "admission" not in lock
 
 
+@pytest.mark.legacy_data
 def test_historical_capsule_resolves_exact_production_bytes_and_retains_original_refs():
     registry, manifest = fixtures()
     assert all(lock["status"] == "source_lock_ready" for lock in registry["locks"].values())
@@ -129,12 +134,14 @@ def _rewrite_overlay_registry(tmp_path, mutation, *, lock_mutation=None):
     (lambda row: row.update(original_path="/outside/" + Path(row["original_path"]).name), "original_path_invalid"),
     (lambda row: row.update(repo_relative_archive_path="src/agentbench/data/id24_runtime_sources/../../outside.py"), "archive_path_invalid"),
 ])
+@pytest.mark.legacy_data
 def test_overlay_load_rejects_rehashed_module_or_path_substitution(tmp_path, mutation, error):
     path, _ = _rewrite_overlay_registry(tmp_path, mutation)
     with pytest.raises(ValueError, match=error):
         load_execution_registry(path)
 
 
+@pytest.mark.legacy_data
 def test_overlay_load_checks_archived_bytes_in_installed_package(tmp_path, monkeypatch):
     package = tmp_path / "data_root"
     target = package / "contracts/id24_runtime_sources"
@@ -151,6 +158,7 @@ def test_overlay_load_checks_archived_bytes_in_installed_package(tmp_path, monke
         load_execution_registry()
 
 
+@pytest.mark.legacy_data
 def test_overlay_binding_cannot_use_another_case_historical_version(tmp_path):
     registry, manifest = fixtures()
     case = next(row for row in manifest["cases"] if row["task_name"] == "match_and_pick_from_conveyor" and row["layout_id"] == 1)
@@ -160,6 +168,7 @@ def test_overlay_binding_cannot_use_another_case_historical_version(tmp_path):
         bind_execution_lock(case, registry)
 
 
+@pytest.mark.legacy_data
 def test_fold_capsule_restores_the_three_file_relative_resources():
     from types import ModuleType
     registry, manifest = fixtures()
@@ -178,6 +187,7 @@ def test_fold_capsule_restores_the_three_file_relative_resources():
         assert ref["origin_resource_path"] == row["original_path"]
 
 
+@pytest.mark.legacy_data
 def test_fold_capsule_resource_tampering_fails_load(tmp_path, monkeypatch):
     package = tmp_path / "data_root"
     target = package / "contracts/id24_runtime_sources"

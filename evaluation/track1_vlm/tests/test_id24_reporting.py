@@ -13,7 +13,7 @@ from agentbench.id24.instructions import model_instruction
 from agentbench.contracts import InitialSnapshot
 from agentbench.qualification import fullsnapshot_binding
 from agentbench.native16.protocol import load_catalogue
-from agentbench.storage import encoded, file_sha, fingerprint, read_json, seal_directory, write_new
+from agentbench.storage import encoded, file_sha, fingerprint, read_json, seal_directory, write_new, case_digest
 from agentbench.structured_scoring import grade_structured_item
 from test_id24_questions import _answer
 from agentbench import datapaths
@@ -152,7 +152,7 @@ def _initial(root, case, *, automatic=False):
     image = root / "public/test.png"
     image.parent.mkdir(parents=True)
     image.write_bytes(b"synthetic image fixture, never an actual reset")
-    provenance = {"id24_case_id": case["case_id"], "id24_case_contract_sha256": fingerprint(case)} if automatic else {}
+    provenance = {"id24_case_id": case["case_id"], "id24_case_contract_sha256": case_digest(case)} if automatic else {}
     snapshot = InitialSnapshot("fixture", case["task_name"], case["layout_id"], root / "public",
         {"images": [{"view": "cam_head", "path": image.name, "sha256": file_sha(image)}]}, {}, provenance)
     if automatic:
@@ -162,7 +162,7 @@ def _initial(root, case, *, automatic=False):
     asset_receipt = assets["receipt"] | {"files_verified": True}
     metadata = snapshot_metadata(case)
     asset_binding = bind_snapshot_assets(case, metadata, verified_receipt=asset_receipt)
-    binding = {"case_contract_sha256": fingerprint(case), "id24_snapshot_assets_sha256": fingerprint(asset_binding),
+    binding = {"case_contract_sha256": case_digest(case), "id24_snapshot_assets_sha256": fingerprint(asset_binding),
                "id24_case_assets_sha256": fingerprint(asset_receipt), "asset_geometry_sha256": fingerprint(assets["assets"])}
     if automatic:
         from agentbench.id24.metric_contract import metric_receipt
@@ -202,6 +202,7 @@ def _initial(root, case, *, automatic=False):
     return subject._source(root)
 
 
+@pytest.mark.legacy_data
 def test_automatic_initial_report_regrades_without_a_fresh_human_review(manifest, tmp_path):
     case = next(c for c in manifest["cases"] if c["task_name"] == "set_button_colors")
     root, entries = _initial(tmp_path / "automatic", case, automatic=True)
@@ -210,6 +211,7 @@ def test_automatic_initial_report_regrades_without_a_fresh_human_review(manifest
     assert rows and not (root / "private/initial_visual_review.json").exists()
 
 
+@pytest.mark.legacy_data
 @pytest.mark.parametrize("tamper", ["receipt", "item_binding"])
 def test_automatic_initial_report_rejects_changed_calibration_after_resealing(manifest, tmp_path, tamper):
     case = next(c for c in manifest["cases"] if c["task_name"] == "set_button_colors")
@@ -230,6 +232,7 @@ def test_automatic_initial_report_rejects_changed_calibration_after_resealing(ma
         subject._new_initial(root, entries, case, {"episode_id": "fixture"})
 
 
+@pytest.mark.legacy_data
 @pytest.mark.parametrize("tamper", ["contract", "binding", "eligibility_proof", "initial_truth_provenance"])
 def test_automatic_metrics_contract_cannot_be_replaced_by_a_new_seal(manifest, tmp_path, tamper):
     case = next(c for c in manifest["cases"] if c["task_name"] == "set_button_colors")
@@ -251,6 +254,7 @@ def test_automatic_metrics_contract_cannot_be_replaced_by_a_new_seal(manifest, t
         subject._new_initial(root, entries, case, {"episode_id": "fixture"})
 
 
+@pytest.mark.legacy_data
 def test_new_initial_recomputes_exact_first_answer_and_rejects_wrong_question(manifest, tmp_path):
     case = next(c for c in manifest["cases"] if c["task_name"] == "set_button_colors")
     root, entries = _initial(tmp_path / "good", case)
@@ -338,7 +342,7 @@ def test_new_native_partial_failure_and_binary_success_are_source_bound(manifest
               "instruction": {"model_facing": model_instruction(case)["text"]}}
     files = {
         "result.json": result,
-        "private/initial_provenance.json": {"id24_case_contract_sha256": fingerprint(case), "id24_case_id": case["case_id"], "mode": "live_simulator", "simulator_initialized": True},
+        "private/initial_provenance.json": {"id24_case_contract_sha256": case_digest(case), "id24_case_id": case["case_id"], "mode": "live_simulator", "simulator_initialized": True},
         "private/instruction_normalization.json": model_instruction(case) | {"episode_id": "fixture"},
         "private/native_sources.json": {"source_archive": {f"task/RoboDojo/tasks/{task}.py": {"path": "private/native_source_archive/task.py", "sha256": file_sha(source_path)}}},
         "controller/minimax_workspace/worker.json": {"model_profile": profile},

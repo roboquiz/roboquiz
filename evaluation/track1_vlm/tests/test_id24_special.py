@@ -247,6 +247,7 @@ def test_native_pack_100_progress_can_still_be_failure():
     assert result["process_score"] == 100 and result["success"] is False
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 def test_special_owner_import_uses_capsule_and_discards_overlaid_original_ref(monkeypatch):
     from types import ModuleType

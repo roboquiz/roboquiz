@@ -25,6 +25,12 @@ def load_task_rules():
     return rules
 
 
+def audited_sources(contract):
+    """Task-module digests the references were audited against: the original audit and any later source
+    revision reviewed for this table (``reviewed_sources``: sha256 plus the review of what changed)."""
+    return {contract["source_sha256"], *(row["sha256"] for row in contract.get("reviewed_sources", []))}
+
+
 def fact(slot, subject, value):
     return {"slot": slot, "subject": subject, "value": copy.deepcopy(value)}
 
@@ -544,7 +550,7 @@ def compile_task_reference(scene, item, public):
     if public.get("question_en") != rule["question_en"]:
         raise SceneFactMissing("initial_task_public_question_changed")
     contract = rules["tasks"][scene.task_name]
-    if scene.source_proof.get("task_source_sha256") != contract["source_sha256"]:
+    if scene.source_proof.get("task_source_sha256") not in audited_sources(contract):
         raise SceneFactMissing("initial_task_source_not_audited")
     if (
         public.get("public_instruction_en", public.get("instruction"))

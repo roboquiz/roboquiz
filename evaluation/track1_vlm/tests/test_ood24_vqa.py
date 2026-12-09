@@ -40,6 +40,7 @@ def _ood(case, family, slot, axis, *, view=None, raw=None, stage_ops=(), case_bo
     return case
 
 
+@pytest.mark.legacy_data
 def test_ood_play_shows_the_approved_view_without_the_id_rewording():
     case = _id_case("play_stacking_toy")
     raw = case["instruction"]["text"]

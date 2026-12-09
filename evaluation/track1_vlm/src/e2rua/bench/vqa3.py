@@ -1,7 +1,8 @@
 """Initial VQA v3 (``e2rua-vqa-v3``, grader ``agentbench.closed-answer.v2``) as one shared bank for every model.
 
 Initial VQA asks about the starting scene only, so every model answers the same frozen questions on the same
-images: one canonical, intact attempt per suite case (ID/V/S/B) is built once with the e²RUA v3 builder
+images: one canonical, intact attempt per suite case (ID/V/S/B) -- a model run, or for the RoboQuiz scenes the case's
+zero-model qualification capture (``e2rua bench vqa3 build --from-qualification``) -- is built once with the e²RUA v3 builder
 (``agentbench.e2rua.vqa.build_case``); its three public views are copied into the bank (sha256-checked), so the
 bank never depends on episode evidence again.
 
@@ -103,12 +104,55 @@ def _canonical(index, case):
     return None, None
 
 
-def build(root=ROOT, index=None):
+QUALIFICATION = "zero-model-qualification"
+
+
+def qualification_attempts(roots):
+    """case_id -> capture of the latest successful zero-model qualification attempt in the
+    ``agentbench id24 qualification-batch`` outputs under ``roots`` (each output directory has a campaign.json)."""
+    found = {}
+    for root in roots:
+        for campaign in sorted(Path(root).glob("**/campaign.json")):
+            for row in read_json(campaign)["cases"]:
+                if row["status"] in ("completed", "pending_vqa") and row.get("capture"):
+                    found[row["case_id"]] = row["capture"]
+    return found
+
+
+def _attempt_label(attempt):
+    """Where the scene came from, without the machine path: ``<task>/<slot or layout>/<attempt>``."""
+    return "/".join(Path(attempt).parts[-3:])
+
+
+def calibrated_items(case_id, attempt, oracles):
+    """A qualification capture's initial items, recompiled by the automatic oracle with the data package's case
+    calibration (the capture's own grading manifest predates those tables). ``oracles`` caches one per release."""
+    from agentbench.datapaths import contract, contracts_dir
+    from agentbench.id24.oracle import ID24SnapshotOracle
+    from agentbench.id24.qualification import recompile_initial_items
+
+    release = case_id.split("/", 1)[0]
+    if release not in oracles:
+        manifest = read_json(contracts_dir() / "scenes" / f"{release}.json")
+        oracles[release] = (ID24SnapshotOracle(manifest, contract("id24.asset-geometry.v1.json"), automatic=True),
+                            {c["case_id"]: c for c in manifest["cases"]})
+    oracle, cases = oracles[release]
+    _, items = recompile_initial_items(attempt, cases[case_id], oracle)
+    if oracle.last_report["dispatch_ready"] is not True:
+        raise ValueError("initial questions are not dispatch-ready with the package's case calibration")
+    return items
+
+
+def build(root=ROOT, index=None, attempts=None, items=calibrated_items):
+    """Build every missing case of the bank. ``attempts`` (case_id -> attempt directory, e.g. from
+    ``qualification_attempts``) takes each case's scene from that attempt instead of the canonical model run, with
+    its initial items from ``items(case_id, attempt, cache)``."""
     from agentbench.e2rua import vqa
 
     suite = suite_mod.load()
-    index = index if index is not None else store.load_index()
-    counts, failures, built_cases = defaultdict(Counter), [], 0
+    if attempts is None:
+        index = index if index is not None else store.load_index()
+    counts, failures, built_cases, oracles = defaultdict(Counter), [], 0, {}
     for case in suite["cases"]:
         if case["setting"] not in SETTINGS:
             continue
@@ -116,13 +160,19 @@ def build(root=ROOT, index=None):
         if (d / "questions.json").is_file():
             built_cases += 1
             continue           # frozen: never rebuilt silently
-        slug, attempt = _canonical(index, case)
+        if attempts is not None:
+            attempt = attempts.get(case["case_id"])
+            slug = QUALIFICATION if attempt else None
+        else:
+            slug, attempt = _canonical(index, case)
         if attempt is None:
-            failures.append(dict(case_id=case["case_id"], error="no intact canonical attempt"))
+            failures.append(dict(case_id=case["case_id"], error="no intact " + (
+                "qualification" if attempts is not None else "canonical") + " attempt"))
             continue
         try:
+            initial = items(case["case_id"], attempt, oracles) if attempts is not None else None
             built = vqa.build_case({"case_id": case["case_id"], "task_name": case["task"],
-                                    "layout_id": case["layout_id"]}, attempt)
+                                    "layout_id": case["layout_id"]}, attempt, initial)
         except Exception as error:      # listed, never dropped silently
             failures.append(dict(case_id=case["case_id"], source=slug, error=f"{type(error).__name__}: {error}"))
             continue
@@ -139,7 +189,7 @@ def build(root=ROOT, index=None):
             if _sha(dst) != sha:
                 raise SystemExit(f"{src}: image does not match the question's sha256")
         record = {"bank_version": vqa.BANK_VERSION, "case_id": case["case_id"], "setting": case["setting"],
-                  "canonical_model": slug, "attempt": attempt, "questions": [p for p, _ in built]}
+                  "canonical_model": slug, "attempt": _attempt_label(attempt), "questions": [p for p, _ in built]}
         _dump(d / "private/references.json", {"bank_version": vqa.BANK_VERSION, "case_id": case["case_id"],
                                               "items": [i for _, i in built]}, private=True)
         _dump(d / "questions.json", record)

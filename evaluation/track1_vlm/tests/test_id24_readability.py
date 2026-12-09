@@ -7,7 +7,7 @@ import pytest
 from agentbench.id24 import oracle
 from agentbench.initial_scene import SceneFacts
 from agentbench.qualification import fullsnapshot_binding
-from agentbench.storage import fingerprint, read_json
+from agentbench.storage import fingerprint, read_json, case_digest
 from test_id24_oracle import snapshot
 from agentbench import datapaths
 
@@ -21,7 +21,7 @@ class MaskOnlyDigits(oracle.ID24SceneFacts):
     """Stub only measured file loading; actual scene/qualifier/compiler methods."""
     def __init__(self, snap, assets, case):
         self.snapshot, self.task_name, self.instruction = snap, snap.task_name, snap.public["instruction"]
-        self.id24_binding = {"case_contract_sha256": fingerprint(case), "native_step_id": 0,
+        self.id24_binding = {"case_contract_sha256": case_digest(case), "native_step_id": 0,
             "source_task_sha256": case["runtime"]["task_source"]["sha256"],
             "image_sha256": [r["sha256"] for r in snap.public["images"]]}
         self.source_proof = {"snapshot_sha256": fullsnapshot_binding(snap)}

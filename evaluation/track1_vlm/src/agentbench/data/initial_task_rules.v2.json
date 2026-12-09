@@ -14,15 +14,36 @@
     },
     "classify_objects_by_language": {
       "source_sha256": "242a8f048f487eb174ef246be78613bbb5f153549ee11a2650412718cf3b36c9",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "ad40a1088015dd665719501d824685c9fa75e2c164790fc5652727bc01df61ca",
+          "source": "simulator/task/RoboDojo/tasks/classify_objects_by_language.py",
+          "review": "Adds Metrics.prompt_adapter.PromptTaskMixin only: scoring and the instruction now come from the episode (Track 3 prompt adapters); labels, categories, layout semantics and success conditions used by these references are unchanged."
+        }
+      ]
     },
     "cover_blocks": {
       "source_sha256": "9d14931b16842b93bea8abf9a07991a93a7e663b93c5fd1695108c8b922ab862",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "aeb18cc649d82af849767a3e83a7da211fffc7216a0ddf83fceff54d7e7cce18",
+          "source": "simulator/task/RoboDojo/tasks/cover_blocks.py",
+          "review": "Adds Metrics.prompt_adapter.PromptTaskMixin only: scoring and the instruction now come from the episode (Track 3 prompt adapters); labels, categories, layout semantics and success conditions used by these references are unchanged."
+        }
+      ]
     },
     "fold_clothes": {
       "source_sha256": "ecea9c287d0579605330168e6f36734704fb14a6b1e5dec82b6f2ee3a56ec20a",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "857766fa9b6fa3fec3529c97f5c85a26f67dcfdf3c2ad4ff1472cb5ce8fe385f",
+          "source": "simulator/task/RoboDojo/tasks/fold_clothes.py",
+          "review": "Adds Metrics.prompt_adapter.PromptTaskMixin only: scoring and the instruction now come from the episode (Track 3 prompt adapters); labels, categories, layout semantics and success conditions used by these references are unchanged."
+        }
+      ]
     },
     "hang_mugs": {
       "source_sha256": "4bc6586bd87de030b9c580fea2a45e7977c3b6a4d75cf3c43b546d349d42e906",
@@ -46,11 +67,30 @@
           "t4"
         ]
       },
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "6c3385b0912b003ff6263c54b494dde8bee39a7b603d691438fefd9ea04290d2",
+          "source": "simulator/task/RoboDojo/tasks/imitate_sorting_sequence.py",
+          "review": "The support-arm demonstration is now resolved per episode (auxiliary_demonstration in the episode directory) and the instruction comes from the episode; object groups and placement semantics unchanged."
+        },
+        {
+          "sha256": "a6060f842a54ca77cfe127e88ff4c8a38959bba221234e3ca18342c1985c128c",
+          "source": "simulator/task/RoboDojo/tasks/imitate_sorting_sequence.py",
+          "review": "RoboQuiz 38585cb: the per-episode demonstration is looked up through scene_manifest.json auxiliary_demonstration (sha256-checked) with the Assets/Traj seed path as fallback, and the instruction through the episode overlays; object groups, checks and scores unchanged."
+        }
+      ]
     },
     "insert_key": {
       "source_sha256": "180978a2915744f0596fbca4ea0ad6dcb47dce005d43f06807249bc8b4d1a828",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "7234ba95a256984131c7a68ba744c2030fe31f844d942a0587fc7bc49bdac551",
+          "source": "simulator/task/RoboDojo/tasks/insert_key.py",
+          "review": "Adds all_robot_back_to_origin() to the success checks. The evaluation instruction does not ask for an arm reset, so the instruction-derived references (target, handover, plan) are unchanged."
+        }
+      ]
     },
     "insert_tubes": {
       "source_sha256": "9a68795ddbd0b816ffd7627e673390ecd83594c0e9d374d4e3abf3435ad439e1",
@@ -76,7 +116,14 @@
     },
     "play_stacking_toy": {
       "source_sha256": "23361329ee7efe330da1f1c241415205bafed2b6c082a913659d868a80d338c3",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "a8191e91d281e8d7cc9a3f757f50f051ab9b2a3a63b3d3a581cd48f8a05f00f7",
+          "source": "simulator/task/RoboDojo/tasks/play_stacking_toy.py",
+          "review": "Adds Metrics.prompt_adapter.PromptTaskMixin only: scoring and the instruction now come from the episode (Track 3 prompt adapters); labels, categories, layout semantics and success conditions used by these references are unchanged."
+        }
+      ]
     },
     "play_tic_tac_toe": {
       "source_sha256": "8f75ebfe55c997ad9bd3b342db46e843e87397db94356f31cadcbe0cb483bca7",
@@ -105,7 +152,14 @@
     },
     "press_by_number": {
       "source_sha256": "006f969087c00c417a63875a9de153f698c52d1f1ca0caf0aa16076aa15059c5",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "d981b0b1fdcb83fc848711363bc476e27927914716f36e94dc1cce5243220efe",
+          "source": "simulator/task/RoboDojo/tasks/press_by_number.py",
+          "review": "Adds get_score stage scores (30 after the first confirmed count, 100 after both); press rules and labels unchanged."
+        }
+      ]
     },
     "push_T": {
       "source_sha256": "a01d753bc320ffbf492ccc29e5f7ab3b39e6c7d255cd25804db1934a30fa5b41",
@@ -120,7 +174,14 @@
     },
     "solve_equation": {
       "source_sha256": "e287a2f36b82b28e8ca7824f63b1b723b02972ea6dfc115ff32b2882729751f7",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "85182bfb42f4fbdcc9620cd9b57302947dcc2cbdc1ba60e126d9ea825946ff8d",
+          "source": "simulator/task/RoboDojo/tasks/solve_equation.py",
+          "review": "Rewritten to evaluate one or several equations per scene (Metrics.equation_logic). Single-equation scenes keep the same operators and validity rule; multi-equation scenes (B-OOD) are refused by the missing_symbol builder (equation_requires_one_supported_empty_pad)."
+        }
+      ]
     },
     "sort_nesting_dolls_by_size": {
       "source_sha256": "1838fa6b515bad3796895cb5c1883c6a42789b7dada5434765764600e70beb49",
@@ -139,7 +200,14 @@
     },
     "store_tools_in_toolbox": {
       "source_sha256": "2969fc3eb171560b3c0bcea62b9f38b8b35f3aecc9bcc7085c3b1cec365b48fc",
-      "instruction_binding": "task_instructions_v2"
+      "instruction_binding": "task_instructions_v2",
+      "reviewed_sources": [
+        {
+          "sha256": "55d2cbd8b2105f1fa465cede381b7fe1de047589bb56e9d2d075cb205f3c6f58",
+          "source": "simulator/task/RoboDojo/tasks/store_tools_in_toolbox.py",
+          "review": "Adds Metrics.prompt_adapter.PromptTaskMixin only: scoring and the instruction now come from the episode (Track 3 prompt adapters); labels, categories, layout semantics and success conditions used by these references are unchanged."
+        }
+      ]
     },
     "sweep_blocks": {
       "source_sha256": "65786217e199c1e2b26ec8e2c232bf98ecb304a20939d0908fe12bc41e990614",

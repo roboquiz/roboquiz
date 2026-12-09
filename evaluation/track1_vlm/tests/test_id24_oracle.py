@@ -11,7 +11,7 @@ from agentbench.id24.questions import build_questions
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.providers import _check_contract, messages_for
 from agentbench.qualification import fullsnapshot_binding
-from agentbench.storage import file_sha, fingerprint, write_new
+from agentbench.storage import file_sha, fingerprint, write_new, case_digest
 from agentbench import datapaths
 
 ROOT = Path(__file__).parents[1]
@@ -30,7 +30,7 @@ def snapshot(tmp_path, case):
         path = public / (view + ".png")
         path.write_bytes(b"test-image")
         images.append({"view": view, "path": path.name, "sha256": file_sha(path)})
-    return InitialSnapshot("test-only", case["task_name"], case["layout_id"], public, {"images": images, "instruction": model_instruction(case)["text"]}, {}, {"mode": "live_simulator", "simulator_initialized": True, "id24_case_contract_sha256": fingerprint(case), "id24_case_id": case["case_id"]})
+    return InitialSnapshot("test-only", case["task_name"], case["layout_id"], public, {"images": images, "instruction": model_instruction(case)["text"]}, {}, {"mode": "live_simulator", "simulator_initialized": True, "id24_case_contract_sha256": case_digest(case), "id24_case_id": case["case_id"]})
 
 
 class SceneFixture:
@@ -40,7 +40,7 @@ class SceneFixture:
         self.snapshot = snap
         self.instruction = snap.public["instruction"]
         self.task_name = snap.task_name
-        self.id24_binding = {"case_contract_sha256": fingerprint(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"], "native_step_id": 0, "image_sha256": [r["sha256"] for r in snap.public["images"]]}
+        self.id24_binding = {"case_contract_sha256": case_digest(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"], "native_step_id": 0, "image_sha256": [r["sha256"] for r in snap.public["images"]]}
         self.source_proof = {"snapshot_sha256": fullsnapshot_binding(snap)}
         self.provenance = {"scene_facts_sha256": "a" * 64}
         self.objects = {"left_button": {}, "right_button": {}}

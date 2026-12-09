@@ -29,7 +29,7 @@ from pathlib import Path
 
 from ..datapaths import contract
 
-# phase labels of the RoboExam REC recordings: failure*/fault_<type>:*/eval90_fault:* then recovery*/eval90_recovery:*
+# phase labels of the RoboQuiz REC recordings: failure*/fault_<type>:*/eval90_fault:* then recovery*/eval90_recovery:*
 FAULT = re.compile(r"^(failure|fault_|eval_fault|evaluation_fault|eval90_fault)")
 RECOVERY = re.compile(r"^(recovery|eval_recovery|evaluation_recovery|eval90_recovery)")
 SCHEMA = "agentbench.rec24.v1"
@@ -77,12 +77,12 @@ def qualification_table():
 
 def qualified(case):
     """True/False for a frozen qualification; None while none is pinned."""
-    from ..storage import fingerprint
+    from ..storage import case_digest
     table = qualification_table()
     if table is None:
         return None
     row = table["cases"].get(case["case_id"])
-    return bool(row and row["status"] == "qualified" and row["case_contract_sha256"] == fingerprint(case))
+    return bool(row and row["status"] == "qualified" and row["case_contract_sha256"] == case_digest(case))
 
 
 def _norm(boundaries):
@@ -110,15 +110,26 @@ def phase_boundaries(phases):
             "recovery_end": recovery[-1] if recovery else None}
 
 
-def failure_boundaries(metadata, phases, control_tick_index):
-    """Normalize one failure episode's boundaries; precedence is explicit."""
+def failure_boundaries(metadata, phases, control_tick_index, adopted=None):
+    """Normalize one failure episode's boundaries; precedence is explicit.
+
+    ``adopted`` (the dataset owner's current per-case recovery report: inclusive source-frame bounds and its
+    revision) wins over everything in the recording; the recording's own metadata and phase labels follow.
+    """
     metadata = metadata or {}
     gt = metadata.get("failure_recovery_gt") or {}
     explicit = _norm(gt.get("boundary_frames")) or _norm((metadata.get("campaign_failure") or {}).get("boundaries"))
     takeover = ((metadata.get("validation") or {}).get("eval90_recovery") or {}).get("takeover") or {}
     from_phase = phase_boundaries(phases)
+    owner = _norm((adopted or {}).get("bounds"))
     out = {"phase": from_phase, "metadata": explicit or None}
-    if type(takeover.get("frame")) is int:
+    if adopted is not None:
+        if "failure_end" not in owner:
+            raise RecError("rec24_adopted_failure_end_missing")
+        out.update(adopted=dict(owner, revision=adopted.get("revision"), report=adopted.get("report")),
+                   failure_end=owner["failure_end"], source="roboquiz.recovery_current")
+        explicit = {**explicit, **{k: v for k, v in owner.items() if k == "failure_start"}}
+    elif type(takeover.get("frame")) is int:
         out.update(failure_end=takeover["frame"], source="metadata.validation.eval90_recovery.takeover")
     elif "failure_end" in explicit:
         out.update(failure_end=explicit["failure_end"], source="metadata.boundary_frames")

@@ -99,7 +99,7 @@ def main():
     directory = Path(case["directory"])
     official = case.get("source") == "robodojo_eval"
     id24 = case.get("source") == "unibench_id24"
-    roboexam = id24 and case["id24_runtime"]["binding"]["family"] == "roboexam"
+    roboquiz = id24 and case["id24_runtime"]["binding"]["family"] == "roboquiz"
     layout_path = Path(case["layout_path"]) if official or id24 else directory / "layout.json"
     if file_sha(layout_path) != case["layout_sha256"]:
         raise ValueError("Layout changed before native process startup")
@@ -108,11 +108,11 @@ def main():
 
         spec = verify_server_case(case, args.native_root)
         source_runtime = spec["source_runtime"]
-        if roboexam:
-            # RoboExam simulator/: the task adapters read the episode directory, Metrics logs stay private.
-            from .id24_roboexam import configure_process
+        if roboquiz:
+            # RoboQuiz simulator/: the task adapters read the episode directory, Metrics logs stay private.
+            from .id24_roboquiz import configure_process
 
-            write_new(args.episode_root / "private/roboexam_process.json",
+            write_new(args.episode_root / "private/roboquiz_process.json",
                       configure_process(case, args.episode_root))
         if case["id24_record"].get("ood24") is not None or case["id24_record"].get("rec24") is not None:
             from .ood24_visual import drop_uncollected_annotators
@@ -198,7 +198,7 @@ def main():
         from env.global_configs import ENV_CONFIG_PATH, ROOT_DIR, BENCHMARK
         from utils.load_file import load_yaml
         from utils.pipeline_utils import process_config, process_randomization
-        if id24 and not roboexam:
+        if id24 and not roboquiz:
             import os
             from .id24_transport import install_transport_package_bridge
 
@@ -363,6 +363,10 @@ def main():
             from .id24_pack_backend import pack_session_class
 
             base = pack_session_class(base)
+        elif id24 and case["id24_runtime"]["binding"]["family"] == "roboquiz":
+            from .id24_roboquiz import roboquiz_session_class
+
+            base = roboquiz_session_class(base)
         if id24 and case["id24_record"].get("rec24") is not None:
             # Failure recovery: replay the recorded failure before the model
             # takes over (adds one RPC; every other operation is unchanged).

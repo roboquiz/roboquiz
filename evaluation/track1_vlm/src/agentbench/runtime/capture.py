@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from ..geometry import rotate
-from ..storage import file_sha, read_json, write_bytes_new, write_new
+from ..storage import file_sha, read_json, write_bytes_new, write_new, case_digest
 from .capture_raw import RawObservationTap
 from .initial_visual_capture import InitialVisualCapture
 
@@ -361,11 +361,9 @@ def initial_payload(session, case, episode_root):
         bitwise_source_first_frame_reproduction_claimed=False,
     )
     if case.get("source") == "unibench_id24":
-        from ..storage import fingerprint
-
         provenance.update(
             source="unibench_id24",
-            id24_case_contract_sha256=fingerprint(case["id24_record"]),
+            id24_case_contract_sha256=case_digest(case["id24_record"]),
             id24_case_id=case["id24_record"]["case_id"],
             source_layout_sha256=case["source_layout_sha256"],
             id24_binding_sha256=case["id24_runtime"]["binding"]["binding_sha256"],

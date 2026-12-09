@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -28,6 +29,53 @@ def encoded(value) -> bytes:
 
 def fingerprint(value) -> str:
     return hashlib.sha256(encoded(value)).hexdigest()
+
+
+def portable_fingerprint(value) -> str:
+    """``fingerprint`` of ``value`` with this machine's data roots replaced by their names
+    (``datapaths.portable``): equal on every machine that holds the same files."""
+    from .datapaths import portable
+
+    return fingerprint(portable(value))
+
+
+def case_digest(case) -> str:
+    """The case contract digest (``case_contract_sha256``): a portable fingerprint of the frozen case record.
+
+    The record's ``source_documents`` (the episode's own JSON documents, copied verbatim) are hashed as they are: they
+    name the recording host's paths, and rewriting those on a machine whose roots happen to equal them would give that
+    machine other digests than everyone else's."""
+    from .datapaths import portable
+
+    if isinstance(case, dict) and "source_documents" in case:
+        rest = {k: v for k, v in case.items() if k != "source_documents"}
+        return fingerprint({"case": portable(rest), "source_documents": case["source_documents"]})
+    return portable_fingerprint(case)
+
+
+def manifest_digest(manifest) -> str:
+    """Portable digest of a scene manifest: its cases by ``case_digest``, everything else by its portable form."""
+    from .datapaths import portable
+
+    rest = {k: v for k, v in manifest.items() if k != "cases"}
+    return fingerprint({"manifest": portable(rest), "cases": [case_digest(c) for c in manifest.get("cases", [])]})
+
+
+def table_digest(path) -> str:
+    """Portable digest of a JSON table built on this machine (its content with the data roots named)."""
+    stat = Path(path).stat()
+    return _table_digest(str(Path(path).resolve()), stat.st_mtime_ns, stat.st_size, _prefix_key())
+
+
+def _prefix_key():
+    from .datapaths import portable_prefixes
+
+    return portable_prefixes()
+
+
+@functools.lru_cache(maxsize=32)
+def _table_digest(path, _mtime, _size, _prefixes):
+    return portable_fingerprint(read_json(path))
 
 
 def file_sha(path: Path) -> str:

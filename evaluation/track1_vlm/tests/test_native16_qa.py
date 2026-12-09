@@ -649,3 +649,20 @@ def test_qualified_codex_projection_is_saved_and_reverified(
         ]
         == "complete"
     )
+
+
+def test_scripted_smoke_can_only_verify_an_empty_process_ledger(frozen):
+    data = frozen["data"]
+    path = frozen["source"] / "run.json"
+    run_data = read_json(path)
+    run_data["config"]["model"].update(provider="scripted", name="scripted-smoke", model="scripted-smoke")
+    path.write_bytes(encoded(run_data))
+    data["model_identity"].update(provider="scripted", model="scripted-smoke")
+    with pytest.raises(Native16Invalid, match="provider_not_qualified"):
+        subject._profile(data)
+    data["questions"] = []
+    assert subject._profile(data)[0].provider == "scripted"
+    data["model_identity"]["endpoint"] = "https://changed.invalid"
+    with pytest.raises(Native16Invalid, match="identity_mismatch"):
+        subject._profile(data)
+    assert not frozen["calls"]

@@ -13,6 +13,7 @@ RECEIPT = datapaths.contract("asset-context-receipts/imitate-glm-qwen-20261027.j
 ORIGINAL_CONTEXTS = "7512029df0cfba6e236b0def002efcd5d0e31f3f8a6fced507687c4602cd945d"
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 def test_registrations_are_appended_and_backed_by_the_receipt():
     contexts = eq.TABLES["verified_asset_contexts"]

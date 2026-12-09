@@ -14,7 +14,7 @@ import posixpath
 
 from ..datapaths import contract
 from ..geometry import vector
-from ..storage import file_sha, fingerprint, read_json
+from ..storage import file_sha, fingerprint, read_json, case_digest, table_digest
 
 PATH = contract("id24.asset-geometry.v1.json")
 OOD_PATH = contract("ood24.asset-geometry.v1.json")
@@ -68,7 +68,7 @@ def validate_registry_path(path):
 
 def _case(record):
     matches = [c for c in _registry_for(record)["cases"] if c["case_id"] == record["case_id"]]
-    if len(matches) != 1 or matches[0]["case_contract_sha256"] != fingerprint(record):
+    if len(matches) != 1 or matches[0]["case_contract_sha256"] != case_digest(record):
         raise ValueError("id24_asset_case_contract_changed")
     case = matches[0]
     declared = (record.get("runtime", {}).get("production_episode_binding") or {}).get("asset_root")
@@ -99,7 +99,7 @@ def _receipt(case, *, verified):
         "schema": "agentbench.id24.case-assets.v1",
         "case_id": cid,
         "case_contract_sha256": case["case_contract_sha256"],
-        "registry_sha256": file_sha(registry_path(cid)),
+        "registry_sha256": table_digest(registry_path(cid)),
         "asset_root": case["asset_root"],
         "files_verified": verified,
         "assets": [{
@@ -220,7 +220,7 @@ def bind_snapshot_assets(record, object_metadata, *, verified_receipt):
             "captured_config_sha256": fingerprint(config),
         }
     return {"schema": "agentbench.id24.snapshot-assets.v1", "case_id": case["case_id"],
-            "case_contract_sha256": fingerprint(record), "registry_sha256": file_sha(registry_path(record)),
+            "case_contract_sha256": case_digest(record), "registry_sha256": table_digest(registry_path(record)),
             "files_verified": True, "objects": bound}
 
 
@@ -243,8 +243,8 @@ def _variant_assets(case):
 def build_asset_context(record, snapshot_assets, *, snapshot_sha256, bindings_sha256):
     """Bind existing reviewed v3 USD aliases to this actual reset only."""
     case = _case(record)
-    if (snapshot_assets.get("case_contract_sha256") != fingerprint(record)
-        or snapshot_assets.get("registry_sha256") != file_sha(registry_path(record))
+    if (snapshot_assets.get("case_contract_sha256") != case_digest(record)
+        or snapshot_assets.get("registry_sha256") != table_digest(registry_path(record))
         or snapshot_assets.get("files_verified") is not True):
         raise ValueError("id24_asset_context_actual_binding_required")
     assets = _variant_assets(case)
@@ -252,7 +252,7 @@ def build_asset_context(record, snapshot_assets, *, snapshot_sha256, bindings_sh
     if not set(assets.values()) <= actual_hashes:
         raise ValueError("id24_asset_context_variant_not_loaded")
     return {"schema": "agentbench.id24.grading-asset-context.v1", "case_id": case["case_id"],
-            "case_contract_sha256": fingerprint(record), "registry_sha256": file_sha(registry_path(record)),
+            "case_contract_sha256": case_digest(record), "registry_sha256": table_digest(registry_path(record)),
             "snapshot_sha256": snapshot_sha256, "bindings_sha256": bindings_sha256,
             "snapshot_assets_sha256": fingerprint(snapshot_assets), "assets": assets}
 
@@ -278,7 +278,7 @@ def verified_asset_context(item):
         return None
     case = cases[0]
     if (case["case_id"] != expected_id or proof.get("case_contract_sha256") != case["case_contract_sha256"]
-        or proof.get("registry_sha256") != file_sha(registry_path(expected_id))
+        or proof.get("registry_sha256") != table_digest(registry_path(expected_id))
         or proof.get("snapshot_sha256") != provenance.get("snapshot_sha256")
         or proof.get("bindings_sha256") != provenance.get("bindings_sha256")
         or proof.get("case_contract_sha256") != item.get("provenance", {}).get("case_contract_sha256")

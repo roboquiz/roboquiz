@@ -1,7 +1,7 @@
 """The e²RUA benchmark: every model from one config file, one pinned suite, one results store, one board.
 
 * ``catalog``  model configs (configs/models/<slug>.json)
-* ``suite``    the 391 pinned cases (ID 120, V 72, S 72, B 63, REC 64)
+* ``suite``    the 600 shared RoboQuiz cases and their documented exclusions
 * ``runner``   GPU lanes that run the engine on the model's missing cases
 * ``store``    the results store (one selected episode per model and case)
 * ``probes``   post-episode probes (VQA v3 bank, C2/C3)

@@ -9,7 +9,7 @@ from agentbench.id24.asset_geometry import compile_case_geometry
 from agentbench.id24.questions import build_questions, compile_measured_reference
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.qualification import fullsnapshot_binding
-from agentbench.storage import fingerprint
+from agentbench.storage import fingerprint, case_digest
 from agentbench.structured_scoring import grade_structured_item
 from test_id24_oracle import snapshot
 from datapkg import scene_cases
@@ -21,20 +21,26 @@ CASES = [c for c in scene_cases()
 QID = 'match_and_pick_from_conveyor.revised.visible_candidate_count'
 
 
+def declared(case):
+    """The episode manifest's start-pose labels (ID/S), else the layout.json stream (V/B/REC RoboQuiz episodes)."""
+    facts = case['source_facts']
+    return sorted(facts.get('initial_object_poses') or facts['conveyor_inventory']['labels'])
+
+
 def fixture(tmp_path, case):
     """Synthetic frame loader fixture with pinned assets; no physical claim."""
     scene = oracle.ID24SceneFacts.__new__(oracle.ID24SceneFacts)
     scene.case_record, scene.task_name = copy.deepcopy(case), case['task_name']
     scene.snapshot = snapshot(tmp_path, case)
     scene.instruction = scene.snapshot.public['instruction']
-    scene.id24_binding = dict(case_contract_sha256=fingerprint(case), native_step_id=0,
+    scene.id24_binding = dict(case_contract_sha256=case_digest(case), native_step_id=0,
         source_task_sha256=case['runtime']['task_source']['sha256'],
         image_sha256=[r['sha256'] for r in scene.snapshot.public['images']])
     assets = compile_case_geometry(case)['assets']
     scene.assets_geometry = {(a['kind'],a['category'],a['category_idx']):a for a in assets}
     asset = next(a for a in assets if a['kind']=='Rigid')
     scene.objects, scene.measured_truth, bound, rows = {}, {'objects':{}}, {}, []
-    for n,label in enumerate(case['source_facts']['initial_object_poses']):
+    for n,label in enumerate(declared(case)):
         config = dict(label=label,category=asset['category'],category_idx=asset['category_idx'],
                       relative_plane='conveyor/conveyor/0',scale=[1,1,1])
         pose = [n*.1,0,1,1,0,0,0]  # Independent of frozen source coordinates.
@@ -46,7 +52,7 @@ def fixture(tmp_path, case):
             asset_sha256=asset['asset_sha256'],metadata_sha256=asset['metadata_sha256'])
         rows.append(copy.deepcopy(config))
     scene.snapshot.private['layout'] = {'Rigid':{asset['category']:rows}}
-    scene.snapshot_asset_binding = dict(files_verified=True,case_contract_sha256=fingerprint(case),objects=bound)
+    scene.snapshot_asset_binding = dict(files_verified=True,case_contract_sha256=case_digest(case),objects=bound)
     scene.source_proof = {'snapshot_sha256':fullsnapshot_binding(scene.snapshot)}
     scene.provenance = {'scene_facts_sha256':fingerprint(scene.objects)}
     scene.queried_traits,scene.queried_capabilities = set(),set()
@@ -64,13 +70,13 @@ def test_five_declared_initial_actors_one_visible_not_five_and_source_coordinate
     assert result['reference']=={'value':1}
     assert len(result['requirements']['visibility_inventory'])==5
     proof=result['measurement_proof']
-    assert proof['declared_labels']==sorted(case['source_facts']['initial_object_poses'])
+    assert proof['declared_labels']==declared(case)
     assert proof['source_coordinates_used'] is False and proof['future_trajectory_read'] is False
     assert proof['snapshot_sha256']==fullsnapshot_binding(scene.snapshot)
     changed=copy.deepcopy(case)
     changed['source_facts']['initial_object_poses']={label:None for label in proof['declared_labels']}
     scene.case_record=changed
-    scene.snapshot_asset_binding['case_contract_sha256']=fingerprint(changed)
+    scene.snapshot_asset_binding['case_contract_sha256']=case_digest(changed)
     assert scene.conveyor_candidate_inventory()[1]['objects']==proof['objects']
 
 

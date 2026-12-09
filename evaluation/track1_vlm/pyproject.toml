@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "e2rua"
 version = "1.0.0"
-description = "RoboQuiz Track 1: the e²RUA benchmark of VLM robot-use agents on the 600 shared RoboExam cases"
+description = "RoboQuiz Track 1: the e²RUA benchmark of VLM robot-use agents on the 600 shared RoboQuiz cases"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 dependencies = ["numpy", "Pillow"]
 
 [project.optional-dependencies]
-# simulator-side runtime (install into the RoboExam simulator environment)
+# simulator-side runtime (install into the RoboQuiz simulator environment)
 sim = ["msgpack", "scipy", "imageio", "imageio-ffmpeg", "h5py", "PyYAML", "opencv-python-headless"]
 test = ["pytest"]
 dev = ["pytest", "ruff"]

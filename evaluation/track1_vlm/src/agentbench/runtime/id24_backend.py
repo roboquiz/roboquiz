@@ -49,8 +49,8 @@ def _select(registry, identity, key):
 
 def bind_execution(record, locks=None):
     """Return a private runtime binding; never mutate the scene/VQA record."""
-    if record.get("runtime", {}).get("family") == "roboexam":
-        # RoboExam scenes run on the checkout's simulator/: there is no per-case source lock.
+    if record.get("runtime", {}).get("family") == "roboquiz":
+        # RoboQuiz scenes run on the checkout's simulator/: there is no per-case source lock.
         return resolve_runtime(record)
     if locks is None and isinstance(record.get("runtime", {}).get("execution_lock"), dict):
         return resolve_runtime(record)
@@ -80,10 +80,10 @@ def runtime_admission(record, *, purpose="policy", locks=None, qualifications=No
 def launch_description(record, runtime):
     """Select a verified backend; unimplemented lifecycle routes fail closed."""
     binding = runtime["binding"]
-    if binding["family"] == "roboexam":
-        from ..id24.roboexam import launch_description as roboexam_launch_description
+    if binding["family"] == "roboquiz":
+        from ..id24.roboquiz import launch_description as roboquiz_launch_description
 
-        spec = roboexam_launch_description(record, binding)
+        spec = roboquiz_launch_description(record, binding)
     elif binding["family"] == "native_rigid":
         from .id24_rigid import rigid_launch_description
         spec = rigid_launch_description(record)
@@ -139,8 +139,8 @@ def prepare_launch(case, root, *, purpose="policy", locks=None, qualifications=N
         layout_path=layout["path"], id24_record=record, id24_runtime=runtime,
         id24_instruction=model_instruction(record),
     )
-    if runtime["binding"]["family"] == "roboexam":
-        native_case["id24_roboexam"] = dict(
+    if runtime["binding"]["family"] == "roboquiz":
+        native_case["id24_roboquiz"] = dict(
             episode_directory=spec["episode_directory"], source_layout_path=spec["source_layout_path"],
             instruction=native_case["id24_instruction"]["text"])
     write_new(root / "private/id24_runtime_binding.json", runtime["binding"])
@@ -153,9 +153,9 @@ def prepare_launch(case, root, *, purpose="policy", locks=None, qualifications=N
 def verify_server_case(case, native_root):
     """Recheck source bytes inside the owned simulator before native imports."""
     record, runtime = case["id24_record"], case["id24_runtime"]
-    roboexam = runtime["binding"]["family"] == "roboexam"
+    roboquiz = runtime["binding"]["family"] == "roboquiz"
     bound = deepcopy(record)
-    if not roboexam:
+    if not roboquiz:
         from ..id24.execution_locks import case_contract_sha256
 
         lock = runtime["binding"].get("execution_lock") or {}
@@ -191,7 +191,7 @@ def verify_server_case(case, native_root):
 
     if verify_case_assets(record) != read_json(Path(case["layout_path"]).parent / "id24_assets_verified.json"):
         raise ID24RuntimeError("id24_server_asset_verification_changed")
-    if not roboexam:
+    if not roboquiz:
         from .id24_source_overlay import install_pipeline_overlays
 
         pipeline = str(Path(receipt["pipeline_root"]) / "src")
@@ -201,10 +201,10 @@ def verify_server_case(case, native_root):
         if overlays is not None:
             write_new(Path(case["layout_path"]).parent / "id24_pipeline_source_overlays.json", overlays.receipt)
     spec = launch_description(record, runtime)
-    if roboexam and (spec["episode_directory"] != case["id24_roboexam"]["episode_directory"]
-                     or spec["source_layout_path"] != case["id24_roboexam"]["source_layout_path"]
-                     or spec["instruction"] != case["id24_roboexam"]["instruction"]):
-        raise ID24RuntimeError("roboexam_server_episode_binding_changed")
+    if roboquiz and (spec["episode_directory"] != case["id24_roboquiz"]["episode_directory"]
+                     or spec["source_layout_path"] != case["id24_roboquiz"]["source_layout_path"]
+                     or spec["instruction"] != case["id24_roboquiz"]["instruction"]):
+        raise ID24RuntimeError("roboquiz_server_episode_binding_changed")
     layout = read_json(case["layout_path"])
     if file_sha(case["layout_path"]) != case["layout_sha256"] or layout != spec["physical_layout"]:
         raise ID24RuntimeError("id24_private_native_layout_changed")
@@ -217,10 +217,10 @@ def verify_server_case(case, native_root):
 
 def install_task_registry(registry, case):
     record = case["id24_record"]
-    if case["id24_runtime"]["binding"]["family"] == "roboexam":
-        from .id24_roboexam import install_task_registry as install_roboexam_task_registry
+    if case["id24_runtime"]["binding"]["family"] == "roboquiz":
+        from .id24_roboquiz import install_task_registry as install_roboquiz_task_registry
 
-        return install_roboexam_task_registry(registry, case)
+        return install_roboquiz_task_registry(registry, case)
     if case["id24_runtime"]["binding"]["family"] == "native_rigid":
         from .id24_rigid import install_rigid_task_registry
 
@@ -251,6 +251,14 @@ def install_task_registry(registry, case):
 
 def install_preinit(case, root):
     runtime = case["id24_runtime"]
+    if runtime["binding"]["family"] == "roboquiz":
+        if case["id24_record"]["task_name"] == "match_and_pick_from_conveyor":
+            # Register the belt's OmniGraph node before the simulator loads the scene.
+            from isaacsim.core.utils.extensions import enable_extension
+
+            if not enable_extension("isaacsim.asset.gen.conveyor"):
+                raise ID24RuntimeError("roboquiz_conveyor_extension_unavailable")
+        return None
     if runtime["binding"]["family"] == "conveyor":
         from .id24_conveyor import install_conveyor_preinit
 
@@ -316,10 +324,10 @@ def _install_family_environment(env, case, root, *, preinit=None):
     from .id24_rigid import install_rigid_native_score_observer, install_rigid_reset_bridge
     root, record = Path(root), case["id24_record"]
     family = case["id24_runtime"]["binding"]["family"]
-    if family == "roboexam":
-        from .id24_roboexam import install_environment as install_roboexam_environment
+    if family == "roboquiz":
+        from .id24_roboquiz import install_environment as install_roboquiz_environment
 
-        return install_roboexam_environment(env, case, root)
+        return install_roboquiz_environment(env, case, root)
     if family == "new7":
         from .id24_new7_backend import install_new7_environment
 
@@ -391,8 +399,8 @@ def record_initial_check(session):
                   instruction_matches=True, no_expert_actions=True, no_future_trajectory_read=True)
     if rigid:
         checks.update(initial_state_matches=True, robot_state_matches=True)
-    if family == "roboexam":
-        from .id24_roboexam import initial_checks
+    if family == "roboquiz":
+        from .id24_roboquiz import initial_checks
 
         checks.update(initial_checks(state))
     write_new(session.agentbench_root / "private/id24_initialization_check.json", dict(

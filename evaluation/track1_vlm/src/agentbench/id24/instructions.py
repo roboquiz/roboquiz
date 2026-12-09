@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from ..storage import fingerprint
+from ..storage import fingerprint, case_digest
 
 POLICY_PATH = Path(__file__).parents[1] / "data/id24.instruction-normalization.v1.json"
 
@@ -32,7 +32,7 @@ def model_instruction(case):
     receipt = {
         "schema": "agentbench.id24.model-instruction.v1",
         "case_id": case.get("case_id"),
-        "case_contract_sha256": fingerprint(case),
+        "case_contract_sha256": case_digest(case),
         "text": original,
         "original_text": original,
         "original_instruction_sha256": hashlib.sha256(original.encode()).hexdigest(),
@@ -41,11 +41,11 @@ def model_instruction(case):
         "rule": None,
     }
     from .eval24_v3 import INSTRUCTIONS, RULE, revised_instruction
-    roboexam = (case.get("runtime") or {}).get("family") == "roboexam"
-    revised = None if roboexam else revised_instruction(case)
-    if roboexam:
-        # The shared RoboExam evaluation set's own (revised) instruction, shown unchanged.
-        receipt["source"] = "roboexam_evaluation_instruction"
+    roboquiz = (case.get("runtime") or {}).get("family") == "roboquiz"
+    revised = None if roboquiz else revised_instruction(case)
+    if roboquiz:
+        # The shared RoboQuiz evaluation set's own (revised) instruction, shown unchanged.
+        receipt["source"] = "roboquiz_evaluation_instruction"
     elif revised is not None:
         # evaluation24 v3 wording (2026-10-29), bound to this case contract.
         # Scene files keep the recording's text (``scene_bound_instruction``).

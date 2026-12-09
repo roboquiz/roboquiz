@@ -1,6 +1,6 @@
 {
  "schema": "unibench.suite.v1",
- "name": "roboexam600",
+ "name": "roboquiz600",
  "total": 600,
  "counts": {
   "ID": 120,
@@ -21,7 +21,16 @@
   "max_wall_seconds": 14400
  },
  "note": "Per-case budgets: 200 model requests, 4 h wall time (quota waits excluded), native control limits of each task.",
- "exclusions": [],
+ "exclusions": [
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B4",
+   "reason": "upstream data: eval_scenes/hold_water_mug/ood/behavioral/episode_3/scene_manifest.json names layout_sha256 a06e3c505cbf..., but its layout.json hashes to f76f99eb97d5... (also in raw/); RoboQuiz's episode loader (evaluation/track3_policy/episode_binding.py) refuses the episode"
+  },
+  {
+   "case_id": "unibench-ood24-v1/hold_water_mug/B5",
+   "reason": "upstream data: eval_scenes/hold_water_mug/ood/behavioral/episode_4/scene_manifest.json names layout_sha256 db7f11a24b46..., but its layout.json hashes to cc3c9d48ae83... (also in raw/); RoboQuiz's episode loader (evaluation/track3_policy/episode_binding.py) refuses the episode"
+  }
+ ],
  "cases": [
   {
    "setting": "ID",

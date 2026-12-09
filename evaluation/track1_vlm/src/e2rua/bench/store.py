@@ -334,7 +334,7 @@ def coverage(suite, rows_by_model) -> dict:
 
 def coverage_md(cov, models) -> str:
     display = {m["slug"]: m["display"] for m in models}
-    lines = ["# Coverage of the e²RUA suite (391 cases per model)", "",
+    lines = ["# RoboQuiz Track 1 coverage", "",
              "| Model | ID | V | S | B | REC | Total | Missing | Fallback layouts |",
              "|---|---|---|---|---|---|---|---|---|"]
     for slug, c in cov.items():
@@ -355,8 +355,8 @@ def coverage_md(cov, models) -> str:
 
 README = """# e²RUA results store
 
-One place for every model's results on the e²RUA suite (391 cases per model). Built and kept up to date by
-`e2rua bench store sync`.
+Run `e2rua bench store sync` to index Track 1 results. The coverage totals exclude cases listed in the
+suite's `exclusions`.
 
 - `coverage.md`                      what each model has, per setting, and what is missing
 - `index.jsonl`                      one row per model x case: the selected attempt and why

@@ -91,7 +91,7 @@ def test_failures_count_without_retry_or_secret_error_persistence(tmp_path):
 
         def complete(self, body):
             self.attempts += 1
-            raise RuntimeError("sk-private-credential-and-provider-prompt")
+            raise RuntimeError("sk-private-" + "x" * 32)
 
     base = Transport()
     transport = BudgetedTransport(base, budget)

@@ -14,7 +14,7 @@ import re
 from itertools import product
 from pathlib import Path
 
-from ..storage import fingerprint
+from ..storage import fingerprint, case_digest
 from ..structured_protocol import export_runtime_question
 from ..structured_reference import compile_item
 from . import ood_vqa
@@ -136,10 +136,13 @@ def case_program(case):
     objects = _objects(case)
     program = {"instruction": instruction, "task_name": task}
     ood = case.get("ood24") is not None
-    bound = scene_bound_instruction(case) if ood else receipt["original_text"]
+    roboquiz = (case.get("runtime") or {}).get("family") == "roboquiz"
+    bound = scene_bound_instruction(case) if ood or roboquiz else receipt["original_text"]
     # An evaluation24 v3 rewording (ID or OOD) changes only what the model
-    # reads; order and targets still come from the recording's own text.
-    scene_semantics = ood or receipt.get("rule") == V3_RULE
+    # reads; order and targets still come from the recording's own text. The
+    # RoboQuiz scenes show their revised instruction the same way (e.g. "five-
+    # pointed star" for the recording's "pentagonal" Play pieces).
+    scene_semantics = ood or receipt.get("rule") == V3_RULE or (roboquiz and bound != receipt["text"])
     source_program = case.get("source_facts", {}).get("task_program")
     if isinstance(source_program, dict) and source_program.get("instruction") not in (None, bound):
         raise QuestionBindingError("case_program_instruction_mismatch")
@@ -203,16 +206,15 @@ def case_program(case):
         match = re.search(r"left button to (red|blue|green) and the right button to (red|blue|green)", instruction)
         if match:
             program["target_colors"] = list(match.groups())
-        elif scene_semantics:
-            # Semantic OOD recordings carry their paraphrase, e.g. "For the
-            # right button use blue; for the left button use red."
+        else:
+            # Other wordings name each side once: the RoboQuiz scenes' "until the left button is red and the
+            # right button is blue", semantic OOD paraphrases such as "For the right button use blue; for the
+            # left button use red."
             request = instruction.split("Colors cycle", 1)[0].lower()
             sides = [re.findall(rf"\b{side}\b(?:\s+button)?[^.;,]*?\b(red|blue|green)\b", request) for side in ("left", "right")]
             if any(len(colors) != 1 for colors in sides):
                 raise QuestionBindingError("target_button_colors_unbound")
             program["target_colors"] = [colors[0] for colors in sides]
-        else:
-            raise QuestionBindingError("target_button_colors_unbound")
         declared = _state(case).get("target_colors")
         if declared is not None and [["red", "blue", "green"][v] for v in declared] != program["target_colors"]:
             raise QuestionBindingError("target_colors_instruction_state_mismatch")
@@ -302,19 +304,20 @@ def _special_plan(case, program):
         raised = p.add("lift", "mug", "target_position", parameters={"height_delta_min_m": 0.08, "height_delta_max_m": 0.12, "clear_of_table": True, "tilt_max_deg": 8, "tilt_constraint_starts_at_height_m": 0.01}, after=[grasp])
         p.add("wait", "mug", "secure_grasp", parameters={"duration_s": 1, "retain_main_water": True, "effective_retained_fraction_min": 0.95, "ignored_scattered_fraction_max": 0.2}, after=[raised])
     elif task == "mirror_pair_layout":
+        # Every movable piece mirrors its reference: one block and one short board in ID/V/S, while the
+        # behavior variants drop a pair (B2, B3) or add a second block or board (B1, B4, B5).
+        kinds = {"Rigid/block/00002": "block", "Rigid/block/00001": "short_board"}
         current_roles = _objects(case)
-        for label, category_idx in (("loose_block", 2), ("loose_short", 1)):
-            source = current_roles.get(label, {})
-            if source.get("role") != "movable" or source.get("asset") != f"Rigid/block/{category_idx:05d}":
-                raise QuestionBindingError("mirror_plan_actor_source_unbound")
-        p.bind("loose_block", {"kind": "block"})
-        p.bind("loose_short", {"kind": "short_board"})
-        p.inventory[-1]["aliases"] = ["short plank", "short wooden plank"]
-        places = []
-        for name in ("block", "short_board"):
-            places.append(p.add("place", name, "target_position", parameters={"target_rule": "reflection_of_matching_reference", "reflection_axis": "initial_long_board_centerline", "position_tolerance_m": 0.015, "reference_displacement_max_m": 0.01, "reference_rotation_max_deg": 3}, instance="loose_block" if name == "block" else "loose_short"))
-        orient = p.add("orient", "short_board", "target_orientation", parameters={"direction": "reflected_reference_orientation", "axis_tolerance_deg": 15}, instance="loose_short")
-        p.add("wait", "loose_pair", "target_position", parameters={"released": True, "stable": True, "duration_s": 0.5}, after=places + [orient])
+        movable = sorted(label for label, row in current_roles.items() if row.get("role") == "movable")
+        if not movable or any(current_roles[label].get("asset") not in kinds for label in movable):
+            raise QuestionBindingError("mirror_plan_actor_source_unbound")
+        for label in movable:
+            p.bind(label, {"kind": kinds[current_roles[label]["asset"]]})
+            if p.inventory[-1]["kind"] == "short_board":
+                p.inventory[-1]["aliases"] = ["short plank", "short wooden plank"]
+        places = [p.add("place", kinds[current_roles[label]["asset"]], "target_position", parameters={"target_rule": "reflection_of_matching_reference", "reflection_axis": "initial_long_board_centerline", "position_tolerance_m": 0.015, "reference_displacement_max_m": 0.01, "reference_rotation_max_deg": 3}, instance=label) for label in movable]
+        orients = [p.add("orient", "short_board", "target_orientation", parameters={"direction": "reflected_reference_orientation", "axis_tolerance_deg": 15}, instance=label) for label in movable if kinds[current_roles[label]["asset"]] == "short_board"]
+        p.add("wait", "loose_pair" if len(movable) == 2 else "loose_objects", "target_position", parameters={"released": True, "stable": True, "duration_s": 0.5}, after=places + orients)
     elif task == "place_between_references":
         target = p.add("select", "table_region", "target_position", parameters={"target_rule": "midpoint_of_initial_speaker_and_bowl_centers"})
         place = p.add("place", "figurine", "target_position", parameters={"target": {"kind": "table_region"}, "midpoint_radius_m": 0.05, "reference_clearance_min_m": 0.02, "reference_displacement_max_m": 0.02, "inside_bowl": False}, after=[target])
@@ -460,7 +463,7 @@ def compile_measured_reference(case_record, scene, question_id):
         raise QuestionBindingError("unknown_id24_question")
     binding = getattr(scene, "id24_binding", {})
     images = binding.get("image_sha256")
-    if (binding.get("case_contract_sha256") != fingerprint(case)
+    if (binding.get("case_contract_sha256") != case_digest(case)
         or binding.get("native_step_id") != 0
         or not isinstance(images, list) or not images
         or not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in images)
@@ -612,7 +615,8 @@ def compile_measured_reference(case_record, scene, question_id):
         return result
     if template["dimension"] == "C":
         if task == "mirror_pair_layout":
-            missing = [label for label in ("loose_block", "loose_short") if label not in scene.objects]
+            missing = [label for label, row in _objects(case).items()
+                       if row.get("role") == "movable" and label not in scene.objects]
             if missing:
                 # A missing engineering actor has no visual capability to
                 # classify. Keep truth pending instead of inventing absence.
@@ -669,7 +673,7 @@ def compile_measured_reference(case_record, scene, question_id):
             source_reference = _dynamic_b(legacy, rule, dependencies)
     if task == "find_category_outlier" and name == "outlier_target":
         dependencies.use([label for label, obj in _state(case)["objects"].items() if obj.get("role") in {"majority", "outlier"}], view="any", traits=["kind"])
-    return {"reference": source_reference, "required_object_labels": sorted(dependencies.labels), "exempt_object_labels": sorted(dependencies.exempt), "requirements": dependencies.output(), "provenance": {"method": "id24_current_reset_and_frozen_instruction", "case_contract_sha256": fingerprint(case), "source_task_sha256": binding["source_task_sha256"]}}
+    return {"reference": source_reference, "required_object_labels": sorted(dependencies.labels), "exempt_object_labels": sorted(dependencies.exempt), "requirements": dependencies.output(), "provenance": {"method": "id24_current_reset_and_frozen_instruction", "case_contract_sha256": case_digest(case), "source_task_sha256": binding["source_task_sha256"]}}
 
 
 def _reset_record(reset_facts, case, binding):
@@ -710,7 +714,7 @@ def build_questions(case_record, reset_facts=None):
         raise QuestionBindingError("id24_case_index_must_be_zero_to_four")
     instruction_receipt = model_instruction(case)
     instruction = instruction_receipt["text"]
-    binding = fingerprint(case)
+    binding = case_digest(case)
     reset = _reset_record(reset_facts, case, binding)
     program = case_program(case)
     public, items, qualification = [], [], []
