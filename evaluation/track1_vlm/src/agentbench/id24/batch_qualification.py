@@ -20,7 +20,7 @@ from ..datapaths import contract
 from ..compat import project_root
 from ..config import load_machine
 from ..process_evidence import verify_process_evidence
-from ..storage import encoded, file_sha, fingerprint, read_json, seal_directory, utc, verify_directory, write_new
+from ..storage import encoded, file_sha, fingerprint, read_json, seal_directory, utc, verify_directory, write_new, case_digest
 from .manifest import load_manifest, release_of, resolve_cases, slot_label
 from .oracle import ID24SnapshotOracle
 from .qualification import capture_reset
@@ -43,7 +43,7 @@ def _implementation(machine):
 
 def _identity(case, implementation, gpu, steps):
     record = case.id24_record
-    body = dict(case_id=record["case_id"], case_contract_sha256=fingerprint(record), gpu=gpu, steps=steps,
+    body = dict(case_id=record["case_id"], case_contract_sha256=case_digest(record), gpu=gpu, steps=steps,
                 implementation_sha256=implementation["implementation_sha256"], machine_sha256=implementation["machine_sha256"])
     return {**body, "source_commit": implementation["source_commit"], "qualification_fingerprint": fingerprint(body)}
 

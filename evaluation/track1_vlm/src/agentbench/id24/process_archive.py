@@ -20,9 +20,25 @@ from ..native16.archive import (
 from ..native16.pipeline import _output, _private, _public_question, _request, _safe, _implementation, _candidate_key
 from ..process_semantics import AUDITED_NATIVE_SHA256
 from ..snapshot_v3.evidence import SnapshotEvidenceInvalid
-from ..storage import file_sha, fingerprint, read_json, seal_directory, verify_directory, write_new
+from ..storage import file_sha, fingerprint, read_json, seal_directory, verify_directory, write_new, case_digest
 from .instructions import model_instruction
 from .process import build_process_catalog, compile_process_checkpoint, select_process_slots, score_process_answer
+
+
+# The public simulator and the paper simulator have distinct reward and layout implementations.
+# Keep explicit pins so a modified checkout cannot certify its own process evidence.
+ROBOQUIZ_NATIVE_SHA256 = {
+    "env/reward_manager/func_parser.py": "0f35b81f6268ee43cc6b7b4b172907a0b3acf4308407db236e4902f87c1f07d4",
+    "env/reward_manager/reward_manager.py": "2ca2c1ef55e3ca42189c512c114cdaf1eaf4d4b3dbee20ad593c4deecd38c0ff",
+    "env/scene_manager/layout_manager.py": "62ca3840fe4ec5e4931f0586bc47cd7391731a84aaf63158b37b71e4690947d4",
+    "utils/transformer.py": "73de4f5e1e0ff60d4f2e1aaf6104368e8f919269facb68b4fa0344d35bc08cbe",
+}
+
+
+def _selector_source_pins(case):
+    from .roboquiz import is_roboquiz
+
+    return ROBOQUIZ_NATIVE_SHA256 if is_roboquiz(case) else AUDITED_NATIVE_SHA256
 
 
 def _verify_case_instruction(case, result, receipt):
@@ -91,14 +107,14 @@ def inspect_id24_episode(episode, case_record):
     ):
         reasons.append("source_is_diagnostic")
     provenance = _json(root, "private/initial_provenance.json", entries)
-    if (provenance.get("id24_case_contract_sha256") != fingerprint(case_record)
+    if (provenance.get("id24_case_contract_sha256") != case_digest(case_record)
         or provenance.get("id24_case_id") != case_record["case_id"]
         or provenance.get("mode") != "live_simulator"
         or provenance.get("simulator_initialized") is not True):
         raise SnapshotEvidenceInvalid("id24_episode_case_or_live_reset_mismatch")
     native = _json(root, "private/native_sources.json", entries)
     source = task.get("native_source", {})
-    expected = {**AUDITED_NATIVE_SHA256,
+    expected = {**_selector_source_pins(case_record),
                 f"task/RoboDojo/tasks/{name}.py": source.get("sha256")}
     for filename, digest in expected.items():
         descriptor = native.get("source_archive", {}).get(filename)
@@ -314,7 +330,7 @@ def inspect_id24_episode(episode, case_record):
     return dict(
         schema="agentbench.id24.archive-selection.v1",
         case_id=case_record["case_id"],
-        case_contract_sha256=fingerprint(case_record),
+        case_contract_sha256=case_digest(case_record),
         **common,
         source_root=str(root),
         episode=str(root),
@@ -345,7 +361,7 @@ def inspect_id24_episode(episode, case_record):
 def _trace_from_selection(case, selection):
     catalog = build_process_catalog(case)
     if (selection.get("verified") is not True
-        or selection.get("case_contract_sha256") != fingerprint(case)):
+        or selection.get("case_contract_sha256") != case_digest(case)):
         raise SnapshotEvidenceInvalid("id24_selection_not_verified")
     events = []
     for original in selection["events"]:
@@ -371,7 +387,7 @@ def _trace_from_selection(case, selection):
         and q.get("historical_wire_sha256")
     ]
     return {
-        "id24_binding": {"case_contract_sha256": fingerprint(case),
+        "id24_binding": {"case_contract_sha256": case_digest(case),
             "source_task_sha256": case["runtime"]["task_source"]["sha256"],
             "episode_id": selection["episode_id"], "archive_verified": True},
         "native_events": sorted(events, key=lambda e: e["native_step_id"]),
@@ -434,7 +450,7 @@ def build_id24_episode(episode, case_record, output, *, source_run=None):
     questions = []
     for checkpoint in selection["checkpoints"]:
         bound = [by_stage[s] for s in checkpoint["event_stage_ids"]]
-        qid = "id24q_" + fingerprint({"case": fingerprint(case_record), "episode": selection["episode_id"], "checkpoint": checkpoint})[:24]
+        qid = "id24q_" + fingerprint({"case": case_digest(case_record), "episode": selection["episode_id"], "checkpoint": checkpoint})[:24]
         record = {"question_id": qid, "slot_ids": [s["slot_id"] for s in bound], "eligible": False,
                   "reasons": list(checkpoint["reasons"]), "checkpoint": checkpoint}
         for slot in bound:
@@ -474,7 +490,7 @@ def build_id24_episode(episode, case_record, output, *, source_run=None):
         questions.append(record)
     bundle = {
         "schema": "agentbench.id24.process-bundle.v1", "protocol": catalog["protocol"],
-        "case_id": case_record["case_id"], "case_contract_sha256": fingerprint(case_record),
+        "case_id": case_record["case_id"], "case_contract_sha256": case_digest(case_record),
         "episode_id": selection["episode_id"], "source_episode": str(Path(episode).resolve()),
         "source_manifest_sha256": selection["source_manifest_sha256"],
         "model_identity": selection["model_identity"], "slots": slots, "questions": questions,
@@ -503,7 +519,7 @@ def validate_id24_bundle(path):
         or bundle.get("implementation_sha256") != fingerprint(bundle["implementation_sources"])):
         raise SnapshotEvidenceInvalid("id24_process_bundle_contract_changed")
     case = read_json(root / "private/case.json")
-    if fingerprint(case) != bundle["case_contract_sha256"]:
+    if case_digest(case) != bundle["case_contract_sha256"]:
         raise SnapshotEvidenceInvalid("id24_process_bundle_case_changed")
     catalog = build_process_catalog(case)
     if read_json(root / "private/catalogue.json") != catalog:
@@ -536,7 +552,7 @@ def validate_id24_bundle(path):
     for question in bundle["questions"]:
         qid = question["question_id"]
         checkpoint = question["checkpoint"]
-        expected_id = "id24q_" + fingerprint({"case": fingerprint(case), "episode": selection["episode_id"], "checkpoint": checkpoint})[:24]
+        expected_id = "id24q_" + fingerprint({"case": case_digest(case), "episode": selection["episode_id"], "checkpoint": checkpoint})[:24]
         if fingerprint(checkpoint) not in expected_points or qid != expected_id:
             raise SnapshotEvidenceInvalid("id24_process_bundle_checkpoint_changed")
         expected_slots = {s["slot_id"] for s in catalog["slots"] if s["stage_id"] in checkpoint["event_stage_ids"]}

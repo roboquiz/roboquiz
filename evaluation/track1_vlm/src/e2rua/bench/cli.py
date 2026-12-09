@@ -59,7 +59,8 @@ def _main(argv=None) -> int:
         r.add_argument("--port-base", type=int)
         r.add_argument("--include-fallback", action="store_true",
                        help="also run canonical layouts now covered by a fallback layout")
-        r.add_argument("--only", nargs="+", metavar="TASK[/SLOT]", help="only these tasks or cases (e.g. cover_blocks/ID1)")
+        r.add_argument("--only", nargs="+", metavar="TASK[/SLOT]",
+                       help="only these tasks or cases (e.g. cover_blocks/ID1 or a full case id)")
         r.add_argument("--limit", type=int, help="only the first N missing cases")
     ln = sub.add_parser("lanes", help="lane status / stop")
     ln.add_argument("action", choices=["status", "stop"])
@@ -78,13 +79,17 @@ def _main(argv=None) -> int:
     sc.add_argument("--no-sync", action="store_true")
     bd = sub.add_parser("board", help="leaderboard of every model with results (or the --model ones)")
     bd.add_argument("--model", action="append", default=[])
-    bd.add_argument("--version", default="roboexam600")
+    bd.add_argument("--version", default="roboquiz600")
     bd.add_argument("--no-sync", action="store_true")
     v3 = sub.add_parser("vqa3", help="shared VQA v3 bank (advanced)")
     v3.add_argument("action", choices=["build", "ask", "score"])
     v3.add_argument("--model")
     v3.add_argument("--workers", type=int, default=4)
     v3.add_argument("--max-calls", type=int)
+    v3.add_argument("--from-qualification", nargs="+", type=Path, metavar="DIR",
+                    help="(maintainers, build) take each case's scene from its zero-model qualification capture "
+                         "(`agentbench id24 qualification-batch --output DIR`) instead of the model runs")
+    v3.add_argument("--output", type=Path, help="(build) write the bank to DIR/bank instead of the data package")
     args = p.parse_args(argv)
 
     if args.cmd == "suite":
@@ -155,7 +160,9 @@ def _main(argv=None) -> int:
     if args.cmd == "vqa3":
         from . import vqa3
         if args.action == "build":
-            print(json.dumps(vqa3.build(), indent=1)[:4000])
+            attempts = vqa3.qualification_attempts(args.from_qualification) if args.from_qualification else None
+            root = args.output.resolve() if args.output else vqa3.ROOT
+            print(json.dumps(vqa3.build(root, attempts=attempts), indent=1)[:4000])
         elif not args.model:
             p.error("vqa3 ask/score needs --model")
         elif args.action == "ask":

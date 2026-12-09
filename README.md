@@ -19,6 +19,7 @@ Like [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo), code and evalua
 | [`Assets/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | USD scenes, ARX X5 robot models, 154+ rigid/articulated/deformable/clutter objects, materials, demo trajectories (`Traj/`) | ~39 GB | Isaac Sim closed-loop simulation (`simulator/`) |
 | [`eval_scenes/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 600 lightweight episode configs (`layout.json`, `scene_manifest.json`, `task_initial_state.json`, OOD & B-OOD `trusted.pkl`, conveyor overrides) | <0.5 GB | Running all 600 standardized sim cases (ID, V-OOD, S-OOD, B-OOD, REC) |
 | [`data/eval/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 600 evaluation episodes in **LeRobot v3.0** (`24 tasks × 5 splits × 5 episodes`, `1,800` MP4s, `codebase_version: v3.0`, 25 Hz) + `EVALUATION_INDEX.json` | ~278 GB | Track 2 ACWM offline eval, Track 3 PE/TE efficiency reference, Track 1 VQA/scene freeze |
+| [`track1/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | Track 1 (e²RUA) inputs: task/OOD-condition contracts, the 9 OOD condition files not in `Assets/`, frame-0 and REC pre-takeover slices of the recordings, compact source mappings, REC adoption, VQA bank (478 cases) | ~0.6 GB | Track 1 scene manifests, REC takeover replay, initial VQA |
 | [`data/train/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 2,400 curated training trajectories (`24 tasks × 100 episodes`) in **LeRobot v3.0** (`EE20` + `Joint14` + `relative EE20`, 25 Hz, 3 cameras) | ~393 GB | Policy fine-tuning (`baselines/policies/`) & ACWM/AnyPos training (`baselines/acwm/`) |
 | [`data/real_train/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 22 real-robot task datasets across 3 dual-arm embodiment setups in **LeRobot v3.0** (`646` files, depth/rosbag excluded) | ~68.7 GB | Track 4 real-robot policy fine-tuning ([`REAL_ROBOT_FINETUNING.md`](baselines/policies/REAL_ROBOT_FINETUNING.md)) |
 | [`ckpt/track2_acwm/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | Frozen AnyPos DINOv2+18D EE pose reader checkpoint + SHA-256 manifest | ~2.1 GB | Track 2 ACWM action-following evaluation (`ROBOQUIZ_ANYPOS_CKPT`) |
@@ -85,6 +86,9 @@ python3 scripts/download_data.py --source modelscope --components assets eval_sc
 # Optional: fetch only 1 task for a fast smoke test
 python3 scripts/download_data.py --source modelscope --components eval_scenes --tasks build_tower
 
+# Track 1 (VLM): add the track1/ package (~0.6 GB; with the 600-scene index, no videos or raw HDF5)
+python3 scripts/download_data.py --source modelscope --components assets eval_scenes track1
+
 # Download LeRobot v3.0 evaluation (278 GB) and/or training (393 GB) datasets
 python3 scripts/download_data.py --source modelscope --components eval train
 
@@ -119,7 +123,7 @@ pytest evaluation/track3_policy -q
 
 ### 4. Run Track 1 (VLM), Track 2 (ACWM), & Track 4 (Real-Robot)
 
-- **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — prepare local scene manifests and run `e2rua doctor` + `e2rua bench run` (see `evaluation/track1_vlm/docs/DATA.md`).
+- **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — download `--components assets eval_scenes track1` (no raw HDF5 needed), build the 600 scene manifests with `evaluation/track1_vlm/scripts/build_roboquiz600.py`, then run `e2rua doctor --files` + `e2rua bench run` (see `evaluation/track1_vlm/docs/DATA.md`).
 - **Track 2 (World Model Evaluation)**: [`evaluation/track2_acwm/README.md`](evaluation/track2_acwm/README.md) — evaluate PSNR, SSIM, M-MSE, V-JEPA, Subject Consistency, and AnyPos EE following via `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` (`baselines/acwm/irasim/` provides an end-to-end world model recipe).
 - **Track 4 (Real-Robot Deployment)**: [`evaluation/track4_real/README.md`](evaluation/track4_real/README.md), [`evaluation/track4_real/HANDOFF.md`](evaluation/track4_real/HANDOFF.md), [`baselines/policies/REAL_ROBOT_FINETUNING.md`](baselines/policies/REAL_ROBOT_FINETUNING.md) & `evaluation/track4_real/verify_server_contract.py` — real-robot policy fine-tuning recipes, Piper/Tianyi deployment client, WS contract verifier, and trajectory metrics.
 - **Baselines & Hybrid Agent**: [`baselines/README.md`](baselines/README.md) & [`hybrid_agent/README.md`](hybrid_agent/README.md).

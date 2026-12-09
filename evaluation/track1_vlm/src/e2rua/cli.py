@@ -1,4 +1,4 @@
-"""RoboQuiz Track 1 (e²RUA benchmark): VLM robot-use agents in the shared 600-case RoboExam scenes.
+"""RoboQuiz Track 1 (e²RUA benchmark): VLM robot-use agents in the shared 600-case RoboQuiz scenes.
 
   e2rua models [list]                  the model catalog (configs/models) and whether each key is available
   e2rua models check --model SLUG      a few tiny live requests: text, one image, one forced tool call
@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import os
 import shutil
 import subprocess
@@ -69,10 +70,10 @@ def _doctor(argv) -> int:
     row("machine file", bool(machine), str(paths.machine_path()))
     simulator = datapaths.simulator_root()
     row("simulator", (simulator / "task/RoboDojo/tasks").is_dir(), str(simulator))
-    shared = datapaths.roboexam_data_root()
-    row("ROBOEXAM_DATA_ROOT", shared is not None and shared.is_dir(), str(shared))
-    assets = os.environ.get("ROBOEXAM_ASSETS_DIR")
-    row("ROBOEXAM_ASSETS_DIR", bool(assets) and Path(assets).is_dir(), str(assets))
+    shared = datapaths.roboquiz_data_root()
+    row("ROBOQUIZ_DATA_ROOT", shared is not None and shared.is_dir(), str(shared))
+    assets = datapaths.assets_root()
+    row("ROBOQUIZ_ASSETS_DIR", assets is not None and assets.is_dir(), str(assets))
     python = Path(machine.get("sim_python") or "/nonexistent")
     row("sim_python", python.is_file(), str(python))
     root = datapaths.data_root()
@@ -85,9 +86,17 @@ def _doctor(argv) -> int:
         row("suite + scene manifests", True, f"{value['total']} cases, manifests verified")
     except Exception as error:
         row("suite + scene manifests", False, f"{type(error).__name__}: {error}")
-    from .bench.vqa3 import bank_dir
+    from .bench.vqa3 import SETTINGS, bank_dir
     bank = bank_dir()
-    row("VQA v3 bank", (bank / "build-summary.json").is_file(), str(bank))
+    try:
+        from .bench import suite as suite_mod
+        wanted = [c for c in suite_mod.load()["cases"] if c["setting"] in SETTINGS]
+        have = Counter(c["setting"] for c in wanted if (bank / c["setting"] / c["task"] / c["slot"] / "questions.json").is_file())
+        total = Counter(c["setting"] for c in wanted)
+        detail = ", ".join(f"{s} {have[s]}/{total[s]}" for s in SETTINGS)
+        row("VQA v3 bank", (bank / "build-summary.json").is_file() and have == total, f"{bank} ({detail})")
+    except Exception as error:      # reported, never fatal for the other checks
+        row("VQA v3 bank", False, f"{type(error).__name__}: {error}")
     row("results root", True, str(paths.STORE))
     if args.files and manifest:
         missing, files = [], manifest.get("files", {})

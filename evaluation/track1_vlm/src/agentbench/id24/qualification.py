@@ -73,3 +73,20 @@ def capture_reset(case, machine, destination, *, gpu=0, locks=None, sim_factory=
         write_new(root / "check_result.json", summary)
         seal_directory(root)
     return summary
+
+
+def recompile_initial_items(capture, case, oracle):
+    """(questions, items) of a sealed zero-model capture, compiled again by ``oracle``; no simulator, no model.
+
+    A capture's own grading manifest reflects the case calibration of its run. The release's calibration tables are
+    built from those captures afterwards, so the bank and the readiness check recompile with them.
+    """
+    from ..contracts import InitialSnapshot
+    from ..native16.archive import _json, _source
+    root, entries = _source(Path(capture))
+    check = _json(root, "check_result.json", entries)
+    snapshot = InitialSnapshot(check["episode_id"], case["task_name"], case["layout_id"], root / "public",
+                               _json(root, "public/initial_snapshot.json", entries),
+                               _json(root, "private/initial_truth.json", entries),
+                               _json(root, "private/initial_provenance.json", entries))
+    return oracle.build(snapshot)

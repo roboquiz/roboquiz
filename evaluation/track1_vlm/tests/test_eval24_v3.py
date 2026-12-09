@@ -14,7 +14,7 @@ from agentbench.id24.final_selection import select
 from agentbench.id24.instructions import model_instruction, scene_bound_instruction
 from agentbench.id24.manifest import load_manifest
 from agentbench.id24.questions import case_program
-from agentbench.storage import fingerprint, read_json
+from agentbench.storage import fingerprint, read_json, case_digest
 from agentbench import datapaths
 
 pytestmark = pytest.mark.needs_data
@@ -35,6 +35,7 @@ def cases(manifests):
     return [c for m in manifests for c in m["cases"]]
 
 
+@pytest.mark.legacy_data
 def test_table_covers_exactly_the_reworded_scenes_and_binds_each_contract(manifests):
     table = v3.instruction_table()
     assert table["revised_cases"] == len(table["cases"]) == 169
@@ -44,7 +45,7 @@ def test_table_covers_exactly_the_reworded_scenes_and_binds_each_contract(manife
         task = case["task_name"]
         assert task in REWORDED or (case_id.split("/")[2].startswith("ID") and
                                     task in {"play_stacking_toy", "classify_objects_by_language"})
-        assert row["case_contract_sha256"] == fingerprint(case)
+        assert row["case_contract_sha256"] == case_digest(case)
         assert row["scene_instruction"] == case["instruction"]["text"]
     assert sum(1 for c in cases(manifests) if c["task_name"] in REWORDED) == 160
 
@@ -72,6 +73,7 @@ def test_semantics_still_come_from_the_recording_text(manifests):
     assert [g["shape"] for g in toy["groups"]][0] == "star-shaped"
 
 
+@pytest.mark.legacy_data
 def test_classify_members_route_to_their_supplements_and_others_do_not(manifests):
     members = [c for c in manifests[0]["cases"] if "eval24_v3_member" in c]
     assert [c["case_id"].rsplit("/", 1)[1] for c in members] == ["ID1", "ID2", "ID3", "ID4", "ID5"]

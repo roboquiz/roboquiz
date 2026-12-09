@@ -1,7 +1,7 @@
-"""The evaluation suite: the 600 cases every model runs (configs/suite/roboexam600.json).
+"""The evaluation suite: the 600 cases every model runs (configs/suite/roboquiz600.json).
 
-The cases are the shared RoboExam evaluation episodes, the same scenes as Tracks 2-4
-(``$ROBOEXAM_DATA_ROOT/simulation/dataset/evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3``):
+The cases are the shared RoboQuiz evaluation episodes, the same scenes as Tracks 2-4
+(``$ROBOQUIZ_DATA_ROOT/simulation/dataset/evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3``):
 
   ID   24 tasks x 5 (ID1-ID5,   layouts 0-4)     120
   V    24 tasks x 5 (V1-V5,     layouts 10-14)   120
@@ -22,7 +22,7 @@ from pathlib import Path
 
 from .paths import SCENES, SUITE_DIR, read_json, write_json
 
-NAME = "roboexam600"
+NAME = "roboquiz600"
 SETTINGS = ("ID", "V", "S", "B", "REC")
 RELEASE = {"ID": "unibench-id24-v1", "V": "unibench-ood24-v1", "S": "unibench-ood24-v1", "B": "unibench-ood24-v1",
            "REC": "unibench-rec24-v1"}

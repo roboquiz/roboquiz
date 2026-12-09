@@ -7,7 +7,7 @@ import pytest
 from agentbench.id24 import process_archive as subject
 from agentbench.id24.instructions import model_instruction
 from agentbench.snapshot_v3.evidence import SnapshotEvidenceInvalid
-from agentbench.storage import fingerprint, read_json, seal_directory, verify_directory
+from agentbench.storage import fingerprint, read_json, seal_directory, verify_directory, case_digest
 from test_native16_archive import fixture as legacy_fixture, replace
 from agentbench import datapaths
 
@@ -25,7 +25,7 @@ def fixture(tmp_path, monkeypatch, **kwargs):
     result = read_json(root / "result.json")
     result.update(layout_id=0, instruction={"model_facing": instruction["text"]})
     replace(root / "result.json", result)
-    replace(root / "private/initial_provenance.json", {"mode": "live_simulator", "simulator_initialized": True, "id24_case_contract_sha256": fingerprint(case), "id24_case_id": case["case_id"]})
+    replace(root / "private/initial_provenance.json", {"mode": "live_simulator", "simulator_initialized": True, "id24_case_contract_sha256": case_digest(case), "id24_case_id": case["case_id"]})
     replace(root / "private/instruction_normalization.json", instruction | {"episode_id": result["episode_id"], "first_native_step_id": 0})
     contract = read_json(root / "private/process_capture_contract.json")
     contract["native_reward_registration"]["score_meta"][0]["gradient"] = [15, 100]
@@ -36,6 +36,7 @@ def fixture(tmp_path, monkeypatch, **kwargs):
         frame["reward_state"]["score_meta"][0]["gradient"] = [15, 100]
         replace(path, frame)
     monkeypatch.setattr(subject, "AUDITED_NATIVE_SHA256", {})
+    monkeypatch.setattr(subject, "ROBOQUIZ_NATIVE_SHA256", {})
     seal_directory(root)
     return root, case
 

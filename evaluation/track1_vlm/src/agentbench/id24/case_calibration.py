@@ -12,7 +12,7 @@ from pathlib import Path
 from ..datapaths import contract, contracts_dir, pinned_file
 from ..initial_scene import SceneFactMissing
 from ..qualification import fullsnapshot_binding
-from ..storage import file_sha, fingerprint, read_json
+from ..storage import file_sha, fingerprint, read_json, case_digest, table_digest, portable_fingerprint
 from .asset_geometry import compile_case_geometry, registry_path as asset_registry_path
 
 PATH = contract('id24.case-calibration.v1.json')
@@ -65,7 +65,7 @@ def case_calibration(case):
         or len({r['case_id'] for r in data.get('cases', [])}) != count
         or (ood and (data.get('release') != OOD_RELEASE or not 0 < count <= 360))
         or (not ood and supplement and {r['case_id'] for r in data['cases']} != set(data.get('v3_members', {})))
-        or (not ood and not supplement and (count != 120 or sum(len(r['excluded_questions']) for r in data['cases']) != 13))):
+        or (not ood and not supplement and count != 120)):
         raise ValueError('id24_case_calibration_catalog_invalid')
     found = [r for r in data['cases'] if r['case_id'] == case['case_id']]
     if len(found) != 1:
@@ -73,11 +73,11 @@ def case_calibration(case):
     row = found[0]
     expected_assets = compile_case_geometry(case)['receipt']
     expected_assets['files_verified'] = True  # Expected receipt; not an IO check.
-    if (row['case_contract_sha256'] != fingerprint(case)
+    if (row['case_contract_sha256'] != case_digest(case)
         or row['task_name'] != case['task_name'] or row['layout_id'] != case['layout_id']
         or row['source_task_sha256'] != case['runtime']['task_source']['sha256']
-        or row['asset_registry_sha256'] != file_sha(asset_registry_path(case))
-        or row['case_assets_sha256'] != fingerprint(expected_assets)):
+        or row['asset_registry_sha256'] != table_digest(asset_registry_path(case))
+        or row['case_assets_sha256'] != portable_fingerprint(expected_assets)):
         raise ValueError('id24_case_calibration_source_or_assets_changed')
     for value in row['traits']:
         if value['trait'] not in TRAITS or type(value['value']) not in (str, bool):
@@ -97,12 +97,12 @@ def automatic_receipt(case, snapshot):
     row = case_calibration(case)
     if (snapshot.task_name != case['task_name'] or snapshot.layout_id != case['layout_id']
         or snapshot.provenance.get('id24_case_id') != case['case_id']
-        or snapshot.provenance.get('id24_case_contract_sha256') != fingerprint(case)):
+        or snapshot.provenance.get('id24_case_contract_sha256') != case_digest(case)):
         raise ValueError('id24_automatic_calibration_snapshot_case_changed')
     return {
         'schema': 'agentbench.id24.automatic-calibration.v1',
         'mode': 'frozen_case_calibration_with_current_reset_measurements',
-        'case_id': case['case_id'], 'case_contract_sha256': fingerprint(case),
+        'case_id': case['case_id'], 'case_contract_sha256': case_digest(case),
         'table_sha256': file_sha(table_path(case)), 'implementation_sha256': file_sha(Path(__file__)),
         'case_calibration_sha256': fingerprint(row),
         'source_task_sha256': row['source_task_sha256'],

@@ -44,6 +44,17 @@ def test_explicit_metadata_wins_and_agreement_is_recorded():
     assert rec24.failure_boundaries(pour, ["x"] * 100, TICKS)["source"].endswith("takeover")
 
 
+def test_owner_adopted_bounds_win_over_the_recording():
+    # RoboQuiz's current recovery report moved classify R5's handoff after the fault (v4: failure_end 2677).
+    owner = {"bounds": {"failure_start": 50, "failure_end": 55, "recovery_start": 56}, "revision": "v4", "report": "r.json"}
+    meta = {"failure_recovery_gt": {"boundary_frames": {"failure_end:missing_step": 41}}}
+    b = rec24.failure_boundaries(meta, phases((20, 40), (42, 60)), TICKS, adopted=owner)
+    assert b["source"] == "roboquiz.recovery_current" and b["failure_end"] == 55 and b["failure_start"] == 50
+    assert b["adopted"]["revision"] == "v4" and b["takeover"] == {"sample": 55, "control_ticks": TICKS[55] + 1}
+    with pytest.raises(rec24.RecError, match="adopted_failure_end_missing"):
+        rec24.failure_boundaries({}, ["x"] * 100, TICKS, adopted={"bounds": {"recovery_start": 56}})
+
+
 def test_recovery_tick_metadata_maps_to_the_last_sample_before_it():
     meta = {"failure_recovery_gt": {"recovery_start_tick": 100}}
     b = rec24.failure_boundaries(meta, ["x"] * 100, TICKS)
@@ -164,17 +175,20 @@ def test_frozen_release_binds_takeover_and_recorded_control():
         pytest.skip("REC24 manifest not frozen in this checkout")
     from agentbench.id24.manifest import REC_RELEASE, load_manifest
     manifest = load_manifest(path)
-    assert manifest["name"] == REC_RELEASE and len(manifest["cases"]) == 115
+    roboquiz = all((c.get("runtime") or {}).get("family") == "roboquiz" for c in manifest["cases"])
+    # the paper release froze 115 REC cases; RoboQuiz's 600-scene set has all 120
+    assert manifest["name"] == REC_RELEASE and len(manifest["cases"]) == (120 if roboquiz else 115)
     for case in manifest["cases"]:
         rec = case["rec24"]
         assert rec["native_steps"] == rec24.native_steps(rec["takeover"]["control_ticks"], rec["control_interval_ticks"])
         assert set(rec["hdf5"]["control_sha256"]) == {f"control/applied/{a}_{p}_joint_state"
                                                      for a in ("left", "right") for p in ("arm", "ee")}
-        assert case["instruction"]["raw_episode_instruction"]
+        # the paper release kept the recording's own text next to the evaluation24 view; RoboQuiz shows its own
+        assert case["instruction"]["text"] if roboquiz else case["instruction"]["raw_episode_instruction"]
 
 
 def test_qualification_gate_is_pinned_and_contract_bound(tmp_path, monkeypatch):
-    from agentbench.storage import fingerprint
+    from agentbench.storage import fingerprint, case_digest
     from datapkg import write_manifest
     case = {"case_id": "unibench-rec24-v1/build_tower/REC1", "task_name": "build_tower", "layout_id": 40}
     monkeypatch.setenv(datapaths.ENV, str(tmp_path))
@@ -183,7 +197,7 @@ def test_qualification_gate_is_pinned_and_contract_bound(tmp_path, monkeypatch):
     assert rec24.qualified(case) is None  # not in the data package's MANIFEST.json: nothing is pinned
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"cases": {case["case_id"]: {"status": "qualified",
-                                                            "case_contract_sha256": fingerprint(case)}}}))
+                                                            "case_contract_sha256": case_digest(case)}}}))
     write_manifest(tmp_path)
     assert rec24.qualified(case) is True
     assert rec24.qualified(dict(case, layout_id=41, case_id=case["case_id"])) is False  # other contract

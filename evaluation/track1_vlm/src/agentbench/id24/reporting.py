@@ -16,7 +16,7 @@ from ..native16.archive import _source, _json, _descriptor, _model_identity
 from ..native16.protocol import load_catalogue
 from ..qualification import fullsnapshot_binding, validate_initial_review
 from ..sim.session import read_native_outcome
-from ..storage import file_sha, fingerprint, read_json, seal_directory, write_new
+from ..storage import file_sha, fingerprint, read_json, seal_directory, write_new, case_digest, portable_fingerprint
 from ..structured_scoring import grade_structured_item
 from .aggregation import aggregate, _score, VerifiedSourcePolicy, verified_initial_sources
 from .initial_metrics import summarize_initial
@@ -166,7 +166,7 @@ def _new_initial(root, entries, case, result):
     report = _json(root, "private/initial_dynamic_truth.json", entries)
     _require(report.get("schema") == "agentbench.id24.initial-truth.v1" and report.get("dispatch_ready") is True
              and report.get("episode_id") == result["episode_id"] and report.get("case_id") == case["case_id"]
-             and report.get("bindings", {}).get("case_contract_sha256") == fingerprint(case), "new initial truth unqualified or misbound")
+             and report.get("bindings", {}).get("case_contract_sha256") == case_digest(case), "new initial truth unqualified or misbound")
     items = _json(root, "private/grading_manifest.json", entries)["items"]
     questions = _json(root, "public/questions.json", entries)["items"]
     predictions = _json(root, "initial/predictions.json", entries)["predictions"]
@@ -191,7 +191,7 @@ def _new_initial(root, entries, case, result):
     bound_assets = bind_snapshot_assets(case, frame["object_metadata"], verified_receipt=asset_receipt)
     _require(report.get("snapshot_asset_binding") == bound_assets
              and report["bindings"].get("id24_snapshot_assets_sha256") == fingerprint(bound_assets)
-             and report["bindings"].get("id24_case_assets_sha256") == fingerprint(asset_receipt)
+             and report["bindings"].get("id24_case_assets_sha256") == portable_fingerprint(asset_receipt)
              and report["bindings"].get("asset_geometry_sha256") == fingerprint(asset_table["assets"]),
              "new initial snapshot physical assets changed")
     asset_context = build_asset_context(case, bound_assets, snapshot_sha256=snapshot_sha, bindings_sha256=fingerprint(report["bindings"]))
@@ -229,7 +229,7 @@ def _new_initial(root, entries, case, result):
         header = expected[iid]
         _require(all(item.get(k) == header.get(k) for k in ("question_id", "dimension", "aggregation_group", "scoring_type", "task_name", "layout_id")), "new initial item header changed")
         prov = item.get("provenance", {})
-        _require(prov.get("case_contract_sha256") == fingerprint(case) and prov.get("question_bank_sha256") == file_sha(BANK_PATH)
+        _require(prov.get("case_contract_sha256") == case_digest(case) and prov.get("question_bank_sha256") == file_sha(BANK_PATH)
                  and item.get("eligibility", {}).get("status") in {"eligible", "ineligible"}, "new initial reference binding changed")
         observed_question = {k: v for k, v in public[iid].items() if k not in {"images", "public_measurements"}}
         frozen_question = expected_public[iid]
@@ -281,7 +281,7 @@ def _new_record(case, selected, process_index):
     if result.get("status") not in {"success", "failure"}:
         return record
     provenance = _json(root, "private/initial_provenance.json", entries)
-    _require(provenance.get("id24_case_contract_sha256") == fingerprint(case) and provenance.get("id24_case_id") == case["case_id"]
+    _require(provenance.get("id24_case_contract_sha256") == case_digest(case) and provenance.get("id24_case_id") == case["case_id"]
              and provenance.get("mode") == "live_simulator" and provenance.get("simulator_initialized") is True, "new reset binding mismatch")
     _verify_case_instruction(case, result, _json(root, "private/instruction_normalization.json", entries))
     native = _json(root, "private/native_sources.json", entries)
@@ -320,7 +320,7 @@ def _new_record(case, selected, process_index):
         evidence = process_index.get(result["episode_id"])
         if evidence is not None:
             summary, scores_path = evidence
-            _require(summary["case_id"] == case["case_id"] and summary["case_contract_sha256"] == fingerprint(case)
+            _require(summary["case_id"] == case["case_id"] and summary["case_contract_sha256"] == case_digest(case)
                      and summary["model_identity"] == identity, "process score episode/candidate mismatch")
             origin = read_json(scores_path / "provenance.json")
             bundle = read_json(Path(origin["bundle"]) / "bundle.json")

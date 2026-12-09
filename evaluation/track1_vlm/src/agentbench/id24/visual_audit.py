@@ -13,7 +13,7 @@ from ..contracts import InitialSnapshot
 from ..native16.archive import _source, _json
 from ..providers import validate_initial_request_scope
 from ..qualification import QualificationStore, fullsnapshot_binding, validate_initial_review
-from ..storage import file_sha, fingerprint, read_json, seal_directory, verify_directory, write_new
+from ..storage import file_sha, fingerprint, read_json, seal_directory, verify_directory, write_new, case_digest
 from .asset_geometry import PATH as ASSET_PATH
 from .manifest import load_manifest, validate_manifest
 from .oracle import ID24SnapshotOracle
@@ -64,7 +64,7 @@ def audit_capture(capture, manifest, destination, *, review=None, final_store=No
         _json(root, "private/initial_provenance.json", entries))
     original = _json(root, "private/initial_dynamic_truth.json", entries)
     _require(original.get("episode_id") == snapshot.episode_id and original.get("case_id") == case["case_id"]
-             and original.get("bindings", {}).get("case_contract_sha256") == fingerprint(case), "original_truth_case_mismatch")
+             and original.get("bindings", {}).get("case_contract_sha256") == case_digest(case), "original_truth_case_mismatch")
     original_items = _json(root, "private/grading_manifest.json", entries)["items"]
     original_questions = _json(root, "public/questions.json", entries)["items"]
     old_review = _json(root, "private/initial_visual_review.json", entries) if "private/initial_visual_review.json" in entries else None

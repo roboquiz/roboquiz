@@ -150,6 +150,7 @@ def _real_fold_binding():
     return resolve_runtime(bind_execution_lock(case))
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 def test_real_historical_failure_semantics_uses_its_real_capsule_resources(monkeypatch):
     binding = _real_fold_binding()
@@ -173,6 +174,7 @@ def test_real_historical_failure_semantics_uses_its_real_capsule_resources(monke
     assert module.load_insert_key_contract()["contract_id"] == module.INSERT_KEY_CONTRACT_ID
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 @pytest.mark.parametrize("change", ["missing", "unbound", "path", "sha"])
 def test_capsule_resources_are_mandatory_and_exact(change):

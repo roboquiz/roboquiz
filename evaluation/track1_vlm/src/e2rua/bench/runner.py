@@ -54,13 +54,13 @@ def python() -> str:
 
 def engine_machine() -> dict:
     value = {k: v for k, v in machine().items() if k in ENGINE_MACHINE_KEYS and v is not None}
-    # RoboExam: the cases run on the checkout's simulator/ (agentbench.datapaths.simulator_root)
+    # RoboQuiz: the cases run on the checkout's simulator/ (agentbench.datapaths.simulator_root)
     from agentbench.datapaths import simulator_root
     value.setdefault("native_root", str(simulator_root()))
     missing = [k for k in ("native_root", "sim_python") if not value.get(k)]
     if missing:
         raise SystemExit(f"machine file lacks {', '.join(missing)} (see configs/machine.example.json)")
-    unused = str(STORE / ".unused")      # read only for pre-suite scene formats, never for the 391 suite cases
+    unused = str(STORE / ".unused")      # read only for pre-suite scene formats, never for the RoboQuiz suite
     for key in ("dataset_root", "reference_root", "selection"):
         value.setdefault(key, unused)
     return value
@@ -83,14 +83,14 @@ def now():
 
 # -- plan ------------------------------------------------------------------------------------------------------
 def plan(slug, settings=ORDER, include_fallback=False, only=None, limit=None) -> dict:
-    """The model's missing suite cases; ``only`` keeps cases named ``task`` or ``task/slot`` (e.g. a smoke test of
-    ``cover_blocks/ID1``), ``limit`` keeps the first N."""
+    """The model's missing suite cases; ``only`` keeps cases named ``task``, ``task/slot`` (e.g. a smoke test of
+    ``cover_blocks/ID1``) or by case id, ``limit`` keeps the first N."""
     model = catalog.load(slug)
     store.sync(slugs=[slug])
     todo = [r for r in store.missing_cases(slug, include_fallback=include_fallback) if r["setting"] in settings]
     if only:
         wanted = set(only)
-        todo = [r for r in todo if r["task"] in wanted or f"{r['task']}/{r['slot']}" in wanted]
+        todo = [r for r in todo if r["task"] in wanted or f"{r['task']}/{r['slot']}" in wanted or r["case_id"] in wanted]
     # missing cases first, reruns of already-covered cases after them
     todo.sort(key=lambda r: (bool(r.get("rerun_pending")), ORDER.index(r["setting"]), r["task"], r["layout_id"]))
     if limit is not None:
@@ -187,9 +187,12 @@ def start(p, *, gpus, lanes_per_gpu=3, max_lanes=None, min_free_mib=8192, max_in
 def _alive(pid) -> bool:
     try:
         os.kill(pid, 0)
-        return True
     except OSError:
         return False
+    try:   # a lane that exited under a still-running ``bench run --wait`` stays a zombie until reaped
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
 
 
 def lanes(slug, stop=False) -> str:

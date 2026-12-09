@@ -13,9 +13,8 @@
   setting score = 0.7 Subtask + 0.3 VQA (REC: Subtask); overall = 0.7 mean Subtask (5 settings) + 0.3 mean VQA
   (ID, V, S, B), shown only when all five settings are present.
 
-Only the selection differs: it is the results store's (one selected attempt per model and suite case), so every model
-- old or new - is scored on the same 391 cases. ``as_of`` drops attempts finished after a time (equivalence checks
-against an earlier board).
+The results store selects one attempt per model and eligible suite case. ``as_of`` drops attempts finished
+after a given time for equivalence checks against an earlier board.
 """
 
 from __future__ import annotations

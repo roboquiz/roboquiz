@@ -9,7 +9,7 @@ import pytest
 from agentbench.geometry import center
 from agentbench.grading_equivalence import asset_context_receipt, asset_names, scoring_context
 from agentbench.id24 import asset_geometry as subject
-from agentbench.storage import file_sha, fingerprint, read_json
+from agentbench.storage import file_sha, fingerprint, read_json, case_digest
 from agentbench import datapaths
 
 pytestmark = pytest.mark.needs_data
@@ -46,17 +46,20 @@ def snapshot_metadata(case):
 
 
 def test_every_case_has_its_own_source_bounds_and_no_reset_claim(cases):
-    assert len(subject._registry()["assets"]) == 120
     assert len(cases) == 120
+    used = set()
     for case in cases:
         compiled = subject.compile_case_geometry(case)
+        used.update((a["kind"], a["category"], a["category_idx"]) for a in compiled["assets"])  # two mugs share a file
         assert compiled["assets"] and compiled["receipt"]["files_verified"] is False
         for asset in compiled["assets"]:
             assert asset["status"] == "official_metadata_aligned_bbox"
         bound = subject.bind_snapshot_assets(case, snapshot_metadata(case), verified_receipt=compiled["receipt"] | {"files_verified": True})
         assert bound["objects"] or case["task_name"] == "match_and_pick_from_conveyor"
+    assert len(subject._registry()["assets"]) == len(used)     # every registered asset belongs to some case
 
 
+@pytest.mark.legacy_data
 def test_new7_uses_frozen_asset_root_and_pack_scale_is_applied_once(cases):
     case = next(c for c in cases if c["task_name"] == "clear_keyboard_then_close_laptop")
     compiled = subject.compile_case_geometry(case)
@@ -144,7 +147,7 @@ def test_verify_reads_real_bytes_and_rejects_metadata_change(tmp_path, monkeypat
     path = folder / "metadata.json"; path.write_text(json.dumps(metadata))
     record = {"case_id": "fixture", "runtime": {"production_episode_binding": {"asset_root": str(root)}}}
     asset = {"kind": "Rigid", "category": "test", "category_idx": 0, "asset_sha256": file_sha(usd), "metadata_sha256": file_sha(path), "metadata": metadata, "metadata_fingerprint": fingerprint(metadata), "local_bbox_min": [0, 0, 0], "local_bbox_max": [2, 4, 6], "description_source": {"present": False}}
-    case = {"case_id": "fixture", "case_contract_sha256": fingerprint(record), "asset_root": str(root), "assets": [{"asset_id": "test", "asset_path": str(usd), "metadata_path": str(path), "description_path": str(folder / "description.json")}]}
+    case = {"case_id": "fixture", "case_contract_sha256": case_digest(record), "asset_root": str(root), "assets": [{"asset_id": "test", "asset_path": str(usd), "metadata_path": str(path), "description_path": str(folder / "description.json")}]}
     monkeypatch.setattr(subject, "_registry", lambda: {"cases": [case], "assets": {"test": asset}})
     assert subject.verify_case_assets(record)["files_verified"]
     path.write_bytes(path.read_bytes() + b" ")
@@ -159,7 +162,7 @@ def test_scoped_v3_alias_uses_same_usd_but_never_another_case_animal(cases):
         receipt = subject.compile_case_geometry(case)["receipt"] | {"files_verified": True}
         bound = subject.bind_snapshot_assets(case, snapshot_metadata(case), verified_receipt=receipt)
         proof = subject.build_asset_context(case, bound, snapshot_sha256="a" * 64, bindings_sha256="b" * 64)
-        item = {"task_name": case["task_name"], "layout_id": index, "truth_mode": "runtime", "truth_status": "verified", "provenance": {"case_contract_sha256": fingerprint(case)}, "initial_truth_provenance": {"mode": "runtime", "status": "verified", "snapshot_sha256": "a" * 64, "bindings_sha256": "b" * 64, "id24_asset_context": proof}}
+        item = {"task_name": case["task_name"], "layout_id": index, "truth_mode": "runtime", "truth_status": "verified", "provenance": {"case_contract_sha256": case_digest(case)}, "initial_truth_provenance": {"mode": "runtime", "status": "verified", "snapshot_sha256": "a" * 64, "bindings_sha256": "b" * 64, "id24_asset_context": proof}}
         assert asset_context_receipt(item)["registered"]
         items.append(item)
     with scoring_context(items[0]):

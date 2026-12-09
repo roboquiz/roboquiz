@@ -114,7 +114,11 @@ def _profile(bundle):
         profile = ModelProfile(**value)
     except (TypeError, ValueError):
         raise Native16Invalid("qa_source_public_model_invalid") from None
-    if profile.provider not in {"openai-compatible", "codex-app-server"}:
+    # A stationary smoke run can seal unreached milestones without making a QA request.
+    # Keep provider qualification mandatory for any bundle containing a question.
+    empty_smoke = (profile.provider == "scripted" and profile.name == profile.model == "scripted-smoke"
+                   and bundle.get("questions") == [])
+    if not empty_smoke and profile.provider not in {"openai-compatible", "codex-app-server"}:
         raise Native16Invalid("qa_provider_not_qualified:" + profile.provider)
     endpoint = profile.base_url or (
         "codex-app-server" if profile.provider == "codex-app-server" else None

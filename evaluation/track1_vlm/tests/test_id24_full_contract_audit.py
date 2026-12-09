@@ -14,7 +14,7 @@ from agentbench.id24.questions import (
 )
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.providers import messages_for
-from agentbench.storage import file_sha, fingerprint
+from agentbench.storage import file_sha, fingerprint, case_digest
 from agentbench.structured_protocol import RUNTIME_VERSION, schema_for
 from agentbench.structured_scoring import grade_structured_item
 from agentbench import datapaths
@@ -98,7 +98,7 @@ class _PlaceRecipeScene:
     def __init__(self, case):
         self.objects = _objects(case)
         self.instruction = model_instruction(case)["text"]
-        self.id24_binding = {"case_contract_sha256": fingerprint(case), "native_step_id": 0,
+        self.id24_binding = {"case_contract_sha256": case_digest(case), "native_step_id": 0,
                             "image_sha256": ["b" * 64], "source_task_sha256": case["runtime"]["task_source"]["sha256"]}
 
     def visible_labels(self, labels, view="any"):

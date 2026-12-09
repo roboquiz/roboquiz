@@ -301,7 +301,7 @@ def test_runtime_implementation_lock_covers_pack_new7_and_vendor_session(tmp_pat
              Path('src/agentbench/runtime/id24_assets.py')]
     paths += [Path(name) for name in (
         'src/agentbench/id24/runtime.py', 'src/agentbench/id24/instructions.py',
-        'src/agentbench/id24/roboexam.py',
+        'src/agentbench/id24/roboquiz.py',
         'src/agentbench/id24/execution_locks.py', 'src/agentbench/sim/session.py',
         'src/agentbench/id24/asset_geometry.py',
         'src/agentbench/id24/qualification.py', 'src/agentbench/id24/runtime_qualification.py',

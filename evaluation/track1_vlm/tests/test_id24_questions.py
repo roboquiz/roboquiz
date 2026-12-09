@@ -13,7 +13,7 @@ from agentbench.id24.questions import (
 )
 from agentbench.id24.instructions import InstructionBindingError, model_instruction
 from agentbench.initial_scene import SceneFactMissing, SceneFacts
-from agentbench.storage import fingerprint
+from agentbench.storage import fingerprint, case_digest
 from agentbench.structured_scoring import grade_structured_item
 from agentbench.structured_reference import compile_item
 from agentbench import datapaths
@@ -179,7 +179,7 @@ class MeasuredScene:
     def __init__(self, case):
         self.objects = _objects(case)
         self.instruction = model_instruction(case)["text"]
-        self.id24_binding = {"case_contract_sha256": fingerprint(case), "native_step_id": 0, "image_sha256": ["b" * 64], "source_task_sha256": case["runtime"]["task_source"]["sha256"], "mirror_axis_long_board_verified": True}
+        self.id24_binding = {"case_contract_sha256": case_digest(case), "native_step_id": 0, "image_sha256": ["b" * 64], "source_task_sha256": case["runtime"]["task_source"]["sha256"], "mirror_axis_long_board_verified": True}
         self.hidden = set()
         self.colors = {"left_button": "red", "right_button": "red"}
     def visible_labels(self, labels, view="any"): return [label for label in labels if label not in self.hidden]
@@ -255,14 +255,24 @@ def test_play_normalization_is_explicit_case_bound_and_does_not_edit_source(case
         if c["task_name"] != "play_stacking_toy":
             assert revised is not None or not r["changed"] and r["text"] == c["instruction"]["text"]
             continue
-        assert r["changed"] and "pentagonal" in r["original_text"]
+        if "pentagonal" in c["instruction"]["text"]:
+            # The earlier source wording: normalized for the model, the source left untouched.
+            assert r["changed"] and "pentagonal" in r["original_text"]
+            b = build_questions(c)
+            assert not b["dispatch_ready"]
+            assert all(i["provenance"]["instruction_normalization_policy_sha256"] == r["policy_sha256"]
+                       for i in b["private_items"])
+        else:
+            # RoboQuiz's scene instructions already name the five-pointed star: passed through unchanged.
+            assert not r["changed"] and r["text"] == c["instruction"]["text"]
         assert "pentagonal" not in r["text"] and "five-pointed star" in r["text"]
         p = case_program(c)
         assert any(g["shape"] == "star-shaped" for g in p["groups"])
-        b = build_questions(c)
-        assert not b["dispatch_ready"]
-        assert all(i["provenance"]["instruction_normalization_policy_sha256"] == r["policy_sha256"] for i in b["private_items"])
     changed = copy.deepcopy(_case(cases, "play_stacking_toy"))
+    if (changed.get("runtime") or {}).get("family") == "roboquiz":
+        # RoboQuiz scenes carry the shared evaluation set's instruction; it is never reworded.
+        assert model_instruction(changed)["source"] == "roboquiz_evaluation_instruction"
+        return
     changed["instruction"]["text"] = changed["instruction"]["text"].replace("pentagonal", "star-shaped")
     with pytest.raises(InstructionBindingError, match="source_binding_mismatch"):
         model_instruction(changed)

@@ -11,7 +11,7 @@ through a fixed harness. The case is scored on task progress and probe accuracy.
 | episode engine: simulator session, harness H0, model clients, in-episode probes, graders, recording | `src/agentbench/` |
 | benchmark runner, results store, post-episode probes, scorer and leaderboard | `src/e2rua/bench/` |
 | model configs (one file per model) | `configs/models/` |
-| frozen harness, probe and suite definitions | `configs/harness/`, `configs/process/`, `configs/suite/roboexam600.json` |
+| frozen harness, probe and suite definitions | `configs/harness/`, `configs/process/`, `configs/suite/roboquiz600.json` |
 | details | [docs/BENCHMARK.md](docs/BENCHMARK.md) (protocol, scoring), [docs/MODELS.md](docs/MODELS.md) (model interface), [docs/DATA.md](docs/DATA.md) (data and integrity), [docs/ENGINE.md](docs/ENGINE.md) |
 
 ## Relation to the e²RUA paper
@@ -19,17 +19,19 @@ through a fixed harness. The case is scored on task progress and probe accuracy.
 The probes, the harness H0, the graders and the scoring are the same as in the e²RUA benchmark. Two things differ:
 
 - **Scenes.** The paper evaluated 391 frozen cases, each on its own pinned simulator tree. Track 1 instead uses
-  RoboExam's 600 shared evaluation cases on the repository's `simulator/`, with RoboExam's revised instructions.
+  RoboQuiz's 600 shared evaluation cases on the repository's `simulator/`, with RoboQuiz's revised instructions.
   The post-episode probe bank was rebuilt on these scenes.
-- **Scope.** The e²RUA agentic evaluator, which refines the harness, is not part of RoboExam. Track 1 always runs
+- **Scope.** The e²RUA agentic evaluator, which refines the harness, is not part of RoboQuiz. Track 1 always runs
   the frozen harness H0.
 
 Because the scenes differ, Track 1 scores are not directly comparable with the paper's tables.
 
 ## Setup
 
-1. **Simulator.** Install the RoboExam simulator environment ([`simulator/README.md`](../../simulator/README.md))
-   and set `ROBOEXAM_ASSETS_DIR`. Then install the Track 1 package into that environment:
+1. **Simulator.** Install the RoboQuiz simulator environment ([`simulator/README.md`](../../simulator/README.md))
+   with Isaac Lab and cuRobo available to the simulator interpreter. The conveyor task also requires the
+   `isaacsim.asset.gen.conveyor` extension, which Track 1 enables before loading the scene.
+   Set `ROBOQUIZ_ASSETS_DIR` and install the Track 1 package into that environment:
 
    ```bash
    cd evaluation/track1_vlm
@@ -41,30 +43,39 @@ Because the scenes differ, Track 1 scores are not directly comparable with the p
 
 2. **Machine file.** Copy `configs/machine.example.json` to `configs/machine.json` (ignored by git). Set at
    least `sim_python` (the simulator environment's interpreter), `hf_home`, `cache_root` and `tmp_root`.
-   `roboexam_data_root`, `data_root` and `simulator_root` are only needed when the defaults below do not apply.
+   `roboquiz_data_root`, `data_root` and `simulator_root` are only needed when the defaults below do not apply.
 
-3. **Data.** Track 1 reads the shared RoboExam data root and a small Track 1 package inside it:
+3. **Data.** Download the simulator assets, the 600 shared scenes and the Track 1 package (from the repository
+   root; no videos or raw HDF5 recordings are needed):
+
+   ```bash
+   python3 scripts/download_data.py --source auto --components assets eval_scenes track1
+   ```
 
    ```text
-   $ROBOEXAM_DATA_ROOT/
-   ├── simulation/dataset/evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3/   the 600 cases (all tracks)
-   ├── raw/                     the recordings the 600 cases point to
+   $ROBOQUIZ_DATA_ROOT/
+   ├── Assets/                  simulator assets (ROBOQUIZ_ASSETS_DIR)
+   ├── eval_scenes/             the 600 cases' episode files (all tracks)
+   ├── data/eval/EVALUATION_INDEX.json   the 600-case index
    └── track1/                  the Track 1 package (default Track 1 data root)
        ├── MANIFEST.json        sha256 and size of every package file
-       ├── contracts/           task scoring, OOD condition catalog, render calibration
-       ├── ood24-assets/        textures, materials and distractors of the V-OOD conditions
-       └── vqa/bank/            the post-episode probe bank
+       ├── contracts/           task scoring, OOD condition catalog, render and case calibration
+       ├── ood24-assets/        the V-OOD condition files that are not in Assets/
+       ├── recordings/ episodes/ source_mapping/ recovery/   frame-0 and REC replay slices, episode facts
+       └── vqa/bank/            the initial VQA bank (478 ID/V/S/B cases)
    ```
 
    The package holds no machine paths. Bind it to your roots once; this writes the 600 scene manifests and asset
    tables into `track1/contracts/` and registers them in `MANIFEST.json`:
 
    ```bash
-   python scripts/build_roboexam600.py --contracts "$ROBOEXAM_DATA_ROOT/track1/contracts"
+   cd evaluation/track1_vlm
+   python scripts/build_roboquiz600.py
    e2rua doctor --files
    ```
 
-   `$E2RUA_DATA` (or `data_root` in the machine file) points Track 1 at a package elsewhere.
+   `$E2RUA_DATA` (or `data_root` in the machine file) points Track 1 at a package elsewhere. See
+   [docs/DATA.md](docs/DATA.md).
 
 ## Adding a model
 
@@ -114,7 +125,7 @@ e2rua bench board                                                           # le
 To smoke-test the setup without a model or an API key, use `configs/models/scripted-smoke.json`, which starts each
 episode and holds still.
 
-The leaderboard is written to `results/boards/roboexam600/board.md` and `board.json`; episodes and probe answers
+The leaderboard is written to `results/boards/roboquiz600/board.md` and `board.json`; episodes and probe answers
 are kept under `results/models/<slug>/`.
 
 ## Scoring
@@ -129,7 +140,9 @@ Overall = 0.7/5 (sum_c P_c + P_REC) + 0.3/4 sum_c Q_c
 ```
 
 An episode that fails for infrastructure reasons (endpoint, simulator) is retried and never scored. Cases that
-cannot run are listed with a reason in the suite's `exclusions` and count neither as failures nor as missing.
+cannot run are listed with a reason in the suite's `exclusions` and count neither as failures nor as missing; today
+these are `hold_water_mug` B4 and B5, whose episode files in the 600-scene bundle do not match their own manifests
+([docs/ANSWER_REVIEW.md](docs/ANSWER_REVIEW.md)).
 [docs/BENCHMARK.md](docs/BENCHMARK.md) has the protocol and the probe definitions.
 
 ## Tests

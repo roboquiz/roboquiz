@@ -9,7 +9,7 @@ from agentbench.id24.questions import _objects, compile_measured_reference
 from agentbench.initial_perception import runtime_mug_relation_public, select_mug_color_pair
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.qualification import fullsnapshot_binding
-from agentbench.storage import fingerprint
+from agentbench.storage import fingerprint, case_digest
 from test_id24_oracle import snapshot
 from datapkg import scene_cases
 
@@ -24,7 +24,7 @@ def fixture(tmp_path,case):
     scene=oracle.ID24SceneFacts.__new__(oracle.ID24SceneFacts)
     snap=snapshot(tmp_path,case)
     scene.case_record,scene.snapshot,scene.task_name,scene.instruction=case,snap,case['task_name'],snap.public['instruction']
-    scene.id24_binding=dict(case_contract_sha256=fingerprint(case),native_step_id=0,
+    scene.id24_binding=dict(case_contract_sha256=case_digest(case),native_step_id=0,
         source_task_sha256=case['runtime']['task_source']['sha256'],image_sha256=[r['sha256'] for r in snap.public['images']])
     # CPU fixture colors stand for verified current traits, never source gold.
     colors={2:'black',4:'white',5:'bright yellow'}

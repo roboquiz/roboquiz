@@ -8,12 +8,15 @@ import pytest
 from e2rua.bench import catalog, records, runner, store, suite
 
 
-def test_suite_is_the_600_case_roboexam_set():
+def test_suite_is_the_600_case_roboquiz_set():
     s = suite.load()
-    assert s["total"] == 600 and Counter(c["setting"] for c in s["cases"]) == Counter(suite.EXPECTED)
+    excluded = {"unibench-ood24-v1/hold_water_mug/B4", "unibench-ood24-v1/hold_water_mug/B5"}
+    assert {e["case_id"] for e in json.loads(suite.path().read_text())["exclusions"]} == excluded
+    assert s["total"] == 600 and len(s["cases"]) == 598
+    assert Counter(c["setting"] for c in s["cases"]) == Counter(suite.EXPECTED) - Counter(B=2)
     assert s["evaluation_bundle"].endswith("evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3")
     tasks = Counter(c["task"] for c in s["cases"])
-    assert len(tasks) == 24 and set(tasks.values()) == {25}
+    assert len(tasks) == 24 and set(tasks.values()) == {25, 23} and tasks["hold_water_mug"] == 23
     for c in s["cases"]:
         assert c["fallback_layouts"] == []
         assert c["slot"] == suite.slot_of(c["setting"], c["layout_id"], c["case_id"])
@@ -26,7 +29,7 @@ def test_suite_exclusions_are_neither_run_nor_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(suite, "SUITE_DIR", tmp_path)
     (tmp_path / f"{suite.NAME}.json").write_text(json.dumps(value))
     loaded = suite.load()
-    assert loaded["total"] == 600 and len(loaded["cases"]) == 599
+    assert loaded["total"] == 600 and len(loaded["cases"]) == 599  # this one only
     assert value["cases"][0]["case_id"] not in {c["case_id"] for c in loaded["cases"]}
 
 
@@ -87,7 +90,10 @@ def test_sync_links_selected_attempts(tmp_path, monkeypatch):
     assert not [r for r in rows if r["source"] == "reused_robodojo17"]   # no historical runs are bundled
     link = root / "models/deepseek-v4.1-flash-high/cases/V/arrange_largest_number/V1/attempt"
     assert link.is_symlink() and os.readlink(link) == str(att)
-    assert len(store.missing_cases("deepseek-v4.1-flash-high", store=root)) == 600 - 1
+    assert len(store.missing_cases("deepseek-v4.1-flash-high", store=root)) == 598 - 1  # 2 suite exclusions
+    coverage = (root / "coverage.md").read_text()
+    assert "**1/598**" in coverage and "391 cases" not in coverage
+    assert "391 cases" not in (root / "README.md").read_text()
 
 
 @pytest.mark.needs_data
@@ -171,7 +177,7 @@ def test_vqa3_bank_is_shared_and_images_are_frozen(tmp_path, monkeypatch):
                   images=[dict(path="images/cam_head.png", sha256=sha, view="cam_head")])
     private = dict(instance_id=public["instance_id"], question_id="t.v3.center", group="A5", dimension="A",
                    template="center", eligibility=dict(status="eligible", reason=None))
-    monkeypatch.setattr(v, "build_case", lambda c, a: [(public, private)])
+    monkeypatch.setattr(v, "build_case", lambda c, a, items=None: [(public, private)])
     index = [dict(model="gpt-6-luna-xhigh", case_id="id/t/ID1", attempt=str(attempt), used_layout=0)]
     summary = vqa3.build(tmp_path / "bank-root", index)
     assert summary["cases"] == 1 and summary["unbuildable"] == []
@@ -180,6 +186,40 @@ def test_vqa3_bank_is_shared_and_images_are_frozen(tmp_path, monkeypatch):
     assert json.loads((d / "questions.json").read_text())["canonical_model"] == "gpt-6-luna-xhigh"
     (attempt / "public/images/cam_head.png").unlink()          # the bank no longer needs the episode
     assert [p["instance_id"] for _, _, p, _ in vqa3.instances(tmp_path / "bank-root")] == [public["instance_id"]]
+
+
+def test_vqa3_bank_from_qualification_captures_keeps_no_machine_path(tmp_path, monkeypatch):
+    """The RoboQuiz bank is built from each case's zero-model qualification capture; the record names the attempt
+    by task/slot/attempt only."""
+    import hashlib
+
+    from e2rua.bench import vqa3
+    import agentbench.e2rua.vqa as v
+
+    output = tmp_path / "qual/unibench-id24-v1.0"
+    capture = output / "captures/t/ID1/attempt-0002"
+    (capture / "public/images").mkdir(parents=True)
+    png = b"\x89PNG fake"
+    (capture / "public/images/cam_head.png").write_bytes(png)
+    rows = [dict(case_id="id/t/ID1", status="pending_vqa", attempt=2, capture=str(capture)),
+            dict(case_id="id/t/ID2", status="failed", attempt=1, capture=str(output / "captures/t/ID2/attempt-0001"))]
+    (output / "campaign.json").write_text(json.dumps(dict(cases=rows)))
+    attempts = vqa3.qualification_attempts([tmp_path / "qual"])
+    assert attempts == {"id/t/ID1": str(capture)}
+    cases = [dict(setting="ID", task="t", slot=f"ID{i}", layout_id=i - 1, case_id=f"id/t/ID{i}") for i in (1, 2)]
+    monkeypatch.setattr(vqa3.suite_mod, "load", lambda *a, **k: dict(cases=cases))
+    public = dict(instance_id="id/t/ID1/t.v3.center", question_id="t.v3.center", task_name="t",
+                  images=[dict(path="images/cam_head.png", sha256=hashlib.sha256(png).hexdigest(), view="cam_head")])
+    private = dict(instance_id=public["instance_id"], question_id="t.v3.center", group="A5", dimension="A",
+                   template="center", eligibility=dict(status="eligible", reason=None))
+    seen = []
+    monkeypatch.setattr(v, "build_case", lambda c, a, items: seen.append(items) or [(public, private)])
+    recompiled = [dict(question_id="t.revised.x", eligibility=dict(status="eligible"))]
+    summary = vqa3.build(tmp_path / "bank-root", attempts=attempts, items=lambda c, a, cache: recompiled)
+    assert seen == [recompiled]         # the capture's initial items as recompiled, not its own grading manifest
+    assert summary["cases"] == 1 and summary["unbuildable"] == [dict(case_id="id/t/ID2", error="no intact qualification attempt")]
+    record = json.loads((tmp_path / "bank-root/bank/ID/t/ID1/questions.json").read_text())
+    assert record["canonical_model"] == vqa3.QUALIFICATION and record["attempt"] == "t/ID1/attempt-0002"
 
 
 def test_vqa3_actionable_thresholds_are_binary():
@@ -224,3 +264,13 @@ def test_relative_secrets_file_resolves_from_the_track_directory(tmp_path, monke
     monkeypatch.chdir(tmp_path)
     model = catalog.load(config)
     assert model["secrets_env"] == str(catalog.MODELS_DIR.parents[1] / "secrets/m.env")
+
+
+def test_plan_only_accepts_tasks_slots_and_case_ids(monkeypatch):
+    rows = [dict(setting=s, task=t, slot=f"{s}1", layout_id=0, case_id=f"r/{t}/{s}1")
+            for s, t in (("ID", "build_tower"), ("B", "imitate_sorting_sequence"), ("REC", "insert_key"), ("V", "push_T"))]
+    monkeypatch.setattr(runner.catalog, "load", lambda slug: dict(slug=slug))
+    monkeypatch.setattr(runner.store, "sync", lambda slugs: None)
+    monkeypatch.setattr(runner.store, "missing_cases", lambda slug, include_fallback=False: list(rows))
+    picked = runner.plan("m", only=["build_tower", "imitate_sorting_sequence/B1", "r/insert_key/REC1"])["cases"]
+    assert {r["task"] for r in picked} == {"build_tower", "imitate_sorting_sequence", "insert_key"}

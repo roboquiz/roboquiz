@@ -10,7 +10,7 @@ from agentbench.id24.asset_geometry import _asset, _case, compile_case_geometry
 from agentbench.id24.questions import _objects, build_questions, compile_measured_reference
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.qualification import fullsnapshot_binding
-from agentbench.storage import fingerprint, read_json
+from agentbench.storage import fingerprint, read_json, case_digest
 from agentbench.structured_scoring import grade_structured_item
 from test_id24_oracle import snapshot
 from agentbench import datapaths
@@ -27,7 +27,7 @@ def measured_fixture(snap, case):
     scene = oracle.ID24SceneFacts.__new__(oracle.ID24SceneFacts)
     scene.case_record, scene.snapshot, scene.task_name = case, snap, case['task_name']
     scene.instruction = snap.public['instruction']
-    scene.id24_binding = dict(case_contract_sha256=fingerprint(case), native_step_id=0,
+    scene.id24_binding = dict(case_contract_sha256=case_digest(case), native_step_id=0,
         source_task_sha256=case['runtime']['task_source']['sha256'], image_sha256=[r['sha256'] for r in snap.public['images']])
     scene.objects, scene.queried_traits, scene.queried_capabilities = {}, set(), set()
     scene.assets_geometry = {(a['kind'], a['category'], a['category_idx']): a for a in compile_case_geometry(case)['assets']}
@@ -43,7 +43,7 @@ def measured_fixture(snap, case):
             verified_semantic_traits=['kind'] if label == 'axis' else [], pose=src['pose'], center_verified=True)
         bound[label] = dict(captured_metadata_sha256=fingerprint(meta), captured_config_sha256=fingerprint(config),
             asset_sha256=asset['asset_sha256'], metadata_sha256=asset['metadata_sha256'])
-    scene.snapshot_asset_binding = dict(files_verified=True, case_contract_sha256=fingerprint(case), objects=bound)
+    scene.snapshot_asset_binding = dict(files_verified=True, case_contract_sha256=case_digest(case), objects=bound)
     scene.source_proof = {'snapshot_sha256': fullsnapshot_binding(snap)}
     scene.provenance = {'scene_facts_sha256': fingerprint(scene.objects)}
     scene.visual_review = None
@@ -62,7 +62,7 @@ def test_all_five_cases_use_current_bound_dimensions_without_kind_override(tmp_p
     assert proof['measurements']['axis']['scaled_local_extents_m'] == pytest.approx([.3748, .0654, .02])
     assert proof['measurements']['reference_short']['scaled_local_extents_m'] == pytest.approx([.0966, .0504, .014])
     assert proof['snapshot_asset_binding_sha256'] == fingerprint(scene.snapshot_asset_binding)
-    assert proof['checks'] == {'unique_longest_task_object': True, 'more_elongated_than_both_short_boards': True}
+    assert proof['checks'] == {'unique_longest_task_object': True, 'more_elongated_than_every_short_board': True}
     assert scene.objects == original and scene.trait('axis', 'kind') == 'board'
     result = compile_measured_reference(case, scene, 'mirror_pair_layout.revised.mirror_axis')
     assert result['measurement_proof'] == proof
@@ -73,7 +73,7 @@ def test_all_five_cases_use_current_bound_dimensions_without_kind_override(tmp_p
         if isinstance(doc, dict) and 'targets' in doc:
             doc['targets'] = {'ignored': 'not read by geometry'}
     scene.case_record = case2
-    scene.snapshot_asset_binding['case_contract_sha256'] = fingerprint(case2)
+    scene.snapshot_asset_binding['case_contract_sha256'] = case_digest(case2)
     assert scene.mirror_axis_geometry()['measurements'] == proof['measurements']
     assert scene.objects == original
 
@@ -85,7 +85,7 @@ def test_unbound_or_nonunique_geometry_stays_an_engineering_error(tmp_path, chan
     elif change == 'role':
         for doc in case['source_documents'].values():
             if isinstance(doc, dict) and 'objects' in doc and 'axis' in doc['objects']: doc['objects']['axis']['role'] = 'movable'
-        scene.snapshot_asset_binding['case_contract_sha256'] = fingerprint(case)
+        scene.snapshot_asset_binding['case_contract_sha256'] = case_digest(case)
     elif change == 'metadata': scene.objects['axis']['metadata']['geometry'] = {}
     elif change == 'config': scene.objects['axis']['instance_config']['category_idx'] = 1
     elif change == 'scale': scene.objects['axis']['scale'] = [.1, 1, 1]

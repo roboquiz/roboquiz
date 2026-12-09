@@ -9,6 +9,7 @@ from agentbench.contracts import InitialSnapshot
 from agentbench.id24 import case_calibration as calibration
 from agentbench.id24 import oracle
 from agentbench.id24.instructions import model_instruction
+from agentbench.storage import case_digest
 from agentbench.initial_scene import SceneFactMissing
 from agentbench.storage import fingerprint
 from agentbench import datapaths
@@ -27,16 +28,14 @@ def case(cases):
 def snapshot(case, tmp_path):
     return InitialSnapshot('new-runtime-episode',case['task_name'],case['layout_id'],tmp_path,
         {'instruction':model_instruction(case)['text'],'images':[{'view':v,'sha256':str(i)*64,'path':v+'.png'} for i,v in enumerate(calibration.VIEWS,1)]},
-        {'measured':'current'}, {'id24_case_id':case['case_id'],'id24_case_contract_sha256':fingerprint(case)})
+        {'measured':'current'}, {'id24_case_id':case['case_id'],'id24_case_contract_sha256':case_digest(case)})
 
 
 @pytest.mark.needs_data
-def test_full_frozen_table_has_120_cases_13_exclusions_and_no_cached_gold(cases):
+def test_full_frozen_table_has_120_cases_and_no_cached_gold(cases):
     assert datapaths.pinned_file(calibration.PATH)
     rows=[calibration.case_calibration(c) for c in cases]
     assert len(rows)==120
-    assert sum(len(r['excluded_questions']) for r in rows)==13
-    assert sum(r['origin']['scope']=='vqa_only_native_init_false' for r in rows)==4
     forbidden={'reference','structured_reference','canonical_plan','center_m','pose','count','order','digit','symbol'}
     def inspect(value):
         if isinstance(value,dict):

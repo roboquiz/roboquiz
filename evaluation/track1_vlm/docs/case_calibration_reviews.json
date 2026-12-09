@@ -1,0 +1,202 @@
+{
+ "unibench-ood24-v1/arrange_largest_number/V4": {
+  "observations": [
+   {
+    "label": "digit_0",
+    "trait": "color",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_0",
+    "trait": "visible",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_0",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_0",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_left_wrist"
+   },
+   {
+    "label": "digit_0",
+    "trait": "readable",
+    "value": false,
+    "view": "cam_right_wrist"
+   },
+   {
+    "label": "digit_1",
+    "trait": "color",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_1",
+    "trait": "visible",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_1",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_1",
+    "trait": "readable",
+    "value": false,
+    "view": "cam_left_wrist"
+   },
+   {
+    "label": "digit_1",
+    "trait": "readable",
+    "value": false,
+    "view": "cam_right_wrist"
+   },
+   {
+    "label": "digit_2",
+    "trait": "color",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_2",
+    "trait": "visible",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_2",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_2",
+    "trait": "readable",
+    "value": false,
+    "view": "cam_left_wrist"
+   },
+   {
+    "label": "digit_2",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_right_wrist"
+   },
+   {
+    "label": "digit_3",
+    "trait": "color",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_3",
+    "trait": "visible",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_3",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_3",
+    "trait": "readable",
+    "value": true,
+    "view": "cam_left_wrist"
+   },
+   {
+    "label": "digit_3",
+    "trait": "readable",
+    "value": false,
+    "view": "cam_right_wrist"
+   }
+  ],
+  "traits": [
+   {
+    "label": "digit_0",
+    "trait": "color",
+    "value": "blue",
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_1",
+    "trait": "color",
+    "value": "blue",
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_2",
+    "trait": "color",
+    "value": "blue",
+    "view": "cam_head"
+   },
+   {
+    "label": "digit_3",
+    "trait": "color",
+    "value": "blue",
+    "view": "cam_head"
+   }
+  ]
+ },
+ "unibench-ood24-v1/mirror_pair_layout/B2": {
+  "excluded_questions": {
+   "mirror_pair_layout.revised.placement_order": "single_loose_object: the question asks whether either of two loose objects may be placed first; this behavior variant has one loose object"
+  }
+ },
+ "unibench-ood24-v1/mirror_pair_layout/B3": {
+  "excluded_questions": {
+   "mirror_pair_layout.revised.placement_order": "single_loose_object: the question asks whether either of two loose objects may be placed first; this behavior variant has one loose object"
+  }
+ },
+ "unibench-ood24-v1/solve_equation/B1": {
+  "excluded_questions": {
+   "solve_equation.revised.complete_plan": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.displayed_equation": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.empty_equation_pad_center": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.missing_symbol": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad"
+  }
+ },
+ "unibench-ood24-v1/solve_equation/B2": {
+  "excluded_questions": {
+   "solve_equation.revised.complete_plan": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.displayed_equation": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.empty_equation_pad_center": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.missing_symbol": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad"
+  }
+ },
+ "unibench-ood24-v1/solve_equation/B3": {
+  "excluded_questions": {
+   "solve_equation.revised.complete_plan": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.displayed_equation": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.empty_equation_pad_center": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.missing_symbol": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad"
+  }
+ },
+ "unibench-ood24-v1/solve_equation/B4": {
+  "excluded_questions": {
+   "solve_equation.revised.complete_plan": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.displayed_equation": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.empty_equation_pad_center": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.missing_symbol": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad"
+  }
+ },
+ "unibench-ood24-v1/solve_equation/B5": {
+  "excluded_questions": {
+   "solve_equation.revised.complete_plan": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.displayed_equation": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.empty_equation_pad_center": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad",
+   "solve_equation.revised.missing_symbol": "three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad"
+  }
+ }
+}

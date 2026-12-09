@@ -7,7 +7,7 @@ import pytest
 
 from agentbench.id24 import process
 from agentbench.id24.questions import QuestionBindingError
-from agentbench.storage import fingerprint
+from agentbench.storage import fingerprint, case_digest
 from agentbench import datapaths
 
 ROOT = Path(__file__).parents[1]
@@ -23,7 +23,7 @@ def _case(cases, task, index=0):
 
 
 def _trace(case, *, sealed=False):
-    return {"id24_binding": {"case_contract_sha256": fingerprint(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"], "episode_id": "test-episode", "archive_verified": True}, "native_events": [], "real_returns": [], "sealed": sealed, "event_archive_complete": sealed}
+    return {"id24_binding": {"case_contract_sha256": case_digest(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"], "episode_id": "test-episode", "archive_verified": True}, "native_events": [], "real_returns": [], "sealed": sealed, "event_archive_complete": sealed}
 
 
 def _event(index, value, step, mode="transition"):

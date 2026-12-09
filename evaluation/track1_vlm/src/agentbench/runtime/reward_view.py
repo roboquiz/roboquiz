@@ -10,13 +10,20 @@ def numpy_value(value):
     return value
 
 
+def is_pose_view(value):
+    """This facade or the simulator's copy of it: holds ``manager`` and binds the native helpers to itself."""
+    return "manager" in getattr(value, "__dict__", {}) and callable(getattr(type(value), "_pose_helper", None))
+
+
 class NumpyPoseView:
     """Read-only facade; thresholds, checks, states, and the scene stay native."""
 
     def __init__(self, manager):
         # Repeated parser initialization/installation must not create helper
-        # dispatch loops through another facade's bound wrapper.
-        while isinstance(manager, NumpyPoseView):
+        # dispatch loops through another facade's bound wrapper. RoboQuiz's
+        # simulator installs its own copy of this facade
+        # (env.reward_manager.numpy_pose_view), a different class: unwrap it too.
+        while is_pose_view(manager):
             manager = manager.manager
         self.manager = manager
 

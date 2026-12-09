@@ -14,12 +14,13 @@ from pathlib import Path
 from typing import Any
 
 from agentbench.contracts import Case
+from agentbench.datapaths import portable
 
 SCHEMA = "agentbench.id24.scenes.v1"
 RELEASE = "unibench-id24-v1"
 OOD_RELEASE = "unibench-ood24-v1"
 # Failure recovery: the recorded episode is replayed up to its failure end,
-# then the model takes over (REC1..REC5, layout_id 40-44). The shared RoboExam
+# then the model takes over (REC1..REC5, layout_id 40-44). The shared RoboQuiz
 # evaluation set records failures for all 24 tasks (conveyor included).
 REC_RELEASE = "unibench-rec24-v1"
 REC_TASKS_EXCLUDED = frozenset()
@@ -128,7 +129,9 @@ def verify_initial_slices(records: list[dict]) -> None:
         with h5py.File(item["path"], "r") as handle:
             for bound in item["datasets"]:
                 ds = handle[bound["dataset"]]
-                if list(ds.shape) != bound["source_shape"] or str(ds.dtype) != bound["dtype"]:
+                # a Track 1 package cut holds frame 0 only and keeps the recording's full shape as an attribute
+                shape = [int(n) for n in ds.attrs["source_shape"]] if "source_shape" in ds.attrs else list(ds.shape)
+                if shape != bound["source_shape"] or str(ds.dtype) != bound["dtype"]:
                     raise ManifestError(f"Changed initial dataset shape/dtype: {item['path']}:{ds.name}")
                 selection = bound["selection"]
                 fixed = {"bbox", "native_vertex_indexing/authored_to_physics",
@@ -250,7 +253,8 @@ def validate_manifest(value: dict, *, verify_files: bool = False, case_ids: set[
                     raise ManifestError(f"Source document differs from frozen file: {key}/{document_name}")
         _sha(row.get("manifest_sha256"), f"{key}/source manifest")
         _sha(row.get("initialization_sha256"), f"{key}/initialization")
-        expected = canonical_sha({"files": files, "initial_state_slices": row.get("initial_state_slices", [])})
+        # over the portable form (roots as tokens), so the digest is the same on every machine with the same data
+        expected = canonical_sha(portable({"files": files, "initial_state_slices": row.get("initial_state_slices", [])}))
         if row["initialization_sha256"] != expected:
             raise ManifestError(f"Initialization digest mismatch: {key}")
         if row.get("launch_eligible") is not False:

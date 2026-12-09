@@ -25,7 +25,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..datapaths import contract, manifest_sha256, pinned_file
-from ..storage import fingerprint, read_json
+from ..storage import fingerprint, read_json, case_digest
 
 INSTRUCTIONS = contract("eval24.instruction-revision.v3.json")
 # Supplementary per-case tables for the re-membered classify ID cases (same schema as the release tables they
@@ -72,7 +72,7 @@ def revised_instruction(case):
     # A row is authority only for the exact frozen case. Any other record
     # (an edited or synthetic case) is not that case; the contract-bound
     # calibration, asset and lock tables reject it before it can run.
-    if row is None or row["case_contract_sha256"] != fingerprint(case):
+    if row is None or row["case_contract_sha256"] != case_digest(case):
         return None
     if row["scene_instruction"] != (case.get("instruction") or {}).get("text"):
         raise Eval24V3Error("eval24_v3_instruction_case_changed")
@@ -111,7 +111,7 @@ def counts_for_case(case, result):
     """Whether a sealed result.json represents ``case`` under v3."""
     from .instructions import model_instruction
     receipt = (result or {}).get("instruction") or {}
-    if receipt.get("case_contract_sha256") not in (None, fingerprint(case)):
+    if receipt.get("case_contract_sha256") not in (None, case_digest(case)):
         return False
     return receipt.get("model_facing") == model_instruction(case)["text"]
 

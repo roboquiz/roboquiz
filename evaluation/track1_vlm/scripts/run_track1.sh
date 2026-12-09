@@ -5,7 +5,7 @@
 #   scripts/run_track1.sh MODEL GPUS [LANES_PER_GPU]      e.g. scripts/run_track1.sh my-vlm 0,1,2,3 2
 #
 # MODEL is configs/models/MODEL.json (its key in secrets/MODEL.env). Resumable: finished cases are kept, and a
-# rerun continues with what is missing. Board: results/boards/roboexam600/board.md (+ board.json).
+# rerun continues with what is missing. Board: results/boards/roboquiz600/board.md (+ board.json).
 set -euo pipefail
 if [ $# -lt 2 ]; then
   sed -n '2,9p' "$0"; exit 2

@@ -85,6 +85,7 @@ def test_load_exposes_release_sha_without_remote_mount(tmp_path):
     assert loaded["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+@pytest.mark.legacy_data
 def test_checked_in_id_release_is_complete_and_private():
     path = datapaths.contract("scenes/unibench-id24-v1.json")
     if not path.exists():
@@ -100,6 +101,7 @@ def test_checked_in_id_release_is_complete_and_private():
     assert "/frozen_pack_small_main_eval_20261022_v4/" in pack[-1]["runtime"]["task_source"]["path"]
 
 
+@pytest.mark.legacy_data
 @pytest.mark.needs_data
 def test_case_scoring_and_fold_source_bindings_do_not_use_audit_sample_defaults():
     path = datapaths.contract("scenes/unibench-id24-v1.json")

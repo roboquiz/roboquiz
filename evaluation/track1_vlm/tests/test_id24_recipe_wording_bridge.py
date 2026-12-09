@@ -8,7 +8,7 @@ import pytest
 from agentbench.id24 import questions, question_revision as revision
 from agentbench.initial_perception import compile_perception_reference
 from agentbench.initial_scene import SceneFactMissing
-from agentbench.storage import file_sha, fingerprint
+from agentbench.storage import file_sha, fingerprint, case_digest
 from test_id24_visual_audit import manifest
 from test_initial_perception import current_scene, measured_object
 
@@ -19,7 +19,7 @@ def bound_scene(case, objects):
     scene = current_scene(case["task_name"], objects)
     scene.instruction = questions._instruction(case)
     scene.snapshot.public["instruction"] = scene.instruction
-    scene.id24_binding = {"case_contract_sha256": fingerprint(case), "native_step_id": 0,
+    scene.id24_binding = {"case_contract_sha256": case_digest(case), "native_step_id": 0,
         "image_sha256": ["a" * 64], "source_task_sha256": case["runtime"]["task_source"]["sha256"]}
     return scene
 

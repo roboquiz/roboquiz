@@ -66,6 +66,18 @@ def _finite(value, size, label):
     return value
 
 
+def bind_frame_velocity(obj, frame, label):
+    """Bind the recorded frame-0 velocities to the native defaults. A recording without velocities for this
+    object (``velocity_valid`` false: NaN rows, e.g. articulated bodies) keeps the simulator's own default."""
+    if frame.get("velocity_valid") is False:
+        return False
+    for field, attribute in (("linear_velocity", "_default_linear_velocity"),
+                             ("angular_velocity", "_default_angular_velocity")):
+        if field in frame and hasattr(obj, attribute):
+            setattr(obj, attribute, _finite(frame[field], 3, label + "/" + field).tolist())
+    return True
+
+
 def _sources(record):
     return {str(Path(row["path"]).resolve()): row["sha256"]
             for row in record["runtime"].get("source_files", [])}
@@ -368,10 +380,7 @@ def restore_rigid_object_state(env, spec: dict, initial: dict) -> dict:
         # Only rigid/articulation objects expose these native fields. Static
         # geometry has no velocity state; no velocity is invented for it.
         frame = initial["objects"].get(label, {})
-        for field, attribute in (("linear_velocity", "_default_linear_velocity"),
-                                 ("angular_velocity", "_default_angular_velocity")):
-            if field in frame and hasattr(obj, attribute):
-                setattr(obj, attribute, _finite(frame[field], 3, label + "/" + field).tolist())
+        bind_frame_velocity(obj, frame, label)
         if "pose" in frame and not _close_array(frame["pose"], pose, 1e-5):
             raise ID24RuntimeError("rigid_manifest_and_frame_zero_pose_disagree: " + label)
     env.scene_manager.apply_saved_poses([0])

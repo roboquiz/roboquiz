@@ -266,3 +266,30 @@ def test_repeated_facade_wrapping_does_not_rebind_a_wrapper_recursively():
         [[1, 4, 3]],
         atol=1e-6,
     )
+
+
+def test_the_simulators_own_facade_is_unwrapped_not_nested():
+    """RoboQuiz's Func_Parser.initialize wraps the layout manager in its own copy of this class; wrapping that
+    copy again made get_functional_points recurse forever (hang_mugs is_functional_point_not_moved)."""
+    import pytest
+
+    class SimulatorView:  # same shape as simulator/env/reward_manager/numpy_pose_view.NumpyPoseView
+        def __init__(self, manager):
+            self.manager = manager
+
+        def _pose_helper(self, name, *args, **kwargs):
+            return getattr(self.manager, name).__func__(self, *args, **kwargs)
+
+        def get_functional_points(self, *args, **kwargs):
+            return self._pose_helper("get_functional_points", *args, **kwargs)
+
+        def __getattr__(self, name):
+            return getattr(self.manager, name)
+
+    manager = support_manager()
+    view = NumpyPoseView(SimulatorView(manager))
+    assert view.manager is manager
+    config = {"passive": {"functional": {"rim": {"frame": [[0.1, 0, 0, 1, 0, 0, 0]]}}}}
+    points = view.get_functional_points("rim", "passive", config=config, obj_name="pad", env_idx=0)
+    assert points[0] == pytest.approx([1.0, 2.1, 3.0])
+    assert manager.helper_receivers == [view]

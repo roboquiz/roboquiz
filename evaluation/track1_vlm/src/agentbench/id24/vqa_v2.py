@@ -330,12 +330,16 @@ CATEGORY_DISTRACTORS = ("mug", "block", "bottle", "bowl", "box", "cup", "ball", 
 class Scene:
     """Sealed initial state of one attempt; never reads model answers."""
 
-    def __init__(self, attempt):
+    def __init__(self, attempt, items=None):
+        """``items``: the initial items to use instead of the attempt's own grading manifest (e.g. a zero-model
+        capture's items recompiled with the release's case calibration)."""
         self.attempt = Path(attempt)
         truth = read_json(self.attempt / "private/initial_truth.json")
         evidence = read_json(self.attempt / "private/initial_visual_evidence.json")
         self.public = read_json(self.attempt / "public/initial_snapshot.json")
-        self.items = {i["question_id"]: i for i in read_json(self.attempt / "private/grading_manifest.json")["items"]}
+        if items is None:
+            items = read_json(self.attempt / "private/grading_manifest.json")["items"]
+        self.items = {i["question_id"]: i for i in items}
         self.instruction = self.public["instruction"]
         self.categories = {k: v.get("category_name") for k, v in evidence["assets"].items()}
         self.head = evidence["cameras"]["cam_head"]["objects"]

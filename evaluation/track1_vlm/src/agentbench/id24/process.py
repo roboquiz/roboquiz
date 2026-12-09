@@ -12,7 +12,7 @@ import json
 import re
 from pathlib import Path
 
-from ..storage import fingerprint
+from ..storage import fingerprint, case_digest
 from ..native16 import PROTOCOL
 from ..native16.compiler import _observability_issues, _reference_schema_issues
 from ..native16.public import build_public
@@ -38,7 +38,7 @@ def _catalogue():
 def build_process_catalog(case_record):
     case = copy.deepcopy(case_record)
     task = case["task_name"]
-    base = {"schema": "agentbench.id24.process-catalog.v1", "case_id": case["case_id"], "case_contract_sha256": fingerprint(case), "task_name": task, "layout_id": case["layout_id"], "protocol": PROTOCOL}
+    base = {"schema": "agentbench.id24.process-catalog.v1", "case_id": case["case_id"], "case_contract_sha256": case_digest(case), "task_name": task, "layout_id": case["layout_id"], "protocol": PROTOCOL}
     if task in NOT_APPLICABLE:
         return base | {"applicable": False, "reason": "no_frozen_process_questions_for_this_task", "stage_catalogue": [], "slots": []}
     old = _catalogue()
@@ -76,7 +76,7 @@ def build_process_catalog(case_record):
 
 def _bound_trace(case, trace):
     binding = trace.get("id24_binding", {})
-    if (binding.get("case_contract_sha256") != fingerprint(case)
+    if (binding.get("case_contract_sha256") != case_digest(case)
         or binding.get("source_task_sha256") != case.get("runtime", {}).get("task_source", {}).get("sha256")
         or not binding.get("episode_id")
         or binding.get("archive_verified") is not True):
