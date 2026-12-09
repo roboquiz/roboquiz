@@ -1,0 +1,20 @@
+diff --git a/idm/idm.py b/idm/idm.py
+index 84ac0d6..18110ba 100644
+--- a/idm/idm.py
++++ b/idm/idm.py
+@@ -24,8 +24,13 @@ class IDM(nn.Module):
+                 self.model = DINOWithSplitLines(*args, **kwargs)
+             case _:
+                 raise ValueError(f"Unsupported model name: {model_name}")
+-        train_mean = torch.tensor([-0.26866713, 0.83559588, 0.69520934, -0.29099351, 0.18849116, -0.01014598, 1.41953145, 0.35073715, 1.05651613, 0.8930193, -0.37493264, -0.18510782, -0.0272574, 1.35274259])
+-        train_std = torch.tensor([0.25945241, 0.65903812, 0.52147207, 0.42150272, 0.32029947, 0.28452226, 1.78270006, 0.29091741, 0.67675932, 0.58250554, 0.42399049, 0.28697442, 0.31100304, 1.67651926])
++        output_dim = kwargs.get("output_dim", 14)
++        if output_dim == 14:
++            train_mean = torch.tensor([-0.26866713, 0.83559588, 0.69520934, -0.29099351, 0.18849116, -0.01014598, 1.41953145, 0.35073715, 1.05651613, 0.8930193, -0.37493264, -0.18510782, -0.0272574, 1.35274259])
++            train_std = torch.tensor([0.25945241, 0.65903812, 0.52147207, 0.42150272, 0.32029947, 0.28452226, 1.78270006, 0.29091741, 0.67675932, 0.58250554, 0.42399049, 0.28697442, 0.31100304, 1.67651926])
++        else:
++            train_mean = torch.zeros(output_dim)
++            train_std = torch.ones(output_dim)
+         self.register_buffer("train_mean", train_mean)
+         self.register_buffer("train_std", train_std)
+ 

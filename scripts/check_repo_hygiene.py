@@ -35,6 +35,8 @@ FORBIDDEN_GPU_LOCK = re.compile(
     r"assert\s+['\"](?:A800|H800|A100|V100)['\"]\s+in\s+torch\.cuda\.get_device_name"
 )
 
+FORBIDDEN_PRIVATE_REPOS = re.compile(r"github\.com/CSCSX/", re.I)
+
 MD_LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 
@@ -83,6 +85,8 @@ def main() -> int:
                 violations.append(f"[SECRET_TOKEN] {rel}:{lineno}: redacted")
             if FORBIDDEN_GPU_LOCK.search(line):
                 violations.append(f"[GPU_LOCK] {rel}:{lineno}: {line.strip()[:120]}")
+            if FORBIDDEN_PRIVATE_REPOS.search(line):
+                violations.append(f"[PRIVATE_REPO] {rel}:{lineno}: {line.strip()[:120]}")
 
         if rel.endswith(".md"):
             for m in MD_LINK.finditer(text):
