@@ -194,8 +194,9 @@ def build(root=ROOT, index=None, attempts=None, items=calibrated_items):
                                               "items": [i for _, i in built]}, private=True)
         _dump(d / "questions.json", record)
         built_cases += 1
-        for _, item in built:
-            counts[f"{case['setting']}|{item['group']}"][item["eligibility"]["status"]] += 1
+    # Include frozen cases when resuming a partial build.
+    for _, record, _, item in instances(root):
+        counts[f"{record['setting']}|{item['group']}"][item["eligibility"]["status"]] += 1
     summary = dict(bank_version="e2rua-vqa-v3", grader="agentbench.closed-answer.v2", cases=built_cases,
                    counts={k: dict(v) for k, v in sorted(counts.items())}, unbuildable=failures,
                    built_utc=datetime.now(timezone.utc).isoformat())

@@ -405,3 +405,26 @@ def test_process_selector_pins_match_public_simulator_and_keep_legacy_pins():
     assert _selector_source_pins({"runtime": {"family": "native_rigid"}}) == AUDITED_NATIVE_SHA256
     if root.is_dir():
         assert {name: _sha(root / name) for name in pins} == pins
+
+
+@pytest.mark.parametrize("slot", ["B4", "B5"])
+def test_mug_manifest_accepts_canonical_layout_without_changing_particles(tmp_path, slot):
+    from agentbench.runtime.id24_roboquiz import _episode_directory
+
+    source = tmp_path / "source"
+    layout = {"Fluid": {"fill": {"positions": [[0.1, 0.2, 0.3]], "count": 1}}}
+    raw = _write(source / "layout.json", layout).read_bytes()
+    canonical = json.dumps(layout, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(canonical).hexdigest()
+    manifest = _write(source / "scene_manifest.json", {"layout_sha256": digest})
+    _write(source / "task_initial_state.json", {"fluid": {}})
+    native = _write(tmp_path / "private/id24_native_layout.json", json.loads(canonical))
+    case = {"id24_record": {"case_id": f"unibench-ood24-v1/hold_water_mug/{slot}"},
+            "id24_roboquiz": {"episode_directory": str(source)}, "layout_path": str(native)}
+    view = Path(_episode_directory(case, tmp_path))
+    loaded = json.loads((view / "layout.json").read_text())
+    assert loaded == layout and json.dumps(loaded, separators=(",", ":")).encode() == canonical
+    assert (view / "scene_manifest.json").read_bytes() == manifest.read_bytes()
+    assert (source / "layout.json").read_bytes() == raw
+    case["id24_record"]["case_id"] = "unibench-ood24-v1/hold_water_mug/B3"
+    assert Path(_episode_directory(case, tmp_path)) == source

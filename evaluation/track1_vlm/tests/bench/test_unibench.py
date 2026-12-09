@@ -10,13 +10,12 @@ from e2rua.bench import catalog, records, runner, store, suite
 
 def test_suite_is_the_600_case_roboquiz_set():
     s = suite.load()
-    excluded = {"unibench-ood24-v1/hold_water_mug/B4", "unibench-ood24-v1/hold_water_mug/B5"}
-    assert {e["case_id"] for e in json.loads(suite.path().read_text())["exclusions"]} == excluded
-    assert s["total"] == 600 and len(s["cases"]) == 598
-    assert Counter(c["setting"] for c in s["cases"]) == Counter(suite.EXPECTED) - Counter(B=2)
+    assert not s["exclusions"]
+    assert s["total"] == len(s["cases"]) == 600
+    assert Counter(c["setting"] for c in s["cases"]) == Counter(suite.EXPECTED)
     assert s["evaluation_bundle"].endswith("evaluation24_sdk_ee20_25hz_episode_mp4_instruction_20261029_v3")
     tasks = Counter(c["task"] for c in s["cases"])
-    assert len(tasks) == 24 and set(tasks.values()) == {25, 23} and tasks["hold_water_mug"] == 23
+    assert len(tasks) == 24 and set(tasks.values()) == {25}
     for c in s["cases"]:
         assert c["fallback_layouts"] == []
         assert c["slot"] == suite.slot_of(c["setting"], c["layout_id"], c["case_id"])
@@ -90,9 +89,9 @@ def test_sync_links_selected_attempts(tmp_path, monkeypatch):
     assert not [r for r in rows if r["source"] == "reused_robodojo17"]   # no historical runs are bundled
     link = root / "models/deepseek-v4.1-flash-high/cases/V/arrange_largest_number/V1/attempt"
     assert link.is_symlink() and os.readlink(link) == str(att)
-    assert len(store.missing_cases("deepseek-v4.1-flash-high", store=root)) == 598 - 1  # 2 suite exclusions
+    assert len(store.missing_cases("deepseek-v4.1-flash-high", store=root)) == 600 - 1
     coverage = (root / "coverage.md").read_text()
-    assert "**1/598**" in coverage and "391 cases" not in coverage
+    assert "**1/600**" in coverage and "391 cases" not in coverage
     assert "391 cases" not in (root / "README.md").read_text()
 
 
@@ -181,6 +180,7 @@ def test_vqa3_bank_is_shared_and_images_are_frozen(tmp_path, monkeypatch):
     index = [dict(model="gpt-6-luna-xhigh", case_id="id/t/ID1", attempt=str(attempt), used_layout=0)]
     summary = vqa3.build(tmp_path / "bank-root", index)
     assert summary["cases"] == 1 and summary["unbuildable"] == []
+    assert vqa3.build(tmp_path / "bank-root", [])["counts"] == summary["counts"] == {"ID|A5": {"eligible": 1}}
     d = tmp_path / "bank-root/bank/ID/t/ID1"
     assert (d / "images/cam_head.png").read_bytes() == png
     assert json.loads((d / "questions.json").read_text())["canonical_model"] == "gpt-6-luna-xhigh"

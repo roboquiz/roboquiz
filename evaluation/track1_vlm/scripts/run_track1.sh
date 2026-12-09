@@ -19,3 +19,4 @@ PY="${E2RUA_PYTHON:-python3}"
 "$PY" -m e2rua.bench probes --model "$MODEL"
 "$PY" -m e2rua.bench score --model "$MODEL" --version "$MODEL"
 "$PY" -m e2rua.bench board
+"$PY" -c 'import sys; from e2rua.bench.board import require_complete; require_complete(sys.argv[1])' "$MODEL"

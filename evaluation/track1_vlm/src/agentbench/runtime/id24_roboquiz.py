@@ -16,7 +16,7 @@ from pathlib import Path
 from types import MethodType
 
 from ..id24.roboquiz import CONVEYOR
-from ..id24.runtime import ID24RuntimeError
+from ..id24.runtime import ID24RuntimeError, NEW7
 from ..storage import file_sha
 
 # Frame-0 restore tolerance of the rigid backend (position m, rotation deg).
@@ -180,6 +180,25 @@ def restore_objects(env, record, layout, initial):
                 velocity_not_recorded=unrecorded, includes_native_settling=True)
 
 
+def _episode_directory(case, root):
+    """Use the verified, key-sorted layout for the two mug manifests hashed in canonical JSON order."""
+    from shutil import copyfile
+
+    directory = Path(case["id24_roboquiz"]["episode_directory"])
+    if not case["id24_record"]["case_id"].endswith(("/hold_water_mug/B4", "/hold_water_mug/B5")):
+        return str(directory)
+
+    # The native loader re-encodes in input order. Only the fluid fill keys are out of order.
+    # prepare_launch already writes a sorted, value-identical layout. Keep the original manifest.
+    target = Path(root) / "private/mug_episode"
+    target.mkdir()
+    copyfile(case["layout_path"], target / "layout.json")
+    for name in ("scene_manifest.json", "task_initial_state.json", "particle_calibration.npz", "canonical_fluid_seed.npz"):
+        if (directory / name).is_file():
+            copyfile(directory / name, target / name)
+    return str(target)
+
+
 def install_environment(env, case, root):
     """Bind the episode directory, wrap the single reset with the frame-0 restore, observe native scores."""
     from .id24_rigid import install_rigid_native_score_observer, read_rigid_initial_state, \
@@ -193,7 +212,7 @@ def install_environment(env, case, root):
         import carb
 
         install_conveyor_readback(env, carb.settings.get_settings())
-    env.evaluation_episode_dirs = [spec["episode_directory"]]
+    env.evaluation_episode_dirs = [_episode_directory(case, root)]
     layout = read_json(case["layout_path"])
     initial = read_rigid_initial_state(record)
     state = dict(case_id=record["case_id"], reset_started=False, ready=False, poisoned=False)
@@ -273,6 +292,14 @@ def roboquiz_session_class(base):
     """Register the episode's evaluation as RoboQuiz's ``EvalEnv.run_eval`` does before its policy loop."""
 
     class RoboQuizSession(base):
+        _finish_progress = None
+
+        def _write_summary(self, reason):
+            if self._finish_progress is not None:
+                self._finish_progress()
+                self._finish_progress = None
+            return super()._write_summary(reason)
+
         def _register_native_evaluation(self):
             env = self.env
             host_origins = host_geometry_origins(env)
@@ -282,6 +309,10 @@ def roboquiz_session_class(base):
             from Metrics.observer import bind_task_goals
 
             bind_task_goals(env)    # the task's goal adapters; prompt-dependent tasks step theirs once
+            if getattr(env, "task_name", None) in NEW7:
+                from .roboquiz_progress import capture_progress
+
+                self._finish_progress = capture_progress(env, self.agentbench_root)
             manager = env.reward_manager
             names = ("check_list", "final_check_list", "trigger_check_list")
             counts = {name: [len(group) for group in getattr(manager, name)] for name in names}
