@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-RoboExam builds on and integrates adapters/evaluation protocols for multiple open-source robotics projects. Upstream codebases are not redistributed directly unless explicitly noted; instead, `baselines/UPSTREAM_MANIFEST.json` pins each upstream repository and commit hash.
+RoboQuiz builds on and integrates adapters/evaluation protocols for multiple open-source robotics projects. Upstream codebases are not redistributed directly unless explicitly noted; instead, `baselines/UPSTREAM_MANIFEST.json` pins each upstream repository and commit hash.
 
 ## Core Simulation & Agent Dependencies
 - **RoboDojo**: https://github.com/RoboDojo-Benchmark/RoboDojo (MIT License)
