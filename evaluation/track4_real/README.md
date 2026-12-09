@@ -59,6 +59,8 @@ Policies run decoupled from the robot workstation over WebSocket (usually forwar
   - `joint14`: dual-arm target joint positions + gripper aperture.
   - `EEF20` (`eef20_chunk_v1`): dual-arm 3D pose + rotation6d + gripper targets (converted on-robot via Piper IK + SLERP interpolation).
 
+For end-to-end real-robot fine-tuning instructions (`prepare_real_train.py` and `train_real.sh` for all 6 baselines), see [`baselines/policies/REAL_ROBOT_FINETUNING.md`](../../baselines/policies/REAL_ROBOT_FINETUNING.md).
+
 Reference adapters live under [`client/tools/`](client/tools/):
 `openwam_eval_server`, `pi05_eval_server`, `xvla_eval_server`, `hyvla_eval_server`, `fastwam_eval_server`, and `lingbot_eval_server`.
 
@@ -72,6 +74,7 @@ python3 -m compileall -q tools benchmarks
 python3 tools/agilex_eval_client/run.py --help
 python3 tools/songling_eval_orchestrator/pyrua_runner.py --help
 python3 -m pytest -q --import-mode=importlib tools/agilex_eval_client/tests tools/songling_eval_orchestrator/tests
+python3 ../verify_server_contract.py --offline
 ```
 
 Also run the contract test inside your chosen server adapter (for example `python3 -m unittest tools.xvla_eval_server.test_contract -v`), and verify handshake `ping`, `reset`, and one inference step against `tools/agilex_eval_client/run.py` (which defaults to safe `--dry-run`).

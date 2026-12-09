@@ -1,0 +1,536 @@
+diff --git a/policy/OpenWAM/OpenWAM/configs/dataloader/robomind_real.yaml b/policy/OpenWAM/OpenWAM/configs/dataloader/robomind_real.yaml
+new file mode 100644
+index 0000000..cc0d56d
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/configs/dataloader/robomind_real.yaml
+@@ -0,0 +1,23 @@
++type: robomind_real
++dataset_dir: ./data/real_train
++manifest: ./data/real_train_prepared/train_manifest.json
++validation_manifest: ./data/real_train_prepared/validation_manifest.json
++stats_path: ./data/real_train_prepared/stats/openwam/normalization_stats.npy
++gripper_open_stroke: 0.08
++action_mode: eef
++unify_action: true
++unify_action_map: ["0-9", "34-43"]
++unify_state_map: null
++num_frames: 33
++video_stride: 4
++window_stride: 8
++height: 384
++width: 320
++multiview: true
++normalize_mode: quantile
++color_jitter:
++  enabled: false
++  brightness: 0.2
++  contrast: 0.2
++  saturation: 0.2
++  hue: 0.0
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/__init__.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/__init__.py
+index 0b5c5f9..db16bf6 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/dataloader/__init__.py
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/__init__.py
+@@ -10,6 +10,7 @@ from openwam.dataloader.robodojo import (
+     MultiTaskRoboDojoDataset,
+     RoboDojoDataset,
+ )
++from openwam.dataloader.robomind_real import RoboMINDRealDataset
+ from openwam.dataloader.robotwin import (
+     EEF_ACTION_DIM,
+     EEF_GRIPPER_INDICES,
+@@ -25,6 +26,7 @@ __all__ = [
+     "MultiTaskRoboTwinDataset",
+     "RoboDojoDataset",
+     "MultiTaskRoboDojoDataset",
++    "RoboMINDRealDataset",
+     "EBenchDataset",
+     "MultiEBenchDataset",
+     "DATASET_REGISTRY",
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
+index 5ca892e..9314160 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/bases/lerobot_v3_reader.py
+@@ -642,9 +642,14 @@ class LeRobotV3Reader(BaseDataset):
+         if not self.PROMPT_FILE_REQUIRED and not tasks_path.exists():
+             self._task_idx_to_text: Dict[int, str] = {}
+             return
++        # Some converted RoboMIND buckets retain a numeric parquet index while
++        # storing the canonical prompt in the ``task`` column.
+         tasks_df = pd.read_parquet(tasks_path)  # FileNotFoundError if required + missing
+         task_idx = tasks_df["task_index"].to_numpy()
+-        task_str = tasks_df.index.to_numpy()
++        if "task" in tasks_df.columns:
++            task_str = tasks_df["task"].astype(str).to_numpy()
++        else:
++            task_str = tasks_df.index.to_numpy()
+         self._task_idx_to_text = dict(zip(task_idx.tolist(), task_str.tolist()))
+ 
+     def _resolve_prompt(self, row, win: pd.DataFrame) -> str:
+@@ -661,7 +666,7 @@ class LeRobotV3Reader(BaseDataset):
+                 f"{self.DATASET_NAME} prompt lookup failed: task_index={task_idx} not present "
+                 "in this bucket's tasks.parquet."
+             )
+-        text = self._task_idx_to_text[task_idx].strip()
++        text = str(self._task_idx_to_text[task_idx]).strip()
+         if not text:
+             raise ValueError(
+                 f"{self.DATASET_NAME} task_index={task_idx} maps to an empty prompt string. "
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
+index 97463f9..f9a42f2 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/registry.py
+@@ -86,6 +86,7 @@ def _register_builtins():
+     from openwam.dataloader.robocasa365 import MultiTaskRoboCasa365Dataset
+     from openwam.dataloader.robocasa_gr1 import MultiRoboCasaGR1Dataset
+     from openwam.dataloader.robocoin import MultiRobotCOINDataset
++    from openwam.dataloader.robomind_real import RoboMINDRealDataset
+     from openwam.dataloader.robodojo import MultiTaskRoboDojoDataset
+     from openwam.dataloader.robotwin import MultiTaskRoboTwinDataset
+     from openwam.dataloader.vlabench import VLABenchDataset
+@@ -98,6 +99,7 @@ def _register_builtins():
+     register_dataset("mixture")(MixtureDataset)
+     register_dataset("robocasa_gr1")(MultiRoboCasaGR1Dataset)
+     register_dataset("robocoin")(MultiRobotCOINDataset)
++    register_dataset("robomind_real")(RoboMINDRealDataset)
+     register_dataset("ebench")(EBenchDataset)
+     register_dataset("libero")(LiberoDataset)
+     register_dataset("muka_franka")(MukaFrankaDataset)
+diff --git a/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py b/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py
+new file mode 100644
+index 0000000..85cc2e4
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/openwam/dataloader/robomind_real.py
+@@ -0,0 +1,275 @@
++"""RoboMIND real LeRobot v3 reader for OpenWAM.
++
++The RoboMIND real release stores RGB video in LeRobot v3 and records the
++puppet end-effector stream as ``xyz + xyzw + gripper``.  OpenWAM's native
++action contract is the bimanual 20-D EEF representation
++``[xyz3, rot6d6, gripper] x 2``.  This reader keeps the source dataset in
++place, uses a train/validation episode manifest, and performs only the
++representation conversion needed by OpenWAM.  Action targets are the next
++puppet EEF state, which is the same row-aligned next-state convention used by
++the LeRobot policy readers.
++
++The reader deliberately accepts a manifest rather than silently consuming all
++episodes.  This keeps the published RoboQuiz split reproducible and prevents
++validation rows from entering training statistics.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from pathlib import Path
++from typing import Any, Mapping, Optional
++
++import numpy as np
++import pandas as pd
++
++from openwam.dataloader.bases.lerobot_v3_reader import LeRobotV3Reader
++from openwam.dataloader.bases.multi_lerobot_v3_reader import MultiLeRobotV3Reader
++from openwam.dataloader.utils.eef import assert_unit_quaternion, quat_xyzw_to_rot6d
++from openwam.dataloader.utils.normalization import materialize_eef_stats
++
++
++POSE_COLS = (
++    "puppet.end_effector_left_pose_align.data",
++    "puppet.end_effector_right_pose_align.data",
++)
++GRIP_COLS = (
++    "puppet.end_effector_left_position_align.data",
++    "puppet.end_effector_right_position_align.data",
++)
++HEAD_CAMERA = "camera_observations.color_images.camera_head"
++NEEDED_COLS = (*POSE_COLS, *GRIP_COLS, "task_index")
++EEF_DIM = 20
++ARM_DIM = 10
++
++
++def _read_manifest(path: str | Path) -> list[dict[str, Any]]:
++    """Read and validate a RoboMIND split manifest."""
++    manifest_path = Path(path).expanduser().resolve()
++    raw = json.loads(manifest_path.read_text())
++    if not isinstance(raw, Mapping) or not isinstance(raw.get("sources"), list):
++        raise ValueError(f"{manifest_path}: expected an object with a sources list")
++    out = []
++    for item in raw["sources"]:
++        if not isinstance(item, Mapping) or "root" not in item or "episodes" not in item:
++            raise ValueError(f"{manifest_path}: each source needs root and episodes")
++        root = Path(str(item["root"])).expanduser()
++        if not root.is_absolute():
++            cand = (manifest_path.parent / root).resolve()
++            env_r = os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT", "").strip()
++            if not (cand / "meta/info.json").is_file() and env_r:
++                ec = (Path(env_r).expanduser() / root).resolve()
++                if (ec / "meta/info.json").is_file():
++                    cand = ec
++            root = cand
++        episodes = tuple(int(i) for i in item["episodes"])
++        if len(episodes) != len(set(episodes)):
++            raise ValueError(f"{manifest_path}: duplicate episode index under {root}")
++        if not episodes:
++            continue
++        out.append({**dict(item), "root": root, "episodes": episodes})
++    if not out:
++        raise ValueError(f"{manifest_path}: no selected episodes")
++    return out
++
++
++def manifest_sha256(path: str | Path) -> str:
++    return hashlib.sha256(Path(path).expanduser().read_bytes()).hexdigest()
++
++
++def _eef20(frame: pd.DataFrame, gripper_open_stroke: float) -> np.ndarray:
++    n = len(frame)
++    out = np.zeros((n, EEF_DIM), dtype=np.float32)
++    if n == 0:
++        return out
++    for arm, (pose_col, grip_col), dst in zip(("left", "right"), zip(POSE_COLS, GRIP_COLS), (0, ARM_DIM)):
++        pose = np.stack(frame[pose_col].to_numpy()).astype(np.float32)
++        # A small number of RoboMIND rows contain an all-zero or partially
++        # dropped pose while the camera/action stream remains valid. Keep the
++        # row for temporal alignment and carry the nearest valid orientation;
++        # never feed a zero quaternion into the rot6d conversion.
++        quat = pose[:, 3:7]
++        norms = np.linalg.norm(quat, axis=-1)
++        valid = np.isfinite(norms) & (norms > 0.5)
++        if not valid.any():
++            quat = np.zeros_like(quat)
++            quat[:, 3] = 1.0
++        else:
++            first = int(np.flatnonzero(valid)[0])
++            last = first
++            for i in range(len(quat)):
++                if valid[i]:
++                    last = i
++                else:
++                    quat[i] = quat[last] if i >= first else quat[first]
++            quat /= np.maximum(np.linalg.norm(quat, axis=-1, keepdims=True), 1e-6)
++        assert_unit_quaternion(quat)
++        out[:, dst : dst + 3] = pose[:, :3]
++        out[:, dst + 3 : dst + 9] = quat_xyzw_to_rot6d(quat)
++        grip = np.asarray(frame[grip_col].to_numpy(), dtype=np.float32).reshape(n, 1)
++        out[:, dst + 9] = np.clip(grip[:, 0] / float(gripper_open_stroke), 0.0, 1.0)
++    return out
++
++
++class RoboMINDRealDataset(LeRobotV3Reader):
++    """Manifest-filtered RoboMIND real bucket in OpenWAM's EEF20 schema."""
++
++    DATASET_NAME = "RoboMINDReal"
++    NEEDED_COLS = NEEDED_COLS
++    ACTION_DIM = EEF_DIM
++    ACTION_DIM_MASK = None
++    PROPRIO_DIM_MASK = None
++    PROMPT_SOURCE = "task_index"
++    PROMPT_FILE_REQUIRED = True
++    DEPLOY_ACTION_MODE = "eef"
++    DEFAULT_NORMALIZE_MODE = "quantile"
++    CONFIG_KEYS = LeRobotV3Reader.CONFIG_KEYS + (
++        "manifest",
++        "validation_manifest",
++        "stats_path",
++        "gripper_open_stroke",
++    )
++
++    def __init__(
++        self,
++        dataset_dir: str,
++        *,
++        selected_episodes: Optional[list[int] | tuple[int, ...]] = None,
++        stats_path: str | None = None,
++        gripper_open_stroke: float = 0.08,
++        **kwargs: Any,
++    ):
++        if float(gripper_open_stroke) <= 0:
++            raise ValueError("gripper_open_stroke must be positive")
++        self._selected_episodes = None if selected_episodes is None else frozenset(int(i) for i in selected_episodes)
++        self._stats_path = Path(stats_path).expanduser().resolve() if stats_path else None
++        self._gripper_open_stroke = float(gripper_open_stroke)
++        super().__init__(dataset_dir, **kwargs)
++
++    def _resolve_cameras(self, info: dict):
++        features = info.get("features", {}) or {}
++        aliases = [
++            ("camera_observations.color_images.camera_wrist_left", "camera_observations.color_images.camera_left"),
++            ("camera_observations.color_images.camera_wrist_right", "camera_observations.color_images.camera_right"),
++        ]
++        if HEAD_CAMERA not in features:
++            raise ValueError(f"{self.DATASET_NAME}({self._dataset_id}): missing head camera feature")
++        resolved = [HEAD_CAMERA]
++        for canonical, alternate in aliases:
++            if canonical in features:
++                resolved.append(canonical)
++            elif alternate in features:
++                resolved.append(alternate)
++            else:
++                raise ValueError(f"{self.DATASET_NAME}({self._dataset_id}): missing wrist camera feature {canonical}/{alternate}")
++        return tuple(resolved)
++
++    def _build_episode_index(self, info: dict) -> pd.DataFrame:
++        # Source buckets advertise only train. The external frozen manifests
++        # own our split, so compute all offsets before filtering either cohort.
++        from openwam.dataloader.utils.lerobotv3 import load_episodes_parquet
++
++        eps = load_episodes_parquet(self._dataset_dir)
++        self._add_episode_offsets(eps)
++        if self._selected_episodes is not None:
++            have = set(int(i) for i in eps["episode_index"].tolist())
++            missing = sorted(self._selected_episodes - have)
++            if missing:
++                raise ValueError(
++                    f"{self.DATASET_NAME}({self._dataset_id}): manifest selects missing episode(s) {missing[:8]}"
++                )
++            eps = eps[eps["episode_index"].isin(self._selected_episodes)].reset_index(drop=True)
++        if len(eps) == 0:
++            raise ValueError(f"{self.DATASET_NAME}({self._dataset_id}): selected manifest has no episodes")
++        return eps
++
++    def _load_stats(self, info: dict):
++        if not self._normalize_mode or self._normalize_mode in ("none", "null"):
++            return None
++        if self._stats_path is None or not self._stats_path.is_file():
++            raise FileNotFoundError(
++                f"RoboMIND real normalization stats are required for normalize_mode={self._normalize_mode!r}; "
++                f"expected {self._stats_path}. Run scripts/prepare_robomind_real.py on the TRAIN manifest."
++            )
++        if self._stats_path.suffix == ".npy":
++            raw = np.load(self._stats_path, allow_pickle=True).item()
++        else:
++            raw = json.loads(self._stats_path.read_text())
++        if not isinstance(raw, Mapping) or not isinstance(raw.get("eef"), Mapping):
++            raise ValueError(f"{self._stats_path}: expected an eef stats mapping")
++        return materialize_eef_stats(
++            dict(raw["eef"]),
++            self._normalize_mode,
++            dim=EEF_DIM,
++            strict_minmax=False,
++            source_hint=str(self._stats_path),
++            force_rot6d_identity=True,
++        )
++
++    def _post_init(self, info: dict) -> None:
++        # A compact probe catches a wrong source quaternion convention before a
++        # training worker starts. The source metadata documents xyzw ordering.
++        if len(self._eps_df) == 0:
++            return
++        row = self._eps_df.iloc[0]
++        table = self._load_data_table(int(row["data/chunk_index"]), int(row["data/file_index"]))
++        sample = np.stack(table.slice(int(row["_data_row_offset"]), min(64, int(row["length"])))[POSE_COLS[0]].to_numpy())
++        assert_unit_quaternion(sample[:, 3:7])
++
++    def _eef(self, win: pd.DataFrame, n: int) -> np.ndarray:
++        return _eef20(win.iloc[:n], self._gripper_open_stroke)
++
++    def _action_20d(self, win: pd.DataFrame) -> np.ndarray:
++        # LeRobot records achieved puppet state at t. Predicting the next
++        # achieved state gives an action target at t; the final row is masked by
++        # _n_supervised_action_steps when a window reaches an episode boundary.
++        state = self._eef(win, len(win))
++        out = np.empty_like(state)
++        if len(state) > 1:
++            out[:-1] = state[1:]
++        out[-1] = state[-1]
++        return self._normalize_array(out)
++
++    def _proprio_20d(self, win: pd.DataFrame) -> np.ndarray:
++        return self._normalize_array(self._eef(win, 1))
++
++    def _normalize_array(self, arr: np.ndarray) -> np.ndarray:
++        from openwam.dataloader.utils.normalization import apply_normalization
++
++        return apply_normalization(arr, self._normalization_stats, self._normalize_mode).astype(np.float32, copy=False)
++
++    def _n_supervised_action_steps(self, actual_raw_len: int) -> int:
++        if actual_raw_len >= self._num_frames:
++            return actual_raw_len
++        return max(0, actual_raw_len - 1)
++
++    @classmethod
++    def from_config(cls, config, split: str = "train"):
++        from openwam.dataloader.utils import get_cfg
++
++        manifest_key = "validation_manifest" if split == "val" else "manifest"
++        manifest = get_cfg(config, manifest_key, None)
++        if manifest is None:
++            raise ValueError(f"{cls.__name__}: config.{manifest_key} is required")
++        sources = _read_manifest(manifest)
++        common = {"split": split}
++        for key in cls.CONFIG_KEYS:
++            if key in ("manifest", "validation_manifest"):
++                continue
++            value = get_cfg(config, key, None)
++            if value is not None:
++                common[key] = value
++        # The stats file is intentionally shared between train and val. It must
++        # have been generated from the train manifest, never from validation.
++        buckets = []
++        for source in sources:
++            kwargs = dict(common)
++            kwargs["selected_episodes"] = list(source["episodes"])
++            kwargs["dataset_id"] = str(source["root"])
++            buckets.append(cls(str(source["root"]), **kwargs))
++        return buckets[0] if len(buckets) == 1 else MultiLeRobotV3Reader(buckets)
++
++
++__all__ = ["RoboMINDRealDataset", "manifest_sha256", "_read_manifest", "_eef20"]
+diff --git a/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py b/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
+index 89a9c4e..8ece7f4 100644
+--- a/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
++++ b/policy/OpenWAM/OpenWAM/openwam/train/openwam_trainer.py
+@@ -348,7 +348,8 @@ class OpenWAMTrainer:
+                     if self.accelerator.sync_gradients:
+                         if max_grad_norm is not None:
+                             grad_norm_val = self.accelerator.clip_grad_norm_(all_params, max_grad_norm)
+-                            grad_norm = torch.tensor(float(grad_norm_val), device=loss.device)
++                            if grad_norm_val is not None:
++                                grad_norm = torch.as_tensor(grad_norm_val, device=loss.device)
+                         optimizer.step()
+                         if scheduler is not None:
+                             scheduler.step()
+diff --git a/policy/OpenWAM/OpenWAM/scripts/prepare_robomind_real.py b/policy/OpenWAM/OpenWAM/scripts/prepare_robomind_real.py
+new file mode 100644
+index 0000000..855a09b
+--- /dev/null
++++ b/policy/OpenWAM/OpenWAM/scripts/prepare_robomind_real.py
+@@ -0,0 +1,137 @@
++#!/usr/bin/env python3
++"""Prepare train-only EEF stats and smoke-test the RoboMIND OpenWAM reader.
++
++No video or trajectory is rewritten.  The only generated artifacts are the
++normalization stats, copied split manifests, and a provenance summary.
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pyarrow.parquet as pq
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from openwam.dataloader.robomind_real import NEEDED_COLS, RoboMINDRealDataset, _eef20, _read_manifest, manifest_sha256
++from openwam.dataloader.utils.normalization import ROT6D_DIMS_EEF20, pin_rot6d_identity
++
++
++def compute_stats(manifest: str, output: Path, gripper_open_stroke: float) -> dict:
++    raw_manifest = json.loads(Path(manifest).read_text())
++    if raw_manifest.get("purpose") not in (None, "train"):
++        raise ValueError("Normalization may only be computed from a training manifest")
++    values = []
++    episode_count = 0
++    for source in _read_manifest(manifest):
++        root = Path(source["root"])
++        info = json.loads((root / "meta/info.json").read_text())
++        wanted = set(source["episodes"])
++        meta = []
++        for p in sorted((root / "meta/episodes").rglob("*.parquet")):
++            meta.extend(pq.read_table(p, columns=["episode_index", "length", "data/chunk_index", "data/file_index", "dataset_from_index"]).to_pylist())
++        selected = [ep for ep in meta if int(ep["episode_index"]) in wanted]
++        if set(int(ep["episode_index"]) for ep in selected) != wanted:
++            raise ValueError(f"Missing selected episode under {root}")
++        shards = {}
++        for ep in selected:
++            key = int(ep["data/chunk_index"]), int(ep["data/file_index"])
++            shards.setdefault(key, []).append(ep)
++        for key, eps in shards.items():
++            path = root / info["data_path"].format(chunk_index=key[0], file_index=key[1])
++            tab = pq.read_table(path, columns=[*NEEDED_COLS, "episode_index"])
++            for ep in eps:
++                # Selecting by the physical episode_index column protects against
++                # stale data/file indices and global-vs-shard offset confusion.
++                frame = tab.filter(__import__("pyarrow.compute", fromlist=["equal"]).equal(tab["episode_index"], int(ep["episode_index"]))).to_pandas()
++                if len(frame) != int(ep["length"]):
++                    raise ValueError(f"{path}: episode {ep['episode_index']} row count mismatch")
++                values.append(_eef20(frame, gripper_open_stroke))
++                episode_count += 1
++        print(f"[stats] {root}: {len(selected)} selected episodes", flush=True)
++    x = np.concatenate(values, axis=0)
++    stats = {
++        "mean": x.mean(0, dtype=np.float64).astype(np.float32),
++        "std": np.maximum(x.std(0, dtype=np.float64), 1e-4).astype(np.float32),
++        "min": x.min(0),
++        "max": x.max(0),
++        "q01": np.quantile(x, 0.01, axis=0).astype(np.float32),
++        "q99": np.quantile(x, 0.99, axis=0).astype(np.float32),
++    }
++    pin_rot6d_identity(stats, ROT6D_DIMS_EEF20)
++    payload = {
++        "eef": stats,
++        "metadata": {
++            "schema": "robomind-openwam-eef20-v1",
++            "source_manifest": str(Path(manifest).resolve()),
++            "source_manifest_sha256": manifest_sha256(manifest),
++            "purpose": "train",
++            "episode_count": episode_count,
++            "frame_count": len(x),
++            "source_pose_convention": "xyz+xyzw; native per-arm robot-base frame",
++            "action_target": "next puppet EEF state",
++            "gripper_open_stroke": gripper_open_stroke,
++            "source_data_rewritten": False,
++        },
++    }
++    output.parent.mkdir(parents=True, exist_ok=True)
++    tmp = output.with_suffix(".tmp.npy")
++    np.save(tmp, payload, allow_pickle=True)
++    tmp.replace(output)
++    print(json.dumps(payload["metadata"], indent=2), flush=True)
++    return payload
++
++
++def main() -> None:
++    p = argparse.ArgumentParser()
++    p.add_argument("--train-manifest", default="./data/real_train_prepared/train_manifest.json")
++    p.add_argument("--validation-manifest", default="./data/real_train_prepared/validation_manifest.json")
++    p.add_argument("--output", default="./data/real_train_prepared/stats/openwam/normalization_stats.npy")
++    p.add_argument("--gripper-open-stroke", type=float, default=0.08)
++    p.add_argument("--smoke", action="store_true", help="Read one complete sample from train and validation")
++    p.add_argument("--smoke-only", action="store_true", help="Skip stats generation")
++    a = p.parse_args()
++    out = Path(a.output)
++    if not a.smoke_only:
++        compute_stats(a.train_manifest, out, a.gripper_open_stroke)
++        for name, src in (("train_manifest.json", a.train_manifest), ("validation_manifest.json", a.validation_manifest)):
++            (out.parent / name).write_bytes(Path(src).read_bytes())
++    if a.smoke:
++        cfg = {
++            "manifest": a.train_manifest,
++            "validation_manifest": a.validation_manifest,
++            "stats_path": str(out),
++            "gripper_open_stroke": a.gripper_open_stroke,
++            "num_frames": 33,
++            "video_stride": 4,
++            "window_stride": 8,
++            "height": 384,
++            "width": 320,
++            "multiview": True,
++            "normalize_mode": "quantile",
++            "unify_action": True,
++            "unify_action_map": ["0-9", "34-43"],
++        }
++        train_ids = {(str(s["root"]), e) for s in _read_manifest(a.train_manifest) for e in s["episodes"]}
++        val_ids = {(str(s["root"]), e) for s in _read_manifest(a.validation_manifest) for e in s["episodes"]}
++        if train_ids & val_ids:
++            raise ValueError("train/validation manifest overlap")
++        for split in ("train", "val"):
++            ds = RoboMINDRealDataset.from_config(cfg, split=split)
++            sample = ds[0]
++            assert tuple(sample["action"].shape) == (32, 80)
++            assert tuple(sample["proprio"].shape) == (1, 80)
++            assert len(sample["video"]) == 9
++            assert sample["video"][0].size == (320, 384)
++            assert sample["action_mask"].sum().item() > 0
++            assert np.isfinite(sample["action"].numpy()).all()
++            print(f"[smoke] {split}: windows={len(ds)} action={tuple(sample['action'].shape)} video={len(sample['video'])} prompt={sample['prompt']!r}", flush=True)
++
++
++if __name__ == "__main__":
++    main()

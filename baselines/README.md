@@ -12,7 +12,8 @@ See [`UPSTREAM_MANIFEST.json`](UPSTREAM_MANIFEST.json) for all supported names, 
 
 ## Policies (`baselines/policies/`)
 
-- `g05`, `hyvla`, `xvla`, `pi05`, `opendm`, `openwam`, `fastwam`, and `common/` (shared XPolicyLab WebSocket server & Mix24 WAM training utilities).
+- `g05`, `hyvla`, `xvla`, `pi05`, `opendm`, `openwam`, `fastwam`, `lingbot_vla`, and `common/` (shared XPolicyLab WebSocket server, Mix24 WAM utilities, and Track 4 real-robot training scripts).
+- For Track 4 real-robot fine-tuning across `pi05`, `fastwam`, `hyvla`, `xvla`, `openwam`, and `lingbot_vla`, see [`policies/REAL_ROBOT_FINETUNING.md`](policies/REAL_ROBOT_FINETUNING.md).
 
 ## Action-Conditioned World Models & Reader (`baselines/acwm/`)
 

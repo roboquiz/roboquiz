@@ -1,0 +1,440 @@
+diff --git a/hy_vla/config/dataset/robomind_real.yaml b/hy_vla/config/dataset/robomind_real.yaml
+new file mode 100644
+index 0000000..50764f3
+--- /dev/null
++++ b/hy_vla/config/dataset/robomind_real.yaml
+@@ -0,0 +1,21 @@
++source: "robomind_real"
++manifest_path: "./data/real_train_prepared/train_manifest.json"
++mean_std_path: "./data/real_train_prepared/stats/hyvla/norm_stats.pkl"
++image_aug: true
++camera_randomcrop_aug: false
++cond_mask_prob: 0.0
++cam_ext_mask_prob: -1.0
++img_history_size: 6
++img_history_interval: 20
++img_history_random_sample: false
++action_chunk_size: 25
++state_dim: 32
++num_cameras: 3
++image_size: 224
++auto_adjust_image_brightness: true
++act_type: "relative_chunk_ee_RT"
++downsample_rate: 1
++umi_coord_frame: true
++umi_gripper_space: false
++deterministic: false
++use_video_encoder: true
+diff --git a/hy_vla/data/robomind_real_dataset.py b/hy_vla/data/robomind_real_dataset.py
+new file mode 100644
+index 0000000..362d850
+--- /dev/null
++++ b/hy_vla/data/robomind_real_dataset.py
+@@ -0,0 +1,122 @@
++"""LeRobot v3 RoboMIND reader for Hy-VLA SFT.
++
++The released Hy-VLA recipe consumes UMI-style EEF trajectories.  RoboMIND
++stores the aligned puppet EEF pose in the same 16-D layout (two
++``xyz+xyzw+gripper`` arms), while its master stream is joint targets.  This
++reader therefore trains on the observed puppet EEF trajectory as the action
++target, preserving the Hy-VLA action representation and avoiding an
++unavailable, undocumented FK conversion for the master joints.
++"""
++from __future__ import annotations
++import bisect, json
++from collections import OrderedDict
++from pathlib import Path
++import av
++import numpy as np
++import pyarrow.parquet as pq
++from torch.utils.data import Dataset
++from hy_vla.utils.transform_utils import convert_PosQuat2PosRotationMatrix_batch, dual_arm_poses_to_relative, convert_frame_robo_to_umi
++
++POSE = ("puppet.end_effector_left_pose_align.data", "puppet.end_effector_right_pose_align.data")
++GRIP = ("puppet.end_effector_left_position_align.data", "puppet.end_effector_right_position_align.data")
++
++def _arr(x):
++    a=np.asarray(x,dtype=np.float32); return a
++
++class RoboMINDRealVLA(Dataset):
++    def __init__(self, cfg, manifest=None, norm_path=None):
++        self.cfg=cfg; self.chunk=int(cfg.dataset.action_chunk_size); self.K=int(cfg.dataset.img_history_size)
++        self.interval=int(cfg.dataset.img_history_interval); self.fps_tol=0.03
++        manifest=manifest or cfg.dataset.manifest_path
++        m=json.loads(Path(manifest).read_text()); self.sources=m["sources"]
++        self.norm_path=norm_path or cfg.dataset.mean_std_path
++        with open(self.norm_path,"rb") as f: st=__import__('pickle').load(f)
++        self.qmean=np.asarray(st["qpos_mean"],np.float32); self.qstd=np.asarray(st["qpos_std"],np.float32)
++        self.amean=np.asarray(st["action_mean"],np.float32); self.astd=np.asarray(st["action_std"],np.float32)
++        self.ds=[]; self.offset=[]; total=0
++        manifest_dir=Path(mpath).expanduser().resolve().parent
++        for src in self.sources:
++            raw_root=Path(str(src["root"])).expanduser()
++            if not raw_root.is_absolute():
++                cand=(manifest_dir/raw_root).resolve()
++                env_r=os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT","").strip()
++                if not (cand/"meta/info.json").is_file() and env_r:
++                    ec=(Path(env_r).expanduser()/raw_root).resolve()
++                    if (ec/"meta/info.json").is_file(): cand=ec
++                raw_root=cand
++            root=raw_root; info=json.loads((root/"meta/info.json").read_text()); fps=float(info.get("fps",30)); eps=[]
++            files=sorted((root/"meta/episodes").glob("**/*.parquet"))
++            for f in files: eps += pq.read_table(f).to_pylist()
++            selected=set(map(int,src["episodes"])); eps=[e for e in eps if int(e["episode_index"]) in selected]
++            eps.sort(key=lambda e:int(e["episode_index"]))
++            tables={}; base={}
++            fields=list(POSE)+list(GRIP)
++            for e in eps:
++                key=(int(e["data/chunk_index"]),int(e["data/file_index"])); path=root/info["data_path"].format(chunk_index=key[0],file_index=key[1])
++                if key not in tables:
++                    tab=pq.read_table(path,columns=fields); tables[key]={k:np.asarray(tab[k].to_pylist(),np.float32) for k in fields}
++                    all_eps=[]
++                    for f in files: all_eps += pq.read_table(f,columns=["episode_index","data/chunk_index","data/file_index","dataset_from_index"]).to_pylist()
++                    vals=[int(x["dataset_from_index"]) for x in all_eps if int(x["data/chunk_index"])==key[0] and int(x["data/file_index"])==key[1]]; base[key]=min(vals)
++            cum=[]; run=0
++            for e in eps: cum.append(run); run += int(e["length"])
++            self.ds.append(dict(root=root,info=info,fps=fps,eps=eps,cum=cum,tables=tables,base=base,emb=src.get("embodiment","tienyi"),task=src.get("task","")))
++            self.offset.append(total); total+=run
++        self.total=total; self.cache=OrderedDict(); self.cache_max=12; self.pose_cache=OrderedDict()
++    def __len__(self): return self.total
++
++    def get_item(self, index=None):
++        """Compatibility API consumed by :class:`VLADataset`."""
++        if index is None:
++            index = np.random.randint(0, self.total)
++        return self[index]
++    def _loc(self,i):
++        si=max(j for j,o in enumerate(self.offset) if o<=i); d=self.ds[si]; li=i-self.offset[si]; ep_i=bisect.bisect_right(d["cum"],li)-1; ep=d["eps"][ep_i]; fr=li-d["cum"][ep_i]; key=(int(ep["data/chunk_index"]),int(ep["data/file_index"])); row=int(ep["dataset_from_index"])-d["base"][key]+fr; return d,ep,row
++    def _decode(self,d,ep,fr):
++        names=[x for x in d["info"]["features"] if "camera_observations.color_images" in x]; out={}
++        for n in names:
++            short=n.split(".")[-1]; key=("camera_head" if "head" in short else "camera_wrist_left" if "wrist_left" in short or "camera_left" in short else "camera_wrist_right")
++            vi=f"videos/{n}"; path=d["root"]/d["info"]["video_path"].format(chunk_index=int(ep[vi+"/chunk_index"]),video_key=n,file_index=int(ep[vi+"/file_index"]))
++            c=self.cache.pop(path,None) or av.open(str(path)); self.cache[path]=c
++            while len(self.cache)>self.cache_max: _,old=self.cache.popitem(last=False); old.close()
++            ts=float(ep[vi+"/from_timestamp"])+fr/d["fps"]; stream=c.streams.video[0]; c.seek(max(0,int(ts/float(stream.time_base))),stream=stream,backward=True)
++            best=None; err=1e9
++            for frame in c.decode(stream):
++                if frame.time is None: continue
++                e=abs(float(frame.time)-ts)
++                if e<err: best,err=frame,e
++                if float(frame.time)>=ts: break
++            if best is None or err>max(self.fps_tol,0.51/d["fps"]): raise RuntimeError(f"video timestamp mismatch {path} {ts} {err}")
++            out[key]=best.to_ndarray(format="rgb24")
++        return out
++    def __getitem__(self,index):
++        d,ep,row=self._loc(index); key=(int(ep["data/chunk_index"]),int(ep["data/file_index"])); tab=d["tables"][key]; start=int(ep["dataset_from_index"])-d["base"][key]; n=int(ep["length"]); local=row-start
++        def pose(t): return np.concatenate([_arr(tab[POSE[0]][t]),_arr(tab[GRIP[0]][t]).reshape(1),_arr(tab[POSE[1]][t]),_arr(tab[GRIP[1]][t]).reshape(1)]).astype(np.float32)
++        ck=(str(d["root"]),int(ep["episode_index"]))
++        q=self.pose_cache.pop(ck,None)
++        if q is None:
++            q=np.stack([pose(start+j) for j in range(n)])
++            for qq in (slice(3,7),slice(11,15)):
++                bad=np.linalg.norm(q[:,qq],axis=1)<1e-7; q[bad,qq]=np.array([0,0,0,1],np.float32)
++            q=convert_frame_robo_to_umi(q,convert_gripper=False) if bool(getattr(self.cfg.dataset,"umi_coord_frame",True)) else q
++        self.pose_cache[ck]=q
++        while len(self.pose_cache)>32:self.pose_cache.popitem(last=False)
++        state=convert_PosQuat2PosRotationMatrix_batch(q[local:local+1],quat_order="xyzw")[0]; rows=np.minimum(local+np.arange(self.chunk),n-1); action=dual_arm_poses_to_relative(q[rows])
++        state=(state-self.qmean)/(self.qstd+1e-8); action=(action-self.amean)/(self.astd+1e-8)
++        state=np.pad(state,(0,32-state.shape[-1]));action=np.pad(action,((0,0),(0,32-action.shape[-1])))
++        inds=[max(0, local-(self.K-1-k)*self.interval) for k in range(self.K)]; imgs=self._decode(d,ep,int(inds[-1])) if self.K==1 else [self._decode(d,ep,max(0,min(n-1,int(x)))) for x in inds]
++        if self.K==1: imgs={k:v[None] for k,v in imgs.items()}
++        else: imgs={k:np.stack([x[k] for x in imgs]) for k in imgs[0]}
++        task=(ep.get("tasks") or [d["task"]])[0]
++        return {"meta":{"instruction":str(task)},"state":state[None],"actions":action,"state_indicator":np.r_[np.ones(20,np.float32),np.zeros(12,np.float32)],"cam_high":imgs["camera_head"],"cam_high_mask":np.ones(self.K,bool),"cam_left_wrist":imgs["camera_wrist_left"],"cam_left_wrist_mask":np.ones(self.K,bool),"cam_right_wrist":imgs["camera_wrist_right"],"cam_right_wrist_mask":np.ones(self.K,bool)}
++
++    def __getstate__(self):
++        d=dict(self.__dict__);d["cache"]=OrderedDict();return d
++
++    def close(self):
++        for c in self.cache.values():c.close()
++        self.cache.clear()
++
++    def __del__(self):
++        try:self.close()
++        except Exception:pass
+diff --git a/hy_vla/data/vla_dataset.py b/hy_vla/data/vla_dataset.py
+index 52dcd17..245ab8e 100644
+--- a/hy_vla/data/vla_dataset.py
++++ b/hy_vla/data/vla_dataset.py
+@@ -62,6 +62,9 @@ class VLADataset(Dataset):
+         if dataset_source == "robodojo":
+             from .robodojo_dataset import RoboDojoVLADataset
+             self.hdf5_dataset = RoboDojoVLADataset(config)
++        elif dataset_source == "robomind_real":
++            from .robomind_real_dataset import RoboMINDRealVLA
++            self.hdf5_dataset = RoboMINDRealVLA(config)
+         elif dataset_source == "umi":
+             from .umi_dataset import LanceVLADataset
+             self.hdf5_dataset = LanceVLADataset(config)
+diff --git a/hy_vla/modeling_hy_vla.py b/hy_vla/modeling_hy_vla.py
+index 7413815..03d24df 100644
+--- a/hy_vla/modeling_hy_vla.py
++++ b/hy_vla/modeling_hy_vla.py
+@@ -514,7 +514,16 @@ class HyVLA(nn.Module):
+             from hy_vla.benchmark2027_checkpoint import save_model_view_safe
+             save_model_view_safe(model_to_save, save_directory / _SAFETENSORS_SINGLE_FILE)
+         else:
+-            _st.save_model(model_to_save, str(save_directory / _SAFETENSORS_SINGLE_FILE))
++            state_dict = {
++                name: tensor.detach().to(device="cpu").contiguous().clone()
++                for name, tensor in model_to_save.state_dict().items()
++                if torch.is_tensor(tensor)
++            }
++            _st.save_file(
++                state_dict,
++                str(save_directory / _SAFETENSORS_SINGLE_FILE),
++                metadata={"format": "pt"},
++            )
+ 
+     @classmethod
+     def from_pretrained(
+diff --git a/real_constraints.txt b/real_constraints.txt
+new file mode 100644
+index 0000000..45c0e7a
+--- /dev/null
++++ b/real_constraints.txt
+@@ -0,0 +1,5 @@
++torch==2.7.1
++torchvision==0.22.1
++transformers>=4.57,<5
++numpy>=1.24,<2
++huggingface-hub<1
+diff --git a/scripts/compute_norm_robomind_real.py b/scripts/compute_norm_robomind_real.py
+new file mode 100755
+index 0000000..ae12ab0
+--- /dev/null
++++ b/scripts/compute_norm_robomind_real.py
+@@ -0,0 +1,31 @@
++#!/usr/bin/env python
++"""Exact train-only Hy-VLA statistics, including clipped episode-tail chunks."""
++import argparse,json,pickle,importlib.util
++from pathlib import Path
++import numpy as np, pyarrow.parquet as pq
++spec=importlib.util.spec_from_file_location('hy_transforms',Path(__file__).resolve().parents[1]/'hy_vla/utils/transform_utils.py');tr=importlib.util.module_from_spec(spec);spec.loader.exec_module(tr)
++
++def main():
++ p=argparse.ArgumentParser();p.add_argument('--manifest',required=True);p.add_argument('--output',required=True);p.add_argument('--chunk-size',type=int,default=25);p.add_argument('--umi-coord-frame',action='store_true');a=p.parse_args();m=json.loads(Path(a.manifest).read_text());qsum=np.zeros(20);qsq=np.zeros(20);asum=np.zeros((a.chunk_size,20));asq=np.zeros((a.chunk_size,20));count=0
++ for s in m['sources']:
++  root=Path(s['root']);info=json.loads((root/'meta/info.json').read_text());selected=set(map(int,s['episodes']));all_eps=[]
++  for f in sorted((root/'meta/episodes').glob('**/*.parquet')):all_eps+=pq.read_table(f).to_pylist()
++  eps=[e for e in all_eps if int(e['episode_index']) in selected];cache={}
++  for e in eps:
++   key=(int(e['data/chunk_index']),int(e['data/file_index']))
++   if key not in cache:
++    path=root/info['data_path'].format(chunk_index=key[0],file_index=key[1]);cols=['puppet.end_effector_left_pose_align.data','puppet.end_effector_right_pose_align.data','puppet.end_effector_left_position_align.data','puppet.end_effector_right_position_align.data'];t=pq.read_table(path,columns=cols);cache[key]={c:np.asarray(t[c].to_pylist(),np.float32) for c in cols}
++   d=cache[key];base=min(int(x['dataset_from_index']) for x in all_eps if int(x['data/chunk_index'])==key[0] and int(x['data/file_index'])==key[1]);st=int(e['dataset_from_index'])-base;n=int(e['length'])
++   q=np.concatenate([d['puppet.end_effector_left_pose_align.data'][st:st+n],d['puppet.end_effector_left_position_align.data'][st:st+n,None],d['puppet.end_effector_right_pose_align.data'][st:st+n],d['puppet.end_effector_right_position_align.data'][st:st+n,None]],axis=1)
++   for qq in (slice(3,7),slice(11,15)):
++    bad=np.linalg.norm(q[:,qq],axis=1)<1e-7; q[bad,qq]=np.array([0,0,0,1],np.float32)
++   if a.umi_coord_frame:q=tr.convert_frame_robo_to_umi(q)
++   Q=tr.convert_PosQuat2PosRotationMatrix_batch(q,quat_order='xyzw').astype(np.float64);qsum+=Q.sum(0);qsq+=(Q*Q).sum(0)
++   for i in range(n):
++    idx=np.minimum(i+np.arange(a.chunk_size),n-1);A=tr.dual_arm_poses_to_relative(q[idx]).astype(np.float64);asum+=A;asq+=A*A
++   count+=n
++  print(s['root'],len(eps),count,flush=True)
++ qm=qsum/count;qs_=np.sqrt(np.maximum(qsq/count-qm*qm,1e-12));am=asum/count;as_=np.sqrt(np.maximum(asq/count-am*am,1e-12));out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
++ with out.open('wb') as f:pickle.dump({'qpos_mean':qm.astype('float32'),'qpos_std':qs_.astype('float32'),'action_mean':am.astype('float32'),'action_std':as_.astype('float32'),'first_frame':None,'frame_count':count,'source_manifest':str(Path(a.manifest).resolve()),'target':'future puppet EEF xyzw; gripper absolute','umi_coord_frame':a.umi_coord_frame},f)
++ print('saved',out,'frames',count)
++if __name__=='__main__':main()
+diff --git a/scripts/export_deepspeed_checkpoint.py b/scripts/export_deepspeed_checkpoint.py
+new file mode 100644
+index 0000000..d154486
+--- /dev/null
++++ b/scripts/export_deepspeed_checkpoint.py
+@@ -0,0 +1,68 @@
++#!/usr/bin/env python
++"""Export a ZeRO-2 model state to a self-contained Hy-VLA checkpoint.
++
++The training state is left untouched.  ZeRO-2 stores a complete parameter
++copy in each ``mp_rank_*_model_states.pt`` file, so rank 0 is sufficient for
++the model export.  Every tensor is cloned to CPU before writing; this handles
++tied embedding/lm-head storage safely for safetensors.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import shutil
++from pathlib import Path
++
++import torch
++from safetensors.torch import save_file
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--state", type=Path, required=True,
++                        help="DeepSpeed state directory containing pytorch_model/")
++    parser.add_argument("--model", type=Path, required=True,
++                        help="Existing model directory written by save_pretrained")
++    parser.add_argument("--norm", type=Path,
++                        help="Optional normalization file copied into model directory")
++    parser.add_argument("--step", type=int, required=True)
++    parser.add_argument("--best", type=float, required=True)
++    parser.add_argument("--best-step", type=int, required=True)
++    parser.add_argument("--stale", type=int, default=0)
++    args = parser.parse_args()
++
++    rank_files = sorted((args.state / "pytorch_model").glob("mp_rank_*_model_states.pt"))
++    if not rank_files:
++        raise FileNotFoundError(f"no ZeRO model-state file under {args.state}")
++    source = rank_files[0]
++    payload = torch.load(source, map_location="cpu", weights_only=False)
++    module = payload.get("module")
++    if not isinstance(module, dict) or not module:
++        raise RuntimeError(f"{source} has no complete module state")
++
++    args.model.mkdir(parents=True, exist_ok=True)
++    destination = args.model / "model.safetensors"
++    temporary = args.model / ".model.safetensors.tmp"
++    tensors = {
++        name: value.detach().to(device="cpu").contiguous().clone()
++        for name, value in module.items()
++        if torch.is_tensor(value)
++    }
++    if len(tensors) != len(module):
++        raise RuntimeError("non-tensor values found in the module state")
++    save_file(tensors, str(temporary), metadata={"format": "pt", "source": "deepspeed-zero2"})
++    temporary.replace(destination)
++
++    if args.norm is not None:
++        shutil.copy2(args.norm, args.model / "norm_stats.pkl")
++    (args.model.parent / "training.json").write_text(
++        json.dumps({"step": args.step, "best": args.best, "stale": args.stale,
++                    "best_step": args.best_step}, indent=2) + "\n",
++        encoding="utf-8",
++    )
++    print(json.dumps({"source": str(source), "model": str(destination),
++                      "tensor_count": len(tensors), "step": args.step}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/train_real_converge.py b/scripts/train_real_converge.py
+new file mode 100644
+index 0000000..9f5f96a
+--- /dev/null
++++ b/scripts/train_real_converge.py
+@@ -0,0 +1,121 @@
++#!/usr/bin/env python
++"""Train Hy-VLA with fixed held-out evaluation and full resumable checkpoints."""
++import argparse,json,math,os,random,time,shutil
++from pathlib import Path
++import numpy as np
++import torch
++from accelerate import Accelerator
++from accelerate.utils import DeepSpeedPlugin,set_seed
++from omegaconf import OmegaConf
++from torch.utils.data import DataLoader,Subset
++from hy_vla import HyVLA,HyVLAConfig
++from hy_vla.data.vla_dataset import VLADataset,VLADataCollator
++
++
++def main():
++ p=argparse.ArgumentParser();p.add_argument('--pretrain',required=True);p.add_argument('--output',required=True);p.add_argument('--train-manifest',required=True);p.add_argument('--val-manifest',required=True);p.add_argument('--norm',required=True);p.add_argument('--max-steps',type=int,default=60000);p.add_argument('--min-steps',type=int,default=15000);p.add_argument('--eval-every',type=int,default=1000);p.add_argument('--patience',type=int,default=8);p.add_argument('--min-relative-improvement',type=float,default=.002);p.add_argument('--batch-size',type=int,default=4);p.add_argument('--workers',type=int,default=4);p.add_argument('--resume');p.add_argument('--resume-scheduler-steps',type=int);p.add_argument('--learning-rate',type=float,default=5e-5);p.add_argument('--weights-only',action='store_true',help='save model weights and metrics without DeepSpeed optimizer/RNG state');a=p.parse_args()
++ out=Path(a.output);out.mkdir(parents=True,exist_ok=True);set_seed(42)
++ root=Path(__file__).resolve().parents[1]
++ cfg=OmegaConf.load(root/'hy_vla/config/base.yaml');cfg.dataset=OmegaConf.load(root/'hy_vla/config/dataset/robomind_real.yaml');cfg.dataset.manifest_path=a.train_manifest;cfg.dataset.mean_std_path=a.norm
++ val_cfg=OmegaConf.create(OmegaConf.to_container(cfg,resolve=True));val_cfg.dataset.manifest_path=a.val_manifest;val_cfg.dataset.deterministic=True;val_cfg.dataset.image_aug=False;val_cfg.dataset.camera_randomcrop_aug=False;val_cfg.dataset.auto_adjust_image_brightness=False
++ accelerator=Accelerator(mixed_precision='bf16',gradient_accumulation_steps=1,deepspeed_plugin=DeepSpeedPlugin(hf_ds_config=str(root/'hy_vla/config/zero2.json')))
++ load_model=str(Path(a.resume)/'model') if a.resume else a.pretrain
++ policy=HyVLA.from_pretrained(load_model,local_files_only=True,strict=False)
++ # Released UMI checkpoint omits expert LM-head/embedding (unused for actions),
++ # matching the official train.py recipe which deletes those modules.
++ if hasattr(policy.model.dual_tower.expert.model,'embed_tokens'): del policy.model.dual_tower.expert.model.embed_tokens
++ if hasattr(policy.model.dual_tower.expert,'lm_head'): del policy.model.dual_tower.expert.lm_head
++ policy.config.chunk_size=25;policy.config.n_action_steps=25;policy.config.use_video_encoder=True;policy.enable_video_encoder_if_needed()
++ # The released checkpoint is 50-step and single-frame. Keep model action geometry
++ # consistent with the real SFT reader while explicitly unfreezing every module.
++ policy.model.config.n_action_steps=25; policy.model.config.chunk_size=25; policy.model.config.use_video_encoder=True
++ # Train every parameter, retaining the complete base plus expert model.
++ policy.config.freeze_vision_encoder=False; policy.config.train_expert_only=False
++ policy.model.dual_tower.config.freeze_vision_encoder=False;policy.model.dual_tower.config.train_expert_only=False
++ policy.model.dual_tower.set_requires_grad()
++ for parameter in policy.parameters():parameter.requires_grad_(True)
++ assert all(p.requires_grad for p in policy.parameters()), 'full fine-tuning left frozen parameters'
++ policy.to(torch.bfloat16)
++ optimizer=torch.optim.AdamW(policy.parameters(),lr=a.learning_rate,betas=(.9,.95),weight_decay=1e-10)
++ def lr(step):
++  if step<1000:return max(step,1)/1000
++  ratio=min(max((step-1000)/(a.max_steps-1000),0),1);return .1+.9*.5*(1+math.cos(math.pi*ratio))
++ scheduler=torch.optim.lr_scheduler.LambdaLR(optimizer,lr)
++ tr=VLADataset(cfg);va=VLADataset(val_cfg);indices=np.linspace(0,len(va)-1,min(1024,len(va)),dtype=int).tolist() if len(va) else [];va=Subset(va,indices)
++ train_ep=set(); val_ep=set()
++ for mm,bag in ((a.train_manifest,train_ep),(a.val_manifest,val_ep)):
++  for ss in json.loads(Path(mm).read_text())['sources']:
++   bag.update((str(ss['root']),int(e)) for e in ss['episodes'])
++ if train_ep & val_ep: raise RuntimeError(f'train/validation episode overlap: {len(train_ep & val_ep)}')
++ collate=VLADataCollator();kwargs=dict(batch_size=a.batch_size,num_workers=a.workers,pin_memory=True,collate_fn=collate,persistent_workers=a.workers>0)
++ train_loader=DataLoader(tr,shuffle=True,drop_last=True,**kwargs);val_loader=DataLoader(va,shuffle=False,**kwargs)
++ policy,optimizer,train_loader,val_loader,scheduler=accelerator.prepare(policy,optimizer,train_loader,val_loader,scheduler)
++ start=0;best=float('inf');stale=0;best_step=0
++ if a.resume:
++  accelerator.load_state(str(Path(a.resume)/'state'));s=json.loads((Path(a.resume)/'training.json').read_text());start=s['step'];best=s['best'];stale=s['stale'];best_step=s['best_step']
++  if a.resume and a.resume_scheduler_steps is not None:
++   # The interrupted run used Accelerate's default scheduler stepping, which
++   # advanced the scheduler once per rank.  Keep optimizer/RNG/DeepSpeed state
++   # intact, but restore the scheduler's logical global-step position before
++   # continuing so the LR curve is continuous in optimizer-step units.
++   for attr, value in (('last_epoch', a.resume_scheduler_steps),
++                       ('_step_count', a.resume_scheduler_steps + 1)):
++    if hasattr(scheduler, attr): setattr(scheduler, attr, value)
++   if hasattr(scheduler, '_last_lr'):
++    scheduler._last_lr=[group['lr'] for group in optimizer.param_groups]
++ def status(s):
++  if accelerator.is_main_process:(out/'status.json').write_text(json.dumps(s,indent=2))
++ def save(tag,step):
++  accelerator.wait_for_everyone();dest=out/'checkpoints'/f'{tag}_{step:06d}'
++  if not a.weights_only:
++   accelerator.save_state(str(dest/'state'))
++  if accelerator.is_main_process:
++   accelerator.unwrap_model(policy).save_pretrained(str(dest/'model'))
++   __import__('shutil').copy2(a.norm,dest/'model/norm_stats.pkl')
++   (dest/'training.json').write_text(json.dumps(dict(step=step,best=best,stale=stale,best_step=best_step),indent=2))
++   link=out/'checkpoints'/tag; old=link.resolve() if link.exists() else None
++   tmp=out/'checkpoints'/f'.{tag}.tmp'
++   if tmp.is_symlink():tmp.unlink()
++   tmp.symlink_to(dest.name,target_is_directory=True);tmp.replace(link)
++   # Keep every numbered checkpoint.  The tag symlink is only an alias to the
++   # newest checkpoint; deleting its previous target loses recoverable weights.
++   # Retention is handled externally by an explicit archival policy, never during
++   # training.
++   if old is not None and old!=dest and old.parent==dest.parent and old.name.startswith(tag+'_'):
++    pass
++  accelerator.wait_for_everyone()
++ train_it=iter(train_loader);t=time.time();converged=False
++ status(dict(state='training',step=start,train_episodes=len(train_ep),validation_episodes=len(val_ep),max_steps=a.max_steps))
++ for step in range(start+1,a.max_steps+1):
++  policy.train()
++  try:batch=next(train_it)
++  except StopIteration:train_it=iter(train_loader);batch=next(train_it)
++  batch={k:(v.to(accelerator.device,dtype=torch.bfloat16) if isinstance(v,torch.Tensor) else v) for k,v in batch.items()}
++  with accelerator.accumulate(policy):
++   loss=policy(batch)['loss'];accelerator.backward(loss);accelerator.clip_grad_norm_(policy.parameters(),1.);optimizer.step();scheduler.step();optimizer.zero_grad()
++  if step%50==0:
++   v=accelerator.reduce(loss.detach().float(),reduction='mean').item()
++   if accelerator.is_main_process:
++    print(json.dumps(dict(step=step,train_loss=v,lr=optimizer.param_groups[0]['lr'],elapsed=time.time()-t)),flush=True)
++    with (out/'metrics.jsonl').open('a') as f:f.write(json.dumps(dict(step=step,train_loss=v,lr=optimizer.param_groups[0]['lr']))+'\n')
++  if step%a.eval_every==0 or step==a.max_steps:
++   policy.eval();vals=[]
++   # Fixed data and flow-noise seed make validation comparable between steps.
++   cpu_rng=torch.get_rng_state();cuda_rng=torch.cuda.get_rng_state_all();np_rng=np.random.get_state();py_rng=random.getstate();set_seed(314159)
++   with torch.no_grad():
++    for vi,b in enumerate(val_loader):
++     torch.manual_seed(314159+vi); torch.cuda.manual_seed_all(314159+vi)
++     b={k:(v.to(accelerator.device,dtype=torch.bfloat16) if isinstance(v,torch.Tensor) else v) for k,v in b.items()};vals.append(policy(b)['loss'].detach().float())
++   metric=accelerator.reduce(torch.stack(vals).mean(),reduction='mean').item();torch.set_rng_state(cpu_rng);torch.cuda.set_rng_state_all(cuda_rng);np.random.set_state(np_rng);random.setstate(py_rng)
++   improved=metric<best*(1-a.min_relative_improvement)
++   if improved:best=metric;stale=0;best_step=step
++   else:stale+=1
++   if accelerator.is_main_process:
++    with (out/'metrics.jsonl').open('a') as f:f.write(json.dumps(dict(step=step,validation_loss=metric,best=best,stale=stale))+'\n')
++   if improved:save('best',step)
++   save('latest',step)
++   converged=step>=a.min_steps and stale>=a.patience
++   status(dict(state='converged' if converged else 'training',step=step,best_step=best_step,best_validation_loss=best,validation_loss=metric,stale=stale))
++   if converged:break
++ save('final',step);status(dict(state='converged' if converged else 'step_limit_reached',step=step,best_step=best_step,best_validation_loss=best,full_weights=True,optimizer_state=not a.weights_only));accelerator.end_training()
++if __name__=='__main__':main()

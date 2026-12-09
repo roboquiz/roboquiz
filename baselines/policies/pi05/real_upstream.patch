@@ -1,0 +1,1244 @@
+diff --git a/policy/Pi_05/openpi/scripts/compute_real_norm.py b/policy/Pi_05/openpi/scripts/compute_real_norm.py
+new file mode 100644
+index 0000000..96e2127
+--- /dev/null
++++ b/policy/Pi_05/openpi/scripts/compute_real_norm.py
+@@ -0,0 +1,80 @@
++#!/usr/bin/env python3
++"""Compute Pi05 normalization statistics for the fixed RoboMIND real split.
++
++Only LeRobot metadata/parquet numeric columns are read.  No videos are decoded
++and no accelerator is initialized.  The reader emits the same 16-D state and
++50-step delta-action targets consumed by training.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import time
++from pathlib import Path
++
++import numpy as np
++
++from openpi.shared import normalize
++from openpi.training.robomind_real_dataset import RoboMINDRealDataset
++
++DEFAULT_MANIFEST = './data/real_train_prepared/train_manifest.json'
++DEFAULT_ASSETS = './data/real_train_prepared/stats/pi05/robomind_real3_train1500'
++
++
++def main() -> None:
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--manifest', default=DEFAULT_MANIFEST)
++    ap.add_argument('--assets', default=DEFAULT_ASSETS)
++    ap.add_argument('--chunk-size', type=int, default=16384)
++    ap.add_argument('--histogram-bins', type=int, default=5000,
++                    help='quantile histogram bins; z-score normalization uses exact moments')
++    args = ap.parse_args()
++    os.environ.setdefault('JAX_PLATFORMS', 'cpu')
++
++    started = time.time()
++    ds = RoboMINDRealDataset(args.manifest, action_horizon=50, video_backend='pyav')
++    state_stats = normalize.RunningStats()
++    action_stats = normalize.RunningStats()
++    state_stats._num_quantile_bins = args.histogram_bins
++    action_stats._num_quantile_bins = args.histogram_bins
++    frame_count = action_count = episode_count = chunk_count = 0
++    for state, actions in ds.iter_numeric_chunks(args.chunk_size):
++        if state.ndim != 2 or state.shape[-1] != 16:
++            raise ValueError(f'bad state shape {state.shape}')
++        if actions.ndim != 3 or actions.shape[1:] != (50, 16):
++            raise ValueError(f'bad action shape {actions.shape}')
++        if not np.isfinite(state).all() or not np.isfinite(actions).all():
++            raise ValueError('non-finite value in training numeric stream')
++        state_stats.update(state)
++        action_stats.update(actions)
++        frame_count += int(state.shape[0])
++        action_count += int(np.prod(actions.shape[:2]))
++        chunk_count += 1
++    # Count selected episodes from manifest rather than inferring from chunks.
++    payload = json.loads(Path(args.manifest).read_text())
++    episode_count = sum(len(s['episodes']) for s in payload['sources'])
++    stats = {'state': state_stats.get_statistics(), 'actions': action_stats.get_statistics()}
++    normalize.save(args.assets, stats)
++    report = {
++        'manifest': str(Path(args.manifest).resolve()),
++        'assets': str(Path(args.assets).resolve()),
++        'episode_count': episode_count,
++        'frame_count': frame_count,
++        'state_value_count': frame_count * 16,
++        'action_chunk_count': frame_count,
++        'action_value_count': action_count * 16,
++        'action_horizon': 50,
++        'stream_chunks': chunk_count,
++        'quantile_histogram_bins': args.histogram_bins,
++        'video_decoded': False,
++        'elapsed_seconds': time.time() - started,
++        'stats_keys': ['state', 'actions'],
++    }
++    out = Path(args.assets) / 'norm_report.json'
++    out.write_text(json.dumps(report, indent=2) + '\n')
++    print(json.dumps(report, indent=2))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/policy/Pi_05/openpi/scripts/train_real.py b/policy/Pi_05/openpi/scripts/train_real.py
+new file mode 100644
+index 0000000..bf283b6
+--- /dev/null
++++ b/policy/Pi_05/openpi/scripts/train_real.py
+@@ -0,0 +1,517 @@
++"""Full-parameter Pi05 fine-tuning on the RoboMIND real-robot split.
++
++This entry point is deliberately separate from ``scripts/train.py`` because the
++real-robot run has a fixed held-out validation split and a separate, persistent
++best-checkpoint manager.  It uses the same optimizer, train step and Orbax
++checkpoint format as the regular OpenPI trainer.
++
++The intended invocation is::
++
++    python scripts/train_real.py pi05_robomind_real3_full --exp-name=real3
++
++The run directory can be changed with ``OPENPI_REAL_RUN_DIR`` and the
++validation manifest with ``OPENPI_REAL_VAL_MANIFEST``.  These environment
++variables are useful on the training worker while keeping the checked-in
++configuration reproducible.
++"""
++
++from __future__ import annotations
++
++import collections
++import dataclasses
++import functools
++import hashlib
++import importlib.util
++import json
++import logging
++import math
++import os
++import pathlib
++import platform
++import time
++from typing import Any
++
++import flax.nnx as nnx
++from flax.training import common_utils
++import jax
++import jax.numpy as jnp
++import numpy as np
++import torch
++import tqdm_loggable.auto as tqdm
++
++import openpi.models.model as _model
++import openpi.shared.array_typing as at
++import openpi.training.checkpoints as _checkpoints
++import openpi.training.config as _config
++import openpi.training.data_loader as _data_loader
++import openpi.training.sharding as sharding
++import openpi.training.utils as training_utils
++
++
++# The reusable state initializer and update step live in scripts/train.py, not
++# in the importable openpi package.  Load that module explicitly so this entry
++# point works when launched as ``python scripts/train_real.py``.
++_TRAIN_PATH = pathlib.Path(__file__).with_name("train.py")
++_TRAIN_SPEC = importlib.util.spec_from_file_location("openpi_regular_train", _TRAIN_PATH)
++if _TRAIN_SPEC is None or _TRAIN_SPEC.loader is None:
++    raise ImportError(f"could not load regular trainer from {_TRAIN_PATH}")
++_TRAIN_MODULE = importlib.util.module_from_spec(_TRAIN_SPEC)
++_TRAIN_SPEC.loader.exec_module(_TRAIN_MODULE)
++init_logging = _TRAIN_MODULE.init_logging
++init_train_state = _TRAIN_MODULE.init_train_state
++train_step = _TRAIN_MODULE.train_step
++
++
++_DEFAULT_RUN_DIR = pathlib.Path(os.environ.get("OPENPI_REAL_RUN_DIR", "./data/real_train_prepared"))
++_DEFAULT_VAL_MANIFEST = _DEFAULT_RUN_DIR / "validation_manifest.json"
++_MIN_STEPS_FOR_STOP = 15_000
++_RELATIVE_IMPROVEMENT = 0.005
++_PATIENCE_EVALS = 8
++_VAL_SAMPLE_COUNT = 768  # 256 held-out samples per Songling task.
++
++
++def _json_default(value: Any):
++    if isinstance(value, pathlib.Path):
++        return str(value)
++    if isinstance(value, (np.integer, np.floating)):
++        return value.item()
++    if isinstance(value, np.ndarray):
++        return value.tolist()
++    raise TypeError(f"cannot serialize {type(value)!r}")
++
++
++def _write_json(path: pathlib.Path, value: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_suffix(path.suffix + ".tmp")
++    temporary.write_text(json.dumps(value, indent=2, sort_keys=True, default=_json_default) + "\n")
++    temporary.replace(path)
++
++
++def _append_jsonl(path: pathlib.Path, value: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("a", encoding="utf-8") as stream:
++        stream.write(json.dumps(value, sort_keys=True, default=_json_default) + "\n")
++        stream.flush()
++
++
++def _check_split(train_manifest: pathlib.Path, validation_manifest: pathlib.Path) -> dict[str, Any]:
++    """Reject duplicate or overlapping episodes before opening source videos."""
++
++    result = {}
++    selected = {}
++    # The published mixed Agilex/Tianyi split had 211 validation episodes,
++    # while filtered single-embodiment splits (for example Songling-only)
++    # can legitimately contain a different held-out count.  Keep the train
++    # contract at 1500 episodes, but validate the held-out split from its own
++    # manifest instead of rejecting it because of the old mixed-split count.
++    for label, path, expected in (
++        ("train", train_manifest, None if os.environ.get("OPENPI_ALLOW_PARTIAL_SPLIT") == "1" else 1500),
++        ("validation", validation_manifest, None),
++    ):
++        payload = json.loads(path.read_text())
++        pairs = [
++            (str(pathlib.Path(source["root"]).resolve()), int(episode))
++            for source in payload["sources"]
++            for episode in source["episodes"]
++        ]
++        if expected is not None and len(pairs) != expected:
++            raise ValueError(f"{label} manifest must contain exactly {expected} episodes, got {len(pairs)}")
++        if len(pairs) != len(set(pairs)):
++            raise ValueError(f"{label} manifest contains duplicate episodes: {len(pairs)} rows, {len(set(pairs))} unique")
++        selected[label] = set(pairs)
++        result[label] = {
++            "manifest": str(path),
++            "episodes": len(pairs),
++            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
++        }
++    overlap = selected["train"] & selected["validation"]
++    if overlap:
++        raise ValueError(f"training/validation episode overlap: {sorted(overlap)[:5]}")
++    return result
++
++
++def _task_group(source) -> str:
++    """Return one of the three stable task groups in the validation split."""
++
++    # The task IDs are part of the RoboMIND source directory names.  Using the
++    # ID avoids accidentally splitting groups when individual episode prompts
++    # contain slightly different natural-language descriptions.
++    root = str(source.root)
++    for task_id, name in (("T1_", "button"), ("T2_", "towel"), ("T3_", "puzzle")):
++        if task_id in root:
++            return name
++    text = f"{source.task} {root}".lower()
++    if "towel" in text or "fold" in text:
++        return "towel"
++    if "button" in text or "color" in text:
++        return "button"
++    if "vegetable" in text or "puzzle" in text or "slot" in text:
++        return "puzzle"
++    return str(source.task)
++
++
++def _make_validation_loader(
++    config: _config.TrainConfig,
++    *,
++    data_sharding,
++    manifest: pathlib.Path,
++    num_batches: int,
++):
++    """Create a deterministic 768-sample, three-task validation loader."""
++
++    val_factory = dataclasses.replace(config.data, manifest_path=str(manifest))
++    val_config = dataclasses.replace(config, data=val_factory)
++    data_config = val_config.data.create(val_config.assets_dirs, val_config.model)
++    raw_dataset = _data_loader.create_torch_dataset(data_config, val_config.model.action_horizon, val_config.model)
++    transformed = _data_loader.transform_dataset(raw_dataset, data_config)
++
++    if not hasattr(raw_dataset, "_datasets"):
++        raise TypeError("the real validation loader must use RoboMINDRealDataset")
++
++    grouped: dict[str, list[int]] = collections.defaultdict(list)
++    for dataset_index, dataset_info in enumerate(raw_dataset._datasets):
++        start = int(raw_dataset._offsets[dataset_index])
++        end = start + int(dataset_info["total"])
++        grouped[_task_group(dataset_info["source"])].extend(range(start, end))
++    groups = {key: values for key, values in grouped.items() if values}
++    required = ("button", "puzzle", "towel")
++    missing = [key for key in required if key not in groups]
++    if missing:
++        raise ValueError(f"validation manifest is missing task groups: {missing}; found {sorted(groups)}")
++
++    selected: list[int] = []
++    for key in required:
++        values = groups[key]
++        if len(values) < 256:
++            raise ValueError(f"validation task {key!r} has only {len(values)} frames; need at least 256")
++        # Linspace gives broad, deterministic coverage over every source while
++        # preserving the episode/frame order required by the fixed protocol.
++        positions = np.linspace(0, len(values) - 1, 256, dtype=np.int64)
++        selected.extend(values[int(position)] for position in positions)
++    if len(set(selected)) != 768:
++        raise AssertionError("validation index construction produced duplicate samples")
++
++    subset = torch.utils.data.Subset(transformed, selected)
++    val_loader_impl = _data_loader.TorchDataLoader(
++        subset,
++        local_batch_size=config.batch_size,
++        sharding=data_sharding,
++        shuffle=False,
++        num_batches=num_batches,
++        num_workers=config.num_workers,
++        seed=config.seed,
++    )
++    return _data_loader.DataLoaderImpl(data_config, val_loader_impl), {
++        "task_counts": {key: 256 for key in required},
++        "sample_count": len(selected),
++        "manifest": str(manifest),
++    }
++
++
++@at.typecheck
++def _eval_step(
++    config: _config.TrainConfig,
++    model_def: nnx.GraphDef[_model.BaseModel],
++    rng: at.KeyArrayLike,
++    params: nnx.State,
++    batch: tuple[_model.Observation, _model.Actions],
++) -> at.Float[at.Array, ""]:
++    model = nnx.merge(model_def, params)
++    model.eval()
++    observation, actions = batch
++    losses = model.compute_loss(rng, observation, actions, train=False)
++    return jnp.mean(losses)
++
++
++def _finite_float(value: Any) -> float:
++    result = float(np.asarray(jax.device_get(value)))
++    if not math.isfinite(result):
++        raise FloatingPointError(f"non-finite training value: {result}")
++    return result
++
++
++def _save_status(run_dir: pathlib.Path, status: str, *, reason: str, step: int, started_at: float, **extra):
++    payload = {
++        "status": status,
++        "reason": reason,
++        "step": int(step),
++        "started_at_unix": started_at,
++        "updated_at_unix": time.time(),
++        **extra,
++    }
++    _write_json(run_dir / "status.json", payload)
++
++
++def main(config: _config.TrainConfig):
++    started_at = time.time()
++    run_dir = pathlib.Path(os.environ.get("OPENPI_REAL_RUN_DIR", str(_DEFAULT_RUN_DIR))).resolve()
++    val_manifest = pathlib.Path(
++        os.environ.get("OPENPI_REAL_VAL_MANIFEST", str(_DEFAULT_VAL_MANIFEST))
++    ).resolve()
++    run_dir.mkdir(parents=True, exist_ok=True)
++    metrics_path = run_dir / "metrics.jsonl"
++
++    # All normal checkpoints are kept below this child directory so manifests,
++    # assets and status files never collide with an Orbax manager.
++    config = dataclasses.replace(
++        config,
++        checkpoint_dir_override=str(run_dir / "checkpoints"),
++        exp_name=config.exp_name if isinstance(config.exp_name, str) and config.exp_name else "pi05_real_20261029",
++        wandb_enabled=False,
++    )
++    if config.fsdp_devices not in (4, 8):
++        raise ValueError(f"real run supports fsdp_devices=4 or 8, got {config.fsdp_devices}")
++    # Keep the per-device batch fixed at 32 when moving between 8 and 4 GPUs.
++    expected_batch_size = 32 * config.fsdp_devices
++    if config.batch_size != expected_batch_size:
++        raise ValueError(
++            f"batch_size must be {expected_batch_size} for {config.fsdp_devices} GPUs, got {config.batch_size}"
++        )
++    if config.save_interval != 1000:
++        raise ValueError(f"the validation protocol requires save_interval=1000, got {config.save_interval}")
++    if config.num_train_steps < _MIN_STEPS_FOR_STOP:
++        raise ValueError("num_train_steps must allow the 15,000-step minimum training period")
++
++    if not logging.getLogger().handlers:
++        logging.basicConfig(level=logging.INFO)
++    init_logging()
++    logging.info("Running real Pi05 trainer on %s", platform.node())
++
++    if not val_manifest.exists():
++        raise FileNotFoundError(f"validation manifest not found: {val_manifest}")
++    if _VAL_SAMPLE_COUNT % config.batch_size:
++        raise ValueError(
++            f"validation sample count {_VAL_SAMPLE_COUNT} must be divisible by batch_size {config.batch_size}"
++        )
++    val_batch_count = _VAL_SAMPLE_COUNT // config.batch_size
++    split_info = _check_split(pathlib.Path(config.data.manifest_path), val_manifest)
++    cache_dir = pathlib.Path(os.environ.get("JAX_COMPILATION_CACHE_DIR", str(run_dir / "jax_cache")))
++    cache_dir.mkdir(parents=True, exist_ok=True)
++    jax.config.update("jax_compilation_cache_dir", str(cache_dir))
++    device_count = jax.device_count()
++    if device_count != config.fsdp_devices:
++        raise RuntimeError(
++            f"expected exactly {config.fsdp_devices} visible GPU devices, got {device_count}"
++        )
++    if any(device.platform != "gpu" for device in jax.devices()):
++        raise RuntimeError("real Pi05 training requires GPU devices")
++
++    rng = jax.random.key(config.seed)
++    train_rng, init_rng = jax.random.split(rng)
++    mesh = sharding.make_mesh(config.fsdp_devices)
++    data_sharding = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec(sharding.DATA_AXIS))
++    replicated_sharding = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec())
++
++    checkpoint_manager, resuming = _checkpoints.initialize_checkpoint_dir(
++        config.checkpoint_dir,
++        keep_period=config.keep_period,
++        overwrite=config.overwrite,
++        resume=config.resume,
++    )
++    best_manager, best_resuming = _checkpoints.initialize_checkpoint_dir(
++        run_dir / "best_checkpoint",
++        keep_period=None,
++        overwrite=config.overwrite,
++        resume=config.resume,
++    )
++    if best_resuming and not resuming:
++        logging.warning("best_checkpoint exists while regular checkpoint is new; best state will be replaced")
++
++    current_step = 0
++    try:
++        (run_dir / "train_config.txt").write_text(repr(config) + "\n")
++        _write_json(
++            run_dir / "training_protocol.json",
++            {
++                "config_name": config.name,
++                "run_dir": str(run_dir),
++                "train_manifest": str(config.data.manifest_path),
++                "validation_manifest": str(val_manifest),
++                "split": split_info,
++                "batch_size": config.batch_size,
++                "fsdp_devices": config.fsdp_devices,
++                "max_steps": config.num_train_steps,
++                "validation_interval_steps": config.save_interval,
++                "validation_samples_per_task": 256,
++                "validation_sample_count": _VAL_SAMPLE_COUNT,
++                "validation_batches": val_batch_count,
++                "validation_noise_seed": config.seed + 17,
++                "minimum_steps_for_early_stop": _MIN_STEPS_FOR_STOP,
++                "early_stop_patience_evals": _PATIENCE_EVALS,
++                "early_stop_min_relative_improvement": _RELATIVE_IMPROVEMENT,
++                "best_checkpoint": str(run_dir / "best_checkpoint"),
++                "latest_checkpoint": str(config.checkpoint_dir),
++            },
++        )
++        _save_status(run_dir, "initializing", reason="loading_data_and_base_weights", step=0, started_at=started_at)
++        train_loader = _data_loader.create_data_loader(config, sharding=data_sharding, shuffle=True)
++        val_loader, val_info = _make_validation_loader(
++            config,
++            data_sharding=data_sharding,
++            manifest=val_manifest,
++            num_batches=val_batch_count,
++        )
++        logging.info("Validation set: %s", val_info)
++        train_iter = iter(train_loader)
++        first_batch = next(train_iter)
++        logging.info("Initialized data loader: %s", training_utils.array_tree_to_info(first_batch))
++
++        train_state, train_state_sharding = init_train_state(config, init_rng, mesh, resume=resuming)
++        jax.block_until_ready(train_state)
++        if resuming:
++            train_state = _checkpoints.restore_state(checkpoint_manager, train_state, train_loader)
++            current_step = int(train_state.step)
++        logging.info("Initialized train state at step %d", current_step)
++
++        ptrain_step = jax.jit(
++            functools.partial(train_step, config),
++            in_shardings=(replicated_sharding, train_state_sharding, data_sharding),
++            out_shardings=(train_state_sharding, replicated_sharding),
++            donate_argnums=(1,),
++        )
++        eval_params_sharding = train_state_sharding.params
++        peval_step = jax.jit(
++            functools.partial(_eval_step, config, train_state.model_def),
++            in_shardings=(replicated_sharding, eval_params_sharding, data_sharding),
++            out_shardings=replicated_sharding,
++        )
++
++        best_val: float | None = None
++        plateau_reference: float | None = None
++        best_step: int | None = None
++        no_improve = 0
++        # If resuming, recover the best scalar from the existing metrics file.
++        if metrics_path.exists():
++            for line in metrics_path.read_text().splitlines():
++                try:
++                    record = json.loads(line)
++                except json.JSONDecodeError:
++                    continue
++                if record.get("kind") == "validation" and int(record.get("step", 0)) <= current_step:
++                    if record.get("best", False):
++                        best_val = float(record["val_loss"])
++                        best_step = int(record["step"])
++                    plateau_reference = record.get("plateau_reference", best_val)
++                    no_improve = int(record.get("no_improve_evals", 0))
++
++        infos: list[dict[str, Any]] = []
++        val_batches: list[tuple[_model.Observation, _model.Actions]] | None = None
++        last_saved_step = current_step if resuming else None
++        pbar = tqdm.tqdm(
++            range(current_step, config.num_train_steps),
++            initial=current_step,
++            total=config.num_train_steps,
++            dynamic_ncols=True,
++        )
++        for _ in pbar:
++            with sharding.set_mesh(mesh):
++                train_state, info = ptrain_step(train_rng, train_state, first_batch)
++            current_step = int(train_state.step)
++            infos.append(info)
++            first_batch = next(train_iter)
++
++            if current_step % config.log_interval == 0:
++                stacked = common_utils.stack_forest(infos)
++                reduced = jax.device_get(jax.tree.map(jnp.mean, stacked))
++                reduced = {key: _finite_float(value) for key, value in reduced.items()}
++                pbar.write(f"Step {current_step}: " + ", ".join(f"{key}={value:.5f}" for key, value in reduced.items()))
++                _append_jsonl(metrics_path, {"kind": "train", "step": current_step, **reduced})
++                infos.clear()
++
++            if current_step % config.save_interval == 0:
++                _checkpoints.save_state(checkpoint_manager, train_state, train_loader, current_step)
++                last_saved_step = current_step
++
++            if current_step % config.save_interval == 0:
++                val_losses = []
++                if val_batches is None:
++                    val_iter = iter(val_loader)
++                    val_batches = [next(val_iter) for _ in range(val_batch_count)]
++                for val_batch_index in range(val_batch_count):
++                    val_batch = val_batches[val_batch_index]
++                    val_rng = jax.random.fold_in(jax.random.key(config.seed + 17), val_batch_index)
++                    eval_params = train_state.ema_params if train_state.ema_params is not None else train_state.params
++                    with sharding.set_mesh(mesh):
++                        val_losses.append(peval_step(val_rng, eval_params, val_batch))
++                val_loss = _finite_float(jnp.mean(jnp.stack(val_losses)))
++                improved = best_val is None or val_loss < best_val
++                significant_improvement = (
++                    plateau_reference is None or val_loss < plateau_reference * (1.0 - _RELATIVE_IMPROVEMENT)
++                )
++                if significant_improvement:
++                    plateau_reference = val_loss
++                    no_improve = 0
++                else:
++                    no_improve += 1
++                if improved:
++                    best_val = val_loss
++                    best_step = current_step
++                    _checkpoints.save_state(best_manager, train_state, train_loader, current_step)
++                record = {
++                    "kind": "validation",
++                    "step": current_step,
++                    "val_loss": val_loss,
++                    "best": bool(improved),
++                    "best_val_loss": best_val,
++                    "best_step": best_step,
++                    "plateau_reference": plateau_reference,
++                    "significant_improvement": significant_improvement,
++                    "no_improve_evals": no_improve,
++                    "task_counts": val_info["task_counts"],
++                }
++                _append_jsonl(metrics_path, record)
++                _save_status(
++                    run_dir, "training", reason="running", step=current_step, started_at=started_at,
++                    best_val_loss=best_val, best_step=best_step, no_improve_evals=no_improve,
++                )
++                pbar.write(
++                    f"Step {current_step}: val_loss={val_loss:.5f}, best={best_val:.5f}, "
++                    f"no_improve={no_improve}/{_PATIENCE_EVALS}"
++                )
++                if current_step >= _MIN_STEPS_FOR_STOP and no_improve >= _PATIENCE_EVALS:
++                    _save_status(
++                        run_dir,
++                        "converged",
++                        reason="heldout_validation_plateau",
++                        step=current_step,
++                        started_at=started_at,
++                        best_val_loss=best_val,
++                        best_step=best_step,
++                        patience_evals=no_improve,
++                    )
++                    break
++        else:
++            _save_status(
++                run_dir,
++                "max_steps",
++                reason="num_train_steps_reached_before_validation_plateau",
++                step=current_step,
++                started_at=started_at,
++                best_val_loss=best_val,
++                best_step=best_step,
++            )
++
++        if last_saved_step != current_step:
++            _checkpoints.save_state(checkpoint_manager, train_state, train_loader, current_step)
++        checkpoint_manager.wait_until_finished()
++        best_manager.wait_until_finished()
++    except Exception as exc:
++        logging.exception("real Pi05 training failed at step %d", current_step)
++        try:
++            checkpoint_manager.wait_until_finished()
++            best_manager.wait_until_finished()
++        finally:
++            _save_status(
++                run_dir,
++                "failed",
++                reason=f"{type(exc).__name__}: {exc}",
++                step=current_step,
++                started_at=started_at,
++            )
++        raise
++
++
++if __name__ == "__main__":
++    # The regular trainer owns CLI parsing so config overrides remain
++    # consistent with scripts/train.py (including --resume/--overwrite).
++    main(_config.cli())
+diff --git a/policy/Pi_05/openpi/src/openpi/training/config.py b/policy/Pi_05/openpi/src/openpi/training/config.py
+index 9401ba5..474fa40 100644
+--- a/policy/Pi_05/openpi/src/openpi/training/config.py
++++ b/policy/Pi_05/openpi/src/openpi/training/config.py
+@@ -5,6 +5,7 @@ from collections.abc import Sequence
+ import dataclasses
+ import difflib
+ import logging
++import os
+ import pathlib
+ from typing import Any, Literal, Protocol, TypeAlias
+ 
+@@ -104,6 +105,11 @@ class DataConfig:
+     # If true, will use the LeRobot dataset task to define the prompt.
+     prompt_from_task: bool = False
+ 
++    # Optional episode-filtered RoboMIND v3 real-robot manifest.  When set,
++    # the training loader uses the custom multi-source reader instead of the
++    # standard single LeRobot repository loader.
++    real_manifest: str | None = None
++
+     # Only used for RLDS data loader (ie currently only used for DROID).
+     rlds_data_dir: str | None = None
+     # Action space for DROID dataset.
+@@ -369,6 +375,24 @@ class LeRobotAlohaDataConfig(DataConfigFactory):
+         )
+ 
+ 
++@dataclasses.dataclass(frozen=True)
++class RoboMINDRealDataConfig(DataConfigFactory):
++    """Pi05 input pipeline for the RoboMIND real split."""
++
++    manifest_path: str = tyro.MISSING
++
++    @override
++    def create(self, assets_dirs: pathlib.Path, model_config: _model.BaseModelConfig) -> DataConfig:
++        return dataclasses.replace(
++            self.create_base_config(assets_dirs, model_config),
++            real_manifest=self.manifest_path,
++            repack_transforms=_transforms.Group(),
++            data_transforms=_transforms.Group(),
++            model_transforms=ModelTransformFactory()(model_config),
++            action_sequence_keys=(),
++        )
++
++
+ @dataclasses.dataclass(frozen=True)
+ class LeRobotLiberoDataConfig(DataConfigFactory):
+     """
+@@ -753,6 +777,44 @@ def _benchmark_ee20_profile(profile):
+ 
+ 
+ _CONFIGS = [
++    TrainConfig(
++        name="pi05_robomind_real3_full",
++        model=pi0_config.Pi0Config(pi05=True),
++        data=RoboMINDRealDataConfig(
++            repo_id="robomind_real3_train1500",
++            manifest_path=os.environ.get("OPENPI_REAL_TRAIN_MANIFEST", "./data/real_train_prepared/train_manifest.json"),
++            assets=AssetsConfig(
++                assets_dir=os.environ.get("OPENPI_REAL_ASSETS_DIR", "./data/real_train_prepared/stats/pi05"),
++                asset_id="robomind_real3_train1500",
++            ),
++        ),
++        weight_loader=weight_loaders.CheckpointWeightLoader(
++            os.environ.get("OPENPI_BASE_PARAMS_PATH", "./ckpt/pi05_base/params")
++        ),
++        seed=42,
++        batch_size=256,
++        num_workers=16,
++        fsdp_devices=8,
++        num_train_steps=60000,
++        save_interval=1000,
++        keep_period=5000,
++        wandb_enabled=False,
++        lr_schedule=_optimizer.CosineDecaySchedule(
++            warmup_steps=1000,
++            peak_lr=5e-5,
++            decay_steps=60000,
++            decay_lr=5e-6,
++        ),
++        policy_metadata={
++            "canonical_layout": "left_arm7,left_gripper,right_arm7,right_gripper",
++            "agilex_missing_joints": [6, 14],
++            "joint_actions": "delta_from_current_puppet_state",
++            "gripper_actions": "absolute_master_position",
++            "action_horizon": 50,
++            "task_count": 3,
++            "embodiments": ["agilex35", "tienyi"],
++        },
++    ),
+     TrainConfig(
+         name="pi05_base_aloha_full_sim_arx-x5_seed_0",
+         model=pi0_config.Pi0Config(pi05=True),
+diff --git a/policy/Pi_05/openpi/src/openpi/training/data_loader.py b/policy/Pi_05/openpi/src/openpi/training/data_loader.py
+index e818639..6e93a6d 100644
+--- a/policy/Pi_05/openpi/src/openpi/training/data_loader.py
++++ b/policy/Pi_05/openpi/src/openpi/training/data_loader.py
+@@ -174,6 +174,18 @@ def create_torch_dataset(
+     if repo_id == "fake":
+         return FakeDataset(model_config, num_samples=1024)
+ 
++    # RoboMIND v3 real data are stored as multiple episode-filtered source
++    # collections.  The custom reader keeps source videos in place and maps
++    # both robot embodiments to the canonical Pi05 16-D action/state layout.
++    if data_config.real_manifest is not None:
++        import openpi.training.robomind_real_dataset as _robomind_real
++
++        return _robomind_real.RoboMINDRealDataset(
++            data_config.real_manifest,
++            action_horizon=action_horizon,
++            video_backend=data_config.video_backend,
++        )
++
+     root_kwargs = {} if data_config.dataset_root is None else {"root": data_config.dataset_root}
+     dataset_meta = lerobot_dataset.LeRobotDatasetMetadata(repo_id, **root_kwargs)
+     dataset_type = CachedWindowLeRobotDataset if data_config.cache_window_columns else lerobot_dataset.LeRobotDataset
+diff --git a/policy/Pi_05/openpi/src/openpi/training/robomind_real_dataset.py b/policy/Pi_05/openpi/src/openpi/training/robomind_real_dataset.py
+new file mode 100644
+index 0000000..bb12873
+--- /dev/null
++++ b/policy/Pi_05/openpi/src/openpi/training/robomind_real_dataset.py
+@@ -0,0 +1,512 @@
++"""LeRobot v3 reader for the RoboMIND real-robot fine-tuning split.
++
++The source collections are kept in place.  A small JSON manifest selects the
++episodes used for training and this reader opens each collection lazily.  The
++source schema stores puppet state and master (teleoperation) targets as
++separate fields; samples returned here use puppet state as the observation and
++the corresponding master target as the action.
++
++The canonical action/state layout is ``left arm (7), left gripper (1), right
++arm (7), right gripper (1)``.  The Agilex35 arm has six joints, so its missing
++seventh joint is padded with zero.  Joint targets are converted to deltas from
++the current puppet state; gripper targets remain absolute.  Images are passed
++through as RGB HWC arrays.  Decoding uses PyAV and the v3 video timestamps.
++"""
++
++from __future__ import annotations
++
++import bisect
++import json
++import os
++from collections import OrderedDict
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Any, Mapping, Sequence
++
++import av
++import numpy as np
++import pyarrow.parquet as pq
++
++
++CANONICAL_DIM = 16
++ACTION_HORIZON = 50
++
++_FIELD = {
++    "left_arm": "{side}.arm_left_position_align.data",
++    "right_arm": "{side}.arm_right_position_align.data",
++    "left_grip": "{side}.end_effector_left_position_align.data",
++    "right_grip": "{side}.end_effector_right_position_align.data",
++}
++
++@dataclass(frozen=True)
++class RealSource:
++    """One manifest source and its selected global episode indices."""
++
++    root: Path
++    episodes: tuple[int, ...]
++    embodiment: str
++    task: str
++
++    @classmethod
++    def from_mapping(cls, value: Mapping[str, Any], *, manifest_dir: Path) -> "RealSource":
++        raw_root = str(value["root"])
++        root = Path(raw_root).expanduser()
++        if not root.is_absolute():
++            cand = (manifest_dir / root).resolve()
++            env_root = os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT", "").strip()
++            if not (cand / "meta/info.json").is_file() and env_root:
++                env_cand = (Path(env_root).expanduser() / root).resolve()
++                if (env_cand / "meta/info.json").is_file():
++                    cand = env_cand
++            root = cand
++        episodes = tuple(int(x) for x in value["episodes"])
++        if not episodes:
++            raise ValueError(f"source has no episodes: {root}")
++        if any(x < 0 for x in episodes):
++            raise ValueError(f"episode indices must be non-negative: {root}")
++        embodiment = str(value["embodiment"]).lower()
++        if embodiment not in {"agilex", "tienyi"}:
++            raise ValueError(f"unsupported embodiment {embodiment!r}; expected agilex or tienyi")
++        task = str(value["task"]).strip()
++        if not task:
++            raise ValueError(f"source task is empty: {root}")
++        return cls(root=root, episodes=episodes, embodiment=embodiment, task=task)
++
++
++def load_manifest(path: str | Path) -> tuple[RealSource, ...]:
++    """Load and validate a manifest without importing LeRobot.
++
++    The accepted form is ``{"sources": [{"root": ..., "episodes": [...],
++    "embodiment": "agilex"|"tienyi", "task": ...}, ...]}``.
++    """
++
++    manifest_path = Path(path).expanduser().resolve()
++    payload = json.loads(manifest_path.read_text())
++    if not isinstance(payload, Mapping) or not isinstance(payload.get("sources"), list):
++        raise ValueError("manifest must contain a sources list")
++    sources = tuple(RealSource.from_mapping(x, manifest_dir=manifest_path.parent) for x in payload["sources"])
++    if not sources:
++        raise ValueError("manifest contains no sources")
++    return sources
++
++
++def _value(value: Any) -> np.ndarray:
++    """Convert a LeRobot scalar/list/array leaf to a finite float array."""
++
++    array = np.asarray(value, dtype=np.float32)
++    if not np.isfinite(array).all():
++        raise ValueError("non-finite robot value in RoboMIND source")
++    return array
++
++
++def _sequence(value: Any, width: int | None = None) -> np.ndarray:
++    """Normalize one timestamped leaf to [time, width]."""
++
++    array = _value(value)
++    if array.ndim == 0:
++        array = array.reshape(1, 1)
++    elif array.ndim == 1:
++        if width == 1:
++            array = array.reshape(-1, 1)
++        elif width is not None and array.shape[0] == width:
++            array = array.reshape(1, width)
++        else:
++            array = array.reshape(-1, 1)
++    elif array.ndim > 2:
++        array = array.reshape(array.shape[0], -1)
++    if width is not None and array.shape[-1] != width:
++        raise ValueError(f"expected width {width}, got {array.shape[-1]}")
++    return array
++
++
++def _canonical_pair(left: Any, right: Any, *, arm_width: int, pad_joint: bool) -> np.ndarray:
++    """Combine two arm vectors and grippers into [time, 16]."""
++
++    left_arm = _sequence(left[0], arm_width)
++    left_grip = _sequence(left[1], 1)
++    right_arm = _sequence(right[0], arm_width)
++    right_grip = _sequence(right[1], 1)
++    lengths = {x.shape[0] for x in (left_arm, left_grip, right_arm, right_grip)}
++    if len(lengths) != 1:
++        raise ValueError(f"mismatched state/action field lengths: {sorted(lengths)}")
++    if pad_joint:
++        zeros = np.zeros((left_arm.shape[0], 1), dtype=np.float32)
++        left_arm = np.concatenate((left_arm, zeros), axis=-1)
++        right_arm = np.concatenate((right_arm, zeros), axis=-1)
++    return np.concatenate((left_arm, left_grip, right_arm, right_grip), axis=-1)
++
++
++def map_robomind_fields(item: Mapping[str, Any], *, embodiment: str, task: str) -> dict[str, Any]:
++    """Map one LeRobot sample (including a future action chunk) to Pi05 input.
++
++    This function is intentionally independent of torch and LeRobot so its
++    dimension and delta semantics can be unit-tested on a single dictionary.
++    ``item`` must contain current puppet fields, timestamped master fields and
++    three decoded image fields under ``images`` (or the corresponding flat
++    ``observation.images.*`` keys).
++    """
++
++    embodiment = embodiment.lower()
++    if embodiment not in {"agilex", "tienyi"}:
++        raise ValueError(f"unsupported embodiment {embodiment!r}")
++    arm_width = 6 if embodiment == "agilex" else 7
++    pad_joint = embodiment == "agilex"
++    state = _canonical_pair(
++        (
++            item[_FIELD["left_arm"].format(side="puppet")],
++            item[_FIELD["left_grip"].format(side="puppet")],
++        ),
++        (
++            item[_FIELD["right_arm"].format(side="puppet")],
++            item[_FIELD["right_grip"].format(side="puppet")],
++        ),
++        arm_width=arm_width,
++        pad_joint=pad_joint,
++    )
++    # A current observation is one frame.  LeRobot returns it as scalars or a
++    # length-one array depending on field type; normalize both forms.
++    if state.shape[0] != 1:
++        raise ValueError(f"expected one current puppet observation, got {state.shape[0]} frames")
++    action_abs = _canonical_pair(
++        (
++            item[_FIELD["left_arm"].format(side="master")],
++            item[_FIELD["left_grip"].format(side="master")],
++        ),
++        (
++            item[_FIELD["right_arm"].format(side="master")],
++            item[_FIELD["right_grip"].format(side="master")],
++        ),
++        arm_width=arm_width,
++        pad_joint=pad_joint,
++    )
++    if action_abs.shape[0] == 0:
++        raise ValueError("empty master action chunk")
++    # [arm joint dims] are deltas relative to the current puppet state; both
++    # gripper dimensions stay absolute.  Zero-padded Agilex joints therefore
++    # remain zero deltas.
++    actions = action_abs.copy()
++    joint_mask = np.zeros(CANONICAL_DIM, dtype=bool)
++    joint_mask[:7] = True
++    joint_mask[8:15] = True
++    actions[:, joint_mask] -= state[0, joint_mask]
++
++    images = item.get("images", {})
++    if not isinstance(images, Mapping):
++        images = {}
++
++    def get_image(kind: str) -> np.ndarray:
++        candidates = {
++            "base": ("camera_head", "head", "camera_top"),
++            "left": ("camera_wrist_left", "camera_left", "left_wrist"),
++            "right": ("camera_wrist_right", "camera_right", "right_wrist"),
++        }[kind]
++        for key in candidates:
++            if key in images:
++                image = np.asarray(images[key])
++                # LeRobot tensors are RGB CHW in [0, 1]; support already
++                # decoded uint8 HWC arrays as well without any channel swap.
++                if image.ndim == 3 and image.shape[0] == 3 and image.shape[-1] != 3:
++                    image = np.transpose(image, (1, 2, 0))
++                if image.ndim != 3 or image.shape[-1] != 3:
++                    raise ValueError(f"invalid RGB image shape for {key}: {image.shape}")
++                if np.issubdtype(image.dtype, np.floating):
++                    if not np.isfinite(image).all() or image.min() < 0.0 or image.max() > 1.0 + 1e-6:
++                        raise ValueError(f"expected LeRobot RGB float image in [0, 1]: {key}")
++                    image = np.rint(np.clip(image, 0.0, 1.0) * 255.0).astype(np.uint8)
++                elif image.dtype != np.uint8:
++                    raise ValueError(f"expected uint8 or normalized float RGB image: {key}")
++                return image
++        raise KeyError(f"missing {kind} camera in {tuple(images)}")
++
++    prompt = item.get("prompt", item.get("task", task))
++    if isinstance(prompt, np.ndarray):
++        prompt = prompt.item() if prompt.ndim == 0 else prompt.reshape(-1)[0]
++    prefix = "Agilex dual-arm robot" if embodiment == "agilex" else "Tianyi dual-arm robot"
++    prompt = f"{prefix}. {str(prompt).strip()}"
++    return {
++        "state": state[0].astype(np.float32, copy=False),
++        "actions": actions.astype(np.float32, copy=False),
++        "image": {
++            "base_0_rgb": get_image("base"),
++            "left_wrist_0_rgb": get_image("left"),
++            "right_wrist_0_rgb": get_image("right"),
++        },
++        "image_mask": {
++            "base_0_rgb": np.bool_(True),
++            "left_wrist_0_rgb": np.bool_(True),
++            "right_wrist_0_rgb": np.bool_(True),
++        },
++        "prompt": prompt,
++    }
++
++
++class RoboMINDRealDataset:
++    """A concatenation of episode-filtered RoboMIND v3 LeRobot datasets."""
++
++    def __init__(
++        self,
++        manifest: str | Path | Sequence[RealSource],
++        *,
++        action_horizon: int = ACTION_HORIZON,
++        video_backend: str = "pyav",
++        tolerance_s: float = 1e-3,
++    ) -> None:
++        self.sources = load_manifest(manifest) if isinstance(manifest, (str, Path)) else tuple(manifest)
++        self.action_horizon = int(action_horizon)
++        if self.action_horizon < 1:
++            raise ValueError("action_horizon must be positive")
++        if video_backend != "pyav":
++            raise ValueError("RoboMIND real source reader requires the pyav video backend")
++        # RoboMIND v3 replaces the LeRobot v2.1 jsonl layout: its episode
++        # index is parquet, and each data/video file contains many episodes.
++        # Reading it directly avoids rewriting hundreds of GB of source video
++        # and also works with the pinned OpenPI environment (lerobot 0.1).
++        self._datasets = []
++        self._offsets = []
++        self._video_cache: OrderedDict[Path, Any] = OrderedDict()
++        self._max_video_cache = 12
++        self._tolerance_s = float(tolerance_s)
++        total = 0
++        for source in self.sources:
++            root = source.root.resolve()
++            if not (root / "meta" / "info.json").exists():
++                raise FileNotFoundError(f"RoboMIND LeRobot source metadata missing: {root}")
++            info = json.loads((root / "meta" / "info.json").read_text())
++            fps = float(info["fps"])
++            ep_paths = sorted((root / "meta" / "episodes").rglob("*.parquet"))
++            if not ep_paths:
++                raise FileNotFoundError(f"episode metadata missing: {root}")
++            ep_rows_all = []
++            for ep_path in ep_paths:
++                ep_rows_all.extend(pq.read_table(ep_path).to_pylist())
++            by_episode = {int(e["episode_index"]): e for e in ep_rows_all}
++            all_episodes = ep_rows_all
++            # Episode metadata stores the source data/video file and global
++            # frame offsets.  Keep only selected episodes and their lengths.
++            selected = []
++            for ep in source.episodes:
++                if ep not in by_episode:
++                    raise IndexError(f"episode {ep} missing from {root}")
++                selected.append(by_episode[ep])
++            data_files: dict[tuple[int, int], Any] = {}
++            data_base: dict[tuple[int, int], int] = {}
++            data_template = info["data_path"]
++            for ep in selected:
++                fi = int(ep["data/file_index"])
++                ci = int(ep["data/chunk_index"])
++                file_key = (ci, fi)
++                if file_key not in data_files:
++                    rel = data_template.format(chunk_index=ci, file_index=fi)
++                    path = root / rel
++                    fields = [
++                        _FIELD[key].format(side=side)
++                        for side in ("puppet", "master")
++                        for key in ("left_arm", "right_arm", "left_grip", "right_grip")
++                    ]
++                    fields = [x for x in fields if x in info["features"]]
++                    table = pq.read_table(path, columns=fields)
++                    # Numeric arrays are shared by dataloader workers using
++                    # copy-on-write and allow vectorized statistics without
++                    # decoding videos or traversing Arrow scalar objects.
++                    arrays = {name: np.asarray(table[name].to_pylist(), dtype=np.float32) for name in fields}
++                    arm_width = 6 if source.embodiment == "agilex" else 7
++                    def canonical(side):
++                        return _canonical_pair(
++                            (arrays[_FIELD["left_arm"].format(side=side)], arrays[_FIELD["left_grip"].format(side=side)]),
++                            (arrays[_FIELD["right_arm"].format(side=side)], arrays[_FIELD["right_grip"].format(side=side)]),
++                            arm_width=arm_width, pad_joint=source.embodiment == "agilex",
++                        )
++                    data_files[file_key] = {"state": canonical("puppet"), "action": canonical("master")}
++                    # Data parquet rows are local to the data file.  Metadata
++                    # indices are global, so use the first episode in this
++                    # file over *all* episodes, including unselected ones.
++                    starts = [int(e["dataset_from_index"]) for e in all_episodes
++                              if int(e["data/file_index"]) == fi and int(e["data/chunk_index"]) == ci]
++                    data_base[file_key] = min(starts)
++            cumulative = []
++            running = 0
++            for ep in selected:
++                cumulative.append(running)
++                running += int(ep["length"])
++            self._datasets.append({"source": source, "root": root, "info": info, "fps": fps,
++                                   "episodes": selected, "cumulative": cumulative,
++                                   "total": running, "tables": data_files, "base": data_base})
++            self._offsets.append(total)
++            total += running
++        self._length = total
++
++    def __len__(self) -> int:
++        return self._length
++
++    @staticmethod
++    def _flat_item(item: Mapping[str, Any]) -> dict[str, Any]:
++        """Normalize LeRobot's nested image dictionary into mapper input."""
++
++        out = dict(item)
++        images = out.get("images", {})
++        if not isinstance(images, Mapping):
++            images = {}
++        else:
++            # Keep short camera names independent of LeRobot's nested-key
++            # representation (both forms occur across 0.3 and 0.4 readers).
++            images = dict(images)
++            for key, value in list(images.items()):
++                short = str(key)
++                for prefix in (
++                    "observation.images.",
++                    "camera_observations.color_images.",
++                    "camera_observations/color_images/",
++                ):
++                    if short.startswith(prefix):
++                        short = short[len(prefix) :]
++                        break
++                images.setdefault(short, value)
++        # Depending on LeRobot version, video features are returned either as
++        # ``images`` or as flattened ``observation.images.*`` keys.
++        for key, value in list(out.items()):
++            if key.startswith("observation.images."):
++                images.setdefault(key.removeprefix("observation.images."), value)
++            elif key.startswith("camera_observations.color_images."):
++                images.setdefault(key.removeprefix("camera_observations.color_images."), value)
++        out["images"] = images
++        return out
++
++    def __getitem__(self, index: int) -> dict[str, Any]:
++        if index < 0:
++            index += len(self)
++        if index < 0 or index >= len(self):
++            raise IndexError(index)
++        source_idx = max(i for i, offset in enumerate(self._offsets) if offset <= index)
++        ds = self._datasets[source_idx]
++        source = ds["source"]
++        local_index = index - self._offsets[source_idx]
++        ep_pos = bisect.bisect_right(ds["cumulative"], local_index) - 1
++        ep = ds["episodes"][ep_pos]
++        frame = local_index - ds["cumulative"][ep_pos]
++        file_key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++        start = int(ep["dataset_from_index"]) - ds["base"][file_key]
++        arrays = ds["tables"][file_key]
++        state = arrays["state"][start + frame].copy()
++        rows = start + np.minimum(frame + np.arange(self.action_horizon), int(ep["length"]) - 1)
++        actions = arrays["action"][rows].copy()
++        actions[:, :7] -= state[:7]
++        actions[:, 8:15] -= state[8:15]
++        tasks = ep.get("tasks", [])
++        task = str(tasks[0]) if tasks else source.task
++        prefix = "Agilex dual-arm robot" if source.embodiment == "agilex" else "Tianyi dual-arm robot"
++        images = self._images(ds, ep, frame)
++        return {
++            "state": state,
++            "actions": actions,
++            "image": {"base_0_rgb": images["camera_head"],
++                      "left_wrist_0_rgb": images["camera_wrist_left"],
++                      "right_wrist_0_rgb": images["camera_wrist_right"]},
++            "image_mask": {k: np.bool_(True) for k in ("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb")},
++            "prompt": f"{prefix}. {task}",
++        }
++
++    def iter_numeric_episodes(self):
++        """Yield selected episode states and absolute master actions.
++
++        Each item is ``(state[T,16], action_absolute[T,16])``.  To build the
++        same training chunks without video decoding, use indices clipped at
++        ``T-1`` and subtract each chunk's current state on dims ``:7,8:15``.
++        Arrays are read-only views; callers should not modify them in place.
++        """
++        for ds in self._datasets:
++            for ep in ds["episodes"]:
++                key = (int(ep["data/chunk_index"]), int(ep["data/file_index"]))
++                start = int(ep["dataset_from_index"]) - ds["base"][key]
++                length = int(ep["length"])
++                arrays = ds["tables"][key]
++                state, action = arrays["state"][start:start + length], arrays["action"][start:start + length]
++                state.setflags(write=False)
++                action.setflags(write=False)
++                yield state, action
++
++    def iter_numeric_chunks(self, chunk_size: int = 1024):
++        """Yield exact model training numeric targets without loading video.
++
++        Each item is ``(state[B,16], action_delta[B,H,16])``. End-of-episode
++        action chunks repeat the final absolute action, exactly as __getitem__
++        does. Both gripper dimensions remain absolute.
++        """
++        if chunk_size < 1:
++            raise ValueError("chunk_size must be positive")
++        future = np.arange(self.action_horizon)
++        for state, action in self.iter_numeric_episodes():
++            length = len(state)
++            for first in range(0, length, chunk_size):
++                current = state[first:first + chunk_size]
++                rows = np.minimum(np.arange(first, first + len(current))[:, None] + future, length - 1)
++                actions = action[rows].copy()
++                actions[:, :, :7] -= current[:, None, :7]
++                actions[:, :, 8:15] -= current[:, None, 8:15]
++                yield current, actions
++
++    def _images(self, ds: dict[str, Any], ep: Mapping[str, Any], frame: int) -> dict[str, np.ndarray]:
++        """Decode the three RGB camera frames at this episode-relative time."""
++        root, info, fps = ds["root"], ds["info"], ds["fps"]
++        names = list(info["features"])
++        def pick(*patterns: str) -> str:
++            for pattern in patterns:
++                for name in names:
++                    if pattern in name:
++                        return name
++            raise KeyError(f"missing camera feature matching {patterns}")
++
++        cameras = {
++            "camera_head": pick("color_images.camera_head"),
++            "camera_wrist_left": pick("color_images.camera_wrist_left", "color_images.camera_left"),
++            "camera_wrist_right": pick("color_images.camera_wrist_right", "color_images.camera_right"),
++        }
++        out = {}
++        for short, key in cameras.items():
++            fi = int(ep[f"videos/{key}/file_index"])
++            rel = info["video_path"].format(chunk_index=int(ep[f"videos/{key}/chunk_index"]), video_key=key, file_index=fi)
++            path = root / rel
++            container = self._video_cache.pop(path, None)
++            if container is None:
++                container = av.open(str(path))
++            self._video_cache[path] = container
++            while len(self._video_cache) > self._max_video_cache:
++                _, old = self._video_cache.popitem(last=False)
++                old.close()
++            ts = float(ep[f"videos/{key}/from_timestamp"]) + float(frame) / fps
++            stream = container.streams.video[0]
++            container.seek(max(0, int(ts / float(stream.time_base))), stream=stream, any_frame=False, backward=True)
++            chosen = None
++            min_distance = float("inf")
++            for decoded in container.decode(stream):
++                if decoded.time is None:
++                    continue
++                distance = abs(float(decoded.time) - ts)
++                if distance < min_distance:
++                    chosen, min_distance = decoded, distance
++                if float(decoded.time) >= ts:
++                    break
++            if chosen is None:
++                raise RuntimeError(f"could not decode {path} at {ts}")
++            tolerance = max(self._tolerance_s, 0.51 / fps)
++            if min_distance > tolerance:
++                raise RuntimeError(f"video timestamp mismatch in {path}: requested={ts}, error={min_distance}, tolerance={tolerance}")
++            out[short] = chosen.to_ndarray(format="rgb24")
++        return out
++
++    def close(self) -> None:
++        for container in self._video_cache.values():
++            container.close()
++        self._video_cache.clear()
++
++    def __getstate__(self):
++        # PyAV containers are not pickleable and must never be inherited by
++        # spawned workers. Numeric arrays and source metadata are safe.
++        state = dict(self.__dict__)
++        state["_video_cache"] = OrderedDict()
++        return state
++
++    def __del__(self):
++        cache = getattr(self, "_video_cache", {})
++        for container in cache.values():
++            container.close()
++

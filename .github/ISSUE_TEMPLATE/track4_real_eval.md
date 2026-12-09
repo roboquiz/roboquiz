@@ -33,6 +33,8 @@ labels: ["track4-evaluation"]
 
 Please confirm you ran these checks locally before submitting:
 
+- [ ] Fine-tuning workflow aligned with [`baselines/policies/REAL_ROBOT_FINETUNING.md`](../../baselines/policies/REAL_ROBOT_FINETUNING.md)
 - [ ] `python3 -m compileall -q tools benchmarks` passed under `evaluation/track4_real/client/`
+- [ ] `python3 evaluation/track4_real/verify_server_contract.py --ws-url <your_ws_url> --interface <joint14|eef20>` (or `--offline`) printed `TRACK4_SERVER_CONTRACT_PASS`
 - [ ] Offline server contract tests passed for your target `tools/*_eval_server/` adapter (3-view RGB + proprioception -> `joint14` or `EEF20` chunk)
 - [ ] Handshake `ping` + `reset` + single-step inference verified locally with `tools/agilex_eval_client/run.py` (default `--dry-run`) or server unit tests

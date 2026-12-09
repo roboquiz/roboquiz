@@ -1,0 +1,401 @@
+diff --git a/policy/X_VLA/xvla/datasets/__init__.py b/policy/X_VLA/xvla/datasets/__init__.py
+index 412dcc1..869edfe 100644
+--- a/policy/X_VLA/xvla/datasets/__init__.py
++++ b/policy/X_VLA/xvla/datasets/__init__.py
+@@ -28,13 +28,14 @@ def create_dataloader(batch_size: int,
+                       metas_path: str, 
+                       num_actions: int,
+                       training: bool,
+-                      action_mode: str
++                      action_mode: str,
++                      num_workers: int = 4,
+                       ):
+     return DataLoader(
+         InfiniteDataReader(metas_path, num_actions=num_actions, training=training, action_mode = action_mode),
+         batch_size=batch_size,
+-        num_workers=4,
++        num_workers=int(num_workers),
+         pin_memory=True,
+         worker_init_fn=worker_init_fn,
+-        persistent_workers=True
+-    )
+\ No newline at end of file
++        persistent_workers=bool(num_workers),
++    )
+diff --git a/policy/X_VLA/xvla/datasets/dataset.py b/policy/X_VLA/xvla/datasets/dataset.py
+index f546f8f..7cf6c02 100644
+--- a/policy/X_VLA/xvla/datasets/dataset.py
++++ b/policy/X_VLA/xvla/datasets/dataset.py
+@@ -71,7 +71,13 @@ def _expand_datalist(meta: dict) -> dict:
+     if "data_dir" in meta:
+         expanded.extend(_discover_local_files(meta["data_dir"], recursive=recursive, suffixes=suffixes))
+ 
+-    meta["datalist"] = list(dict.fromkeys(expanded))
++    unique, seen = [], set()
++    for item in expanded:
++        key = json.dumps(item, sort_keys=True) if isinstance(item, dict) else item
++        if key not in seen:
++            unique.append(item)
++            seen.add(key)
++    meta["datalist"] = unique
+     return meta
+ 
+ class InfiniteDataReader(IterableDataset):
+@@ -124,6 +130,7 @@ class InfiniteDataReader(IterableDataset):
+         if self.training: random.shuffle(traj_indices)
+         Handler = get_handler_cls(dataset_name)
+         handler = Handler(meta=meta, num_views=self.num_views)
++        yielded = False
+         for traj_idx in traj_indices:
+             try:
+                 
+@@ -135,14 +142,19 @@ class InfiniteDataReader(IterableDataset):
+                     lang_aug_map= meta["lang_aug_map"] if "lang_aug_map" in meta.keys() else None,
+                     action_mode = self.action_mode
+                 ):
+-                    sample["domain_id"] = torch.tensor(DATA_DOMAIN_ID.get(dataset_name, 0))
++                    sample.setdefault("domain_id", torch.tensor(DATA_DOMAIN_ID.get(dataset_name, 0)))
+                     idx_for_delta = meta.get("idx_for_delta", [])
+                     sample.update(action_slice(sample["abs_trajectory"], idx_for_delta))
+                     del sample["abs_trajectory"]
++                    yielded = True
+                     yield sample
+             except Exception as e:
++                if meta.get("strict", False):
++                    raise RuntimeError(f"failed real source {meta['datalist'][traj_idx]}") from e
+                 with open("error_log.txt", "a") as f: f.write(f"skip broken traj {meta['datalist'][traj_idx]} with {e}\n")
+                 continue
++        if not yielded:
++            raise RuntimeError(f"dataset {dataset_name} produced no usable samples")
+         if self.training: yield from self._iter_one_dataset(dataset_name)
+ 
+ 
+diff --git a/policy/X_VLA/xvla/datasets/domain_handler/registry.py b/policy/X_VLA/xvla/datasets/domain_handler/registry.py
+index 4f4ea42..baa558f 100644
+--- a/policy/X_VLA/xvla/datasets/domain_handler/registry.py
++++ b/policy/X_VLA/xvla/datasets/domain_handler/registry.py
+@@ -22,6 +22,7 @@ from .base import DomainHandler
+ from .lerobot_agibot import AGIBOTLeRobotHandler
+ from .agiworld import AGIWolrdHandler
+ from .robomind import RobomindHandler
++from .robomind_v3 import RoboMINDV3Handler
+ from .droid import DroidHandler
+ from .real_world import AIRAgilexHandler, AIRAgilexHQHandler, AIRBotHandler, WidowxAirHandler
+ from .simulations import BridgeHandler, LiberoHandler, VLABenchHandler, \
+@@ -30,6 +31,7 @@ from .simulations import BridgeHandler, LiberoHandler, VLABenchHandler, \
+ 
+ # 1) Exact registry only (no heuristics)
+ _REGISTRY: Dict[str, Type[DomainHandler]] = {
++    "robomind-real-v3": RoboMINDV3Handler,
+     # LeRobot (parquet)
+     "AGIBOT": AGIBOTLeRobotHandler,
+     "AGIBOT-challenge": AGIBOTLeRobotHandler,
+diff --git a/policy/X_VLA/xvla/datasets/domain_handler/robomind_v3.py b/policy/X_VLA/xvla/datasets/domain_handler/robomind_v3.py
+new file mode 100644
+index 0000000..f85bbdd
+--- /dev/null
++++ b/policy/X_VLA/xvla/datasets/domain_handler/robomind_v3.py
+@@ -0,0 +1,232 @@
++"""Direct reader for the prepared RoboMIND LeRobot v3 real-robot export.
++
++The v3 export is already the canonical source used by the real-robot runs, but
++it is not an HDF5 dataset.  This handler keeps the source videos/parquets in
++place and exposes the same ``abs_trajectory`` contract as the legacy HDF5
++handlers.  A metadata item is a small mapping with ``root`` and ``episodes``;
++the conversion script only writes those references.
++
++RoboMIND's aligned EEF poses are stored as ``xyz + xyzw``.  XVLA's EE6D
++action space uses ``xyz + 6D rotation + gripper`` and expects the gripper
++channel to be high when closed, so the native opening width is mapped to a
++bounded closed score.  The mapping is explicit and configurable in the
++metadata (``gripper_open_width``), rather than silently treating joint targets
++as end-effector targets.
++"""
++from __future__ import annotations
++
++import json
++import os
++import random
++from pathlib import Path
++from typing import Any, Iterable
++
++import av
++import numpy as np
++import pyarrow.parquet as pq
++import torch
++from PIL import Image
++
++from ..utils import quat_to_rotate6d
++from .base import DomainHandler
++
++_POSE_FIELDS = (
++    "puppet.end_effector_left_pose_align.data",
++    "puppet.end_effector_right_pose_align.data",
++)
++_GRIP_FIELDS = (
++    "puppet.end_effector_left_position_align.data",
++    "puppet.end_effector_right_position_align.data",
++)
++_CAMERA_PATTERNS = (
++    ("camera_head", ("camera_head",)),
++    ("camera_wrist_left", ("camera_wrist_left", "camera_left")),
++    ("camera_wrist_right", ("camera_wrist_right", "camera_right")),
++)
++
++
++def _as_rows(values: Any, width: int) -> np.ndarray:
++    arr = np.asarray(values, dtype=np.float32)
++    if arr.ndim == 1:
++        arr = arr.reshape(-1, width)
++    return arr.reshape(arr.shape[0], width)
++
++
++def _safe_rotate6d(quat_xyzw: np.ndarray) -> np.ndarray:
++    """Convert xyzw quaternions, mapping zero sentinels to identity."""
++    q = np.asarray(quat_xyzw, dtype=np.float32).copy()
++    norm = np.linalg.norm(q, axis=-1, keepdims=True)
++    invalid = norm[..., 0] < 1e-6
++    q[invalid] = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
++    q /= np.maximum(norm, 1e-6)
++    return quat_to_rotate6d(q)
++
++
++def _frame_from_video(path: Path, timestamp: float, fps: float) -> np.ndarray:
++    container = av.open(str(path))
++    try:
++        stream = container.streams.video[0]
++        container.seek(max(0, int(timestamp / float(stream.time_base))), stream=stream,
++                       any_frame=False, backward=True)
++        best = None
++        best_error = float("inf")
++        for frame in container.decode(stream):
++            if frame.time is None:
++                continue
++            error = abs(float(frame.time) - timestamp)
++            if error < best_error:
++                best, best_error = frame, error
++            if float(frame.time) >= timestamp:
++                break
++        if best is None or best_error > max(0.51 / fps, 0.03):
++            raise RuntimeError(f"could not decode {path} at t={timestamp:.4f} (error={best_error:.4f})")
++        return best.to_ndarray(format="rgb24")
++    finally:
++        container.close()
++
++
++class RoboMINDV3Handler(DomainHandler):
++    dataset_name = "robomind-real-v3"
++
++    def _load_source(self, item: dict[str, Any]) -> dict[str, Any]:
++        raw_root = Path(str(item["root"])).expanduser()
++        if not raw_root.is_absolute():
++            env_root = os.environ.get("ROBOQUIZ_REAL_TRAIN_DATA_ROOT", "").strip()
++            if env_root and (Path(env_root).expanduser() / raw_root / "meta/info.json").is_file():
++                raw_root = Path(env_root).expanduser() / raw_root
++        root = raw_root.resolve()
++        info = json.loads((root / "meta/info.json").read_text())
++        episode_files = sorted((root / "meta/episodes").rglob("*.parquet"))
++        episodes: list[dict[str, Any]] = []
++        for path in episode_files:
++            episodes.extend(pq.read_table(path).to_pylist())
++        all_episodes = episodes
++        wanted = {int(e) for e in item.get("episodes", [])}
++        episodes = [e for e in episodes if int(e["episode_index"]) in wanted]
++        episodes.sort(key=lambda e: int(e["episode_index"]))
++        if not episodes:
++            raise ValueError(f"no episodes selected from {root}")
++
++        fields = list(_POSE_FIELDS) + list(_GRIP_FIELDS)
++        tables: dict[tuple[int, int], dict[str, np.ndarray]] = {}
++        bases: dict[tuple[int, int], int] = {}
++        for episode in episodes:
++            key = (int(episode["data/chunk_index"]), int(episode["data/file_index"]))
++            if key in tables:
++                continue
++            parquet_path = root / info["data_path"].format(chunk_index=key[0], file_index=key[1])
++            table = pq.read_table(parquet_path, columns=fields)
++            tables[key] = {field: np.asarray(table[field].to_pylist(), dtype=np.float32) for field in fields}
++            bases[key] = min(int(e["dataset_from_index"]) for e in all_episodes
++                             if int(e["data/chunk_index"]) == key[0]
++                             and int(e["data/file_index"]) == key[1])
++
++        return {
++            "root": root,
++            "info": info,
++            "fps": float(info.get("fps", 30.0)),
++            "episodes": episodes,
++            "tables": tables,
++            "bases": bases,
++            "embodiment": str(item.get("embodiment", "agilex")),
++            "task": str(item.get("task", "")),
++            "qdur": float(item.get("qdur", 4.0)),
++            "gripper_open_width": float(item.get("gripper_open_width", 0.05)),
++            "domain_id": int(item.get("domain_id", 16)),
++        }
++
++    def __init__(self, meta: dict, num_views: int) -> None:
++        super().__init__(meta=meta, num_views=num_views)
++        self.items = meta["datalist"]
++
++    @staticmethod
++    def _episode_arrays(source: dict[str, Any], episode: dict[str, Any]):
++        key = (int(episode["data/chunk_index"]), int(episode["data/file_index"]))
++        table = source["tables"][key]
++        start = int(episode["dataset_from_index"]) - source["bases"][key]
++        length = int(episode["length"])
++        rows = slice(start, start + length)
++
++        def arm(side: int) -> np.ndarray:
++            pose = _as_rows(table[_POSE_FIELDS[side]][rows], 7)
++            # Both native RoboMIND and the helper default use xyzw.
++            xyz = pose[:, :3]
++            rot6d = _safe_rotate6d(pose[:, 3:7])
++            grip = _as_rows(table[_GRIP_FIELDS[side]][rows], 1)
++            return np.concatenate((xyz, rot6d, grip), axis=-1)
++
++        return arm(0), arm(1), start, length
++
++    @staticmethod
++    def _video_paths(source: dict[str, Any], episode: dict[str, Any]) -> dict[str, Path]:
++        root, info = source["root"], source["info"]
++        names = list(info["features"])
++        output: dict[str, Path] = {}
++        for short, patterns in _CAMERA_PATTERNS:
++            feature = next((n for n in names if any(p in n for p in patterns)), None)
++            if feature is None:
++                raise KeyError(f"missing {short} video in {root}")
++            prefix = f"videos/{feature}"
++            path = root / info["video_path"].format(
++                chunk_index=int(episode[prefix + "/chunk_index"]),
++                video_key=feature,
++                file_index=int(episode[prefix + "/file_index"]),
++            )
++            output[short] = (path, float(episode[prefix + "/from_timestamp"]))
++        return output
++
++    def iter_episode(self, traj_idx: int, *, num_actions: int, training: bool,
++                     image_aug, lang_aug_map: dict | None, action_mode: str = "ee6d",
++                     **kwargs) -> Iterable[dict]:
++        if action_mode.lower() != "ee6d":
++            raise ValueError("RoboMIND v3 XVLA adapter supports action_mode=ee6d only")
++        source = self._load_source(self.items[traj_idx])
++        for episode in (random.sample(source["episodes"], len(source["episodes"]))
++                        if training else source["episodes"]):
++            left, right, start, length = self._episode_arrays(source, episode)
++            if length <= 1:
++                continue
++            # Map opening width to the EE6D closed score used by XVLA.  Keep
++            # this mapping in the generated metadata for auditability.
++            open_width = max(source["gripper_open_width"], 1e-6)
++            left[:, -1] = 1.0 - np.clip(left[:, -1] / open_width, 0.0, 1.0)
++            right[:, -1] = 1.0 - np.clip(right[:, -1] / open_width, 0.0, 1.0)
++            trajectory = np.concatenate((left, right), axis=-1)
++            task = str((episode.get("tasks") or [source["task"]])[0])
++            if training and lang_aug_map and task in lang_aug_map:
++                task = random.choice(lang_aug_map[task])
++            paths = self._video_paths(source, episode)
++            fps, qdur = source["fps"], source["qdur"]
++            # 30 Hz × 4 s gives a dense action horizon while leaving room for
++            # the model's configured num_actions interpolation.
++            max_start = max(0, length - 2)
++            indices = list(range(max_start))
++            if training:
++                random.shuffle(indices)
++            for index in indices:
++                q = np.linspace(index, min(index + qdur * fps, length - 1),
++                                num_actions + 1, dtype=np.float32)
++                action_rows = np.clip(np.rint(q[1:]).astype(np.int64), 0, length - 1)
++                target = trajectory[action_rows]
++                if np.max(np.abs(target[0] - trajectory[index])) < 1e-5:
++                    continue
++                imgs = []
++                for short, _ in _CAMERA_PATTERNS:
++                    path, start_timestamp = paths[short]
++                    frame = _frame_from_video(path, start_timestamp + index / fps, fps)
++                    imgs.append(image_aug(Image.fromarray(frame)))
++                image_input = torch.stack(imgs[:self.num_views], dim=0)
++                while image_input.shape[0] < self.num_views:
++                    image_input = torch.cat((image_input, torch.zeros_like(image_input[:1])), dim=0)
++                mask = torch.zeros(self.num_views, dtype=torch.bool)
++                mask[:min(self.num_views, len(imgs))] = True
++                yield {
++                    "domain_id": torch.tensor(source["domain_id"], dtype=torch.long),
++                    "language_instruction": task,
++                    "image_input": image_input,
++                    "image_mask": mask,
++                    "abs_trajectory": torch.from_numpy(
++                        np.concatenate((trajectory[index:index + 1], target), axis=0)
++                    ).float(),
++                }
++
+diff --git a/policy/X_VLA/xvla/train.py b/policy/X_VLA/xvla/train.py
+index 0e49118..df6fa2e 100644
+--- a/policy/X_VLA/xvla/train.py
++++ b/policy/X_VLA/xvla/train.py
+@@ -76,6 +76,9 @@ def get_args_parser():
+     # Data
+     parser.add_argument("--train_metas_path", type=str, required=True, help="Path to training metadata")
+     parser.add_argument("--batch_size", type=int, default=16)
++    parser.add_argument("--val_metas_path", type=str, default=None)
++    parser.add_argument("--val_interval", type=int, default=500)
++    parser.add_argument("--val_batches", type=int, default=8)
+ 
+     # Optimizer
+     parser.add_argument("--learning_rate", type=float, default=1e-4)
+@@ -237,6 +240,7 @@ def main(args):
+         processor = XVLAProcessor.from_pretrained(args.models)
+ 
+     # Iterable dataloader (don't wrap with prepare)
++    val_dataloader = None
+     if not args.ee20_profile:
+         from datasets import create_dataloader
+         train_dataloader = create_dataloader(
+@@ -245,7 +249,39 @@ def main(args):
+             num_actions=model.num_actions,
+             action_mode=model.action_mode,
+             training=True,
++            num_workers=args.num_workers,
+         )
++        if args.val_metas_path:
++            val_dataloader = create_dataloader(
++                batch_size=args.batch_size,
++                metas_path=args.val_metas_path,
++                num_actions=model.num_actions,
++                action_mode=model.action_mode,
++                training=False,
++                num_workers=0,
++            )
++
++    def validate(step: int) -> None:
++        if val_dataloader is None:
++            return
++        model.eval(); total = 0.0; count = 0
++        with torch.no_grad():
++            for batch in val_dataloader:
++                lang = processor.encode_language(batch["language_instruction"])
++                batch.pop("language_instruction", None)
++                inputs = {k: v.to(accelerator.device, non_blocking=True) for k, v in {**batch, **lang}.items()}
++                values = model(**inputs)
++                total += float(sum(values.values()).detach().float().item()); count += 1
++                if count >= args.val_batches:
++                    break
++        model.train()
++        local = torch.tensor([total, count], device=accelerator.device, dtype=torch.float64)
++        reduced = accelerator.reduce(local, reduction="sum")
++        value = float((reduced[0] / reduced[1].clamp_min(1)).item())
++        if accelerator.is_main_process:
++            logger.info("[val %d] loss=%.5f batches=%d", step, value, int(reduced[1].item()))
++            with open(output_dir / "validation.jsonl", "a", encoding="utf-8") as f:
++                f.write(json.dumps({"step": step, "loss": value, "batches": int(reduced[1].item())}) + "\n")
+ 
+     # Optimizer
+     optim = build_optimizer(
+@@ -331,6 +367,8 @@ def main(args):
+                 accelerator.unwrap_model(model).save_pretrained(save_dir, safe_serialization=True)
+                 with open(os.path.join(save_dir, "state.json"), "w") as f:
+                     json.dump({"global_step": global_step}, f)
++        if not args.ee20_profile and args.val_metas_path and args.val_interval > 0 and (global_step % args.val_interval == 0):
++            validate(global_step)
+         if global_step >= args.iters: break
+ 
+     accelerator.end_training()
