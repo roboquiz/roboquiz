@@ -20,7 +20,7 @@
 **When does understanding a task or predicting an action's outcome help a robot complete it?** RoboQuiz 1.0 connects agent judgments, world-model forecasts, and policy execution through shared task goals and case identities in simulation. A fourth track evaluates policies on independently constructed physical cases.
 
 <p align="center">
-  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz overview: three tracks share simulation cases, a fourth evaluates physical robots, and three execution studies diagnose, replay, and refine robot decisions." width="100%">
+  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz benchmark map. Embodied Agency, Physical Foresight, and Simulation Deployment share 600 simulation cases; Real-World Deployment uses 69 independent cases per policy. Diagnose, Replay, and Refine connect scores to action." width="100%">
   <br>
   <em>Shared cases connect the three simulation tracks; a separate physical panel tests real robot deployment.</em>
 </p>
