@@ -1,4 +1,4 @@
-# Track 1: VLM robot-use agents (the e²RUA benchmark)
+# T1 · Embodied Agency
 
 Track 1 measures vision-language models (VLMs) that control the dual-arm robot themselves. Each case is reset
 once. In ID, V, S and B the model answers initial questions and controls the robot through a fixed harness.

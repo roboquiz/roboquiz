@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "roboquiz"
 version = "0.1.0"
-description = "RoboQuiz (RoboExam): A Shared-Task Benchmark for Robotic Components and Systems"
+description = "RoboQuiz 1.0: Towards Unified Physical AI"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,4 +1,4 @@
-# Track 4: Real-Robot Deployment Evaluation
+# T4 · Real-World Deployment
 
 Hosted physical-cell evaluation protocol, hardware client runtime, and offline trajectory/outcome aggregation tools for **RoboQuiz Track 4**.
 
