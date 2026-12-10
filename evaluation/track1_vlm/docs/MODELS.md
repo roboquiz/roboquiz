@@ -105,15 +105,13 @@ class MyVLM:
 exactly as they are for API models. The engine keeps retries, request accounting and the evidence archive, so
 adapter episodes are recorded like API episodes.
 
-## The five paper models
+## Example model configurations
 
-| Config | Route used in the paper |
+| Config | Provider and settings |
 |---|---|
 | `gpt-6.1-sol-xhigh`, `gpt-6-luna-xhigh` | Codex login (`codex-app-server`, pinned catalogs in `configs/models/codex-catalogs/`) |
 | `deepseek-v4.1-flash-high` | OpenAI-compatible, thinking enabled, 65,536 output tokens |
 | `glm-5.3-flash-high` | OpenAI-compatible gateway, thinking enabled, 131,072 output tokens |
 | `minimax-m3.1-flash-high` | OpenAI-compatible, adaptive thinking, 524,288 output tokens |
 
-Some paper episodes reached a model through an OpenAI-compatible gateway rather than the vendor endpoint. The
-configs list the vendor endpoints with the paper's settings; check `base_url` and `model` against your provider
-before you run.
+Set `base_url` and `model` to the values for your endpoint.

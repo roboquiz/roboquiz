@@ -109,13 +109,13 @@ def load(name=NAME, verify=False) -> dict:
 
 
 def verify_scenes(suite) -> None:
-    """Every scene manifest of the suite is in the data package and matches its MANIFEST.json."""
-    from agentbench.datapaths import pinned_file, require, resolve
+    """Check that the suite can find its locally built scene files."""
+    from agentbench.datapaths import require, resolve
 
     for release, relative in suite["scenes"].items():
         manifest = require(resolve(relative))
-        if manifest != SCENES[release] or not pinned_file(manifest):
-            raise ValueError(f"scene manifest differs from the data package's MANIFEST.json: {manifest}")
+        if manifest != SCENES[release] or not manifest.is_file():
+            raise ValueError(f"unexpected scene file for {release}: {manifest}")
 
 
 def save(suite, name=NAME):

@@ -12,7 +12,6 @@ The package holds only what cannot be derived from ``$ROBOQUIZ_DATA_ROOT`` and t
                                            few extra files shipped here (``ood24-assets/...``, package-relative)
   contracts/ood24.render-calibration.v1.json  light-scale corrections (evidence paths removed)
   ood24-assets/<sha256><suffix>            only the condition files the public Assets/ does not contain
-  MANIFEST.json                            sha256 and size of every file (scripts/data_manifest.py)
 
 ``--assets-listing`` is the Hub's Assets/ file list (JSON rows ``path``, ``size``, ``oid`` = git blob sha1,
 ``lfs`` = sha256 for LFS files); a condition file is matched to it by content.
@@ -28,8 +27,6 @@ import copy
 import hashlib
 import json
 import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 TASK_FIELDS = ("task_name", "semantic_task_name", "scoring", "process_vqa_policy")
@@ -166,7 +163,6 @@ def main():
     catalog, copied, referenced, leftover = conditions(args.source, out, public_assets(args.assets_listing))
     write(out / "contracts/ood24.conditions.v1.json", catalog)
     write(out / "contracts/ood24.render-calibration.v1.json", render_calibration(args.source))
-    subprocess.run([sys.executable, str(Path(__file__).with_name("data_manifest.py")), str(out)], check=True)
     left = [p for f in sorted((out / "contracts").glob("*.json")) for p in machine_paths(json.loads(f.read_text()))]
     print(json.dumps({"output": str(out), "condition_assets_shipped": len(copied),
                       "shipped_bytes": sum((out / name).stat().st_size for name in copied),

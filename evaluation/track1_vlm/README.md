@@ -12,44 +12,37 @@ In REC the model takes over after a recorded failure and is scored on recovery a
 | benchmark runner, results store, post-episode probes, scorer and leaderboard | `src/e2rua/bench/` |
 | model configs (one file per model) | `configs/models/` |
 | frozen harness, probe and suite definitions | `configs/harness/`, `configs/process/`, `configs/suite/roboquiz600.json` |
-| details | [docs/BENCHMARK.md](docs/BENCHMARK.md) (protocol, scoring), [docs/MODELS.md](docs/MODELS.md) (model interface), [docs/DATA.md](docs/DATA.md) (data and integrity), [docs/ENGINE.md](docs/ENGINE.md) |
+| details | [docs/BENCHMARK.md](docs/BENCHMARK.md) (protocol, scoring), [docs/MODELS.md](docs/MODELS.md) (model interface), [docs/DATA.md](docs/DATA.md) (dataset layout), [docs/ENGINE.md](docs/ENGINE.md) |
 
-## Relation to the e²RUA paper
-
-The probes, the harness H0, the graders and the scoring are the same as in the e²RUA benchmark. Two things differ:
-
-- **Scenes.** The paper evaluated 391 frozen cases, each on its own pinned simulator tree. Track 1 instead uses
-  RoboQuiz's 600 shared evaluation cases on the repository's `simulator/`, with RoboQuiz's revised instructions.
-  The post-episode probe bank was rebuilt on these scenes.
-- **Scope.** The e²RUA agentic evaluator, which refines the harness, is not part of RoboQuiz. Track 1 always runs
-  the frozen harness H0.
-
-Because the scenes differ, Track 1 scores are not directly comparable with the paper's tables.
+Track 1 applies the e²RUA paper's VQA protocol, fixed harness H0 and scoring formula to RoboQuiz's shared
+evaluation scenes. Report scores under the RoboQuiz Track 1 name so readers can identify the evaluated suite.
 
 ## Setup
+
+Run the setup commands from the repository root.
 
 1. **Simulator.** Install the RoboQuiz simulator environment ([`simulator/README.md`](../../simulator/README.md))
    with Isaac Lab and cuRobo available to the simulator interpreter. The conveyor task also requires the
    `isaacsim.asset.gen.conveyor` extension, which Track 1 enables before loading the scene.
-   Set `ROBOQUIZ_ASSETS_DIR` and install the Track 1 package into that environment:
+   Install Track 1 into that environment.
 
    ```bash
-   cd evaluation/track1_vlm
-   /path/to/sim/env/bin/python -m pip install -e '.[sim]'
+   /path/to/sim/env/bin/python -m pip install -e './evaluation/track1_vlm[sim]'
    ```
 
    The runner, probes and scorer need only `numpy` and `Pillow`, so they can also run from a light client
-   environment (`pip install -e .`).
+   environment (`pip install -e ./evaluation/track1_vlm`).
 
-2. **Machine file.** Copy `configs/machine.example.json` to `configs/machine.json` (ignored by git). Set at
+2. **Machine file.** In `evaluation/track1_vlm/`, copy `configs/machine.example.json` to `configs/machine.json`. Set at
    least `sim_python` (the simulator environment's interpreter), `hf_home`, `cache_root` and `tmp_root`.
    `roboquiz_data_root`, `data_root` and `simulator_root` are only needed when the defaults below do not apply.
 
-3. **Data.** Download the simulator assets, the 600 shared scenes and the Track 1 package (from the repository
-   root; no videos or raw HDF5 recordings are needed):
+3. **Data.** Download the simulator assets, the 600 shared scenes and the Track 1 package.
 
    ```bash
    python3 scripts/download_data.py --source auto --components assets eval_scenes track1
+   export ROBOQUIZ_DATA_ROOT="$PWD/data/roboquiz"
+   export ROBOQUIZ_ASSETS_DIR="$ROBOQUIZ_DATA_ROOT/Assets"
    ```
 
    ```text
@@ -58,20 +51,17 @@ Because the scenes differ, Track 1 scores are not directly comparable with the p
    ├── eval_scenes/             the 600 cases' episode files (all tracks)
    ├── data/eval/EVALUATION_INDEX.json   the 600-case index
    └── track1/                  the Track 1 package (default Track 1 data root)
-       ├── MANIFEST.json        sha256 and size of every package file
        ├── contracts/           task scoring, OOD condition catalog, render and case calibration
        ├── ood24-assets/        the V-OOD condition files that are not in Assets/
        ├── recordings/ episodes/ source_mapping/ recovery/   frame-0 and REC replay slices, episode facts
        └── vqa/bank/            the shared VQA bank (480 ID/V/S/B scenes)
    ```
 
-   The package holds no machine paths. Bind it to your roots once; this writes the 600 scene manifests and asset
-   tables into `track1/contracts/` and registers them in `MANIFEST.json`:
+   Build the scene manifests and asset tables once. Run the evaluation commands below from `evaluation/track1_vlm/`.
 
    ```bash
    cd evaluation/track1_vlm
    python scripts/build_roboquiz600.py
-   e2rua doctor --files
    ```
 
    `$E2RUA_DATA` (or `data_root` in the machine file) points Track 1 at a package elsewhere. See

@@ -2,7 +2,7 @@
 from agentbench import datapaths
 from agentbench.storage import read_json
 
-HAVE_DATA = datapaths.manifest() is not None
+HAVE_DATA = datapaths.contract("scenes/unibench-id24-v1.json").is_file()
 # The e2RUA paper release's package (per-case runtime locks and source capsules, the eval24 v3 rewording tables).
 # The RoboQuiz Track 1 package runs every case on RoboQuiz's simulator instead and has none of them.
 LEGACY_DATA = HAVE_DATA and datapaths.contract("id24.execution-locks.v1.json").is_file()
@@ -23,7 +23,7 @@ def case_inputs_present():
 
 
 def write_manifest(root):
-    """MANIFEST.json for a test data root (the same format as scripts/data_manifest.py)."""
+    """Create a test data root for readers of the paper package."""
     import hashlib
     import json
     from pathlib import Path

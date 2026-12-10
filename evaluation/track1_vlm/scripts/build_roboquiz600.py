@@ -689,7 +689,6 @@ def main():
         by_release[RELEASE[setting]].append(row)
         print(f"{row['case_id']:70s} {Path(row['source_directory']).relative_to(args.scene_root)}", flush=True)
     output.mkdir(parents=True, exist_ok=True)
-    built = []
     for release, rows in sorted(by_release.items()):
         rows.sort(key=lambda r: (r["task_name"], r["layout_id"]))
         tasks = {}
@@ -716,19 +715,6 @@ def main():
         print(json.dumps({"output": str(path), "cases": len(rows),
                           "per_setting": Counter(r["case_label"].rstrip("12345") for r in rows),
                           "asset_geometry": str(geometry), "assets": len(table["assets"])}))
-        built += [path, geometry]
-    register(args.contracts.parent, built)
-
-
-def register(root, paths):
-    """Add the locally built tables to the package's MANIFEST.json (the engine checks its tables against it)."""
-    manifest = Path(root) / "MANIFEST.json"
-    value = read_json(manifest) if manifest.is_file() else {"schema": "e2rua.data-manifest.v1", "files": {}}
-    for path in paths:
-        value["files"][Path(path).relative_to(root).as_posix()] = {"sha256": sha256(path),
-                                                                    "bytes": Path(path).stat().st_size}
-    manifest.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({"manifest": str(manifest), "registered": len(paths)}))
 
 
 if __name__ == "__main__":

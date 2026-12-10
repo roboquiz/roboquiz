@@ -183,14 +183,13 @@ def test_vqa3_bank_is_shared_and_images_are_frozen(tmp_path, monkeypatch):
     assert vqa3.build(tmp_path / "bank-root", [])["counts"] == summary["counts"] == {"ID|A5": {"eligible": 1}}
     d = tmp_path / "bank-root/bank/ID/t/ID1"
     assert (d / "images/cam_head.png").read_bytes() == png
-    assert json.loads((d / "questions.json").read_text())["canonical_model"] == "gpt-6-luna-xhigh"
+    assert json.loads((d / "questions.json").read_text())["questions"] == [public]
     (attempt / "public/images/cam_head.png").unlink()          # the bank no longer needs the episode
     assert [p["instance_id"] for _, _, p, _ in vqa3.instances(tmp_path / "bank-root")] == [public["instance_id"]]
 
 
 def test_vqa3_bank_from_qualification_captures_keeps_no_machine_path(tmp_path, monkeypatch):
-    """The RoboQuiz bank is built from each case's zero-model qualification capture; the record names the attempt
-    by task/slot/attempt only."""
+    """Use the case capture to build portable public questions."""
     import hashlib
 
     from e2rua.bench import vqa3
@@ -219,7 +218,7 @@ def test_vqa3_bank_from_qualification_captures_keeps_no_machine_path(tmp_path, m
     assert seen == [recompiled]         # the capture's initial items as recompiled, not its own grading manifest
     assert summary["cases"] == 1 and summary["unbuildable"] == [dict(case_id="id/t/ID2", error="no intact qualification attempt")]
     record = json.loads((tmp_path / "bank-root/bank/ID/t/ID1/questions.json").read_text())
-    assert record["canonical_model"] == vqa3.QUALIFICATION and record["attempt"] == "t/ID1/attempt-0002"
+    assert record["questions"] == [public] and "attempt" not in record and "canonical_model" not in record
 
 
 def test_vqa3_actionable_thresholds_are_binary():

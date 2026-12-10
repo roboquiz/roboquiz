@@ -1,12 +1,9 @@
 # The episode engine (`src/agentbench`)
 
 Track 1 runs every case through one episode engine. It covers the simulator session, the benchmark harness H0,
-the model clients, the initial and process probes, the graders and the recording. It is the engine of the e²RUA
-benchmark. The package keeps its original name `agentbench` because the receipts that bind a result to the code
-it ran on name engine files by their `src/agentbench/...` path and sha256. Users run it through the `e2rua` CLI;
-`e2rua engine ...` exposes the low-level commands.
+the model clients, the initial and process probes, the graders and the recording. Use `e2rua` to run the benchmark and `e2rua engine` to access its low-level commands.
 
-## Runtime families
+## Episode execution
 
 A case's scene manifest names the runtime family that restores it. Track 1 cases use `roboquiz`
 (`agentbench/id24/roboquiz.py`, `agentbench/runtime/id24_roboquiz.py`):
@@ -14,7 +11,7 @@ A case's scene manifest names the runtime family that restores it. Track 1 cases
 1. The simulator server starts the RoboQuiz `simulator/` with the case's `layout.json` (`SINGLE_LAYOUT`) and its
    recording directory as the evaluation episode (`load_episode` reads its `scene_manifest.json`).
 2. Inside the single reset, after the simulator's own scene setup, the engine sets the recording's measured frame
-   0: object poses from the recording's HDF5 (tolerance 3 mm / 3°) and the robot joints. It then re-initializes
+   0: object poses from the recorded frame-0 slice (tolerance 3 mm / 3°) and the robot joints. It then re-initializes
    the reward manager, so stage scores start from the restored state. The measured errors are written to the
    episode's `private/id24_reset.json`. Scenes with cloth or fluid keep the simulator's reset.
 3. Success and stage scores are the simulator task's own (`reward_manager.get_score`). The evaluation is
@@ -30,21 +27,6 @@ For `imitate_sorting_sequence`, the engine also restores frame 0 after settling 
 angular velocity together because the GPU pipeline ignores separate writes.
 During REC replay it applies only the recorded controls. The takeover check measures the resulting state
 without overwriting the objects.
-
-Before the simulator starts, the engine verifies the case's input files against the scene manifest. It also
-records the sha256 of the simulator files that decide the reset and the score: the task module and config, the
-scene, layout, reward and seed managers, and the evaluation environment.
-
-The other families (`native_rigid`, `cloth`, `fluid`, `demonstration`, `conveyor`, `new7`, `pack_small`)
-restore the e²RUA paper's frozen cases on pinned per-case simulator trees. They are kept so that the engine
-stays the paper's engine; the 600-case suite does not use them.
-
-## Extension hooks
-
-`agentbench/e2rua/{variant,sdk,sandbox_child,variant_check,overlay}.py` and the hooks in `harness/agent.py`,
-`episode.py` and `config.py` let a plugin revise the harness. This is how the e²RUA agentic evaluator works. With
-no plugin configured, which is always the case in Track 1, the harness is H0 unchanged. See
-`agentbench/e2rua/PLUGIN_GUIDE.md`.
 
 ## Model interface
 

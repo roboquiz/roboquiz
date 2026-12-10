@@ -119,11 +119,6 @@ def qualification_attempts(roots):
     return found
 
 
-def _attempt_label(attempt):
-    """Where the scene came from, without the machine path: ``<task>/<slot or layout>/<attempt>``."""
-    return "/".join(Path(attempt).parts[-3:])
-
-
 def calibrated_items(case_id, attempt, oracles):
     """A qualification capture's initial items, recompiled by the automatic oracle with the data package's case
     calibration (the capture's own grading manifest predates those tables). ``oracles`` caches one per release."""
@@ -189,7 +184,7 @@ def build(root=ROOT, index=None, attempts=None, items=calibrated_items):
             if _sha(dst) != sha:
                 raise SystemExit(f"{src}: image does not match the question's sha256")
         record = {"bank_version": vqa.BANK_VERSION, "case_id": case["case_id"], "setting": case["setting"],
-                  "canonical_model": slug, "attempt": _attempt_label(attempt), "questions": [p for p, _ in built]}
+                  "questions": [p for p, _ in built]}
         _dump(d / "private/references.json", {"bank_version": vqa.BANK_VERSION, "case_id": case["case_id"],
                                               "items": [i for _, i in built]}, private=True)
         _dump(d / "questions.json", record)

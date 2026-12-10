@@ -1,14 +1,7 @@
 """Where the benchmark data package lives.
 
-Scene manifests, execution locks, asset geometry, calibration tables, case inputs and the probe bank are not part of
-the code repository: they ship as one data package that is downloaded to a directory of the user's choice::
-
-    <data root>/
-      MANIFEST.json   relative path -> sha256 and size of every file in the package
-      contracts/      engine tables (scene manifests under contracts/scenes/)
-      scenes/         case inputs (layouts, recordings, assets)
-      runtime/        native task sources bound to the cases
-      vqa/bank/       the post-episode probe bank
+The Track 1 package supplies scoring and calibration tables, recording slices and the probe bank. The scene builder
+adds local scene and asset tables under contracts/.
 
 The data root is ``$E2RUA_DATA``, else ``data_root`` of the machine file (``$E2RUA_MACHINE`` or
 ``configs/machine.json``), else ``$ROBOQUIZ_DATA_ROOT/track1`` (inside RoboQuiz), else ``data/`` in the checkout.

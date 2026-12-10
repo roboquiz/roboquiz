@@ -1,10 +1,7 @@
-# Track 1 answer review (RoboQuiz 600-scene release)
+# VQA references and eligibility
 
-Every reference answer of the initial VQA (in-episode A/B/C1 items and the shared v3 bank A5/A6/C4) is computed
-from the case's own zero-model reset on RoboQuiz's simulator: the scene is reset once without any model, the
-automatic oracle measures poses, geometry and camera evidence, and the frozen case calibration adds only what it
-cannot measure (an object's colour, a box's opening state, whether a digit is readable in a view). No numeric
-answer is copied from the paper release; this file lists how the result compares with it.
+For each scene, the simulator supplies the poses, object geometry and camera views used to compute reference
+answers. Per-case annotations supply details such as object colour, box state and digit readability.
 
 ## Bank
 
@@ -30,31 +27,10 @@ in the three-row layouts. These cases still have separate in-episode initial pro
 | V | A6 | 160 | 5 |
 | V | C4 | 135 | 5 |
 
-An ineligible question is one the scene does not support (the object is not clearly visible in the head camera,
-the two grippers are nearly equidistant, ...); it is kept with its reason and never asked.
+Each excluded question records why it cannot be graded for that scene. For example, a camera may obscure the
+target or the grippers may be equally close to it. The scorer averages the eligible questions.
 
-## Against the paper release's bank
-
-All 327 cases from the paper release were compared question by question. The other 153 cases are new.
-Thresholds: 2 cm for points and centres, 8 px for image points, 10° for angles, max(1 cm, 10%) for sizes,
-identical labels and masks.
-
-| verdict | questions |
-|---|---:|
-| same_ineligible | 374 |
-| same_labels | 766 |
-| within | 596 |
-
-No answer moved beyond its threshold and no question changed eligibility.
-
-## Case calibration
-
-- 431 cases carry the paper release's row of the same case (same episode and layout); every value is
-  re-bound to this release's capture images.
-- 8 cases have a visual review of their own capture (`docs/case_calibration_reviews.json`).
-- 42 cases use a fresh automatic calibration without carried or manually reviewed values.
-
-Exclusions (the question is kept but never asked):
+## Initial questions excluded by scene
 
 | case | question | reason |
 |---|---|---|
@@ -122,10 +98,3 @@ Exclusions (the question is kept but never asked):
 | `solve_equation/B5` | `displayed_equation` | three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad |
 | `solve_equation/B5` | `empty_equation_pad_center` | three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad |
 | `solve_equation/B5` | `missing_symbol` | three_equation_scene: the question reads one equation row with one empty pad; this behavior variant shows three rows, each with its own empty pad |
-
-## Water mug B4 and B5
-
-The scene manifests hash compact JSON with sorted keys. In these two files the fluid fill keys appear
-in a different order. Track 1 supplies the native episode reader with a private key-sorted copy of the
-same layout. The original scene manifest still verifies the layout. Particle coordinates, the mug pose
-and the water-retention rule are unchanged.

@@ -9,21 +9,16 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
-from ..datapaths import contract, contracts_dir, pinned_file
+from ..datapaths import contract, contracts_dir
 from ..initial_scene import SceneFactMissing
 from ..qualification import fullsnapshot_binding
 from ..storage import file_sha, fingerprint, read_json, case_digest, table_digest, portable_fingerprint
 from .asset_geometry import compile_case_geometry, registry_path as asset_registry_path
 
 PATH = contract('id24.case-calibration.v1.json')
-# OOD24 tables are built the same way from assistant visual review of each
-# OOD case's own zero-model reset, one frozen table per evaluation wave (e.g.
-# the first three cases per family, then the rest). A wave never edits an
-# earlier one, so receipts of finished runs stay verifiable. A case that is in
-# no wave table has no calibration and fails closed. Every table must match the data package's MANIFEST.json.
 OOD_DIR = contracts_dir()
-OOD_TABLES = ('ood24.case-calibration.wave1.json', 'ood24.case-calibration.wave2.json')
-OOD_PATH = OOD_DIR / 'ood24.case-calibration.unpinned.json'  # never shipped
+OOD_TABLE = 'ood24.case-calibration.v1.json'
+LEGACY_TABLES = ('ood24.case-calibration.wave1.json', 'ood24.case-calibration.wave2.json')
 SCHEMA = 'agentbench.id24.case-calibration.v1'
 
 
@@ -40,11 +35,15 @@ def table_path(case):
     from .manifest import OOD_RELEASE, release_of
     if release_of(case) != OOD_RELEASE:
         return supplement_path("case_calibration", case.get("case_id")) or PATH
-    found = [OOD_DIR / name for name in sorted(OOD_TABLES)
+    path = OOD_DIR / OOD_TABLE
+    if path.is_file():
+        return path
+    found = [OOD_DIR / name for name in LEGACY_TABLES
              if (OOD_DIR / name).is_file() and case.get('case_id') in _wave_ids(OOD_DIR / name)]
     if len(found) > 1:
         raise ValueError('id24_case_calibration_case_in_two_waves')
-    return found[0] if found else OOD_PATH
+    return found[0] if found else path
+
 TRAITS = frozenset({'color', 'interior_color', 'shape', 'kind', 'garment_type',
                    'folding_state', 'opening_state', 'handle_visible'})
 VIEWS = ('cam_head', 'cam_left_wrist', 'cam_right_wrist')
@@ -57,8 +56,6 @@ def case_calibration(case):
     from .eval24_v3 import is_supplement
     path = table_path(case)
     supplement = is_supplement(path)
-    if (ood and path.name not in OOD_TABLES) or not pinned_file(path):
-        raise ValueError('id24_case_calibration_table_changed')
     data = read_json(path)
     count = len(data.get('cases', []))
     if (data.get('schema') != SCHEMA or data.get('private') is not True
