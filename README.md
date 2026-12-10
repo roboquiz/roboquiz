@@ -3,7 +3,8 @@
 <p align="center">
   <a href="https://github.com/roboquiz/roboquiz">GitHub Code</a> •
   <a href="https://huggingface.co/datasets/roboquiz/roboquiz">Hugging Face Dataset</a> •
-  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope Dataset</a>
+  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope Dataset</a> •
+  <a href="#community">WeChat Community</a>
 </p>
 
 Official open-source release of **RoboQuiz** — a shared-task benchmark evaluating **VLM High-Level Agents (Track 1)**, **Action-Conditioned World Models (Track 2)**, **Closed-Loop Robot Policies (Track 3)**, and **Real-Robot Deployment (Track 4)** on the exact same 24 dual-arm manipulation tasks and 600 standardized evaluation scenarios.
@@ -12,7 +13,7 @@ Official open-source release of **RoboQuiz** — a shared-task benchmark evaluat
 
 ## Code vs. Data & Assets Split
 
-Like [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo), code and evaluation harnesses live on GitHub, while large simulation assets and LeRobot v3.0 datasets live on Hugging Face & ModelScope:
+Code and evaluation harnesses live on GitHub, while large simulation assets, Track 1 evaluation inputs, and LeRobot v3.0 datasets live on Hugging Face & ModelScope:
 
 | Hub Component (`roboquiz/roboquiz`) | Contents & Format | Size | Used For |
 | --- | --- | --- | --- |
@@ -30,6 +31,7 @@ Like [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo), code and evalua
 
 ```text
 roboquiz/
+├── assets/                   # Project figures and community QR code
 ├── configs/                  # 24-task capability mappings and fixed composite score anchors
 ├── scripts/                  # Hub data downloader (download_data.py) and open-source hygiene gate
 ├── simulator/                # Unified 24-task ARX X5 Isaac Sim environment + install/Docker scripts
@@ -138,6 +140,14 @@ Before pushing changes, verify zero site-private paths, IPs, tokens, or broken d
 ```bash
 python3 scripts/check_repo_hygiene.py
 ```
+
+## Community
+
+Join the **RoboQuiz WeChat Group** for benchmark discussions, Q&A, and Track 4 hosted real-robot evaluation coordination:
+
+<p align="center">
+  <img src="assets/wechat_qr.jpg" alt="RoboQuiz WeChat Group QR Code" width="260" />
+</p>
 
 ## License & Third-Party Notices
 
