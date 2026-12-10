@@ -200,7 +200,8 @@ def require_complete(slug):
     notes = read_json(out / "board.json")["notes"][slug]
     episodes = {e["case_id"]: e for e in map(json.loads, (out / "episodes.jsonl").read_text().splitlines())
                 if e["model"] == slug}
-    required = {c["case_id"] for c in suite.load()["cases"]}
+    cases = suite.load()["cases"]
+    required = {c["case_id"] for c in cases}
     gaps = []
     if missing := required - episodes.keys():
         gaps.append(f"{len(missing)} episodes missing, including {', '.join(sorted(missing)[:5])}")
@@ -210,13 +211,17 @@ def require_complete(slug):
         gaps.append(f"checkpoint answers pending: {notes['c2c3_checkpoint_pending']}")
 
     # The frozen bank includes scenes with no applicable questions.
-    bank = read_json(vqa3.bank_dir() / "build-summary.json")
-    expected = sum(g.get("eligible", 0) for g in bank["counts"].values())
+    expected = set()
+    for case in cases:
+        if case["setting"] in vqa3.SETTINGS:
+            path = vqa3.case_dir(vqa3.ROOT, case) / "private/references.json"
+            references = json.loads(path.read_text())["items"]
+            expected.update(item["instance_id"] for item in references if item["eligibility"]["status"] == "eligible")
     scores = vqa3.ROOT / "scores" / f"{slug}.jsonl"
     grades = map(json.loads, scores.read_text().splitlines()) if scores.exists() else ()
     scored = {g["instance_id"] for g in grades if g["status"] == "scored" and g["score_actionable"] is not None}
-    if len(scored) != expected or any(notes["v3_pending"].values()):
-        gaps.append(f"VQA v3: {len(scored)}/{expected} eligible questions scored")
+    if scored != expected or any(notes["v3_pending"].values()):
+        gaps.append(f"VQA v3: {len(scored & expected)}/{len(expected)} eligible questions scored")
 
     # process14 slots on the board have already been verified against the selected attempt.
     leaderboard.POLICY_ZERO_SLOTS = set(records.POLICY_ZERO_SLOTS)
@@ -233,4 +238,4 @@ def require_complete(slug):
             gaps.append(f"process14 missing for selected attempt: {cid}")
     if gaps:
         raise SystemExit(f"{slug}: incomplete Track 1 results ({out})\n" + "\n".join(gaps))
-    print(f"{slug}: complete ({len(required)} episodes, {expected} shared questions). See {out / 'board.md'}")
+    print(f"{slug}: complete ({len(required)} episodes, {len(expected)} shared questions). See {out / 'board.md'}")

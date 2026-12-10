@@ -12,7 +12,7 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setattr(board, "STORE", tmp_path)
     monkeypatch.setattr(process_ck, "ROOT", tmp_path / "checkpoints")
     monkeypatch.setattr(vqa3, "ROOT", tmp_path / "vqa")
-    monkeypatch.setattr(vqa3, "bank_dir", lambda: tmp_path / "bank")
+    monkeypatch.setattr(vqa3, "bank_dir", lambda root: tmp_path / "bank")
     out = tmp_path / "boards" / "new"
     notes = dict(progress_missing=[], v3_pending={}, c2c3_checkpoint_pending=0)
     write_json(out / "board.json", {"notes": {"new": notes}})
@@ -25,7 +25,9 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setattr(suite, "load", lambda: {"cases": episodes, "total": 4})
     (out / "episodes.jsonl").write_text("".join(json.dumps(e) + "\n" for e in episodes))
     write_json(process_ck.ROOT / "new/ID/hold_water_mug/ID1/episode.json", {"attempt": "/selected"})
-    write_json(tmp_path / "bank/build-summary.json", {"counts": {"ID|A5": {"eligible": 1, "ineligible": 2}}})
+    eligible = {"instance_id": "q", "eligibility": {"status": "eligible"}}
+    write_json(tmp_path / "bank/ID/build_tower/ID1/private/references.json", {"items": [eligible]})
+    write_json(tmp_path / "bank/ID/hold_water_mug/ID1/private/references.json", {"items": []})
     (vqa3.ROOT / "scores").mkdir(parents=True)
     (vqa3.ROOT / "scores/new.jsonl").write_text(json.dumps(dict(instance_id="q", status="scored", score_actionable=0)))
     return out

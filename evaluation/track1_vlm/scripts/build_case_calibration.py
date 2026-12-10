@@ -19,9 +19,9 @@ every live reset. Values come from
                ``{case_id: {"traits": [{label, trait, value, view}], "observations": [{label, trait, value, view}],
                "excluded_questions": {question_id: reason}}}``
 
-Every value is bound to the sha256 of that capture's image of its view. The tables are written to the package's
-``contracts/`` (ID: ``id24.case-calibration.v1.json``, 120 rows; V/S/B: ``ood24.case-calibration.wave1.json``) and
-``MANIFEST.json`` is rewritten. ``--check`` recompiles every capture's initial questions with the automatic oracle
+Each calibration value identifies its camera image. The two tables in ``contracts/`` are
+``id24.case-calibration.v1.json`` (120 ID scenes) and ``ood24.case-calibration.v1.json`` (360 V/S/B scenes).
+``--check`` recompiles every capture's initial questions with the automatic oracle
 (no simulator, no model) and reports each case that is not dispatch-ready with what it still lacks. A case the suite
 excludes (``configs/suite/roboquiz600.json``) gets no row.
 """
@@ -30,15 +30,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
-import sys
 from collections import Counter
 from pathlib import Path
 
 RELEASES = ("unibench-id24-v1", "unibench-ood24-v1")
 SUCCESS = ("completed", "pending_vqa")
 ID_TABLE = "id24.case-calibration.v1.json"
-OOD_TABLE = "ood24.case-calibration.wave1.json"
+OOD_TABLE = "ood24.case-calibration.v1.json"
 VIEWS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 
 
@@ -77,7 +75,7 @@ def carried_rows(carry, current):
     rows = {}
     for table in sorted(Path(carry).glob("*.case-calibration*.json")):
         for row in json.loads(table.read_text())["cases"]:
-            rows[row["case_id"]] = dict(row, _table=table.name)
+            rows[row["case_id"]] = row
     out = {}
     for case_id, case in current.items():
         old = previous.get(case_id)
@@ -100,7 +98,7 @@ def bound(values, images, kind):
 
 def row_for(case, capture, previous, review):
     from agentbench.id24.asset_geometry import compile_case_geometry, registry_path
-    from agentbench.storage import case_digest, file_sha, fingerprint, portable_fingerprint, table_digest
+    from agentbench.storage import case_digest, portable_fingerprint, table_digest
 
     images = capture_images(capture)
     traits, observations, excluded = {}, {}, {}
@@ -114,23 +112,13 @@ def row_for(case, capture, previous, review):
         excluded.update(review.get("excluded_questions") or {})
     receipt = compile_case_geometry(case)["receipt"]
     receipt["files_verified"] = True     # the expected receipt (see case_calibration.case_calibration)
-    check = json.loads((capture / "check_result.json").read_text())
-    origin = {
-        "scope": "roboquiz600_zero_model_capture",
-        "capture": {"attempt": "/".join(capture.parts[-3:]), "seal_sha256": file_sha(capture / "EVIDENCE_MANIFEST.json")},
-        "episode_id": check.get("episode_id"),
-        "images": [{"view": view, "sha256": images[view]} for view in VIEWS if view in images],
-        "carried_from": ({"table": previous["_table"], "row_sha256": fingerprint({k: v for k, v in previous.items()
-                                                                                  if k != "_table"})}
-                         if previous else None),
-        "review_sha256": fingerprint(review) if review else None,
-    }
     return {
         "case_id": case["case_id"], "task_name": case["task_name"], "layout_id": case["layout_id"],
         "case_contract_sha256": case_digest(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"],
         "asset_registry_sha256": table_digest(registry_path(case)), "case_assets_sha256": portable_fingerprint(receipt),
         "traits": [traits[k] for k in sorted(traits)], "observations": [observations[k] for k in sorted(observations)],
-        "excluded_questions": dict(sorted(excluded.items())), "origin": origin,
+        "excluded_questions": dict(sorted(excluded.items())),
+        "origin": {"images": [{"view": v, "sha256": images[v]} for v in VIEWS if v in images]},
     }
 
 
@@ -145,22 +133,19 @@ def placeholder(case):
             "case_contract_sha256": case_digest(case), "source_task_sha256": case["runtime"]["task_source"]["sha256"],
             "asset_registry_sha256": table_digest(registry_path(case)), "case_assets_sha256": portable_fingerprint(receipt),
             "traits": [], "observations": [], "excluded_questions": {},
-            "origin": {"scope": "placeholder_without_capture", "images": []}}
+            "origin": {"images": []}}
 
 
 def table(rows, release=None):
     value = {"schema": "agentbench.id24.case-calibration.v1", "private": True,
-             "policy": "Frozen case semantics and observability; numeric truth and plans are recomputed from the "
-                       "current reset.",
-             "source": "RoboQuiz 600-scene release: zero-model captures on the RoboQuiz simulator",
-             "model_calls": 0, "reset_calls": 0, "cases": sorted(rows, key=lambda r: r["case_id"])}
+             "cases": sorted(rows, key=lambda r: r["case_id"])}
     if release:
         value["release"] = release
     return value
 
 
 def build(args):
-    from agentbench.datapaths import contracts_dir, data_root
+    from agentbench.datapaths import contracts_dir
 
     current = scenes(contracts_dir() / "scenes")
     found = captures(args.captures)
@@ -186,10 +171,8 @@ def build(args):
     (directory / ID_TABLE).write_text(json.dumps(table(rows["id"]), ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     (directory / OOD_TABLE).write_text(json.dumps(table(rows["ood"], "unibench-ood24-v1"), ensure_ascii=False,
                                                   indent=1, sort_keys=True) + "\n")
-    stale = directory / "ood24.case-calibration.wave2.json"
-    if stale.exists():
-        stale.unlink()
-    subprocess.run([sys.executable, str(Path(__file__).with_name("data_manifest.py")), str(data_root())], check=True)
+    for filename in ("ood24.case-calibration.wave1.json", "ood24.case-calibration.wave2.json"):
+        (directory / filename).unlink(missing_ok=True)
     return {"rows": {k: len(v) for k, v in rows.items()}, "excluded": sorted(skip & set(current)),
             "carried": len(previous), "reviewed": len(reviews),
             "traits": sum(len(r["traits"]) for v in rows.values() for r in v),

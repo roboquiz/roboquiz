@@ -5,9 +5,7 @@
 `configs/suite/roboquiz600.json` lists the 600 cases every model runs: RoboQuiz's shared evaluation cases, 24
 tasks × 5 per condition. Each case is one recording of the shared bundle. The simulator (`simulator/`) places
 its `layout.json`, and the engine restores the recording's measured frame 0 (object poses, robot joints) within
-the same reset, so the model's first observation is the recorded start. The scene manifests
-(`contracts/scenes/*.json`, built by `scripts/build_roboquiz600.py`, see [DATA.md](DATA.md)) bind every input
-file by sha256 and are checked before a case starts. A case whose files differ does not run.
+the same reset, so the model's first observation is the recorded start. Scene manifests connect each case with its recording, instruction and simulator task. See [data setup](DATA.md).
 
 | Condition | Cases | Slots | What changes |
 |---|---:|---|---|
@@ -40,18 +38,19 @@ control-step limit at 25 Hz. A planner budget of 64 calls per episode is shared 
    the same instruction and tools. REC has no initial VQA. A replay counts only if the takeover state matches
    the recording within the replay tolerances.
 
-The probe sets that do not depend on the model's own trajectory are asked after the episodes, from frozen
-inputs, so that every model answers identical questions (`e2rua bench probes`):
+`e2rua bench probes` asks the post-episode questions.
 
-- **VQA v3 bank**: 3D center/yaw/size (A5), 2D pointing (A6) and grasp/release regions (C4), scored with binary
-  grasp-usable thresholds (2 cm center, 8 px points, 10° yaw, max(1 cm, 10%) size, inside the region);
-- **C2/C3**: for the inherited tasks, branched from the retained controller context at the predefined
-  checkpoints; for the tasks with e²RUA milestones, at the subtask-completion checkpoint of the model's own episode.
+- The shared VQA bank uses the same images for every model. It covers 3D centre, yaw and size (A5),
+  2D pointing (A6), and grasp or release regions (C4). Correct answers fall within 2 cm for centres, 8 px for
+  points, 10° for yaw, or max(1 cm, 10%) for size. Grasp and release points must lie inside the reference region.
+- ID process questions use the model's own episode. At each applicable checkpoint, C2 asks which stages are
+  complete and C3 asks which action is valid next. The probes use the recorded controller context or reconstruct
+  the checkpoint from the instruction, prior commands and three camera views.
 
 ## Scoring
 
 Per case: progress *P* = 100 on native success, otherwise the credit of the reached stages (the simulator
-task's stage scores, `reward_manager.get_score`; predefined milestones for the new tasks, capped at 90). Per task: the mean over its
+task's stage scores, `reward_manager.get_score`; predefined e²RUA milestones where applicable, capped at 90). Per task: the mean over its
 cases. Per condition: the mean over tasks (each task weighs equally).
 
 Probe accuracy per task: A = mean(A1, A5, A6), B, C = mean(C1, C4, C2, C3), VQA = (A + B + C) / 3. C2/C3 count
@@ -88,8 +87,7 @@ results/
 └── boards/<version>/{board.md,board.json,episodes.jsonl}
 ```
 
-Every attempt records the sha256 of the scene manifests it ran on. After the scenes change, older attempts are
-ignored instead of being mixed with new ones.
+The board includes attempts that match the current scene manifests.
 
 An episode ends as `success`, `failure` (native failure, step limit, budget, model stop) or `infra_error`
 (endpoint, simulator or evidence failure). Infrastructure errors are retried (`--max-infra-retries`), held for

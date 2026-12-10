@@ -54,7 +54,7 @@ def _models(argv) -> int:
 def _doctor(argv) -> int:
     p = argparse.ArgumentParser(prog="e2rua doctor")
     p.add_argument("--files", action="store_true",
-                   help="also check that every file listed in the data package's MANIFEST.json is present")
+                   help="also check each scene’s VQA references and the three generated asset tables")
     args = p.parse_args(argv)
     from agentbench import datapaths
 
@@ -77,13 +77,10 @@ def _doctor(argv) -> int:
     python = Path(machine.get("sim_python") or "/nonexistent")
     row("sim_python", python.is_file(), str(python))
     root = datapaths.data_root()
-    manifest = datapaths.manifest()
-    row("data package", manifest is not None,
-        f"{root} ({len(manifest.get('files', {}))} files)" if manifest else
-        f"no {datapaths.MANIFEST} under {root}: download the data package and set {datapaths.ENV} or data_root")
+    row("data package", (root / "contracts").is_dir(), str(root))
     try:
         value = suite.load(verify=True)
-        row("suite + scene manifests", True, f"{value['total']} cases, manifests verified")
+        row("suite + scene manifests", True, f"{value['total']} cases, scene files present")
     except Exception as error:
         row("suite + scene manifests", False, f"{type(error).__name__}: {error}")
     from .bench.vqa3 import SETTINGS, bank_dir
@@ -91,21 +88,19 @@ def _doctor(argv) -> int:
     try:
         from .bench import suite as suite_mod
         wanted = [c for c in suite_mod.load()["cases"] if c["setting"] in SETTINGS]
-        have = Counter(c["setting"] for c in wanted if (bank / c["setting"] / c["task"] / c["slot"] / "questions.json").is_file())
+        files = ("questions.json", "private/references.json") if args.files else ("questions.json",)
+        have = Counter(c["setting"] for c in wanted
+                       if all((bank / c["setting"] / c["task"] / c["slot"] / file).is_file() for file in files))
         total = Counter(c["setting"] for c in wanted)
         detail = ", ".join(f"{s} {have[s]}/{total[s]}" for s in SETTINGS)
-        row("VQA v3 bank", (bank / "build-summary.json").is_file() and have == total, f"{bank} ({detail})")
+        row("VQA v3 bank", have == total, f"{bank} ({detail})")
     except Exception as error:      # reported, never fatal for the other checks
         row("VQA v3 bank", False, f"{type(error).__name__}: {error}")
     row("results root", True, str(paths.STORE))
-    if args.files and manifest:
-        missing, files = [], manifest.get("files", {})
-        for relative, entry in files.items():
-            path = root / relative
-            if not path.is_file() or path.stat().st_size != entry.get("bytes", path.stat().st_size):
-                missing.append(relative)
-        row("data package files", not missing, f"{len(files) - len(missing)}/{len(files)} present"
-            + (f"; first missing or wrong size: {missing[0]}" if missing else ""))
+    if args.files:
+        tables = [root / "contracts" / f"{group}.asset-geometry.v1.json" for group in ("id24", "ood24", "rec24")]
+        missing = [table.name for table in tables if not table.is_file()]
+        row("asset geometry", not missing, ", ".join(missing) if missing else "3 tables present")
     if shutil.which("nvidia-smi"):
         out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.free,memory.total",
                               "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.strip()

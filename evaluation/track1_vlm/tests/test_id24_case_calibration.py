@@ -33,7 +33,6 @@ def snapshot(case, tmp_path):
 
 @pytest.mark.needs_data
 def test_full_frozen_table_has_120_cases_and_no_cached_gold(cases):
-    assert datapaths.pinned_file(calibration.PATH)
     rows=[calibration.case_calibration(c) for c in cases]
     assert len(rows)==120
     forbidden={'reference','structured_reference','canonical_plan','center_m','pose','count','order','digit','symbol'}
@@ -66,9 +65,12 @@ def test_receipt_exact_current_episode_and_images(case,tmp_path):
 def test_source_and_table_changes_fail_closed(case,tmp_path,monkeypatch):
     changed=copy.deepcopy(case);changed['instruction']['text']+=' changed'
     with pytest.raises(ValueError):calibration.case_calibration(changed)
-    table=tmp_path/'table.json';table.write_text(calibration.PATH.read_text()+' ')
+    table=tmp_path/'table.json'
+    data=json.loads(calibration.PATH.read_text())
+    data['cases'][0]['case_id']=data['cases'][1]['case_id']
+    table.write_text(json.dumps(data))
     monkeypatch.setattr(calibration,'PATH',table)
-    with pytest.raises(ValueError,match='table_changed'):calibration.case_calibration(case)
+    with pytest.raises(ValueError,match='catalog_invalid'):calibration.case_calibration(case)
 
 
 def test_prior_observability_requires_current_actor_and_synchronized_mask():

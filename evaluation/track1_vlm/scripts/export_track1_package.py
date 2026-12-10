@@ -5,7 +5,7 @@
 
 A working package also holds what ``build_roboquiz600.py`` writes for its own machine (``contracts/scenes/`` and the
 ``*.asset-geometry.v1.json`` tables, which name local paths). Users build those themselves, so they are left out.
-``--bank`` adds the VQA bank as ``vqa/bank/``. ``MANIFEST.json`` is rewritten for the exported files.
+``--bank`` adds the VQA bank as ``vqa/bank/``.
 
 The export rejects machine-specific absolute paths, remote login addresses and private network
 addresses in both text and binary files.
@@ -16,11 +16,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import data_manifest  # noqa: E402
 
 BUILT = ("contracts/scenes/",)
 BUILT_NAMES = re.compile(r"^contracts/[^/]+\.asset-geometry\.v1\.json$|(^|/)[^/]*\.unpinned\.json$")
@@ -29,7 +25,8 @@ PRIVATE = re.compile(rb"/(?:mnt|bh|Users|home|root)/[A-Za-z0-9_.-]{2,}/|root\x40
 
 
 def shipped(relative: str) -> bool:
-    return (relative != "MANIFEST.json" and not relative.startswith(BUILT) and not BUILT_NAMES.search(relative)
+    return (relative not in {"MANIFEST.json", "vqa/bank/build-summary.json"}
+            and not relative.startswith(BUILT) and not BUILT_NAMES.search(relative)
             and "/__pycache__/" not in relative)
 
 
@@ -79,10 +76,9 @@ def main(argv=None) -> int:
     if hits:
         shutil.rmtree(args.output)
         raise SystemExit(f"{len(hits)} files name a host path or address, e.g. {hits[:5]}; nothing exported")
-    data_manifest.write(args.output)
     print(f"exported {len(files)} files to {args.output}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
