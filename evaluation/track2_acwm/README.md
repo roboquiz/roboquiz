@@ -1,4 +1,4 @@
-# Track 2: Action-Conditioned World Model (ACWM) Evaluation
+# T2 · Physical Foresight
 
 Offline evaluation suite for RoboQuiz Track 2 (600 shared simulation cases aligned on a 0.16 s grid):
 - **Video Quality** (`acwm_phys.py`, `openloop_ab.py`, `perceptual.py`): PSNR, SSIM, Motion-weighted MSE (M-MSE), Motion Smoothness.

@@ -1,61 +1,62 @@
-# RoboQuiz: A Shared-Task Benchmark for Robotic Components and Systems
-
 <p align="center">
-  <a href="https://github.com/roboquiz/roboquiz">GitHub Code</a> •
-  <a href="https://huggingface.co/datasets/roboquiz/roboquiz">Hugging Face Dataset</a> •
-  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope Dataset</a> •
-  <a href="#community">WeChat Community</a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/roboquiz-logo-dark.png">
+    <img src="assets/roboquiz-logo.png" alt="RoboQuiz 1.0" width="340">
+  </picture>
 </p>
 
-Official open-source release of **RoboQuiz** — a shared-task benchmark evaluating **VLM High-Level Agents (Track 1)**, **Action-Conditioned World Models (Track 2)**, **Closed-Loop Robot Policies (Track 3)**, and **Real-Robot Deployment (Track 4)** on the exact same 24 dual-arm manipulation tasks and 600 standardized evaluation scenarios.
+<p align="center"><strong>Towards Unified Physical AI</strong></p>
 
----
+<p align="center">
+  <a href="https://roboquiz.github.io/">Project Page</a> ·
+  <a href="https://roboquiz.github.io/track-1">Leaderboards</a> ·
+  <a href="https://huggingface.co/datasets/roboquiz/roboquiz">Hugging Face</a> ·
+  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope</a> ·
+  <a href="#community">WeChat</a>
+</p>
 
-## Code vs. Data & Assets Split
+## Overview
 
-Code and evaluation harnesses live on GitHub, while large simulation assets, Track 1 evaluation inputs, and LeRobot v3.0 datasets live on Hugging Face & ModelScope:
+**When does understanding a task or predicting an action's outcome help a robot complete it?** RoboQuiz 1.0 connects agent judgments, world-model forecasts, and policy execution through shared task goals and case identities in simulation. A fourth track evaluates policies on independently constructed physical cases.
 
-| Hub Component (`roboquiz/roboquiz`) | Contents & Format | Size | Used For |
-| --- | --- | --- | --- |
-| [`Assets/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | USD scenes, ARX X5 robot models, 154+ rigid/articulated/deformable/clutter objects, materials, demo trajectories (`Traj/`) | ~39 GB | Isaac Sim closed-loop simulation (`simulator/`) |
-| [`eval_scenes/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 600 lightweight episode configs (`layout.json`, `scene_manifest.json`, `task_initial_state.json`, OOD & B-OOD `trusted.pkl`, conveyor overrides) | <0.5 GB | Running all 600 standardized sim cases (ID, V-OOD, S-OOD, B-OOD, REC) |
-| [`data/eval/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 600 evaluation episodes in **LeRobot v3.0** (`24 tasks × 5 splits × 5 episodes`, `1,800` MP4s, `codebase_version: v3.0`, 25 Hz) + `EVALUATION_INDEX.json` | ~278 GB | Track 2 ACWM offline eval, Track 3 PE/TE efficiency reference, Track 1 VQA/scene freeze |
-| [`track1/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | Track 1 (e²RUA) inputs: task/OOD-condition contracts, the 9 OOD condition files not in `Assets/`, frame-0 and REC pre-takeover slices of the recordings, compact source mappings, REC adoption, VQA bank (480 cases) | ~0.6 GB | Track 1 scene manifests, REC takeover replay, initial VQA |
-| [`data/train/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 2,400 curated training trajectories (`24 tasks × 100 episodes`) in **LeRobot v3.0** (`EE20` + `Joint14` + `relative EE20`, 25 Hz, 3 cameras) | ~393 GB | Policy fine-tuning (`baselines/policies/`) & ACWM/AnyPos training (`baselines/acwm/`) |
-| [`data/real_train/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | 22 real-robot task datasets across 3 dual-arm embodiment setups in **LeRobot v3.0** (`646` files, depth/rosbag excluded) | ~68.7 GB | Track 4 real-robot policy fine-tuning ([`REAL_ROBOT_FINETUNING.md`](baselines/policies/REAL_ROBOT_FINETUNING.md)) |
-| [`ckpt/track2_acwm/`](https://modelscope.cn/datasets/roboquiz/roboquiz) | Frozen AnyPos DINOv2+18D EE pose reader checkpoint + SHA-256 manifest | ~2.1 GB | Track 2 ACWM action-following evaluation (`ROBOQUIZ_ANYPOS_CKPT`) |
+<p align="center">
+  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz overview: three tracks share simulation cases, a fourth evaluates physical robots, and three execution studies diagnose, replay, and refine robot decisions." width="100%">
+  <br>
+  <em>Shared cases connect the three simulation tracks; a separate physical panel tests real robot deployment.</em>
+</p>
 
----
+### What RoboQuiz Measures
 
-## Repository Layout
+- **Paired diagnosis.** Compare an agent's answers about a scene and task with its own execution outcome on the same case.
+- **Forecast replay.** Restore a recorded decision state and vary the future shown to the controller to test whether it can use that information to repair its action.
+- **Interface refinement.** Hold the underlying models fixed, revise their tools, feedback, and memory, and test the revised interface on held-out tasks.
 
-```text
-roboquiz/
-├── assets/                   # Project figures and community QR code
-├── configs/                  # 24-task capability mappings and fixed composite score anchors
-├── scripts/                  # Hub data downloader (download_data.py) and open-source hygiene gate
-├── simulator/                # Unified 24-task ARX X5 Isaac Sim environment + install/Docker scripts
-├── baselines/                # Pinned upstream baseline adapters & patches (Policies, ACWMs, AnyPos)
-│   ├── policies/             # G0.5, HyVLA, X-VLA, pi0.5, OpenDM, OpenWAM, Fast-WAM, LingBot-VLA
-│   └── acwm/                 # Motus, Ctrl-World, LingBot-VA, IRASim, Pelican-Sim, AnyPos reader
-├── hybrid_agent/             # PyRUA-Lean + optional ACWM forecasting tool + Decision Replay toolkit
-└── evaluation/               # Track 1–4 evaluators and paper-level statistical aggregation
-    ├── track1_vlm/           # Track 1 VLM robot-use agents (e²RUA benchmark)
-    ├── track2_acwm/          # Track 2 video quality, V-JEPA / subject consistency, AnyPos EE following
-    ├── track3_policy/        # Track 3 closed-loop outcomes, subtask milestones, SPARC/jerk, PE/TE
-    ├── track4_real/          # Track 4 real-robot scoring, motion diagnostics & hardware client
-    └── aggregate/            # Capability profiles, composite scores, cross-track & bootstrap analyses
-```
+## Documentation
 
----
+| Guide | What it covers |
+| --- | --- |
+| [T1 · Embodied Agency](evaluation/track1_vlm/README.md) | VLM task probes, robot control decisions, and paired execution outcomes |
+| [T2 · Physical Foresight](evaluation/track2_acwm/README.md) | Action-conditioned video forecasts, consistency, and end-effector motion tracking |
+| [T3 · Simulation Deployment](evaluation/track3_policy/README.md) | Closed-loop success, task progress, and motion efficiency |
+| [T4 · Real-World Deployment](evaluation/track4_real/README.md) | Physical evaluation, the hardware client, and hosted submission instructions |
+| [Simulator](simulator/README.md) · [Baselines](baselines/README.md) | Isaac Sim setup, policy servers, and world model adapters |
+| [Hybrid agent](hybrid_agent/README.md) · [Aggregation](evaluation/aggregate/README.md) | PyRUA-Lean, forecast replay, capability profiles, and cross-track statistics |
 
-## Tasks, Capabilities & Splits
+Tracks 1–3 use a common suite of 600 cases: 24 tabletop tasks with five cases each for in-distribution, visual OOD, semantic OOD, behavioral OOD, and recovery. The [task registry](configs/tasks/tasks_24.json) maps each task to overlapping capability tags. Track 4 evaluates each policy on 69 physical cases across three tasks.
 
-- **24 Tabletop Manipulation Tasks** on dual-arm ARX X5 in Isaac Sim (17 inherited from RoboDojo + 7 newly designed: `find_category_outlier`, `set_button_colors`, `place_between_references`, `mirror_pair_layout`, `clear_keyboard_then_close_laptop`, `hold_water_mug`, `hold_button_until_cue`).
-- **6 Overlapping Capability Tags** ([`configs/tasks/tasks_24.json`](configs/tasks/tasks_24.json)): Object grounding (`G`), Spatial goals (`R`), Functional interaction (`F`), Pose alignment (`P`), Order & stages (`S`), and Multiple objects (`M`).
-- **5 Shared Evaluation Conditions (600 cases total)**: In-Distribution (`ID`), Visual OOD (`V-OOD`), Semantic OOD (`S-OOD`), Behavioral OOD (`B-OOD`), and Failure Recovery (`REC`).
+## Datasets and assets
 
----
+The simulator and evaluators live in this repository. Download the data and assets you need from [Hugging Face](https://huggingface.co/datasets/roboquiz/roboquiz) or [ModelScope](https://modelscope.cn/datasets/roboquiz/roboquiz).
+
+| Directory | Downloader component | Contents | Size |
+| --- | --- | --- | ---: |
+| `Assets/` | `assets` | USD scenes, ARX X5 robot models, objects, materials, and demo trajectories | ~39 GB |
+| `eval_scenes/` | `eval_scenes` | Scene layouts, manifests, and initial states for 600 simulation cases | <0.5 GB |
+| `track1/` | `track1` | Agent evaluation contracts, frame slices, recovery inputs, and the 480-case VQA bank | ~0.6 GB |
+| `data/eval/` | `eval` | 600 LeRobot v3.0 evaluation episodes and `EVALUATION_INDEX.json` | ~278 GB |
+| `data/train/` | `train` | 2,400 LeRobot v3.0 simulation demonstrations with three camera views at 25 Hz | ~393 GB |
+| `data/real_train/` | `real_train` | LeRobot v3.0 demonstrations for 22 task datasets across three physical setups | ~68.7 GB |
+| `ckpt/track2_acwm/` | `ckpt_track2` | Frozen AnyPos end-effector pose reader and SHA-256 manifest | ~2.1 GB |
 
 ## Quick Start
 
@@ -70,7 +71,7 @@ pip install -e ".[test]"
 For GPU simulation (`simulator/`), install Isaac Sim 5.1, IsaacLab, and cuRobo into a Python 3.11 environment (or build the Docker image in [`simulator/Dockerfile`](simulator/Dockerfile)):
 
 ```bash
-conda create -n RoboDojo python=3.11 -y && conda activate RoboDojo
+conda create -n roboquiz python=3.11 -y && conda activate roboquiz
 bash simulator/scripts/install.sh --all
 ```
 
@@ -108,7 +109,7 @@ export ROBOQUIZ_EVAL_DATA_ROOT="$ROBOQUIZ_DATA_ROOT/data/eval"
 export ROBOQUIZ_TRAIN_DATA_ROOT="$ROBOQUIZ_DATA_ROOT/data/train"
 ```
 
-### 3. Run Simulator & Policy Evaluation (Track 3)
+### 3. Run Simulation Deployment (T3)
 
 Start your WebSocket policy server on port `9999` (see [`baselines/README.md`](baselines/README.md)), then launch closed-loop simulation:
 
@@ -123,19 +124,28 @@ CPU metrics and unit tests (no GPU required):
 pytest evaluation/track3_policy -q
 ```
 
-### 4. Run Track 1 (VLM), Track 2 (ACWM), & Track 4 (Real-Robot)
+### 4. Run the other tracks
 
-- **Track 1 (VLM Robot-Use Agents)**: [`evaluation/track1_vlm/README.md`](evaluation/track1_vlm/README.md) — download `--components assets eval_scenes track1` (no raw HDF5 needed), build the 600 scene manifests with `evaluation/track1_vlm/scripts/build_roboquiz600.py`, then run `scripts/run_track1.sh MODEL GPUS` from the Track 1 directory (see `evaluation/track1_vlm/docs/DATA.md`).
-- **Track 2 (World Model Evaluation)**: [`evaluation/track2_acwm/README.md`](evaluation/track2_acwm/README.md) — evaluate PSNR, SSIM, M-MSE, V-JEPA, Subject Consistency, and AnyPos EE following via `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` (`baselines/acwm/irasim/` provides an end-to-end world model recipe).
-- **Track 4 (Real-Robot Deployment)**: [`evaluation/track4_real/README.md`](evaluation/track4_real/README.md), [`evaluation/track4_real/HANDOFF.md`](evaluation/track4_real/HANDOFF.md), [`baselines/policies/REAL_ROBOT_FINETUNING.md`](baselines/policies/REAL_ROBOT_FINETUNING.md) & `evaluation/track4_real/verify_server_contract.py` — real-robot policy fine-tuning recipes, Piper/Tianyi deployment client, WS contract verifier, and trajectory metrics.
-- **Baselines & Hybrid Agent**: [`baselines/README.md`](baselines/README.md) & [`hybrid_agent/README.md`](hybrid_agent/README.md).
-- **Cross-Track Aggregation**: [`evaluation/aggregate/README.md`](evaluation/aggregate/README.md).
+- **Track 1:** Download `--components assets eval_scenes track1`, then build the scene manifests with [`build_roboquiz600.py`](evaluation/track1_vlm/scripts/build_roboquiz600.py). Run `scripts/run_track1.sh MODEL GPUS` from the Track 1 directory. See the [data guide](evaluation/track1_vlm/docs/DATA.md) for inputs and replay setup.
+- **Track 2:** Run `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` to score forecast quality, consistency, and AnyPos end-effector following. See the [IRASim recipe](baselines/acwm/irasim/README.md) for an example.
+- **Track 4:** Use the [real robot fine-tuning recipes](baselines/policies/REAL_ROBOT_FINETUNING.md) and the [WebSocket contract verifier](evaluation/track4_real/verify_server_contract.py) to prepare a policy. Follow the [hosted evaluation guide](evaluation/track4_real/README.md#hosted-real-robot-evaluation-submission-guide) to submit it or the [hardware handoff](evaluation/track4_real/HANDOFF.md) to run the client locally.
 
----
+## Repository Layout
+
+```text
+roboquiz/
+├── assets/         # Figures, wordmark, and community QR code
+├── configs/        # Task capability mappings and composite score anchors
+├── scripts/        # Dataset downloader and repository hygiene check
+├── simulator/      # Isaac Sim environment and installation scripts
+├── baselines/      # Policy, world model, and AnyPos adapters
+├── hybrid_agent/   # PyRUA-Lean, forecasting tool, and decision replay
+└── evaluation/     # Track 1–4 evaluators and cross-track aggregation
+```
 
 ## Repository Hygiene Check
 
-Before pushing changes, verify zero site-private paths, IPs, tokens, or broken documentation links:
+Before publishing changes, check for private paths, credentials, and broken documentation links:
 
 ```bash
 python3 scripts/check_repo_hygiene.py
@@ -146,9 +156,58 @@ python3 scripts/check_repo_hygiene.py
 Join the **RoboQuiz WeChat Group** for benchmark discussions, Q&A, and Track 4 hosted real-robot evaluation coordination:
 
 <p align="center">
-  <img src="assets/wechat_qr.jpg" alt="RoboQuiz WeChat Group QR Code" width="260" />
+  <img src="assets/wechat_qr.jpg" alt="RoboQuiz WeChat Group QR Code" width="220">
 </p>
 
 ## License & Third-Party Notices
 
 See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for license terms of bundled components and pinned upstream dependencies.
+
+## Citation
+
+If you use RoboQuiz in your research, cite the technical report and the relevant companion papers: [e²RUA](https://arxiv.org/abs/2612.10501) for the agent evaluation and [RoboExam](https://arxiv.org/abs/2612.15228) for the shared-task benchmark. [Download BibTeX](CITATION.bib).
+
+```bibtex
+@techreport{wei2026roboquiz,
+  title       = {{RoboQuiz 1.0}: Towards Unified Physical {AI}},
+  author      = {Xiaobao Wei and Weimin Ouyang and Bohua Zhang and Hao Jiang and
+                 Jixian Wu and Ziyi Wang and Zhimo Song and Yang Ding and
+                 Yichen Guo and Zitong Bai and Jiajun Cao and Jiapeng Chen and
+                 Sixiang Chen and Yilong Chen and Yinda Chen and Zhisheng Chen and
+                 Meihao Fan and Daiwei Hong and Haoran Li and Ying Li and
+                 Xiaoyu Liu and Yuechen Luo and Rui Qian and Siyuan Qian and
+                 Zezhong Qian and Tongxian Qin and Zeyi Sun and Kai Tang and
+                 Dongli Wu and Qingpo Wuwu and Pengyu Yan and Hao Yuan and
+                 Shanghang Zhang},
+  institution = {RoboQuiz Team},
+  year        = {2026},
+  url         = {https://roboquiz.github.io/}
+}
+
+@misc{zhang2026e2rua,
+  title         = {{e2RUA}: Evaluating and Evolving Vision-Language Robot-Use Agents},
+  author        = {Bohua Zhang and Weimin Ouyang and Yi Zhang and Xiaobao Wei and
+                   Jiajun Cao and Kai Tang and Jixian Wu and Jing Xie and
+                   Ziyi Wang and Zhimo Song and Tinghao Wang and Zhiyuan Qin and
+                   Yong Dai and Jingming Zhang and Shiji Zhou and Fangyuan Zhao and
+                   Xiaozhu Ju and Jian Tang and Shanghang Zhang},
+  year          = {2026},
+  eprint        = {2612.10501},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.10501}
+}
+
+@misc{ouyang2026roboexam,
+  title         = {{RoboExam}: A Shared-Task Benchmark for Robotic Components and Systems},
+  author        = {Weimin Ouyang and Jixian Wu and Ziyi Wang and Yi Zhang and Xiaobao Wei and
+                   Hao Jiang and Bohua Zhang and Yichen Guo and Sixiang Chen and
+                   Zhimo Song and Shilong Zou and Haoran Li and Yang Ding and Meihao Fan and
+                   Tinghao Wang and Zhiyuan Qin and Xiaozhu Ju and Jian Tang and Shanghang Zhang},
+  year          = {2026},
+  eprint        = {2612.15228},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.15228}
+}
+```
