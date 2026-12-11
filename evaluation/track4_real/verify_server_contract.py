@@ -20,8 +20,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-CLIENT_ROOT = REPO_ROOT / "evaluation/track4_real/client"
+CLIENT_ROOT = Path(__file__).resolve().with_name("client")
 CAMERAS = ("head_camera", "left_wrist_camera", "right_wrist_camera")
 
 INTERFACE_SPECS: dict[str, dict[str, Any]] = {
@@ -216,19 +215,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--interface", choices=sorted(INTERFACE_SPECS), help="Expected Track 4 wire interface.")
     parser.add_argument("--timeout", type=float, default=15.0, help="Per-RPC timeout in seconds.")
     parser.add_argument("--offline", action="store_true", help="Verify against in-process mock joint14 and eef20 servers.")
+    parser.add_argument("--output", type=Path, help="Optional JSON report path.")
     args = parser.parse_args(argv)
 
     if args.offline:
-        results = asyncio.run(run_offline_self_test())
-        print(json.dumps({"offline": results}, indent=2))
-        print("TRACK4_SERVER_CONTRACT_PASS")
-        return 0
+        if args.ws_url or args.interface:
+            parser.error("--offline cannot be combined with --ws-url or --interface")
+        result = {"offline": asyncio.run(run_offline_self_test())}
+    else:
+        if not args.ws_url or not args.interface:
+            parser.error("Provide --offline OR both --ws-url and --interface")
+        result = asyncio.run(verify_ws_contract(args.ws_url, args.interface, timeout_s=args.timeout))
 
-    if not args.ws_url or not args.interface:
-        parser.error("Provide --offline OR both --ws-url and --interface")
-
-    result = asyncio.run(verify_ws_contract(args.ws_url, args.interface, timeout_s=args.timeout))
-    print(json.dumps(result, indent=2))
+    report = json.dumps(result, indent=2, allow_nan=False)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(report + "\n")
+    print(report)
     print("TRACK4_SERVER_CONTRACT_PASS")
     return 0
 

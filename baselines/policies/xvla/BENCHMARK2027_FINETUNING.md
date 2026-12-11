@@ -25,8 +25,7 @@ remain required. A supplied new dataset must pass its own timing, validity,
 normalization and processor checks; the old population statistics cannot be reused
 as if they describe the new population.
 
-The user has specified **no train/validation/test split** for the next selected
-training dataset: all supplied training episodes are training members. No separate
+This training recipe uses all supplied training episodes, with **no train/validation/test split**. No separate
 validation/test subset is carved out. Normalization uses valid samples from the
 entire selected training population; no held-out validation/test claim is made.
 This applies only to the user-selected training dataset and does not authorize
@@ -39,8 +38,7 @@ upstream revision `6c4ecfb8be458ae7c0c96094e4b0add4174f4fe2`, both train.py and
 peft_train.py gate LR warmup on use_cosine_decay (defaultFalse), and the README
 finetuning command omits that flag despite passing warmup_steps2000. This is a
 paper/default-command mismatch; author intent and the released RoboDojo run's
-actual scheduler flags are unverified. The user approved treating the missing
-warmup as an omission in our next pipeline. The prepared command now passes
+actual scheduler flags are unverified. This recipe explicitly passes
 `--use_lr_warmup --warmup_steps 1000`,
 independently of cosine decay. Updates0..999 adapt prompts/heads with VLM/core LR0;
 at step1000 joint LR starts at0, step1500 is half LR, step2000 reaches the configured
@@ -276,7 +274,7 @@ Formal checkpoint roots remain `experiments/training/xvla/xpolicylab/<run>/ckpt-
 
 Dataset qualification found native50-token truncation (maximum108 tokens across231 instructions). For this approved population only, persist128-token processor capacity and verify full prompts plus exact reload; legacy artifacts retain their50 default. No foundation parameters or architecture are changed.
 
-Launcher repair2026-10-26: the dedicated environment imports Accelerate through a read-only dependency overlay, which does not create bin/accelerate. Invoke the native CLI as the dedicated Python -m accelerate.commands.launch, both in full-topology qualification and formal launch. No package/environment change or training-configuration change. Original job-tfvgz30nz2mh single-GPU strict load/forward/model-only reload passed; original failure/logs remain. Retry uses a fresh run identity and redoes the affected distributed qualification; unchanged model/processor evidence may be reused only with byte-level compatibility proof.
+Launcher repair2026-10-26: the dedicated environment imports Accelerate through a read-only dependency overlay, which does not create bin/accelerate. Invoke the native CLI as the dedicated Python -m accelerate.commands.launch, both in full-topology qualification and formal launch. No package/environment change or training-configuration change. Original qualification-run single-GPU strict load/forward/model-only reload passed; original failure/logs remain. Retry uses a fresh run identity and redoes the affected distributed qualification; unchanged model/processor evidence may be reused only with byte-level compatibility proof.
 
 User-authorized2026-10-26 single-node8GPU option: preserve global256 via microbatch32/GA1, run5 real qualification updates to include persistent Adam state and steady-memory behavior, and reload the robotics-pretrained base before formal100k. Data,normalization,mask,action,LR,warmup,seed and every5k model-only persistence are unchanged.8GPU intranode collectives are checked; cross-node RDMA is not applicable. The unstarted16GPU request is stopped to avoid duplicate training. Micro16/GA2 remains a conditional engineering fallback requiring its own valid-count-normalized implementation/qualification if batch32OOM.
 

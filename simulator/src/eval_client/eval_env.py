@@ -42,6 +42,7 @@ import websockets
 
 from env.global_configs import *
 from env.global_configs import BENCHMARK
+from src.eval_client.result_paths import result_group
 from env.observation_manager.obs_manager import ObsManager
 from env.seed_manager.seed_manager import SeedManager
 from utils.cluttered_generator import UnStableError
@@ -107,15 +108,11 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
                 run_id = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
                 os.environ["ROBODOJO_RUN_ID"] = run_id
             self.run_id = run_id
-            self.save_dir = os.path.join(
-                "eval_result",
-                f"{BENCHMARK}",
-                self.task_name,
-                self.policy_name,
-                self.config_name,
-                str(self.eval_seed) + "_" + self.additional_info,
-                run_id,
+            self.result_group = result_group(
+                BENCHMARK, self.task_name, self.policy_name, self.config_name,
+                self.eval_seed, self.additional_info,
             )
+            self.save_dir = os.path.join(self.result_group, run_id)
 
             if resume_state is not None:
                 resumed_save_dir = resume_state.get("save_dir")
@@ -698,15 +695,7 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             never overwrite each other's manifest while still being easy to
             locate by humans.
             """
-            return os.path.join(
-                "eval_result",
-                f"{BENCHMARK}",
-                self.task_name,
-                self.policy_name,
-                self.config_name,
-                str(self.eval_seed) + "_" + self.additional_info,
-                f"_resume_{self.run_id}.json",
-            )
+            return os.path.join(self.result_group, f"_resume_{self.run_id}.json")
 
         def persist_resume_manifest(self, restart_count: int = 0) -> str:
             """Atomically persist enough state to resume after process death.

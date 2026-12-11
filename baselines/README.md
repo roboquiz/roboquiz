@@ -1,6 +1,6 @@
 # RoboQuiz Baselines (`baselines/`)
 
-Following Option C (pinned upstream + first-party adapters/patches), this directory stores all fine-tuning recipes, data adapters, configs, inference wrappers, and minimal upstream patches without redistributing large third-party repositories.
+This directory contains optional recipes for reproducing baseline results. The [evaluation launcher](../scripts/README.md) also accepts predictions or a compatible policy server from your own model. Upstream implementations are installed separately at pinned revisions.
 
 ## Setup an Upstream Baseline
 
@@ -12,7 +12,7 @@ See [`UPSTREAM_MANIFEST.json`](UPSTREAM_MANIFEST.json) for all supported names, 
 
 ## Policies (`baselines/policies/`)
 
-- `g05`, `hyvla`, `xvla`, `pi05`, `opendm`, `openwam`, `fastwam`, `lingbot_vla`, and `common/` (shared XPolicyLab WebSocket server, Mix24 WAM utilities, and Track 4 real-robot training scripts).
+- `g05`, `hyvla`, `xvla`, `pi05`, `opendm`, `openwam`, `fastwam`, `lingbot_vla`, and `common/` (shared policy server, data utilities, and real-robot training scripts).
 - For Track 4 real-robot fine-tuning across `pi05`, `fastwam`, `hyvla`, `xvla`, `openwam`, and `lingbot_vla`, see [`policies/REAL_ROBOT_FINETUNING.md`](policies/REAL_ROBOT_FINETUNING.md).
 
 ## Action-Conditioned World Models & Reader (`baselines/acwm/`)

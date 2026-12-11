@@ -138,7 +138,7 @@ def fixture(
 ):
     cfg = dict(
         provider="gateway-chat-completions",
-        endpoint="http://10.0.0.1:4407/v1/chat/completions",
+        endpoint="http://192.168.0.10:4407/v1/chat/completions",
         allow_private_http=True,
         model=MODEL,
         accepted_response_models=[MODEL],

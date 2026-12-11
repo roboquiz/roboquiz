@@ -1,17 +1,8 @@
 # Pi05 mix24 Joint14 fine-tuning contract
 
-## Decision and status
+## Dataset
 
-Pi05 follows the original RoboDojo/XPolicyLab joint-action boundary. The
-previous EE20 auto-handoff was retired before training started; its evidence is
-under
-./runs
-The running OpenWAM training was not changed.
-
-The new data profile reads
-${ROBOQUIZ_TRAIN_DATA_ROOT:-./data/clean2400}
-without rewriting it. It has 24 scenes, 2400 episodes, 1,437,987 frames at
-25Hz, and no held-out validation/test claim.
+This recipe consumes the released Joint14 training export. Set `ROBOQUIZ_TRAIN_DATA_ROOT` to the dataset root before running training.
 
 ## Physical and model action contract
 
@@ -65,7 +56,7 @@ EE20 processor metadata is rejected.
 
 CPU loader/processor, delta inverse, masking, model-only save/reload and
 server dry-run are bounded engineering checks. Real 8-GPU backward/EMA memory,
-throughput and formal training remain unverified while OpenWAM owns the GPUs.
+throughput and formal training require separate qualification.
 Do not report these CPU checks as a GPU training qualification.
 
 
@@ -96,8 +87,7 @@ BF16 and model-only EMA export every5k. No optimizer resume is claimed.
 
 ## 2026-10-28 complete training checkpoint opt-in/default for new joint14 launches
 
-The user has superseded the previous model-only restriction for joint14. New
-joint14 launches default to `OPENPI_CHECKPOINT_MODE=full`. Every 5000 completed
+Joint14 launches default to `OPENPI_CHECKPOINT_MODE=full`. Every 5000 completed
 updates now produces two artifacts: the existing EMA inference export in
 `checkpoints/005000`, etc., and a native JAX resume package in
 `resume_checkpoints/005000`, etc. The latter retains raw parameters, EMA,
@@ -132,15 +122,6 @@ Save occurs after a committed update and BEFORE fetching the successor batch.
 Fetching first would make the loader one batch ahead and silently skip it after
 reload. Training image augmentation/noise remains governed by the unchanged
 JAX RNG folded with the restored optimizer step. Continuity remains diagnostic.
-
-IMPORTANT: `job-gw5edw7r0hng`, launched on 2026-10-27 with commit
-`27bcf434eb37502967dd871f15cda9beff2f8de5`, already imported its trainer and
-exporter. Editing files on disk DOES NOT hot-switch that process. Its existing
-model-only files cannot recover lost optimizer/RNG/loader state. The job is
-kept running unless the user explicitly accepts an optimizer-reset restart;
-this code/config change alone must never be reported as an active full-state
-save or as a produced exact-resume artifact.
-
 
 ## Versioned normalization repair (2026-11-02)
 

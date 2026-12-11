@@ -4,12 +4,15 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
 import av
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pytest
 import torch
 import torch.nn as nn
 
@@ -43,7 +46,8 @@ class _DummyAnyPos(nn.Module):
         return pose.unsqueeze(0).expand(b, -1).contiguous()
 
 
-def test_evaluate_cli_video_and_anypos_pipeline(tmp_path: Path):
+@pytest.fixture
+def video_case(tmp_path: Path):
     eval_root = tmp_path / "eval_data"
     pred_dir = tmp_path / "pred"
     leaf = eval_root / "build_tower/id"
@@ -96,6 +100,11 @@ def test_evaluate_cli_video_and_anypos_pipeline(tmp_path: Path):
         encoding="utf-8",
     )
 
+    return eval_root, pred_dir
+
+
+def test_evaluate_cli_video_and_anypos_pipeline(tmp_path: Path, video_case):
+    eval_root, pred_dir = video_case
     fake_ckpt = tmp_path / "anypos_final.pt"
     fake_ckpt.write_bytes(b"dummy-anypos")
     fake_repo = tmp_path / "anypos_repo"
@@ -124,3 +133,21 @@ def test_evaluate_cli_video_and_anypos_pipeline(tmp_path: Path):
     left = summary["action_following"]["primary_actual_EE"]["arms"]["left"]
     assert left["position"]["all_frame_metrics"]["MAE_mm"] == 0.0
     assert left["rotation"]["all_frame_metrics"]["MAE_deg"] == 0.0
+
+
+def test_root_launcher_scores_video_and_enforces_requested_coverage(tmp_path: Path, video_case):
+    eval_root, pred_dir = video_case
+    root = Path(__file__).resolve().parents[3]
+    work = tmp_path / "workflow output"
+    cmd = [sys.executable, str(root / "scripts/roboquiz.py"), "t2", "eval", "--pred-dir", str(pred_dir),
+           "--eval-data", str(eval_root), "--work-dir", str(work), "--skip-anypos"]
+    result = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "1/600 cases scored" in result.stdout
+    report = json.loads((work / "metrics_summary.json").read_text())
+    assert report["episodes_evaluated"] == 1 and not report["anypos_enabled"]
+
+    result = subprocess.run([*cmd, "--require-full"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "partial report retained" in result.stderr
+    assert (work / "metrics_summary.json").is_file()

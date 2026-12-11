@@ -1,64 +1,15 @@
-# Ctrl-World clean2400 instruction-v2 EE20 inference
+# EE20 checkpoint inference
 
-Final checkpoint (full training-state directory):
-
-```text
-./checkpoints/training
-```
-
-Inference weights are `model.pt` inside this directory; pass the DIRECTORY to the CLI. Inference does not load optimizer/scheduler/RNG/sampler training state. The complete checkpoint is retained for training provenance and recovery.
-
-CLI:
-
-```text
-.
-```
-
-Native numerical inference implementation is the frozen `source/ctrlworld_ee20/policy.py`, method `EE20CtrlWorld.infer`, inside the checkpoint. The CLI verifies checkpoint source/metadata/tokenizer and model SHA256, imports the checkpoint's exact source, strictly loads all model weights, materializes nonpersistent buffers, and restores tokenizer and normalization. The external SVD architecture/config and CLIP text-config dependencies in the frozen config must remain mounted:
-
-- `./runs`
-- `./checkpoints/training`
-
-## Environment and command
-
-Run on a Linux GPU workstation or container with dataset, checkpoint, and output directories mounted. Select one assigned GPU.
+Run `infer_ee20_checkpoint.py` in the baseline's GPU environment. Pass the root of an exported checkpoint containing its model, config, and source snapshot. The evaluator reads the inference weights without restoring optimizer or training state.
 
 ```bash
-ENV=./runs
-CKPT=./checkpoints/training
-SCRIPT=.
-DECODER=./runs
-export DECORD_LIBRARY_PATH="$DECODER/build"
-export LD_LIBRARY_PATH="$DECODER/ffmpeg/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-
-# Replace input and current-frame with your actual causal window.
-CUDA_VISIBLE_DEVICES=0 "$ENV/bin/python" "$SCRIPT" \
-  --checkpoint "$CKPT" \
-  --input /path/to/input.npz \
-  --current-frame 30 \
-  --output ./runs \
+python baselines/acwm/ctrl_world/infer_ee20_checkpoint.py \
+  --checkpoint /path/to/checkpoint --input /path/to/causal-window.npz \
+  --current-frame 30 --output outputs/world-model-example \
   --seed 0 --denoise-steps 25 --decode-chunk-size 8
 ```
 
-The output directory must not already exist. A full checkpoint is ~20.15 GiB; inference reads the ~8.64 GiB model weight file and small config/source assets, with no optimizer load. Per-window outputs are small; repeated dataset evaluation should estimate its own media budget.
-
-CPU input check (no GPU allocation/model weights loaded):
-
-```bash
-CUDA_VISIBLE_DEVICES='' "$ENV/bin/python" "$SCRIPT" \
-  --checkpoint "$CKPT" --input /path/to/input.npz \
-  --current-frame 30 --check-input-only
-```
-
-A prepared real TRAINING-window example, suitable for wiring checks rather than held-out evaluation, is at:
-
-```text
-./runs
-```
-
-Use `--current-frame 0` for this example. This is a seven-observed-frame plus32-command window, not a full episode.
+Use a new output directory. Add `--check-input-only` to validate the input and checkpoint contract without GPU inference or loading model weights.
 
 ## NPZ contract
 
@@ -94,9 +45,3 @@ Outputs:
 - `failure.json` on failure; partial output is preserved.
 
 The built-in CPU acceptance checks validate normalization and T-shape pixel equality against a real native SDK training window, its prompt/mask/causal time indices, invalid-mask rejection and CLI parsing. This newly packaged CLI has not itself run GPU inference; earlier native `EE20CtrlWorld.infer` qualification and checkpoint load evidence remain separate. No training or evaluation job was launched while preparing this handoff.
-
-CPU evidence:
-
-```text
-./runs
-```

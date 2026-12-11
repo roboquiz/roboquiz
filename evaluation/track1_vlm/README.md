@@ -14,8 +14,7 @@ In REC the model takes over after a recorded failure and is scored on recovery a
 | frozen harness, probe and suite definitions | `configs/harness/`, `configs/process/`, `configs/suite/roboquiz600.json` |
 | details | [docs/BENCHMARK.md](docs/BENCHMARK.md) (protocol, scoring), [docs/MODELS.md](docs/MODELS.md) (model interface), [docs/DATA.md](docs/DATA.md) (dataset layout), [docs/ENGINE.md](docs/ENGINE.md) |
 
-Track 1 applies the e²RUA paper's VQA protocol, fixed harness H0 and scoring formula to RoboQuiz's shared
-evaluation scenes. Report scores under the RoboQuiz Track 1 name so readers can identify the evaluated suite.
+Track 1 applies the e²RUA protocol to RoboQuiz's shared evaluation scenes. The official leaderboard uses a fixed harness and scorer. The technical report's agentic evaluation study uses the same idea of pairing capability probes with execution traces to guide harness revisions, with separate refinement and transfer panels.
 
 ## Setup
 
@@ -96,6 +95,10 @@ The harness needs image input and tool calls. For the full benchmark, use an Ope
 or the Codex app server. The checkpoint probes also need `ffmpeg` on the runner's PATH.
 
 ## Running the 600 cases
+
+From the repository root, `python3 scripts/roboquiz.py t1 eval --model my-vlm --gpus 0,1,2,3` builds the manifests and runs the evaluator in one command. Add `--reuse-manifests` if your data release already has the generated manifests.
+
+From the Track 1 directory, the native runner uses the same evaluation workflow:
 
 ```bash
 scripts/run_track1.sh my-vlm 0,1,2,3 2      # MODEL GPUS [LANES_PER_GPU]

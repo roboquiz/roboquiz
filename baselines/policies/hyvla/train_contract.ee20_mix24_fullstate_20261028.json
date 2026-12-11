@@ -198,8 +198,8 @@
     "no_rollout": true,
     "auto_engineering_recovery": true,
     "training_started_is_runtime_evidence_only": true,
-    "retired_unstarted_job": "job-cps27ljqk56j",
-    "current_running_job_unchanged": "job-7xprj38hacsl",
+    "retired_unstarted_job": "qualification-run",
+    "current_running_job_unchanged": "qualification-run",
     "future_formal_training_requires_start_instruction": true
   },
   "environment": {

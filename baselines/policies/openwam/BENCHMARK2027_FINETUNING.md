@@ -200,7 +200,7 @@ It contains weights, local tokenizer, config, normalization statistics, source
 snapshot and provenance. No optimizer/training-state/RNG/DCP payload exists;
 optimizer_resume_supported=false.
 
-Job job-fy20yfmm10zh succeeded on A800 node127.0.0.1. Two independent fresh
+Job qualification-run succeeded on A800 node127.0.0.1. Two independent fresh
 processes strict-reloaded all2,089 tensors and ran the full10-step joint
 video/action denoising sampler twice. Repeat and cross-process action maximum
 absolute differences are0; actual native sampling-noise bytes match. Processor

@@ -43,17 +43,18 @@ if [[ -z "$policy_server_url" ]]; then
 fi
 
 cd "$SIM_DIR"
+PYTHON_BIN="${ROBOQUIZ_SIM_PYTHON:-python}"
 cfg_file="./env_cfg/${env_cfg_type}.yml"
 [[ -f "$cfg_file" ]] || { echo "[ERROR] Config file not found: $cfg_file" >&2; exit 1; }
-sim_cfg_name="$(python3 -c "import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))['config']['sim'])" "$cfg_file")"
+sim_cfg_name="$("$PYTHON_BIN" -c "import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))['config']['sim'])" "$cfg_file")"
 sim_cfg_file="./env_cfg/sim/${sim_cfg_name}.yml"
-num_envs="$(python3 -c "import sys,yaml;print(yaml.safe_load(open(sys.argv[1])).get('scene',{}).get('num_envs',1))" "$sim_cfg_file")"
+num_envs="$("$PYTHON_BIN" -c "import sys,yaml;print(yaml.safe_load(open(sys.argv[1])).get('scene',{}).get('num_envs',1))" "$sim_cfg_file")"
 
 export CUDA_VISIBLE_DEVICES="${device_id}"
 export ROBODOJO_RUN_ID="${ROBODOJO_RUN_ID:-$(date +%Y-%m-%d_%H-%M-%S)_$$}"
 
 KIT_ARGS="--enable isaacsim.replicator.behavior --enable isaacsim.sensors.camera"
-exec python -u src/eval_client/main.py \
+exec "$PYTHON_BIN" -u src/eval_client/main.py \
   --task_name "$task_name" \
   --env_cfg_type "$env_cfg_type" \
   --num_envs "$num_envs" \

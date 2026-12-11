@@ -1,6 +1,6 @@
 {
   "name": "relay2-glm-5.3-flash-high-128k",
-  "base_url": "http://10.0.0.2:4407/v1",
+  "base_url": "https://relay-3.example.test/v1",
   "model": "relay2/glm-5.3-flash",
   "key_env": "RELAY2_GLM53_FLASH_API_KEY",
   "transport": "json",

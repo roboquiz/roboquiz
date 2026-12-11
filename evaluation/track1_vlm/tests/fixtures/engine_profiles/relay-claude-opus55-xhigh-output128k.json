@@ -1,7 +1,7 @@
 {
   "name": "relay-claude-opus55-xhigh",
   "provider": "openai-compatible",
-  "base_url": "http://10.0.0.2:4407/v1",
+  "base_url": "https://relay-1.example.test/v1",
   "model": "relay/claude-opus-5-5",
   "key_env": "RELAY_CLAUDE_OPUS55_API_KEY",
   "transport": "sse",

@@ -34,7 +34,7 @@ MACHINE = dict(
 MODEL = dict(
     name="m",
     model="vendor/m",
-    base_url="http://10.0.0.1:4407/v1",
+    base_url="http://192.168.0.10:4407/v1",
     key_env="M_KEY",
     max_output_tokens=4096,
 )

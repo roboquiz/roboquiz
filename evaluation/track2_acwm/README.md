@@ -16,6 +16,10 @@ export ROBOQUIZ_EVAL_DATA_ROOT="$(pwd)/data/roboquiz/data/eval"
 export ROBOQUIZ_ANYPOS_CKPT="$(pwd)/data/roboquiz/ckpt/track2_acwm/anypos_clean2400_v5/final.pt"
 ```
 
+## Train and evaluate from the repository root
+
+The [unified launcher](../../README.md#t2--physical-foresight) uses the [IRASim recipe](../../baselines/acwm/irasim/README.md) for training and forecasting. Use `t2 run` for the full pipeline, `t2 train` to export weights, or `t2 eval --pred-dir ...` to score predictions from another model. To try IRASim on a subset, download `eval` with `--tasks build_tower` and pass `--task build_tower` to `t2 eval --checkpoint ... --vae ...`. Reports show case and camera coverage; pass `--require-full` to enforce the 600-case, three-view protocol.
+
 ## Run Unified Offline Evaluation CLI
 
 Evaluate world-model prediction MP4s (`<pred_dir>/<task>/<family>/episode_XXXXXX/{head,left_wrist,right_wrist}.mp4`) on the standardized 0.16 s (`stride=4` at 25 Hz) grid:
