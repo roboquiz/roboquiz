@@ -1341,7 +1341,7 @@ index 0000000..f3b4f99
 +{
 +  "schema": "lingbot_clean2400.identical_asset_repair_retry.v1",
 +  "run_root": "./checkpoints/training",
-+  "previous_job": "job-igsgaago0ki0",
++  "previous_job": "qualification-run",
 +  "previous_failure": "rank0 missing UMT5 shards during CACHE_PILOT; Gloo peer errors secondary",
 +  "previous_formal_training_started": false,
 +  "source_dataset": "${ROBOEXAM_TRAIN_DATA_ROOT:-./data/clean2400}",

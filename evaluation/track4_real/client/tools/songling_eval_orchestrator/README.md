@@ -149,7 +149,7 @@ Pi0.5保持joint14、完整50步chunk及原有控制配置。
 页面分别显示所选模型和实际服务。进程启动后仍需加载权重；收到匹配的握手前不会标为已核验。
 推理服务加载成功、控制链路可用和完成叠毛巾任务是不同的验证阶段。
 各模型接口的来源和已有结果见各 `tools/*_eval_server/README.md` 与
-`evaluation/track4_real/HANDOFF.md`。
+`evaluation/track4_real/DEPLOYMENT.md`。
 
 HyVLA 通过握手要求客户端采集每相机6张真实历史图像，间隔20/30物理秒；
 仅 episode 开始前的历史允许复制首帧。服务支持连续 action chunk，输出中去除当前帧槽0。

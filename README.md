@@ -5,44 +5,39 @@
   </picture>
 </p>
 
-<p align="center"><strong>Towards Unified Physical AI</strong></p>
+<p align="center"><strong>Towards General Physical Agents</strong></p>
 
 <p align="center">
-  <a href="https://roboquiz.github.io/">Project Page</a> ·
-  <a href="https://roboquiz.github.io/track-1">Leaderboards</a> ·
-  <a href="https://huggingface.co/datasets/roboquiz/roboquiz">Hugging Face</a> ·
-  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz">ModelScope</a> ·
-  <a href="#community">WeChat</a>
+  <a href="https://roboquiz.github.io/" title="Project Page"><img src="assets/links/project.svg" width="28" height="28" alt="Project Page"></a>&nbsp;&nbsp;
+  <a href="https://roboquiz.github.io/track-1" title="Leaderboards"><img src="assets/links/leaderboards.svg" width="28" height="28" alt="Leaderboards"></a>&nbsp;&nbsp;
+  <a href="https://huggingface.co/datasets/roboquiz/roboquiz" title="Hugging Face"><img src="assets/links/huggingface.svg" width="28" height="28" alt="Hugging Face"></a>&nbsp;&nbsp;
+  <a href="https://modelscope.cn/datasets/roboquiz/roboquiz" title="ModelScope"><img src="assets/links/modelscope.svg" width="28" height="28" alt="ModelScope"></a>&nbsp;&nbsp;
+  <a href="https://discord.gg/yb9FccNgWV" title="Discord"><img src="assets/links/discord.svg" width="28" height="28" alt="Discord"></a>&nbsp;&nbsp;
+  <a href="#community" title="WeChat"><img src="assets/links/wechat.svg" width="28" height="28" alt="WeChat"></a>
 </p>
 
 ## Overview
 
-**When does understanding a task or predicting an action's outcome help a robot complete it?** RoboQuiz 1.0 connects agent judgments, world-model forecasts, and policy execution through shared task goals and case identities in simulation. A fourth track evaluates policies on independently constructed physical cases.
+A general physical agent must turn an instruction into a change in the world. It has to recognize what matters, anticipate what an action will do, and adapt when the world responds differently than expected. **RoboQuiz 1.0** asks how we can measure those abilities together and use the evidence to build better agents.
 
 <p align="center">
-  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz benchmark map. Embodied Agency, Physical Foresight, and Simulation Deployment share 600 simulation cases; Real-World Deployment uses 69 independent cases per policy. Diagnose, Replay, and Refine connect scores to action." width="100%">
-  <br>
-  <em>Shared cases connect the three simulation tracks; a separate physical panel tests real robot deployment.</em>
+  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz connects four tracks for measuring physical capabilities with three studies for diagnosing failures, replaying decisions, and refining agents." width="100%">
 </p>
 
-### What RoboQuiz Measures
+**A comprehensive benchmark for embodied capabilities.** RoboQuiz brings vision-language agents, action-conditioned world models, robot policies, and systems that combine them into one evaluation framework. Its four tracks span perception and object grounding, task understanding and planning, state tracking and physical foresight, and closed-loop execution and recovery in simulation and on real robots. Tasks draw on [RoboExam](https://arxiv.org/abs/2612.15228)'s six overlapping requirements: grounding objects, reasoning about spatial goals, using objects by function, aligning poses, following ordered stages, and coordinating multiple objects. Shared simulation tasks let us compare where models excel and how they respond to the same changes. We examine which capability scores track actual progress, which control metrics are associated with success, and where those signals disagree. A separate physical track tests deployment on hardware.
 
-- **Paired diagnosis.** Compare an agent's answers about a scene and task with its own execution outcome on the same case.
-- **Forecast replay.** Restore a recorded decision state and vary the future shown to the controller to test whether it can use that information to repair its action.
-- **Interface refinement.** Hold the underlying models fixed, revise their tools, feedback, and memory, and test the revised interface on held-out tasks.
+**Beyond passive evaluation.** A failed episode should inform the next version of the agent. In **Track 1 · Embodied Agency**, we build on [e²RUA](https://arxiv.org/abs/2612.10501) and use **agentic evaluation** to turn observations, decisions, and outcomes into changes that can be tested through execution. An evaluator inspects failures, revises the prompts, tools, feedback, and memory around fixed executor models, and checks whether the revised system improves on tasks held out from refinement. This provides a testbed for research on **recursive self-improvement (RSI)**. The demonstrated loop improves the agent's execution interface through an external evaluator.
 
 ## Documentation
 
 | Guide | What it covers |
-| --- | --- |
-| [T1 · Embodied Agency](evaluation/track1_vlm/README.md) | VLM task probes, robot control decisions, and paired execution outcomes |
-| [T2 · Physical Foresight](evaluation/track2_acwm/README.md) | Action-conditioned video forecasts, consistency, and end-effector motion tracking |
-| [T3 · Simulation Deployment](evaluation/track3_policy/README.md) | Closed-loop success, task progress, and motion efficiency |
-| [T4 · Real-World Deployment](evaluation/track4_real/README.md) | Physical evaluation, the hardware client, and hosted submission instructions |
-| [Simulator](simulator/README.md) · [Baselines](baselines/README.md) | Isaac Sim setup, policy servers, and world model adapters |
-| [Hybrid agent](hybrid_agent/README.md) · [Aggregation](evaluation/aggregate/README.md) | PyRUA-Lean, forecast replay, capability profiles, and cross-track statistics |
+| :---: | --- |
+| <a href="evaluation/track1_vlm/README.md" title="T1 · Embodied Agency"><img src="assets/tracks/t1.webp" width="48" height="48" alt="T1 · Embodied Agency"></a> | VLM task probes, robot control decisions, and paired execution outcomes |
+| <a href="evaluation/track2_acwm/README.md" title="T2 · Physical Foresight"><img src="assets/tracks/t2.webp" width="48" height="48" alt="T2 · Physical Foresight"></a> | Action-conditioned video forecasts, consistency, and end-effector motion tracking |
+| <a href="evaluation/track3_policy/README.md" title="T3 · Simulation Deployment"><img src="assets/tracks/t3.webp" width="48" height="48" alt="T3 · Simulation Deployment"></a> | Closed-loop success, task progress, and motion efficiency |
+| <a href="evaluation/track4_real/README.md" title="T4 · Real-World Deployment"><img src="assets/tracks/t4.webp" width="48" height="48" alt="T4 · Real-World Deployment"></a> | Physical evaluation, the hardware client, and hosted submission instructions |
 
-Tracks 1–3 use a common suite of 600 cases: 24 tabletop tasks with five cases each for in-distribution, visual OOD, semantic OOD, behavioral OOD, and recovery. The [task registry](configs/tasks/tasks_24.json) maps each task to overlapping capability tags. Track 4 evaluates each policy on 69 physical cases across three tasks.
+The [task registry](configs/tasks/tasks_24.json) defines the shared simulation tasks and their capability tags. See each track guide for its evaluation protocol.
 
 ## Datasets and assets
 
@@ -60,75 +55,66 @@ The simulator and evaluators live in this repository. Download the data and asse
 
 ## Quick Start
 
-### 1. Clone & Install Core Python Tooling
+Clone the repository and run the unified launcher from its root. The launcher uses Python 3.10+ and delegates to each track's own environment. Add `--dry-run` to any command below to preview the steps without starting them. Each track guide lists its dependencies and model assets.
 
 ```bash
 git clone https://github.com/roboquiz/roboquiz.git
 cd roboquiz
-pip install -e ".[test]"
+python3 scripts/roboquiz.py --help
 ```
 
-For GPU simulation (`simulator/`), install Isaac Sim 5.1, IsaacLab, and cuRobo into a Python 3.11 environment (or build the Docker image in [`simulator/Dockerfile`](simulator/Dockerfile)):
+Use [`scripts/download_data.py`](scripts/download_data.py) to fetch only the components you need. The launcher uses `data/roboquiz` by default; use `--data-root` or `ROBOQUIZ_DATA_ROOT` for a different location. For T1 or T3, install [Isaac Sim and the simulator dependencies](simulator/README.md) first.
+
+### T1 · Embodied Agency
+
+Configure the simulator interpreter and your VLM endpoint as described in the [T1 guide](evaluation/track1_vlm/README.md). The entry point builds the case manifests, runs the pretrained VLM, scores its rollouts and probes, and rebuilds the leaderboard.
 
 ```bash
-conda create -n roboquiz python=3.11 -y && conda activate roboquiz
-bash simulator/scripts/install.sh --all
+python3 scripts/download_data.py --components assets eval_scenes track1
+python3 scripts/roboquiz.py t1 eval --model my-vlm --gpus 0,1,2,3
 ```
 
-### 2. Download Assets & Datasets (Hugging Face / ModelScope)
+### T2 · Physical Foresight
 
-Use the unified downloader [`scripts/download_data.py`](scripts/download_data.py) to fetch only the components you need into `./data/roboquiz`:
+Set up the [world model training environment](baselines/acwm/irasim/README.md) and the [pose reader](evaluation/track2_acwm/README.md). `run` trains the bundled baseline, exports its weights, forecasts video, and writes `outputs/t2/metrics_summary.json`.
 
 ```bash
-# Download simulator USD Assets (39 GB) + all 600 closed-loop scene configs (<0.5 GB)
-python3 scripts/download_data.py --source auto --components assets eval_scenes
-
-# Or download from ModelScope directly (recommended in mainland China)
-python3 scripts/download_data.py --source modelscope --components assets eval_scenes
-
-# Optional: fetch only 1 task for a fast smoke test
-python3 scripts/download_data.py --source modelscope --components eval_scenes --tasks build_tower
-
-# Track 1 (VLM): add the track1/ package (~0.6 GB; with the 600-scene index, no videos or raw HDF5)
-python3 scripts/download_data.py --source modelscope --components assets eval_scenes track1
-
-# Download LeRobot v3.0 evaluation (278 GB) and/or training (393 GB) datasets
-python3 scripts/download_data.py --source modelscope --components eval train
-
-# Download Track 2 frozen AnyPos reader weights (~2.1 GB) and real-robot LeRobot v3.0 training data (~69 GB)
-python3 scripts/download_data.py --source modelscope --components ckpt_track2 real_train
+python3 scripts/download_data.py --components train eval ckpt_track2
+python3 scripts/roboquiz.py t2 run --gpus 0,1,2,3 \
+  --vae /path/to/SDXL --init /path/to/bridge_frame_ada.pt --require-full
 ```
 
-Export the runtime environment variables:
+Use `t2 train` to stop after weight export. Use `t2 eval --pred-dir /path/to/predictions` to score existing forecasts from any model, or `t2 eval --checkpoint /path/to/weights.pt --vae /path/to/SDXL` to generate and score forecasts with the bundled baseline. Add `--skip-anypos` for a pixel-only diagnostic.
+
+### T3 · Simulation Deployment
+
+Use a policy server that implements RoboQuiz's WebSocket protocol and set `POLICY_ADAPTER` to its simulator adapter name. For a check on one task and condition:
 
 ```bash
-export ROBOQUIZ_DATA_ROOT="$(pwd)/data/roboquiz"
-export ROBOQUIZ_ASSETS_DIR="$ROBOQUIZ_DATA_ROOT/Assets"
-export ROBOQUIZ_EVAL_SCENES_DIR="$ROBOQUIZ_DATA_ROOT/eval_scenes"
-export ROBOQUIZ_EVAL_DATA_ROOT="$ROBOQUIZ_DATA_ROOT/data/eval"
-export ROBOQUIZ_TRAIN_DATA_ROOT="$ROBOQUIZ_DATA_ROOT/data/train"
+python3 scripts/download_data.py --components assets eval_scenes --tasks build_tower
+python3 scripts/roboquiz.py t3 eval --policy "$POLICY_ADAPTER" --ws-url ws://127.0.0.1:9999 \
+  --sim-python /path/to/isaac-env/bin/python --task build_tower --split id
 ```
 
-### 3. Run Simulation Deployment (T3)
+The [T3 guide](evaluation/track3_policy/README.md) also shows `t3 run`, which fine-tunes OpenWAM on eight GPUs, starts its server and evaluates the final checkpoint in simulation. Download `eval` for reference-based motion efficiency metrics.
 
-Start your WebSocket policy server on port `9999` (see [`baselines/README.md`](baselines/README.md)), then launch closed-loop simulation:
+### T4 · Real-World Deployment
+
+Set up a policy and its pretrained weights using the [real-robot fine-tuning guide](baselines/policies/REAL_ROBOT_FINETUNING.md). Select a supported `POLICY_ADAPTER` with `t4 train --help`:
 
 ```bash
-# Evaluate all 25 standardized scenarios for a task (or set ROBOQUIZ_EVAL_SPLIT=id|ood/visual|ood/semantic|ood/behavior|failure)
-ROBOQUIZ_EVAL_SPLIT=all bash simulator/scripts/eval_policy.sh build_tower arx_x5 0 pi05 9999
+python3 scripts/download_data.py --components real_train
+python3 scripts/roboquiz.py t4 train --policy "$POLICY_ADAPTER" --gpus 0,1,2,3
+python3 scripts/roboquiz.py t4 verify --offline
 ```
 
-CPU metrics and unit tests (no GPU required):
+The offline check uses mock servers. After serving your checkpoint, use `t4 verify --ws-url ws://127.0.0.1:8850 --interface eef20` to check your policy's server with synthetic inputs. Submit the verified policy through the [hosted workflow](evaluation/track4_real/README.md#hosted-real-robot-evaluation-submission-guide) for official physical scores.
 
-```bash
-pytest evaluation/track3_policy -q
-```
+## Supporting tools
 
-### 4. Run the other tracks
+The [workflow map](scripts/README.md) shows which evaluator each command calls and where outputs go. The [policy adapter sandbox](sandbox/harbor/README.md) packages synthetic protocol checks for isolated runs.
 
-- **Track 1:** Download `--components assets eval_scenes track1`, then build the scene manifests with [`build_roboquiz600.py`](evaluation/track1_vlm/scripts/build_roboquiz600.py). Run `scripts/run_track1.sh MODEL GPUS` from the Track 1 directory. See the [data guide](evaluation/track1_vlm/docs/DATA.md) for inputs and replay setup.
-- **Track 2:** Run `python3 -m acwm_eval.evaluate_cli` against `$ROBOQUIZ_EVAL_DATA_ROOT` to score forecast quality, consistency, and AnyPos end-effector following. See the [IRASim recipe](baselines/acwm/irasim/README.md) for an example.
-- **Track 4:** Use the [real robot fine-tuning recipes](baselines/policies/REAL_ROBOT_FINETUNING.md) and the [WebSocket contract verifier](evaluation/track4_real/verify_server_contract.py) to prepare a policy. Follow the [hosted evaluation guide](evaluation/track4_real/README.md#hosted-real-robot-evaluation-submission-guide) to submit it or the [hardware handoff](evaluation/track4_real/HANDOFF.md) to run the client locally.
+[Simulator](simulator/README.md) and [baselines](baselines/README.md) cover the shared runtime and model adapters. [Hybrid agent](hybrid_agent/README.md) documents PyRUA-Lean and forecast replay. [Aggregation](evaluation/aggregate/README.md) covers capability profiles and cross-track analysis.
 
 ## Repository Layout
 
@@ -136,28 +122,21 @@ pytest evaluation/track3_policy -q
 roboquiz/
 ├── assets/         # Figures, wordmark, and community QR code
 ├── configs/        # Task capability mappings and composite score anchors
-├── scripts/        # Dataset downloader and repository hygiene check
+├── scripts/        # Unified launcher and data downloader
+├── sandbox/        # Standalone policy contract task
 ├── simulator/      # Isaac Sim environment and installation scripts
 ├── baselines/      # Policy, world model, and AnyPos adapters
 ├── hybrid_agent/   # PyRUA-Lean, forecasting tool, and decision replay
 └── evaluation/     # Track 1–4 evaluators and cross-track aggregation
 ```
 
-## Repository Hygiene Check
-
-Before publishing changes, check for private paths, credentials, and broken documentation links:
-
-```bash
-python3 scripts/check_repo_hygiene.py
-```
-
 ## Community
 
-Join the **RoboQuiz WeChat Group** for benchmark discussions, Q&A, and Track 4 hosted real-robot evaluation coordination:
+Scan a QR code to join the RoboQuiz community for benchmark discussions, Q&A, and evaluation support.
 
-<p align="center">
-  <img src="assets/wechat_qr.jpg" alt="RoboQuiz WeChat Group QR Code" width="220">
-</p>
+| Discord | WeChat |
+| :---: | :---: |
+| <a href="https://discord.gg/yb9FccNgWV"><img src="assets/community/discord-qr.png" alt="RoboQuiz Discord invite QR code" width="208" height="208"></a> | <img src="assets/community/wechat-qr.png" alt="RoboQuiz WeChat group QR code" width="208" height="208"> |
 
 ## License & Third-Party Notices
 
@@ -169,16 +148,16 @@ If you use RoboQuiz in your research, cite the technical report and the relevant
 
 ```bibtex
 @techreport{wei2026roboquiz,
-  title       = {{RoboQuiz 1.0}: Towards Unified Physical {AI}},
+  title       = {{RoboQuiz 1.0}: Towards General Physical Agents},
   author      = {Xiaobao Wei and Weimin Ouyang and Bohua Zhang and Hao Jiang and
                  Jixian Wu and Ziyi Wang and Zhimo Song and Yang Ding and
                  Yichen Guo and Zitong Bai and Jiajun Cao and Jiapeng Chen and
                  Sixiang Chen and Yilong Chen and Yinda Chen and Zhisheng Chen and
-                 Meihao Fan and Daiwei Hong and Haoran Li and Ying Li and
-                 Xiaoyu Liu and Yuechen Luo and Rui Qian and Siyuan Qian and
-                 Zezhong Qian and Tongxian Qin and Zeyi Sun and Kai Tang and
-                 Dongli Wu and Qingpo Wuwu and Pengyu Yan and Hao Yuan and
-                 Shanghang Zhang},
+                 Xilin Dai and Meihao Fan and Daiwei Hong and Haoran Li and
+                 Ying Li and Xiaoyu Liu and Yuechen Luo and Rui Qian and
+                 Siyuan Qian and Zezhong Qian and Tongxian Qin and Zeyi Sun and
+                 Kai Tang and Dongli Wu and Qingpo Wuwu and Pengyu Yan and
+                 Hao Yuan and Shanghang Zhang},
   institution = {RoboQuiz Team},
   year        = {2026},
   url         = {https://roboquiz.github.io/}

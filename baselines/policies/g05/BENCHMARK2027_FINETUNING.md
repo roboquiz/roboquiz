@@ -160,7 +160,7 @@ native scheduler behavior on CPU; no formal training, rollout or GPU job starts.
 
 
 
-The user has superseded the model-only requirement: keep native training state
+This profile saves native training state
 at every completed optimizer update5000,10000,...,100000. FM-only, EE20 physical
 actions,27D strict base, global256,16 ranks x batch16 x accumulation1,100k updates,
 and the unassigned dataset remain unchanged. No formal training or rollout is
@@ -412,7 +412,7 @@ identities and remaining blockers; the commands or metadata above alone are not
 claims of GPU/RDMA success.
 
 
-2026-10-26 single-node resource revision: the user explicitly selected 8 A800 GPUs, per-GPU batch8 and gradient accumulation2 (global128). The100k update budget and all other scientific settings remain unchanged. The old global256 attempts and their OOM/cold-reload failures are retained under their own identities. This revision restores the upstream expandable-segment allocator option, logs allocator/memory stages, and controls construction/preprocessing/inference RNG plus input/noise fingerprints for independent cold-reload comparison. Three optimizer updates, including optimizer-state-resident forwards, precede fresh-base formal training. A failure does not authorize silently exceeding accumulation2.
+For single-node training, use eight GPUs, per-GPU batch 8, and gradient accumulation 2 (global batch 128). The100k update budget and all other scientific settings remain unchanged. The old global256 attempts and their OOM/cold-reload failures are retained under their own identities. This revision restores the upstream expandable-segment allocator option, logs allocator/memory stages, and controls construction/preprocessing/inference RNG plus input/noise fingerprints for independent cold-reload comparison. Three optimizer updates, including optimizer-state-resident forwards, precede fresh-base formal training.
 
 
 2026-10-26 memory repair after the global128 formal run OOMed during update2: enable only the native action-expert activation checkpoint flag (vision remains enabled, VLM remains disabled). This recomputes activations and preserves FM-only/full-parameter gradients; initialization, data, losses, precision, optimizer and8x8x2/global128 stay unchanged. The GPU preflight now consumes native ResumableDistributedSampler/DataLoader batches and removes artificial per-micro CUDA barriers; token lengths and memory stages are recorded. Fixed-batch preflight PASS remains historical evidence, not a qualification of dynamic native training.

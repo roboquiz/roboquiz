@@ -130,7 +130,7 @@ GPU/runtime/library identity, source, all BF16 parameters, processed observation
 and noise to match, and requires complete AOT autotune reuse. Never use the batch1
 inference profile as a training or multi-host compilation cache.
 
-Bounded A800 job job-q5rxdcxgq9yz completed Succeeded: one capture and two fresh
+Bounded A800 job qualification-run completed Succeeded: one capture and two fresh
 processes all passed the full sampler, with repeat/cross-process maximum absolute
 action difference0. This capture also matched the historical golden output0;
 the original failed runs and thresholds are retained. This establishes the

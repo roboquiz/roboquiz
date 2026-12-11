@@ -198,9 +198,9 @@
     "no_rollout": true,
     "auto_engineering_recovery": true,
     "training_started_is_runtime_evidence_only": true,
-    "retired_unstarted_job": "job-cps27ljqk56j",
+    "retired_unstarted_job": "qualification-run",
     "previous_run": "hyvla_mix24_relative_200k_16gpu_20261026_retry1",
-    "previous_job": "job-sqe3snzxawsu",
+    "previous_job": "qualification-run",
     "start_gate": "CPU exact equality;8GPU memory/GA/LR;native model-only reload fixed inference;stock-vs-optimized throughput;recorded decision under user authorization"
   },
   "video_input": {

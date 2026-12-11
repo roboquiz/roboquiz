@@ -293,7 +293,7 @@ scheduler, RNG and actual model-input hashes. CPU success is not GPU qualificati
 
 A live old model-only process has no hot-switch. Its frozen source and historical
 manifests must not be rewritten. This code change does not restart or hot-patch
-job-z8vn3y7oemyq. Applying full-state saving to that live run requires a separately
+qualification-run. Applying full-state saving to that live run requires a separately
 chosen restart boundary; loading its model-only weights would reset optimizer/RNG
 and must never be called exact continuation.
 

@@ -18,12 +18,12 @@ real optimizer updates on all 16 ranks; it did not test checkpoint roundtrip.
 
 The Mix24 adapter now disables the PyAV Python logging callback immediately
 before **each camera decode**, in both normal training and debug workers. This
-addresses the native teardown/GIL deadlock captured in `job-ntha2s6xe0ne`;
+addresses the native teardown/GIL deadlock captured in `qualification-run`;
 `FATAL` logging alone still installs the Python callback. No frame, action,
 sampling, decoder-thread or model settings are changed. A later upstream import
 can re-enable that callback, so a parent-process-only setting is insufficient.
 `OPENWAM_PYAV_LOGGING=original` is for an isolated control, not normal training.
-See [the dual-node fix-validation command](README_DEBUG16.md#pyav-回调死锁修复验证).
+See [the dual-node fix-validation command](README_DEBUG16.md).
 
 `train_16gpu_ib.sh` is the independent 2-node × 8-GPU variant: micro=4,
 accumulation=6, global batch 384 and the same 40k-to-floor LR schedule. It

@@ -47,6 +47,10 @@ export ROBOQUIZ_REAL_TRAIN_DATA_ROOT="$PWD/data/roboquiz/data/real_train"
 
 ---
 
+## Train and verify from the repository root
+
+Use `python3 scripts/roboquiz.py t4 train --policy xvla --gpus 0,1,2,3` after installing the chosen policy and provisioning its pretrained weights according to the [fine-tuning guide](../../baselines/policies/REAL_ROBOT_FINETUNING.md). The launcher prepares the training manifests and starts the trainer. Use `python3 scripts/roboquiz.py t4 verify --offline` to check both interfaces against mock servers, or pass `--ws-url` and `--interface` to test a deployed policy server before submitting it for physical evaluation. Pass `--output outputs/t4/contract.json` to save the verification report.
+
 ## Hosted Real-Robot Evaluation Submission Guide
 
 Once you have fine-tuned a policy or ACWM on `data/real_train`, submit an evaluation request using the [Track 4 Real-Robot Evaluation Request template](../../.github/ISSUE_TEMPLATE/track4_real_eval.md).
@@ -92,5 +96,5 @@ Also run the contract test inside your chosen server adapter (for example `pytho
 
 - `real_result_metrics.py`: Trajectory path length, displacement, and SPARC computation.
 - `prepare_real_results.py`: Episode-level verification and summary table generation from recorded `manifest.json`, `score.json`, and `metrics.json` artifacts.
-- [`HANDOFF.md`](HANDOFF.md): Hardware workstation setup, orchestrator endpoints, and dry-run/live safety checklist.
+- [`DEPLOYMENT.md`](DEPLOYMENT.md): Hardware workstation setup, orchestrator endpoints, and dry-run/live safety checklist.
 - [`client/`](client/): Agilex/Piper and Tianyi rollout clients, layout overlay tools (`5052`/`5053`), web orchestrator (`5054`), and policy server adapters.

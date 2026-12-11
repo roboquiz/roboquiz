@@ -49,7 +49,7 @@ assert len(forwards)==8 and all(f['qualification_optimizer_updates']==3 and f['c
 assert json.loads((proof/'native_save_restore.json').read_text())['status']=='PASS'
 for pattern in ['forward.rank*.json','strict_load.rank*.json','diagnostic.rank*.json','native_save_restore.json','bundle_path.txt']:
  for p in proof.glob(pattern):shutil.copy2(p,q/p.name)
-(q/'reused_evidence_identity.json').write_text(json.dumps(dict(prior_run=str(prior),prior_job='job-gq72whhyfewe',protected_training_files=len(protected),training_path_AST_unchanged=True,forward_and_save_proof_reused=True,old_cold_failure_preserved=True,new_inference_checks_required=True),indent=2))
+(q/'reused_evidence_identity.json').write_text(json.dumps(dict(prior_run=str(prior),prior_job='qualification-run',protected_training_files=len(protected),training_path_AST_unchanged=True,forward_and_save_proof_reused=True,old_cold_failure_preserved=True,new_inference_checks_required=True),indent=2))
 PYREUSE
 "$E" -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=8 "$HERE/benchmark2027_mix24_gpu.py" identity "$Q" > "$Q/current_identity.stdout" 2> "$Q/current_identity.stderr"
 INFER=none

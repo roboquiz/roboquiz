@@ -133,6 +133,7 @@ from omegaconf import OmegaConf
 
 from env.global_configs import *
 from src.eval_client.eval_env import create_eval_env
+from src.eval_client.result_paths import result_group
 from utils.cluttered_generator import UnStableError
 from utils.load_file import load_yaml
 from utils.pipeline_utils import *
@@ -155,15 +156,11 @@ def _resume_manifest_path(eval_cfg, run_id):
     constructing the env. Keeping the layout aligned avoids drift between
     the writer and reader paths.
     """
-    return os.path.join(
-        "eval_result",
-        BENCHMARK,
-        eval_cfg["task_name"],
-        eval_cfg["policy_name"],
-        eval_cfg["config_name"],
-        f"{eval_cfg.get('seed', 0)}_{eval_cfg.get('additional_info', '')}",
-        f"_resume_{run_id}.json",
+    group = result_group(
+        BENCHMARK, eval_cfg["task_name"], eval_cfg["policy_name"], eval_cfg["config_name"],
+        eval_cfg.get("seed", 0), eval_cfg.get("additional_info", ""),
     )
+    return os.path.join(group, f"_resume_{run_id}.json")
 
 
 def _load_resume_manifest(eval_cfg, run_id):

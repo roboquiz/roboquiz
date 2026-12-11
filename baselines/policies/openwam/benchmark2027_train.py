@@ -30,7 +30,7 @@ def prepare_launch(args, environ=None):
     dataset = Path(env["OPENWAM_DATASET_DIR"]).absolute()
     stats = Path(env["OPENWAM_NORMALIZATION_STATS_PATH"]).resolve()
     output = Path(env["OPENWAM_OUTPUT_DIR"])
-    canonical = Path("./checkpoints/training")
+    canonical = Path("./checkpoints/training").resolve()
     if not output.is_absolute() or not output.resolve().is_relative_to(canonical):
         raise ValueError(f"OPENWAM_OUTPUT_DIR must be inside {canonical}")
     output = output.resolve()

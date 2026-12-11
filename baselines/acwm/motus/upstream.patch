@@ -639,9 +639,9 @@ index 0000000..375b301
 +    "all_videos_fully_decoded": false,
 +    "instruction_cache_entries": 132,
 +    "independent_tensor_content_hashes": 132,
-+    "single_gpu_job": "job-e5bvwo81234z",
++    "single_gpu_job": "qualification-run",
 +    "single_gpu_status": "PASS",
-+    "eight_gpu_two_node_job": "job-mphelc2vdif8",
++    "eight_gpu_two_node_job": "qualification-run",
 +    "eight_gpu_two_node_status": "PASS",
 +    "rdma_actual_NET_IB": "PASS",
 +    "formal_four_node_32gpu_run": "NOT_STARTED",
@@ -2390,9 +2390,9 @@ index 0000000..f51b257
 +
 +- 22 项 CPU 工程测试、五个已恢复任务的真实 reader 复核均通过。
 +- 132 条 UMT5 真实指令 embedding 的 SHA、有限/非零值、内容差异检查通过。
-+- 单卡任务 `job-e5bvwo81234z` 成功：真实 Stage2 加载、forward/backward、
++- 单卡任务 `qualification-run` 成功：真实 Stage2 加载、forward/backward、
 +  model-only 保存/严格回载、给定动作的三视角 ACWM 推理通过。
-+- 双节点 8 卡任务 `job-mphelc2vdif8` 成功：原生 ZeRO2 一次 optimizer update、
++- 双节点 8 卡任务 `qualification-run` 成功：原生 ZeRO2 一次 optimizer update、
 +  保存/恢复通过。刻意破坏后恢复了模型、optimizer moments、FP32 master partitions、
 +  scheduler、LR 和 step。8 个 rank 均 PASS，实际通信为 NCCL NET/IB RoCE。
 +- 本次只进行一次资格检查用 optimizer update，effective batch=16。32 卡正式草案仍为

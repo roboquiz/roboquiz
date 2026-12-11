@@ -305,7 +305,7 @@ def test_local_loopback_can_omit_auth_and_preserves_first_answer(tmp_path):
 @pytest.mark.parametrize(
     "endpoint",
     [
-        "http://192.168.1.5/v1/chat/completions",
+        "http://192.168.0.10/v1/chat/completions",
         "http://example.com/v1/chat/completions",
         "https://localhost/v1/chat/completions",
         "http://127.0.0.1.evil.test/v1/chat/completions",

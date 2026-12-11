@@ -1,4 +1,4 @@
-"""Reconstructed FP32/DDP trainer; checkpoints include optimizer and per-rank RNG."""
+"""FP32/DDP trainer; checkpoints include optimizer and per-rank RNG."""
 import argparse
 import copy
 import json
@@ -19,17 +19,6 @@ from resume_batch_sampler import ResumeBatchSampler
 
 def main(a):
     output = Path(a.output).resolve()
-    run = Path(__file__).resolve().parents[1]
-    if (output == run / 'training'
-            and int(os.environ.get('WORLD_SIZE', 1)) == 8
-            and (run / 'handover_4gpu/ENCODE_ONLY').is_file()):
-        if int(os.environ.get('RANK', 0)) == 0:
-            cache = json.loads((run / 'LATENTS_COMPLETE.json').read_text())
-            assert cache['camera_streams'] == 7200 and cache['frames'] == 4313961
-            save_json(run / 'handover_4gpu/ENCODER_HANDOFF.json',
-                      dict(cache=cache, released_before_training=True))
-            print('8-GPU encoding complete; ready for 4-GPU training', flush=True)
-        return
     cfg=OmegaConf.load(a.config)
     if a.steps:cfg.max_train_steps=a.steps
     if a.batch_size is not None:cfg.local_batch_size=a.batch_size
