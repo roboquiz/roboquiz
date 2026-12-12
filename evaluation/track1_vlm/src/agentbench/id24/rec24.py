@@ -23,7 +23,9 @@ recording and stored with the result; a diverged replay is not a valid case.
 """
 from __future__ import annotations
 
+import contextlib
 import math
+import os
 import re
 from pathlib import Path
 
@@ -318,6 +320,27 @@ def replayed_state(env, labels):
     return poses, joints, errors
 
 
+@contextlib.contextmanager
+def failure_replay_env(spec):
+    """Mark the reset as a failure-episode replay, as RoboQuiz's own failure runs do.
+
+    RoboQuiz's prompt contracts (``evaluation/track3_policy/task_contracts.py``) read ``FAILURE_HDF`` to recognise a
+    recovery episode: store_tools_in_toolbox's REC prompts ask for "matching slots" without an order and are only
+    accepted as the source's free-order protocol when it is set. Without it every store_tools REC case fails at
+    initialisation ("tool order missing or inconsistent with prompt"). Scoped to the reset so a lane's later non-REC
+    cases see the environment unchanged.
+    """
+    previous = os.environ.get("FAILURE_HDF")
+    os.environ["FAILURE_HDF"] = str(spec["hdf5"]["path"])
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("FAILURE_HDF", None)
+        else:
+            os.environ["FAILURE_HDF"] = previous
+
+
 def failure_session_class(base, case):
     """Add the server-side replay to the native session (no other op changes)."""
     from ..storage import write_new
@@ -327,7 +350,8 @@ def failure_session_class(base, case):
         rec24_phase = "observation"
 
         def reset(self, seed, source, policy_version):
-            result = super().reset(seed, source, policy_version)
+            with failure_replay_env(spec):
+                result = super().reset(seed, source, policy_version)
             self.rec24_arrays, self.rec24_recorded, self.rec24_joints, self.rec24_recorded_start = load_replay(spec)
             self.rec24_reset_poses, _, self.rec24_untracked = replayed_state(self.env, self.rec24_recorded)
             self.rec24_interval = int(self.env.obs_manager.collect_interval)

@@ -95,3 +95,33 @@ result.write_text(json.dumps({"eval_time": 5}))
     assert result.returncode == 0, result.stderr
     reports = list((work / "evaluation").rglob("_result.json"))
     assert len(reports) == 1 and json.loads(reports[0].read_text())["eval_time"] == 5
+
+
+def _t1_eval_preview(tmp_path, data):
+    return subprocess.run([sys.executable, str(LAUNCHER), "t1", "eval", "--model", "example", "--data-root", str(data),
+                           "--machine", str(tmp_path / "machine.json"), "--dry-run"],
+                          cwd=tmp_path, capture_output=True, text=True)
+
+
+def test_t1_eval_reuses_the_downloaded_case_manifests(tmp_path):
+    contracts = tmp_path / "data/track1/contracts"
+    (contracts / "scenes").mkdir(parents=True)
+    for split in ("id", "ood", "rec"):
+        (contracts / "scenes" / f"unibench-{split}24-v1.json").write_text("{}")
+        (contracts / f"{split}24.asset-geometry.v1.json").write_text("{}")
+    result = _t1_eval_preview(tmp_path, tmp_path / "data")
+    assert result.returncode == 0, result.stderr
+    assert "Build case manifests" not in result.stdout
+    assert "Roll out, probe, and score" in result.stdout
+
+
+def test_t1_eval_builds_missing_manifests_and_refuses_a_partial_set(tmp_path):
+    contracts = tmp_path / "data/track1/contracts"
+    contracts.mkdir(parents=True)
+    result = _t1_eval_preview(tmp_path, tmp_path / "data")
+    assert result.returncode == 0, result.stderr
+    assert "Build case manifests" in result.stdout
+    (contracts / "scenes").mkdir()
+    (contracts / "scenes/unibench-id24-v1.json").write_text("{}")
+    result = _t1_eval_preview(tmp_path, tmp_path / "data")
+    assert result.returncode != 0 and "Incomplete Track 1 case manifests" in result.stderr

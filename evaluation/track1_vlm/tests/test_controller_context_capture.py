@@ -284,3 +284,15 @@ def test_http_failure_keeps_opaque_prefix_and_request_binding(tmp_path):
     assert (archive.root / error["raw"]["path"]).read_bytes() == opaque
     assert "private provider detail" not in json.dumps(error)
     assert restore_wire(archive.root, sid) is not None
+
+
+@pytest.mark.parametrize("placeholder", ["EMPTY", "none", "sk-no-key-required", "short-key"])
+def test_placeholder_keys_are_not_matched_as_leaked_credentials(tmp_path, placeholder):
+    # Local vLLM/SGLang servers accept any key; a reply that says "EMPTY" or "none" is not a credential leak.
+    archive = ControllerContextArchive(tmp_path, secrets=(placeholder,))
+    snapshot = archive.before_dispatch(wire=wire(payload()), anchor=anchor())
+    archive.mark_dispatched(snapshot)
+    raw = ('{"model":"fixture","choices":[{"message":{"content":"The bin is %s; the cup is %s."}}]}'
+           % (placeholder.upper(), placeholder)).encode()
+    archive.after_response(snapshot, raw=raw, http_status=200)
+    assert verify_context_snapshot(tmp_path, snapshot["snapshot_id"])["verified"] is True

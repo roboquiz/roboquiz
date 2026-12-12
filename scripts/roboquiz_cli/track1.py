@@ -9,6 +9,7 @@ import sys
 from .common import ROOT, absolute, add_action, add_track, gpu_list, location, positive, python_bin, pythonpath, slug
 
 T1 = ROOT / "evaluation/track1_vlm"
+SPLITS = ("id", "ood", "rec")    # build_roboquiz600.py writes scenes/unibench-<split>24-v1.json and <split>24 tables
 
 
 def register(tracks):
@@ -21,7 +22,9 @@ def register(tracks):
     p.add_argument("--python", help="Track 1 client Python (defaults to $E2RUA_PYTHON or the current Python).")
     p.add_argument("--assets-dir")
     p.add_argument("--work-dir", help="Override the Track 1 results directory.")
-    p.add_argument("--reuse-manifests", action="store_true", help="Use the case manifests already built for this data release.")
+    p.add_argument("--reuse-manifests", action="store_true",
+                   help="Never build case manifests; require the ones already in the track1 data (the default "
+                        "whenever they are all present).")
 
 
 def run(a, flow):
@@ -43,7 +46,18 @@ def run(a, flow):
     flow.require(contracts, "Download the track1 component.", directory=True)
     if a.work_dir:
         env["E2RUA_RESULTS"] = str(absolute(a.work_dir))
-    if not a.reuse_manifests:
+    built = [contracts / "scenes" / f"unibench-{split}24-v1.json" for split in SPLITS]
+    built += [contracts / f"{split}24.asset-geometry.v1.json" for split in SPLITS]
+    present = [path.is_file() for path in built]
+    if a.reuse_manifests or all(present):
+        for path in built:
+            flow.require(path, "Download the track1 component again, or drop --reuse-manifests to build it.")
+    elif any(present):
+        # The builder never overwrites; a partial set means an interrupted build or mixed releases.
+        missing = ", ".join(str(path) for path, ok in zip(built, present) if not ok)
+        raise ValueError(f"Incomplete Track 1 case manifests (missing {missing}). Remove {contracts / 'scenes'} and "
+                         f"the *.asset-geometry.v1.json tables to rebuild them, or download the track1 component again.")
+    else:
         flow.run("T1 · Build case manifests", py, "scripts/build_roboquiz600.py", cwd=T1, env=env)
     flow.run("T1 · Roll out, probe, and score", "bash", "scripts/run_track1.sh", a.model, a.gpus,
              a.lanes_per_gpu, cwd=T1, env=env)

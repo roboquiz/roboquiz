@@ -397,6 +397,20 @@ def verify_context_snapshot(root, snapshot_id):
     )
 
 
+# Local OpenAI-compatible servers (vLLM, SGLang, Ollama, ...) accept any key, and their docs use placeholders such
+# as ``EMPTY``. Those are not credentials, and an ordinary word like "EMPTY" or "none" in a model's reply must not be
+# treated as a leaked key. Only values that could plausibly be a real secret are matched verbatim.
+PLACEHOLDER_KEYS = frozenset({"empty", "none", "null", "dummy", "no-key", "nokey", "sk-no-key-required", "token",
+                              "api-key", "apikey", "your-api-key", "local", "test"})
+MIN_SECRET_CHARS = 12
+
+
+def scannable_secrets(secrets):
+    """The configured keys worth matching verbatim: non-empty, not a placeholder, and long enough to be a key."""
+    return tuple(s for s in secrets if isinstance(s, str) and len(s.strip()) >= MIN_SECRET_CHARS
+                 and s.strip().lower() not in PLACEHOLDER_KEYS)
+
+
 class ControllerContextArchive:
     def __init__(self, root, *, control_protocol="legacy-eef-1-5", secrets=(),
                  trusted_provider=None):
@@ -406,7 +420,7 @@ class ControllerContextArchive:
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         os.chmod(self.root, 0o700)
         self.control_protocol = control_protocol
-        self._secrets = tuple(s.encode() for s in secrets if isinstance(s, str) and s)
+        self._secrets = tuple(s.encode() for s in scannable_secrets(secrets))
         if trusted_provider is not None and trusted_provider not in _TRUSTED_ENVELOPES:
             raise ControllerContextError("untrusted_opaque_provider")
         self._trusted_provider = trusted_provider
