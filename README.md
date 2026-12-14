@@ -11,20 +11,22 @@
   <a href="https://huggingface.co/datasets/roboquiz/roboquiz"><img src="assets/links/huggingface.badge.svg" height="32" alt="Hugging Face"></a>
   <a href="https://modelscope.cn/datasets/roboquiz/roboquiz"><img src="assets/links/modelscope.badge.svg" height="32" alt="ModelScope"></a>
   <a href="https://discord.gg/yb9FccNgWV"><img src="assets/links/discord.badge.svg" height="32" alt="Discord"></a>
-  <a href="#community"><img src="assets/links/wechat.badge.svg" height="32" alt="WeChat"></a>
+  <a href="#-community"><img src="assets/links/wechat.badge.svg" height="32" alt="WeChat"></a>
 </p>
 
 **RoboQuiz 1.0** is a benchmark for physical agents. It tests how well an agent understands a goal, predicts what its actions will do, and adapts when execution goes wrong.
 
 <p align="center">
-  <a href="#quick-start">Quick&nbsp;start</a> ·
-  <a href="#evaluation-tracks">Tracks</a> ·
-  <a href="#datasets-and-assets">Data</a> ·
-  <a href="#supporting-tools">Tools</a> ·
-  <a href="#citation">Cite</a>
+  <a href="#-quick-start">Quick&nbsp;start</a> ·
+  <a href="#-evaluation-tracks">Tracks</a> ·
+  <a href="#-datasets-and-assets">Data</a> ·
+  <a href="#-supporting-tools">Tools</a> ·
+  <a href="#-citation">Cite</a>
 </p>
 
-## Overview
+<a name="overview"></a>
+
+## 🧭 Overview
 
 **“Hang all the mugs on the mug rack.”** Can a robot still complete the task when the tabletop looks different, the instruction is rephrased, or a fourth mug appears? Can it recover after a mistake?
 
@@ -35,9 +37,9 @@
   </picture>
 </p>
 
-<a name="documentation"></a>
+<a name="documentation"></a><a name="evaluation-tracks"></a>
 
-## Evaluation tracks
+## 🎯 Evaluation tracks
 
 RoboQuiz evaluates vision-language agents, action-conditioned world models, robot policies, and systems that combine them. The first three tracks share **600 simulation cases across 24 tasks**. Each task has five cases under each of five conditions, including the original setting and the four variations shown above. The fourth track uses independent trials on real robots.
 
@@ -56,9 +58,11 @@ The [task registry](configs/tasks/tasks_24.json) describes each task using six o
 
 Track 1 builds on [e²RUA](https://arxiv.org/abs/2612.10501) to study **agentic evaluation**. An external evaluator inspects a failed episode, revises the agent’s prompts, tools, feedback, or memory, then tests the changes on held-out tasks. The executor model stays fixed. This lets researchers study how changes to the interface affect execution and explore recursive self-improvement (RSI).
 
-## Quick start
+<a name="quick-start"></a>
 
-Use **Python 3.10+** for the launcher. Each track runs in its own environment. Follow the [track guides](#evaluation-tracks) for dependencies and model weights.
+## 🚀 Quick start
+
+Use **Python 3.10+** for the launcher. Each track runs in its own environment. Follow the [track guides](#-evaluation-tracks) for dependencies and model weights.
 
 ```bash
 git clone https://github.com/roboquiz/roboquiz.git
@@ -69,7 +73,7 @@ python3 scripts/roboquiz.py --help
 > [!TIP]
 > Add `--dry-run` to a `scripts/roboquiz.py` command to preview the steps before launching a run.
 
-Download only the [data components](#datasets-and-assets) you need with [`scripts/download_data.py`](scripts/download_data.py). The launcher looks in `data/roboquiz` by default. Set `--data-root` or `ROBOQUIZ_DATA_ROOT` to change it. For T1 and T3, install [Isaac Sim and the simulator dependencies](simulator/README.md) first.
+Download only the [data components](#-datasets-and-assets) you need with [`scripts/download_data.py`](scripts/download_data.py). The launcher looks in `data/roboquiz` by default. Set `--data-root` or `ROBOQUIZ_DATA_ROOT` to change it. For T1 and T3, install [Isaac Sim and the simulator dependencies](simulator/README.md) first.
 
 ### T1 · Embodied Agency
 
@@ -124,7 +128,9 @@ python3 scripts/roboquiz.py t4 verify --offline
 
 The offline check uses mock servers. After serving your checkpoint, use `t4 verify --ws-url ws://127.0.0.1:8850 --interface eef20` to check your policy's server with synthetic inputs. Submit the verified policy through the [hosted workflow](evaluation/track4_real/README.md#hosted-real-robot-evaluation-submission-guide) for official physical scores.
 
-## Datasets and assets
+<a name="datasets-and-assets"></a>
+
+## 📦 Datasets and assets
 
 The simulator and evaluators are included in this repository. The same data components are available from [Hugging Face](https://huggingface.co/datasets/roboquiz/roboquiz) and [ModelScope](https://modelscope.cn/datasets/roboquiz/roboquiz).
 
@@ -138,7 +144,9 @@ The simulator and evaluators are included in this repository. The same data comp
 | `real_train`<br>~68.7&nbsp;GB | LeRobot v3.0 demonstrations for 22 task datasets across three physical setups<br>`data/real_train/` |
 | `ckpt_track2`<br>~2.1&nbsp;GB | Frozen AnyPos end-effector pose reader and SHA-256 manifest<br>`ckpt/track2_acwm/` |
 
-## Supporting tools
+<a name="supporting-tools"></a>
+
+## 🔧 Supporting tools
 
 | Resource | What you can do |
 | --- | --- |
@@ -168,7 +176,9 @@ roboquiz/
 
 </details>
 
-## Community
+<a name="community"></a>
+
+## 💬 Community
 
 [Join the Discord server](https://discord.gg/yb9FccNgWV) or scan a code below for benchmark discussions, Q&A, and evaluation support.
 
@@ -176,7 +186,9 @@ roboquiz/
 | :---: | :---: |
 | <a href="https://discord.gg/yb9FccNgWV"><img src="assets/community/discord-qr.png" alt="RoboQuiz Discord invite QR code" width="160"></a> | <img src="assets/community/wechat-qr.png" alt="RoboQuiz WeChat group QR code" width="160"> |
 
-## Citation
+<a name="citation"></a>
+
+## 📚 Citation
 
 If you use RoboQuiz, cite the technical report and the companion papers relevant to your work.
 
@@ -236,6 +248,8 @@ If you use RoboQuiz, cite the technical report and the companion papers relevant
 
 </details>
 
-## License & third-party notices
+<a name="license--third-party-notices"></a>
+
+## 📄 License & third-party notices
 
 See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for license terms of bundled components and pinned upstream dependencies.
