@@ -21,7 +21,10 @@
 A general physical agent must turn an instruction into a change in the world. It has to recognize what matters, anticipate what an action will do, and adapt when the world responds differently than expected. **RoboQuiz 1.0** asks how we can measure those abilities together and use the evidence to build better agents.
 
 <p align="center">
-  <img src="assets/roboquiz-overview.webp" alt="RoboQuiz connects four tracks for measuring physical capabilities with three studies for diagnosing failures, replaying decisions, and refining agents." width="100%">
+  <picture>
+    <source media="(max-width: 700px)" srcset="assets/roboquiz-overview-mobile.webp">
+    <img src="assets/roboquiz-overview.webp" alt="Four variations of hanging mugs illustrate visual, semantic, behavioral, and recovery tests. Embodied Agency, Physical Foresight, and Simulation Deployment share 600 cases across 24 tasks. Real-World Deployment uses separate physical trials." width="100%">
+  </picture>
 </p>
 
 **A comprehensive benchmark for embodied capabilities.** RoboQuiz brings vision-language agents, action-conditioned world models, robot policies, and systems that combine them into one evaluation framework. Its four tracks span perception and object grounding, task understanding and planning, state tracking and physical foresight, and closed-loop execution and recovery in simulation and on real robots. Tasks draw on [RoboExam](https://arxiv.org/abs/2612.15228)'s six overlapping requirements: grounding objects, reasoning about spatial goals, using objects by function, aligning poses, following ordered stages, and coordinating multiple objects. Shared simulation tasks let us compare where models excel and how they respond to the same changes. We examine which capability scores track actual progress, which control metrics are associated with success, and where those signals disagree. A separate physical track tests deployment on hardware.
