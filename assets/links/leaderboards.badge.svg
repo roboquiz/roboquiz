@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="134" height="32" viewBox="0 0 134 32">
-  <title>Leaderboard</title>
-  <rect x=".5" y=".5" width="133" height="31" rx="6" fill="#f6f8fc" stroke="#ccd5e4"/>
-  <g transform="translate(8 0)">
-    <g transform="translate(8 7) scale(.75)" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#425893" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 21V12h6m6 2h6v7H3M9 21V8h6v13M12 2v3"/>
-    <path d="m9.5 3 .7 1m4.3-1-.7 1"/>
-    </g>
-    <text x="31" y="20.6" fill="#243350" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Leaderboard</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="32" viewBox="0 0 124 32">
+  <title>Leaderboards</title>
+  <rect x=".5" y=".5" width="123" height="31" rx="9" fill="#ffedf4" stroke="#f2c1d0"/>
+  <g transform="translate(8 7) scale(.75)" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#bf6a93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 21V12h6m6 2h6v7H3M9 21V8h6v13M12 2v3"/>
+  <path d="m9.5 3 .7 1m4.3-1-.7 1"/>
   </g>
+  <text x="31" y="20.6" fill="#833953" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Leaderboards</text>
 </svg>

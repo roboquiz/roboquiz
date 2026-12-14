@@ -1,12 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="134" height="32" viewBox="0 0 134 32">
-  <title>Project page</title>
-  <rect x=".5" y=".5" width="133" height="31" rx="6" fill="#f6f8fc" stroke="#ccd5e4"/>
-  <g transform="translate(5 0)">
-    <g transform="translate(12 7) scale(.75)" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#425893" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-    <ellipse cx="12" cy="12" rx="4" ry="9"/>
-    <path d="M3 12h18"/>
-    </g>
-    <text x="35" y="20.6" fill="#243350" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Project page</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="91" height="32" viewBox="0 0 91 32">
+  <title>Project</title>
+  <rect x=".5" y=".5" width="90" height="31" rx="9" fill="#eceaff" stroke="#c9c3fa"/>
+  <g transform="translate(12 7) scale(.75)" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#8267dc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+  <ellipse cx="12" cy="12" rx="4" ry="9"/>
+  <path d="M3 12h18"/>
   </g>
+  <text x="35" y="20.6" fill="#453587" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Project</text>
 </svg>
