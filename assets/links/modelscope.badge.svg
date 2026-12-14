@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="116" height="32" viewBox="0 0 116 32">
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="32" viewBox="0 0 134 32">
   <title>ModelScope</title>
-  <rect x=".5" y=".5" width="115" height="31" rx="9" fill="#efeeff" stroke="#d1ceff"/>
-  <g transform="translate(8 7) scale(.75)" fill="#624AFF">
-    <path d="M2.667 5.333V8H0v5.333h2.667v-2.666H.5V8.5h2.166v2.166h2.666V8H8V5.333Zm0 8v5.334H8V16H5.333v-2.667Zm13.333-8V8h2.667v2.667h2.666V8.5H23.5v2.166h-2.166v2.666H24V8h-2.667V5.333Zm5.333 8h-2.666V16H16v2.667h5.333zM8 10.667v2.666h2.667v-2.666zm2.667 2.666V16h2.666v-2.667zm2.666 0H16v-2.666h-2.667z"/>
+  <rect x=".5" y=".5" width="133" height="31" rx="6" fill="#f6f8fc" stroke="#ccd5e4"/>
+  <g transform="translate(9 0)">
+    <g transform="translate(8 7) scale(.75)" fill="#624AFF">
+      <path d="M2.667 5.333V8H0v5.333h2.667v-2.666H.5V8.5h2.166v2.166h2.666V8H8V5.333Zm0 8v5.334H8V16H5.333v-2.667Zm13.333-8V8h2.667v2.667h2.666V8.5H23.5v2.166h-2.166v2.666H24V8h-2.667V5.333Zm5.333 8h-2.666V16H16v2.667h5.333zM8 10.667v2.666h2.667v-2.666zm2.667 2.666V16h2.666v-2.667zm2.666 0H16v-2.666h-2.667z"/>
+    </g>
+    <text x="31" y="20.6" fill="#243350" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">ModelScope</text>
   </g>
-  <text x="31" y="20.6" fill="#47339d" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">ModelScope</text>
 </svg>
