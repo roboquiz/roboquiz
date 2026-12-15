@@ -14,7 +14,7 @@
   <a href="#-community"><img src="assets/links/wechat.badge.svg" height="32" alt="WeChat"></a>
 </p>
 
-**RoboQuiz 1.0** is a benchmark for physical agents. It tests how well an agent understands a goal, predicts what its actions will do, and adapts when execution goes wrong.
+**RoboQuiz asks what it takes to act intelligently in the physical world: to understand, anticipate, act, and adapt.** The benchmark evaluates reasoning, prediction, and control on shared simulation tasks, alongside a separate track for real-robot deployment.
 
 <p align="center">
   <a href="#-quick-start">Quick&nbsp;start</a> ·
@@ -33,7 +33,7 @@
 <p align="center">
   <picture>
     <source media="(max-width: 700px)" srcset="assets/roboquiz-overview-mobile.webp">
-    <img src="assets/roboquiz-overview.webp" alt="Four variations of hanging mugs illustrate visual, semantic, behavioral, and recovery tests. Embodied Agency, Physical Foresight, and Simulation Deployment share 600 cases across 24 tasks. Real-World Deployment uses separate physical trials." width="100%">
+    <img src="assets/roboquiz-overview.webp" alt="A mug-hanging task illustrates visual changes, rephrased goals, changes to what the robot must do, and recovery from a failed state. The three simulation tracks share tasks and conditions; the real-world track uses separate physical trials." width="100%">
   </picture>
 </p>
 
@@ -41,7 +41,7 @@
 
 ## 🎯 Evaluation tracks
 
-RoboQuiz evaluates vision-language agents, action-conditioned world models, robot policies, and systems that combine them. The first three tracks share **600 simulation cases across 24 tasks**. Each task has five cases under each of five conditions, including the original setting and the four variations shown above. The fourth track uses independent trials on real robots.
+The three simulation tracks evaluate vision-language agents, action-conditioned world models, and robot policies under matched conditions. An in-distribution reference anchors three kinds of shift—visual, semantic, and behavioral—and a separate recovery condition. The shared setup shows how changes in appearance, instructions, and task requirements affect reasoning, prediction, and control. The fourth track evaluates deployment on real robots.
 
 | Track | Guide and example |
 | :---: | :--- |
@@ -131,6 +131,8 @@ The offline check uses mock servers. After serving your checkpoint, use `t4 veri
 <a name="datasets-and-assets"></a>
 
 ## 📦 Datasets and assets
+
+The shared simulation evaluation set contains 600 cases: 24 tasks, five conditions per task, and five cases per task and condition.
 
 The simulator and evaluators are included in this repository. The same data components are available from [Hugging Face](https://huggingface.co/datasets/roboquiz/roboquiz) and [ModelScope](https://modelscope.cn/datasets/roboquiz/roboquiz).
 
