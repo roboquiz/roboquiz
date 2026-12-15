@@ -144,6 +144,8 @@ The simulator and evaluators are included in this repository. The same data comp
 | `real_train`<br>~68.7&nbsp;GB | LeRobot v3.0 demonstrations for 22 task datasets across three physical setups<br>`data/real_train/` |
 | `ckpt_track2`<br>~2.1&nbsp;GB | Frozen AnyPos end-effector pose reader and SHA-256 manifest<br>`ckpt/track2_acwm/` |
 
+For video-to-OpenUSD asset reconstruction, API-guided scene refinement, and model rollouts on Newton Harbor tasks, see [Real2Sim-Anything](https://github.com/ucwxb/Real2Sim-Anything).
+
 <a name="supporting-tools"></a>
 
 ## 🔧 Supporting tools
