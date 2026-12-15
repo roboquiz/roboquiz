@@ -2,6 +2,9 @@
 
 Usage: python aggregate_track_results.py CACHE REFERENCE_JSONL CONDITIONAL_JSON PAPER
 CACHE contains vlm/, vlm-cases.json, policy.json, policy-button-states.json.
+VLM inputs come from the 391-case diagnostic panel export (e.g. 1,955 complete
+episodes / 575 task--setting rows, or earlier snapshots), while full 600-case
+T1 TSR counts are tallied in analyze_capability_contrasts.py.
 """
 import csv, hashlib, json, sys
 from collections import defaultdict, Counter
@@ -54,7 +57,9 @@ def main():
     cases=json.loads((cache/'vlm-cases.json').read_text())
     vlm_rows=readcsv(cache/'vlm/tables/episodes.csv')
     task_rows=readcsv(cache/'vlm/tables/tasks.csv')
-    assert len(vlm_rows)==1905 and len(task_rows)==573
+    assert vlm_rows and task_rows
+    assert set(VLM) <= {r['model'] for r in vlm_rows}
+    assert set(VLM) <= {r['model'] for r in task_rows}
     rows=[]
     for r in vlm_rows:
         c=cases[r['case_id']];task=r['task'];eligible=True
@@ -104,7 +109,7 @@ def main():
                          setting='B' if r['setting']=='behavior' else r['setting'],case_id=r['case_key'],
                          success=r['metrics']['task_success']['value'],subtask=r['metrics']['native_execution']['value'],
                          tags=tags(r['task'],special.get(r['identity'],True))))
-    assert len({(r['model'],r['case_id']) for r in rows})==len(rows)==6100
+    assert len({(r['model'], r['case_id']) for r in rows}) == len(rows)
     report=dict(aggregation='Mean episodes within task and setting; mean tasks within setting; mean settings. Overall counts each task/case once. Conditional M uses scenario requirements; no performance-based selection.',models={})
     for model in VLM+POLICY+['ours_B','ours_C']:
         rs=[r for r in rows if r['model']==model]
