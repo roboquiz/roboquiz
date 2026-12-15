@@ -7,7 +7,6 @@ RoboQuiz builds on and integrates adapters/evaluation protocols for multiple ope
 - **IsaacLab**: https://github.com/ucwxb/IsaacLab (pinned commit `afca7b09d60d8beb9c1cb28b43066499940b969b`)
 - **cuRobo**: https://github.com/ucwxb/curobo (pinned commit `d17b54ce32cba095c0b000c4c58777075d11de0e`)
 - **XPolicyLab**: https://github.com/ucwxb/XPolicyLab (base commit `34d6135d609d46a10ccb81da24d5ddad0b4c1f7a`)
-- **PyRUA-Lean**: Bundled under [`hybrid_agent/pyrua_lean/`](hybrid_agent/pyrua_lean/) (Apache-2.0 License)
 
 ## Baseline Models & Evaluators
 See `baselines/UPSTREAM_MANIFEST.json` for the exact upstream repositories, commits, and license notes for all Track 2 ACWMs (Motus, Ctrl-World, LingBot-VA, IRASim, Pelican-Sim, AnyPos) and Track 3/4 Policies (G0.5, HyVLA, X-VLA, pi0.5, OpenDM, OpenWAM, Fast-WAM).
@@ -16,7 +15,6 @@ See `baselines/UPSTREAM_MANIFEST.json` for the exact upstream repositories, comm
 
 - Track 1 includes the MIT-licensed GPT-as-Policy source and its third-party dependency notices in `evaluation/track1_vlm/vendor/gpt_as_policy`.
 - The Track 4 client carries its Apache-2.0 license in `evaluation/track4_real/client/LICENSE`.
-- PyRUA-Lean carries its Apache-2.0 license and upstream notices in `hybrid_agent/pyrua_lean`.
 
 The [pinned XPolicyLab tree](https://github.com/ucwxb/XPolicyLab/tree/bb9a0b5f5136a74503b679af830bfd0a3a837d5c) carries Apache-2.0 terms for OpenDM, OpenWAM, OpenPI, and X-VLA, MIT terms for FastWAM, and a G0.5 notice specifying a non-commercial community license and limited patent license. Review the applicable baseline terms before distributing the related patches or artifacts.
 

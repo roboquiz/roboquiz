@@ -53,7 +53,7 @@ Use `python3 scripts/roboquiz.py t4 train --policy xvla --gpus 0,1,2,3` after in
 
 ## Hosted Real-Robot Evaluation Submission Guide
 
-Once you have fine-tuned a policy or ACWM on `data/real_train`, submit an evaluation request using the [Track 4 Real-Robot Evaluation Request template](../../.github/ISSUE_TEMPLATE/track4_real_eval.md).
+Once you have fine-tuned a policy or ACWM on `data/real_train`, follow the steps below and [open a GitHub issue](https://github.com/roboquiz/roboquiz/issues/new) to request a Track 4 evaluation.
 
 ### Step 1: Align with the Client-Server WebSocket Contract
 

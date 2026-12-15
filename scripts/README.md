@@ -10,5 +10,3 @@ Use `python scripts/roboquiz.py <track> <command> --help` from the repository ro
 | [T4 · Real-World Deployment](../evaluation/track4_real/README.md) | `t4 train`, `t4 verify` | Prepares data, then calls the selected policy trainer. `verify` checks the policy server with synthetic inputs and supports `--output` for JSON. Official physical scores come from hosted evaluation. |
 
 `roboquiz.py` is the public launcher. Under `roboquiz_cli/`, each `track*.py` defines that track's arguments, input checks, and stage order. `common.py` holds shared path resolution and subprocess handling. Scoring stays in `evaluation/`, model recipes stay in `baselines/`, and robot runtimes stay in `simulator/` and the Track 4 client. Task IDs come from the shared [task registry](../configs/tasks/tasks_24.json).
-
-The [Harbor bundle](../sandbox/harbor/README.md) lets you run the synthetic policy contract task without the full checkout.

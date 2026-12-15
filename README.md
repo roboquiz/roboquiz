@@ -155,8 +155,6 @@ For video-to-OpenUSD asset reconstruction, API-guided scene refinement, and mode
 | [Workflow map](scripts/README.md) | Find the evaluator and output location for each launcher command. |
 | [Simulator](simulator/README.md) | Install Isaac Sim and set up the shared simulation environment. |
 | [Baselines](baselines/README.md) | Configure model adapters and training recipes. |
-| [Policy adapter sandbox](sandbox/harbor/README.md) | Check the policy protocol with synthetic inputs in isolation. |
-| [Hybrid agent](hybrid_agent/README.md) | Explore PyRUA-Lean, action forecasting, and decision replay. |
 | [Aggregation](evaluation/aggregate/README.md) | Build capability profiles and compare results across tracks. |
 
 <a name="repository-layout"></a>
@@ -169,10 +167,8 @@ roboquiz/
 ├── assets/         # Figures, wordmark, and community QR code
 ├── configs/        # Task capability mappings and composite score anchors
 ├── scripts/        # Unified launcher and data downloader
-├── sandbox/        # Standalone policy contract task
 ├── simulator/      # Isaac Sim environment and installation scripts
 ├── baselines/      # Policy, world model, and AnyPos adapters
-├── hybrid_agent/   # PyRUA-Lean, forecasting tool, and decision replay
 └── evaluation/     # Track 1–4 evaluators and cross-track aggregation
 ```
 
