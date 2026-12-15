@@ -41,7 +41,7 @@
 
 ## 🎯 Evaluation tracks
 
-The three simulation tracks evaluate vision-language agents, action-conditioned world models, and robot policies under matched conditions. An in-distribution reference anchors three kinds of shift—visual, semantic, and behavioral—and a separate recovery condition. The shared setup shows how changes in appearance, instructions, and task requirements affect reasoning, prediction, and control. The fourth track evaluates deployment on real robots.
+The three simulation tracks evaluate vision-language agents, action-conditioned world models, and robot policies under matched conditions. The evaluation includes an in-distribution reference, three types of shift (visual, semantic, and behavioral), and a separate recovery condition. The shared setup shows how changes in appearance, instructions, and task requirements affect reasoning, prediction, and control. The fourth track evaluates deployment on real robots.
 
 | Track | Guide and example |
 | :---: | :--- |
@@ -54,7 +54,7 @@ The three simulation tracks evaluate vision-language agents, action-conditioned 
 
 The [task registry](configs/tasks/tasks_24.json) describes each task using six overlapping requirements from [RoboExam](https://arxiv.org/abs/2612.15228). These cover object grounding, spatial goals, functional interaction, pose alignment, ordered stages, and coordination across objects. Shared cases let us compare capability scores with task progress and see where control metrics and actual success disagree.
 
-### Learning from failures
+### RUA harness
 
 Track 1 builds on [e²RUA](https://arxiv.org/abs/2612.10501) to study **agentic evaluation**. An external evaluator inspects a failed episode, revises the agent’s prompts, tools, feedback, or memory, then tests the changes on held-out tasks. The executor model stays fixed. This lets researchers study how changes to the interface affect execution and explore recursive self-improvement (RSI).
 
