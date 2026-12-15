@@ -17,6 +17,7 @@
 **RoboQuiz asks what it takes to act intelligently in the physical world: to understand, anticipate, act, and adapt.** The benchmark evaluates reasoning, prediction, and control on shared simulation tasks, alongside a separate track for real-robot deployment.
 
 <p align="center">
+  <a href="https://roboquiz.github.io/RoboQuiz-1.0.pdf">Technical report (PDF)</a> ·
   <a href="#-quick-start">Quick&nbsp;start</a> ·
   <a href="#-evaluation-tracks">Tracks</a> ·
   <a href="#-datasets-and-assets">Data</a> ·
@@ -192,7 +193,7 @@ roboquiz/
 
 If you use RoboQuiz, cite the technical report and the companion papers relevant to your work.
 
-- **RoboQuiz 1.0** · [Towards General Physical Agents](https://roboquiz.github.io/)
+- **RoboQuiz 1.0** · [Towards General Physical Agents (PDF)](https://roboquiz.github.io/RoboQuiz-1.0.pdf)
 - **e²RUA** · [Evaluating and Evolving Vision-Language Robot-Use Agents](https://arxiv.org/abs/2612.10501)
 - **RoboExam** · [A Shared-Task Benchmark for Robotic Components and Systems](https://arxiv.org/abs/2612.15228)
 
