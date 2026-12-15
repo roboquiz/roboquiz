@@ -1,6 +1,8 @@
 """Resolve task goals from the actual episode, never from its ID number."""
 import re
 
+from .episode_binding import resolve_rule_profile
+
 
 TASKS = frozenset(('arrange_largest_number', 'build_tower', 'hang_mugs',
                   'imitate_sorting_sequence', 'insert_key', 'match_and_pick_from_conveyor',
@@ -22,7 +24,7 @@ def layout_records(layout):
     return records
 
 
-def episode_contract(task, layout, manifest=None, initial=None, context=None):
+def episode_contract(task, layout, manifest=None, initial=None, context=None, rule_profile=None):
     """Return semantic stages; adapters bind them to physical predicates.
 
     Covering stages name block colors, while their target sets are cups. The
@@ -33,6 +35,7 @@ def episode_contract(task, layout, manifest=None, initial=None, context=None):
     if task not in TASKS:
         raise ValueError(f'unsupported task: {task}')
     manifest, initial, context = manifest or {}, initial or {}, context or {}
+    profile = resolve_rule_profile(rule_profile)
     records = layout_records(layout)
     labels = set(records)
     instruction = manifest.get('instruction', '')
@@ -93,8 +96,11 @@ def episode_contract(task, layout, manifest=None, initial=None, context=None):
         if target not in labels or target not in initial.get('objects', {}):
             raise ValueError('outlier target must come from this episode initial state')
         feasible = [target]
-        stages = [stage('outlier_lifted_and_held', feasible, duration_s=0.5,
-                        score_conditions=['held_by_arm', 'center_height_gain_m>=0.03', 'off_table'])]
+        lift_gate = 'center_height_gain_m>=0.08' if profile == 'strict' else 'center_height_gain_m>=0.03'
+        conds = ['held_by_arm', lift_gate, 'off_table']
+        if profile == 'strict':
+            conds.append('stable_0.5s')
+        stages = [stage('outlier_lifted_and_held', feasible, duration_s=0.5, score_conditions=conds)]
         scores = [100]
     elif task == 'hold_button_until_cue':
         feasible = ['mallet', 'button']
@@ -107,9 +113,12 @@ def episode_contract(task, layout, manifest=None, initial=None, context=None):
         feasible = ['cup']
         if 'fluid' not in initial or 'water' not in labels:
             raise ValueError('hold_water_mug requires the episode fluid contract and water layout')
-        stages = [stage('upright_hold_with_water', feasible, duration_s=1.0,
-                        score_conditions=['height_gain_m_in_[0.05,0.12]', 'off_table',
-                                          'tilt_deg<=20', 'effective_water_retained>=0.80'])]
+        mug_conds = (
+            ['height_gain_m_in_[0.08,0.12]', 'off_table', 'tilt_deg<=8', 'effective_water_retained>=0.95']
+            if profile == 'strict'
+            else ['height_gain_m_in_[0.05,0.12]', 'off_table', 'tilt_deg<=20', 'effective_water_retained>=0.80']
+        )
+        stages = [stage('upright_hold_with_water', feasible, duration_s=1.0, score_conditions=mug_conds)]
         scores = [100]
     elif task == 'mirror_pair_layout':
         feasible = sorted(initial.get('targets', {}))
@@ -122,21 +131,24 @@ def episode_contract(task, layout, manifest=None, initial=None, context=None):
                 or any(ref not in references or references[ref].get('role') != 'reference'
                        for ref in pairs.values())):
             raise ValueError('mirror targets and reference pairs must match this episode')
+        mirror_conds = ['all_position_error_m<=0.015', 'each_short_axis_error_deg<=15', 'all_released_stable']
+        if profile == 't3':
+            mirror_conds.append('both_robot_arms_back_to_origin')
         stages = [stage('first_mirror_placement', feasible, duration_s=0.5,
                         score_conditions=['either_target_released_stable']),
                   stage('all_mirror_placements', feasible, duration_s=0.5,
-                        score_conditions=['all_position_error_m<=0.015',
-                                          'each_short_axis_error_deg<=15', 'all_released_stable', 'both_robot_arms_back_to_origin'])]
+                        score_conditions=mirror_conds)]
         scores = [30, 100]
     elif task == 'place_between_references':
         feasible = ['figurine']
         if 'midpoint' not in initial:
             raise ValueError('place_between_references requires the initial reference midpoint')
+        place_conds = ['midpoint_xy_error_m<=0.05', 'clearance_from_each_reference_m>=0.02',
+                       'supported_by_table', 'not_inside_bowl']
+        if profile == 't3':
+            place_conds.append('both_robot_arms_back_to_origin')
         stages = [stage('figurine_released_stable_between_references', feasible,
-                        duration_s=0.5,
-                        score_conditions=['midpoint_xy_error_m<=0.05',
-                                          'clearance_from_each_reference_m>=0.02',
-                                          'supported_by_table', 'not_inside_bowl', 'both_robot_arms_back_to_origin'])]
+                        duration_s=0.5, score_conditions=place_conds)]
         scores = [100]
     elif task == 'classify_objects_by_language':
         feasible = prefix(r'cat\d+_\d+')
@@ -223,26 +235,37 @@ def episode_contract(task, layout, manifest=None, initial=None, context=None):
     reward_conditions = {
         'clear_keyboard_then_close_laptop': [
             'score_01_completed_before_lid_closure_over_10_deg',
-            'score_02_completed', 'all_obstacles_still_fully_on_mat'],
+            'score_02_completed', 'all_obstacles_still_fully_on_mat',
+            *(['laptop_base_translation_m<=0.02_throughout'] if profile == 'strict' else []),
+        ],
         'find_category_outlier': [
             'score_01_completed', 'each_nontarget_translation_m<=0.02_at_completion'],
         'hold_button_until_cue': [
             'score_01_then_score_02', 'no_early_release', 'head_only_centered_contact',
             f"release_within_{initial.get('release_window', 1):g}s_of_cue", 'no_repress_after_release'],
-        'hold_water_mug': [
-            'score_01_completed', 'tilt_deg<=20_since_height_gain_m>=0.01',
-            'effective_water_retained>=0.80_since_lift',
-            'scattered_component_ignored_ratio<=0.20'],
+        'hold_water_mug': (
+            ['score_01_completed', 'tilt_deg<=8_since_height_gain_m>=0.01',
+             'effective_water_retained>=0.95_since_lift', 'scattered_component_ignored_ratio<=0.20']
+            if profile == 'strict'
+            else ['score_01_completed', 'tilt_deg<=20_since_height_gain_m>=0.01',
+                  'effective_water_retained>=0.80_since_lift', 'scattered_component_ignored_ratio<=0.20']
+        ),
         'mirror_pair_layout': [
             'score_02_completed', 'references_translation_m<=0.01_throughout',
             'references_rotation_deg<=3_throughout', 'loose_objects_table_supported',
-            'loose_objects_nonoverlapping', 'both_robot_arms_back_to_origin'],
+            'loose_objects_nonoverlapping',
+            *(['both_robot_arms_back_to_origin'] if profile == 't3' else []),
+        ],
         'place_between_references': [
             'score_01_completed', 'figurine_not_in_bowl',
-            'speaker_and_bowl_translation_m<=0.02_throughout', 'both_robot_arms_back_to_origin'],
+            'speaker_and_bowl_translation_m<=0.02_throughout',
+            *(['both_robot_arms_back_to_origin'] if profile == 't3' else []),
+        ],
+        **({'set_button_colors': ['all_target_colors_matched', 'all_released_untouched_0.5s']}
+           if profile == 'strict' else {}),
     }.get(task)
     initial_targets = stages[0]['targets'] if strict else feasible
-    return dict(task=task, feasible_target_objects=sorted(feasible),
+    return dict(task=task, rule_profile=profile, feasible_target_objects=sorted(feasible),
                 initial_target_objects=sorted(initial_targets), stages=stages,
                 scores=scores, final_score=100 if task == 'set_button_colors' else None,
                 strict_order=strict, instruction=instruction,

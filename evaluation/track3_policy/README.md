@@ -5,6 +5,12 @@ Closed-loop simulation metrics for RoboQuiz Track 3 (also imported by `simulator
 - **Target Selection, Grasp/Drop & Stage Progression**: `observer.py`, `prompt_progress.py`, `equation_logic.py`.
 - **Kinematics & Reference Efficiency**: `efficiency.py` (path length, EE displacement, SPARC, RMS Jerk, SET, path/time efficiency against `ROBOQUIZ_EVAL_DATA_ROOT`).
 
+### Rule Profiles
+
+The shared task adapters accept `rule_profile` (`"t3"` or `"strict"`, resolved via `ROBOQUIZ_RULE_PROFILE`, defaulting to `"t3"`):
+- `t3` (default, Track 3 policy evaluation): `find_category_outlier` ($\geq 3\text{ cm}$ lifted hold), `hold_water_mug` ($5\text{--}12\text{ cm}$, tilt $\leq 20^\circ$, effective water retained $\geq 80\%$), `clear_keyboard_then_close_laptop` (no $2\text{ cm}$ laptop-base translation gate), `set_button_colors` (immediate released target-color match), and `robots_home` required on `place_between_references` and `mirror_pair_layout`.
+- `strict` (Track 1 / `evaluation/track1_vlm/` runtime default): `find_category_outlier` ($\geq 8\text{ cm}$ lift with $0.5\text{ s}$ static stability), `hold_water_mug` ($8\text{--}12\text{ cm}$, tilt $\leq 8^\circ$, effective water retained $\geq 95\%$ from the episode source), `clear_keyboard_then_close_laptop` (laptop base translation $\leq 2\text{ cm}$), `set_button_colors` ($0.5\text{ s}$ continuous untouched release), and no `robots_home` gate on `place_between_references` or `mirror_pair_layout`.
+
 Run these commands from the repository root with [Isaac Sim and the evaluation assets](../../simulator/README.md) set up. To evaluate an existing WebSocket server:
 
 ```bash

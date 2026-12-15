@@ -4,13 +4,13 @@ The simulator must provide _measured_task_frame(env_idx), including the
 contact, support, joint and particle fields consumed by six_task_rules.
 The adapter refuses to score when that evidence is unavailable.
 """
-from .episode_binding import load_episode
+from .episode_binding import load_episode, resolve_rule_profile
 from .task_contracts import episode_contract
 from .six_task_score import SixTaskScore
 
 
 class SixTaskRuntimeAdapter:
-    def __init__(self, env, index):
+    def __init__(self, env, index, rule_profile=None):
         provider = getattr(env, '_measured_task_frame', None)
         if not callable(provider):
             raise RuntimeError(
@@ -19,9 +19,10 @@ class SixTaskRuntimeAdapter:
         self.index = index
         self.provider = provider
         self.rm = env.reward_manager
-        layout, manifest, initial = load_episode(env, index)
-        self.contract = episode_contract(env.task_name, layout, manifest, initial)
-        self.judge = SixTaskScore(initial)
+        self.rule_profile = resolve_rule_profile(rule_profile)
+        layout, manifest, initial = load_episode(env, index, rule_profile=self.rule_profile)
+        self.contract = episode_contract(env.task_name, layout, manifest, initial, rule_profile=self.rule_profile)
+        self.judge = SixTaskScore(initial, rule_profile=self.rule_profile)
         self.catalog_sent = False
         self.last_time = None
         self.last_targets = set(self.contract['initial_target_objects'])
@@ -152,8 +153,9 @@ class SixTaskMixin:
                 adapter.step()
         return result
 
-    def run_reward(self):
-        _, _, initial = load_episode(self, 0)
+    def run_reward(self, rule_profile=None):
+        profile = resolve_rule_profile(rule_profile)
+        _, _, initial = load_episode(self, 0, rule_profile=profile)
         if self.task_name in ('find_category_outlier', 'place_between_references',
                               'mirror_pair_layout'):
             from .six_task_provider import RigidTaskFrameProvider
@@ -164,7 +166,7 @@ class SixTaskMixin:
         self._six_task_physics = provider_class(self, 0, initial)
         self._measured_task_frame = self._six_task_physics
         self.reward_manager.prompt_adapters = [
-            SixTaskRuntimeAdapter(self, i) for i in range(self.num_envs)]
+            SixTaskRuntimeAdapter(self, i, rule_profile=profile) for i in range(self.num_envs)]
         def sample_after_physics_step():
             if self.reward_manager._subtask_start_tick is not None:
                 for adapter in self.reward_manager.prompt_adapters:

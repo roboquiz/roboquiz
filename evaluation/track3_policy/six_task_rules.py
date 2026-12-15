@@ -9,6 +9,7 @@ import math
 
 import numpy as np
 
+from .episode_binding import resolve_rule_profile
 from .six_task_geometry import (axis_error_deg, footprint, inside_polygon, polygon_clearance,
                        pose_angle_deg, rotation, stable_window)
 def object_center(obj, pose=None):
@@ -46,32 +47,10 @@ def required(frame, key):
     return frame[key]
 
 
-class ButtonCycle:
-    """A color transition is emitted at release, once per complete physical cycle."""
-    def __init__(self, color=0, press=.5, release=.9):
-        self.color = int(color)
-        self.press = press
-        self.release = release
-        self.phase = "released"
-        self.count = 0
-
-    def update(self, ratio):
-        if not math.isfinite(float(ratio)):
-            raise EvidenceUnavailable("invalid joint ratio")
-        changed = False
-        if self.phase == "released" and ratio <= self.press:
-            self.phase = "pressed"
-        elif self.phase == "pressed" and ratio >= self.release:
-            self.phase = "released"
-            self.count += 1
-            self.color = (self.color+1) % 3
-            changed = True
-        return changed
-
-
 class TaskMachine:
-    def __init__(self, initial):
+    def __init__(self, initial, rule_profile=None):
         self.initial = deepcopy(initial)
+        self.rule_profile = resolve_rule_profile(rule_profile)
         self.spec = get_spec(initial["task_id"])
         self.objects = initial["objects"]
         self.anchors = {k: v["pose"] for k, v in self.objects.items()}
@@ -84,10 +63,6 @@ class TaskMachine:
         self.hold_started = None
         self.cue_time = None
         self.released_at = None
-        self.buttons = {}
-        if self.spec.code == "B09":
-            self.buttons = {label: ButtonCycle(color) for label, color in
-                            zip(("left_button", "right_button"), initial["start_colors"])}
 
     def _fail(self, reason, time):
         if self.failed is None:
@@ -165,19 +140,23 @@ class TaskMachine:
         if code == "B01":
             target = self.initial["target"]
             others = [k for k in self.objects if k != target]
+            min_lift = .08 if self.rule_profile == "strict" else .03
 
             def lifted(row):
                 return (required(row, "held_by").get(target) in ("left", "right")
-                        and self.center(target, row)[2]-object_center(self.objects[target])[2] >= .03-1e-9
+                        and self.center(target, row)[2]-object_center(self.objects[target])[2] >= min_lift-1e-9
                         and required(row, "supported").get(target) is None)
-            # This task requires the lift/off-table condition to be held for
-            # 0.5 s. It does not require the held object to remain within the
-            # generic 5 mm / 5 degree static-pose window used by _stable().
-            hold_rows = self._window(.5)
-            success = (bool(hold_rows)
-                       and hold_rows[-1]['time'] - hold_rows[0]['time'] >= .5 - 1e-9
-                       and all(lifted(row) for row in hold_rows)
-                       and self._refs_legal(frame, others, .02))
+            if self.rule_profile == "strict":
+                success = self._stable([target], .5, lifted) and self._refs_legal(frame, others, .02)
+            else:
+                # T3 requires the lift/off-table condition to be held for 0.5 s.
+                # It does not require the held object to remain within the
+                # generic 5 mm / 5 degree static-pose window used by _stable().
+                hold_rows = self._window(.5)
+                success = (bool(hold_rows)
+                           and hold_rows[-1]['time'] - hold_rows[0]['time'] >= .5 - 1e-9
+                           and all(lifted(row) for row in hold_rows)
+                           and self._refs_legal(frame, others, .02))
         elif code == "B03":
             if not self._refs_legal(frame, ("speaker", "bowl"), .02):
                 self._fail("reference_moved", t)
@@ -213,6 +192,8 @@ class TaskMachine:
             success = self._stable(list(targets), .5, mirrored)
         elif code == "B06":
             angle = float(required(frame, "laptop_angle_deg"))
+            if self.rule_profile == "strict" and not self._refs_legal(frame, ["laptop"], .02):
+                self._fail("laptop_base_moved", t)
             if self.cleared_at is None:
                 # A reduction already exceeding 10deg is never excused by the
                 # clear timer reaching its threshold in the same observed tick.
@@ -227,6 +208,8 @@ class TaskMachine:
                         and required(row, "lid_released") is True and self._on_mat(row))
             success = self.cleared_at is not None and self._stable(["laptop", *self.initial["obstacles"]], .5, closed)
         elif code == "B08":
+            min_height = .08 if self.rule_profile == "strict" else .05
+            max_tilt = 8 if self.rule_profile == "strict" else 20
             cup = frame["poses"]["cup"]
             height = cup[2]-self.anchors["cup"][2]
             if height >= .01-1e-9:
@@ -235,35 +218,19 @@ class TaskMachine:
             liquid = required(frame, "liquid")
             if liquid.get("total_count") != self.initial["fluid"]["expected_particle_count"]:
                 raise EvidenceUnavailable("water particle identity/count changed")
-            if self.lift_started and tilt > 20+1e-9:
+            if self.lift_started and tilt > max_tilt+1e-9:
                 self._fail("cup_tilt_exceeded", t)
             if self.lift_started and liquid.get("passed") is not True:
                 self._fail("major_water_loss", t)
 
             def held(row):
                 dz = row["poses"]["cup"][2]-self.anchors["cup"][2]
-                return (.05-1e-9 <= dz <= .12+1e-9
-                        and required(row, "cup_tilt_deg") <= 20+1e-9
+                return (min_height-1e-9 <= dz <= .12+1e-9
+                        and required(row, "cup_tilt_deg") <= max_tilt+1e-9
                         and required(row, "held_by").get("cup") in ("left", "right")
                         and required(row, "supported").get("cup") is None
                         and required(row, "liquid").get("passed") is True)
             success = self._stable(["cup"], 1., held)
-        elif code == "B09":
-            ratios = required(frame, "button_ratios")
-            for label, button in self.buttons.items():
-                if label not in ratios:
-                    raise EvidenceUnavailable(f"missing joint for {label}")
-                if button.update(ratios[label]):
-                    self.events.append({"event": "button_cycle", "label": label, "color": button.color, "time": t})
-            frame["computed_colors"] = [b.color for b in self.buttons.values()]
-            # The stored history frame receives the post-cycle colors too.
-            self.history[-1] = frame
-
-            def correct(row):
-                return (row["computed_colors"] == self.initial["target_colors"]
-                        and all(required(row, "button_ratios")[k] >= .9 for k in self.buttons)
-                        and all(required(row, "released").get(k) is True for k in self.buttons))
-            success = self._stable(list(self.buttons), .5, correct)
         elif code == "B11":
             ratio = float(required(frame, "button_ratios")["button"])
             part = required(frame, "button_contact_part")
@@ -293,10 +260,10 @@ class TaskMachine:
                            and all(required(row, "button_ratios")["button"] >= .9
                                    and required(row, "button_contact_part") == "none"
                                    for row in self._window(.5)))
-        if code in ('B03', 'B04'):
+        if self.rule_profile == "t3" and code in ('B03', 'B04'):
             success = success and required(frame, 'robots_home') is True
         return {"success": bool(success and self.failed is None), "irreversible_failure": self.failed,
                 "task_id": self.spec.task_id, "time": t,
-                "colors": [b.color for b in self.buttons.values()] if self.buttons else None,
+                "colors": None,
                 "cue_emitted": bool(self.cue_time is not None and t >= self.cue_time),
                 "events": deepcopy(self.events)}

@@ -6,13 +6,15 @@ awarding a score.
 """
 import numpy as np
 
+from .episode_binding import resolve_rule_profile
 from .six_task_geometry import axis_error_deg, rotation
 from .six_task_rules import TaskMachine
 
 
 class SixTaskScore:
-    def __init__(self, initial):
-        self.machine = TaskMachine(initial)
+    def __init__(self, initial, rule_profile=None):
+        self.rule_profile = resolve_rule_profile(rule_profile)
+        self.machine = TaskMachine(initial, rule_profile=self.rule_profile)
         self.task = initial['task_id']
         self.score = 0
         self.reward = False

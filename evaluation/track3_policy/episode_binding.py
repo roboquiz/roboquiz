@@ -5,6 +5,18 @@ import os
 from pathlib import Path
 
 
+RULE_PROFILES = frozenset(('t3', 'strict'))
+
+
+def resolve_rule_profile(rule_profile=None):
+    """Resolve rule profile from explicit argument or ``ROBOQUIZ_RULE_PROFILE`` (default ``'t3'``)."""
+    raw = os.environ.get('ROBOQUIZ_RULE_PROFILE') if rule_profile is None else rule_profile
+    profile = 't3' if raw is None or not str(raw).strip() else str(raw).strip().lower()
+    if profile not in RULE_PROFILES:
+        raise ValueError(f"unsupported rule_profile {raw!r}; expected one of {sorted(RULE_PROFILES)}")
+    return profile
+
+
 def _read_json(path):
     if path.is_file():
         return json.loads(path.read_text())
@@ -58,7 +70,8 @@ def _load_manifest(directory):
     return manifest
 
 
-def load_episode(env, env_idx, require_manifest=True):
+def load_episode(env, env_idx, require_manifest=True, rule_profile=None):
+    profile = resolve_rule_profile(rule_profile)
     resolved = resolve_episode_layout_path(env, env_idx)
     if resolved is None:
         if not require_manifest:
@@ -84,8 +97,8 @@ def load_episode(env, env_idx, require_manifest=True):
         raise ValueError(f'episode task mismatch: {task} != {env.task_name}')
     initial_path = directory / 'task_initial_state.json'
     initial = json.loads(initial_path.read_text()) if initial_path.exists() else {}
-    if env.task_name == 'hold_water_mug' and initial:
-        # Score and reward must use the same current water-retention gate.
-        # This runtime copy leaves the original episode source untouched.
+    if env.task_name == 'hold_water_mug' and initial and profile == 't3':
+        # Track 3 policy evaluation uses the 0.80 effective water-retention gate;
+        # the strict profile preserves the episode source threshold (0.95).
         initial['fluid']['tolerance']['percentage_threshold'] = 0.80
     return layout, manifest, initial

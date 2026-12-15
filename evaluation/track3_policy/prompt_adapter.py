@@ -1,15 +1,17 @@
 """Measured predicate adapters for the seven prompt-dependent tasks."""
 import math
 
-from .episode_binding import load_episode
+from .episode_binding import load_episode, resolve_rule_profile
 from .prompt_progress import PromptProgress
 from .task_contracts import episode_contract
 from .button_visual import B09ButtonVisuals
 
 
 class PromptTaskMixin:
-    def run_reward(self):
-        self.reward_manager.prompt_adapters = [PromptAdapter(self, i) for i in range(self.num_envs)]
+    def run_reward(self, rule_profile=None):
+        profile = resolve_rule_profile(rule_profile)
+        self.reward_manager.prompt_adapters = [
+            PromptAdapter(self, i, rule_profile=profile) for i in range(self.num_envs)]
 
     def get_score(self):
         # The adapters publish their score through RewardManager.get_score().
@@ -21,10 +23,12 @@ class PromptTaskMixin:
 
 
 class PromptAdapter:
-    def __init__(self, env, index):
+    def __init__(self, env, index, rule_profile=None):
         self.env, self.index, self.rm = env, index, env.reward_manager
-        self.layout, self.manifest, self.initial = load_episode(env, index)
-        self.contract = episode_contract(env.task_name, self.layout, self.manifest, self.initial)
+        self.rule_profile = resolve_rule_profile(rule_profile)
+        self.layout, self.manifest, self.initial = load_episode(env, index, rule_profile=self.rule_profile)
+        self.contract = episode_contract(
+            env.task_name, self.layout, self.manifest, self.initial, rule_profile=self.rule_profile)
         self.progress = PromptProgress(self.contract)
         self.checks = self._checks()
         if len(self.checks) != len(self.contract['stages']):
@@ -32,6 +36,7 @@ class PromptAdapter:
                 f'{env.task_name}: measured score/reward predicates are not implemented')
         self.catalog_sent = False
         self.final_ready = False
+        self.button_ready_since = None
         self.initial_positions = {}
         self.previous_positions = {}
         self.previous_rotations = {}
@@ -222,10 +227,20 @@ class PromptAdapter:
             ready.append(self.button_colors[i] == item['target_color'])
         self.button_visuals.publish_pending()
         self.material_initialized = True
-        self.final_ready = all(ready) and all(
+        instant_ready = all(ready) and all(
             self.evaluate([self.rm.is_joint_position_above_ratio(
                 label=item['targets'][0], percentage=0.9, tag='press')])
             and released[item['targets'][0]] for item in self.contract['stages'])
+        if self.rule_profile == 'strict':
+            if instant_ready:
+                if self.button_ready_since is None:
+                    self.button_ready_since = now
+                self.final_ready = (now - self.button_ready_since) >= 0.5 - 1e-9
+            else:
+                self.button_ready_since = None
+                self.final_ready = False
+        else:
+            self.final_ready = instant_ready
         return ready
 
     def _emit(self, row):

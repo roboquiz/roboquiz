@@ -313,11 +313,13 @@ def test_roboquiz_episode_layout_overrides_both_environment_spellings(tmp_path, 
     from agentbench.runtime.id24_roboquiz import configure_process
 
     for key in ("ROBOQUIZ_LAYOUT_PATH", "ROBOEXAM_LAYOUT_PATH", "SINGLE_LAYOUT",
-                "ROBODOJO_ACTION_LOG_DIR", "ROBODOJO_TIMING_LOG_DIR"):
+                "ROBOQUIZ_RULE_PROFILE", "ROBODOJO_ACTION_LOG_DIR", "ROBODOJO_TIMING_LOG_DIR"):
         monkeypatch.setenv(key, "stale")
     layout = str(tmp_path / "layout.json")
-    configure_process(dict(id24_roboquiz=dict(source_layout_path=layout)), tmp_path)
+    receipt = configure_process(dict(id24_roboquiz=dict(source_layout_path=layout)), tmp_path)
     assert os.environ["SINGLE_LAYOUT"] == layout
+    assert os.environ["ROBOQUIZ_RULE_PROFILE"] == "strict"
+    assert receipt["rule_profile"] == "strict"
     assert "ROBOQUIZ_LAYOUT_PATH" not in os.environ
     assert "ROBOEXAM_LAYOUT_PATH" not in os.environ
 

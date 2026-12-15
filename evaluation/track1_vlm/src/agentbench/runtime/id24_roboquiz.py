@@ -28,13 +28,14 @@ def configure_process(case, episode_root):
     """Process settings read by the simulator's task adapters and Metrics loggers (before any native import)."""
     spec = case["id24_roboquiz"]
     os.environ["SINGLE_LAYOUT"] = spec["source_layout_path"]
+    os.environ["ROBOQUIZ_RULE_PROFILE"] = "strict"
     for name in ("ROBOQUIZ_LAYOUT_PATH", "ROBOEXAM_LAYOUT_PATH"):
         os.environ.pop(name, None)
     metrics = Path(episode_root) / "private/roboquiz_metrics"
     metrics.mkdir(parents=True, exist_ok=True)
     os.environ["ROBODOJO_ACTION_LOG_DIR"] = str(metrics)
     os.environ["ROBODOJO_TIMING_LOG_DIR"] = str(metrics)
-    return dict(single_layout=spec["source_layout_path"], metrics_dir=str(metrics))
+    return dict(single_layout=spec["source_layout_path"], metrics_dir=str(metrics), rule_profile="strict")
 
 
 def install_task_registry(registry, case):
